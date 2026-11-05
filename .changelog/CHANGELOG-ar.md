@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `تحديث` [Automator](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): إضافة قسم "الإعدادات المقيدة" يشرح كيف يقيّد النظام في Android 13 والإصدارات الأحدث مفتاح خدمة تسهيل الاستخدام لـ AutoJs6 المثبت من خارج متجر التطبيقات, ومتى يحدث ذلك وكيفية رفع التقييد, وطرق تفعيل الخدمة دون مفتاح النظام عبر ADB / Shizuku / Root, ومربع حوار الإرشاد وسطر الحالة في مدير الخدمة بدءا من AutoJs6 6.8.1
 - `تحديث` [AI](https://docs.autojs6.com/#/ai): أضيف `reason` إلى القيمة المعادة من ai.agent.status, ويوضح سبب تعذر إنشاء الاتصال وطريقة المعالجة عندما تكون قيمة `errorCode` هي `PLUGIN_UNAVAILABLE` (AutoJs6 6.8.1)
 - `تحديث` [AI](https://docs.autojs6.com/#/ai): أصبح الشرح يذكر أن أهداف 3-Stone AI وبيانات الاعتماد عبر الإنترنت تُضبط من واجهة الإضافة نفسها (بدءا من AutoJs6 6.8.1 لم تعد خيارات المطور توفر مدخل "إعدادات خدمة AI"); [Memory](https://docs.autojs6.com/#/memory): تحديث مسار صفحة تشخيص الذاكرة إلى "إعدادات > المطور > خيارات للمطور > تشخيص الذاكرة"
 - `تصليح` [Plugins](https://docs.autojs6.com/#/plugins) و[Mail](https://docs.autojs6.com/#/mail): تصحيح اسم إضافة وحدة البريد إلى 3-Stamp Mail (كان مكتوبا Angus Mail); [Scripting Java](https://docs.autojs6.com/#/scriptingJava): تصحيح نتيجة `typeof` لفئات Java المستوردة في الأمثلة إلى `'function'` (كانت مكتوبة `'object'`)

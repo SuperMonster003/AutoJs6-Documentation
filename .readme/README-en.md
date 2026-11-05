@@ -71,6 +71,7 @@ Documentation may change at any time, and some descriptions may differ from actu
 
 ### v6.8.0
 
+- `Update` [Automator](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): add the section "Restricted settings", covering how the accessibility switch of AutoJs6 installed outside an app store is restricted on Android 13 and above, when it happens and how to lift it, the ADB / Shizuku / Root ways to enable the service without the system switch, and the guide dialog and service manager status row from AutoJs6 6.8.1
 - `Update` [AI](https://docs.autojs6.com/#/ai): the return value of ai.agent.status gains `reason`, which tells why the connection could not be made and what to do when `errorCode` is `PLUGIN_UNAVAILABLE` (AutoJs6 6.8.1)
 - `Update` [AI](https://docs.autojs6.com/#/ai): the targets and online credentials of 3-Stone AI are now described as set up in the plugin's own interface (from AutoJs6 6.8.1 the developer options no longer offer the "AI service settings" entry); [Memory](https://docs.autojs6.com/#/memory): the path of the memory diagnostics page is updated to "Settings > Developer > Developer options > Memory diagnostics"
 - `Fix` [Plugins](https://docs.autojs6.com/#/plugins) and [Mail](https://docs.autojs6.com/#/mail): correct the plugin name of the mail module to 3-Stamp Mail (formerly written as Angus Mail); [Scripting Java](https://docs.autojs6.com/#/scriptingJava): correct the `typeof` result of imported Java classes in the examples to `'function'` (formerly `'object'`)

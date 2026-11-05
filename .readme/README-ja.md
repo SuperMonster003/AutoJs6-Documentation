@@ -71,6 +71,7 @@ generator\auto-generate-for-autojs6.bat
 
 ### v6.8.0
 
+- `更新` [Automator](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): "制限付き設定" の節を追加. Android 13 以降でアプリストア以外からインストールした AutoJs6 のユーザー補助スイッチが制限される症状, 条件と解除方法, システムのスイッチを経由しない ADB / Shizuku / Root での有効化, AutoJs6 6.8.1 以降の案内ダイアログとサービスマネージャーの状態行を説明
 - `更新` [AI](https://docs.autojs6.com/#/ai): ai.agent.status の戻り値に `reason` を追加, `errorCode` が `PLUGIN_UNAVAILABLE` のとき接続できなかった理由と対処方法を説明 (AutoJs6 6.8.1)
 - `更新` [AI](https://docs.autojs6.com/#/ai): 3-Stone AI のターゲット設定とオンライン認証情報はプラグイン自身の画面で設定すると説明を変更 (AutoJs6 6.8.1 以降, デベロッパーオプションに "AI サービス設定" の入口はありません); [Memory](https://docs.autojs6.com/#/memory): メモリ診断ページのパスを "設定 > 開発者 > デベロッパーオプション > メモリ診断" に更新
 - `修正` [Plugins](https://docs.autojs6.com/#/plugins) と [Mail](https://docs.autojs6.com/#/mail): メールモジュールのプラグイン名を 3-Stamp Mail に訂正 (以前は Angus Mail と記載); [Scripting Java](https://docs.autojs6.com/#/scriptingJava): 例でインポートした Java クラスに対する `typeof` の結果を `'function'` に訂正 (以前は `'object'`)

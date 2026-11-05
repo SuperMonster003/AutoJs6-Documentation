@@ -2,6 +2,8 @@
 
 ## v6.8.0
 
+- `更新` [自动化 (Automator)](automator#受限设置-restricted-settings): 补充 "受限设置" 一节, 说明 Android 13 及以上非应用商店安装的 AutoJs6 无障碍开关受限的表现, 条件与解除方法, 不经系统开关的 ADB / Shizuku / Root 启用方式, 以及 AutoJs6 6.8.1 起的说明对话框与服务管理器状态行
+
 - `更新` [AI](ai): ai.agent.status 的返回值增加 `reason`, 在 `errorCode` 为 `PLUGIN_UNAVAILABLE` 时说明连接未能建立的原因及处理方法 (AutoJs6 6.8.1)
 
 - `更新` [AI](ai): 3-Stone AI 的目标配置与在线凭据改为说明在插件自身的界面中设置 (AutoJs6 6.8.1 起开发者选项不再提供 "AI 服务设置" 入口); [内存 (Memory)](memory): 内存诊断页面的路径更新为 "设置 > 开发者 > 开发者选项 > 内存诊断"

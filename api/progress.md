@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-05 [自动化 (Automator)](automator#受限设置-restricted-settings) 增补 (宿主 feedback-680 路线图 P8.3, AutoJs6 6.8.1): "受限设置" 一节说明 Android 13 起非应用商店安装 (经 "软件包安装程序" 安装或更新) 的 AutoJs6 无障碍开关受限时的表现 (Android 15 及以上条目变灰并标注 "由受限设置控制", Android 13 / 14 点开后弹出 "受限设置"), adb 覆盖安装不解除, Android 13 / 14 解除后侧载更新重新受限而 Android 15 及以上不会 (卸载重装会), 解除步骤 (先点一次条目, 再到 "应用信息" 页 "更多" 菜单 "允许受限设置", HyperOS 的应用信息页入口), 受限时仍可用的 ADB `WRITE_SECURE_SETTINGS`, Shizuku / Root 启用方式与 `cmd appops set ... ACCESS_RESTRICTED_SETTINGS allow`, 以及 6.8.1 起的说明对话框与无障碍服务管理器 "受限设置" 状态行. 行为在 Android 13 与 Android 16 模拟器上核实, HyperOS 入口来自公开资料. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
+
 2026-11-05 [AI](ai#aiagentstatus) 增补 (宿主 feedback-680 路线图 P3.2, AutoJs6 6.8.1): ai.agent.status 的返回值在 `errorCode` 为 `PLUGIN_UNAVAILABLE` 时附带 `reason` (NOT_INSTALLED, NOT_TRUSTED, DISABLED, NOT_ACTIVATED, INCOMPATIBLE, NO_RESPONSE, REQUEST_DROPPED), 页面列出各取值的含义与处理方法; 插件发来的连接请求未完成时, 宿主把同一原因写入全局日志. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
 
 2026-11-05 开发者选项入口调整 (AutoJs6 6.8.1): [AI](ai) 中 3-Stone AI 的目标配置与在线凭据改为说明在插件自身的界面中设置 (桌面图标或 "插件中心 > 3-Stone AI > 设置 > 跳转到启动页"), 宿主开发者选项的 "AI 服务设置" 与 "邮件设置" 入口已移除; [内存 (Memory)](memory) 中内存诊断页面的路径更新为 "设置 > 开发者 > 开发者选项 > 内存诊断" (设置页面新增 "开发者" 分类, 关于页面长按应用图标仍可打开).

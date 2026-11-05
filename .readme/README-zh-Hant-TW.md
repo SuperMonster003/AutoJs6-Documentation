@@ -71,6 +71,7 @@ generator\auto-generate-for-autojs6.bat
 
 ### v6.8.0
 
+- `更新` [自動化 (Automator)](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): 補充 "受限設定" 一節, 說明 Android 13 及以上非應用程式商店安裝的 AutoJs6 無障礙開關受限的表現, 條件與解除方法, 不經系統開關的 ADB / Shizuku / Root 啟用方式, 以及 AutoJs6 6.8.1 起的說明對話框與服務管理器狀態列
 - `更新` [AI](https://docs.autojs6.com/#/ai): ai.agent.status 的回傳值增加 `reason`, 在 `errorCode` 為 `PLUGIN_UNAVAILABLE` 時說明連線未能建立的原因及處理方式 (AutoJs6 6.8.1)
 - `更新` [AI](https://docs.autojs6.com/#/ai): 3-Stone AI 的目標設定與線上憑證改為說明在外掛自身的介面中設定 (AutoJs6 6.8.1 起開發者選項不再提供 "AI 服務設定" 入口); [記憶體 (Memory)](https://docs.autojs6.com/#/memory): 記憶體診斷頁面的路徑更新為 "設定 > 開發者 > 開發者選項 > 記憶體診斷"
 - `修復` [外掛 (Plugins)](https://docs.autojs6.com/#/plugins) 與 [郵件 (Mail)](https://docs.autojs6.com/#/mail): 郵件模組的外掛名稱更正為 3-Stamp Mail (原寫作 Angus Mail); [指令碼化 Java](https://docs.autojs6.com/#/scriptingJava): 匯入 Java 類別後 `typeof` 的示例結果更正為 `'function'` (原寫作 `'object'`)

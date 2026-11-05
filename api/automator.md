@@ -93,6 +93,29 @@ RootAutomator 通过 Root 或可访问输入设备的 Shizuku 向设备输入系
 
 可调用对象 `auto` 用于管理无障碍服务状态, 自动化模式, 事件配置, 窗口过滤器及窗口根节点. 本页后半部分以临时作用域对象 `auto` 列出其成员; 选择器和控件节点的独立参考见 [UiSelector](uiSelectorType) 与 [UiObject](uiObjectType).
 
+## 受限设置 (Restricted settings)
+
+Android 13 (API 33) 起, 系统会把非应用商店方式安装的应用的无障碍服务开关设为受限. 受限时, 系统 "无障碍" 设置中的 AutoJs6 条目在 Android 15 及以上显示为灰色并标注 "由受限设置控制", 在 Android 13 / 14 中点开后弹出 "受限设置" 对话框, 开关都无法打开. 受限状态由系统保存, AutoJs6 自身无法读取或解除, 因此 `auto()`, `auto.start()` 或 `auto.launchSettings()` 打开系统设置页后, 需要先按下文解除限制, 再打开开关.
+
+受限的条件:
+
+- 通过文件管理器, 浏览器或聊天应用等打开 APK 文件, 经系统 "软件包安装程序" 安装或更新. 通过应用商店安装通常不受限.
+- 受限后再用 `adb install -r` 覆盖安装不会解除限制.
+- Android 13 / 14 中, 解除限制后再次以上述方式更新 AutoJs6 会重新受限. Android 15 及以上解除限制后的更新不再受限, 但卸载后重新安装会再次受限.
+
+解除限制:
+
+1. 在系统 "无障碍" 设置中点一次 AutoJs6 的条目, 关闭弹出的提示.
+2. 打开 AutoJs6 的系统 "应用信息" 页, 点右上角的 "更多" 菜单, 选择 "允许受限设置" (锁屏设有密码时需要验证). HyperOS 中该页面位于 "设置 > 应用设置 > 应用管理 > AutoJs6", 入口名称随系统版本略有不同.
+3. 回到系统 "无障碍" 设置, 打开 AutoJs6 的开关.
+
+不经过系统开关的启用方式 (受限时同样可用):
+
+- ADB: 在电脑上执行 `adb shell pm grant org.autojs.autojs6 android.permission.WRITE_SECURE_SETTINGS`, 授予 "修改安全设置" 权限后, AutoJs6 直接写入系统设置以启用无障碍服务.
+- Shizuku / Root: AutoJs6 获得 Shizuku 或 Root 权限后, 同样可以直接启用无障碍服务. 也可以在 ADB, Shizuku 或 Root 的 Shell 中执行 `cmd appops set org.autojs.autojs6 ACCESS_RESTRICTED_SETTINGS allow` 解除限制.
+
+AutoJs6 6.8.1 起, 从系统 "无障碍" 设置返回后服务仍未启用且安装来源可能受限时, AutoJs6 弹出说明对话框, 提供 "去应用信息", "改用 ADB / Shizuku 启用" 与 "查看说明" 三个入口, 每次安装或更新后最多自动显示一次; 无障碍服务管理器的状态区显示 "受限设置" 一行, 点击可再次查看说明.
+
 ## 工具集与事件驱动等待
 
 6.8.0 新增的 [工具集](#工具集-toolkit) 提供智能点击, 滚动查找, 文本输入, 弹窗关闭, 列表采集, 应用切换与开关切换等高阶自动化函数; [事件驱动等待](#事件驱动等待) 提供基于无障碍事件的界面空闲, 事件, Toast 与通知等待. 两者都同时具备同步形式 (全局函数与 `automator.*`) 与 [Flow](flow) 形式.

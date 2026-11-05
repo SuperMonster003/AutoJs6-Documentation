@@ -15,6 +15,10 @@
 
 # v6.8.0
 
+- `新增` [從 6.7 升級到 6.8 (Upgrade to 6.8)](https://docs.autojs6.com/#/upgradeTo68), 列出 6.8 起改由插件提供的功能與對應插件, 常見報錯的含義, 插件安裝失敗的處理辦法 (索引載入失敗, 下載失敗, 安裝包檢查未通過) 以及 AutoJs6 安裝包的選擇; [插件 (Plugins)](https://docs.autojs6.com/#/plugins?id=提供脚本模块的插件) 與 [腳本庫 (Bundled Libraries)](https://docs.autojs6.com/#/bundledLibraries?id=相关链接) 增加該頁連結
+- `更新` [自動化 (Automator)](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): "受限設定" 一節補充 AutoJs6 已獲得 Shizuku 或 Root 權限時經其 Shell 核實實際受限狀態, 以及說明對話框中的 "用 Shizuku 解除" / "用 Root 解除" 按鈕 (解除後直接啟用無障礙服務) (AutoJs6 6.8.1)
+- `更新` [AI](https://docs.autojs6.com/#/ai?id=aiagent): 說明 3-Stove Agent 1.4.1 起在任務台點 "連接 AutoJs6" 而請求因 AutoJs6 未在運行沒有送達時會開啟 AutoJs6 完成連接, 自動連接不會切換到 AutoJs6 (AutoJs6 6.8.1)
+- `更新` [模塊 (Modules)](https://docs.autojs6.com/#/modules?id=p-root): 沒有父模塊的相對路徑在 require.root 下解析不到時, 再從主腳本所在目錄解析 (AutoJs6 6.8.1), require.resolve 與找不到模塊時的錯誤訊息同步說明
 - `更新` [自動化 (Automator)](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): 補充 "受限設定" 一節, 說明 Android 13 及以上非應用程式商店安裝的 AutoJs6 無障礙開關受限的表現, 條件與解除方法, 不經系統開關的 ADB / Shizuku / Root 啟用方式, 以及 AutoJs6 6.8.1 起的說明對話框與服務管理器狀態列
 - `更新` [AI](https://docs.autojs6.com/#/ai): ai.agent.status 的返回值增加 `reason`, 在 `errorCode` 為 `PLUGIN_UNAVAILABLE` 時說明連接未能建立的原因及處理方法 (AutoJs6 6.8.1)
 - `更新` [AI](https://docs.autojs6.com/#/ai): 3-Stone AI 的目標配置與線上憑證改為說明在插件自身的界面中設置 (AutoJs6 6.8.1 起開發者選項不再提供 "AI 服務設定" 入口); [記憶體 (Memory)](https://docs.autojs6.com/#/memory): 記憶體診斷頁面的路徑更新為 "設置 > 開發者 > 開發者選項 > 記憶體診斷"

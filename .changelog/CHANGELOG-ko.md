@@ -15,6 +15,10 @@
 
 # v6.8.0
 
+- `추가` [Upgrade to 6.8](https://docs.autojs6.com/#/upgradeTo68): 6.8 부터 플러그인이 제공하는 기능과 해당 플러그인, 자주 보는 오류 메시지의 의미, 플러그인 설치에 실패했을 때의 대처 방법 (인덱스를 불러오지 못함, 다운로드 실패, 패키지 검사를 통과하지 못함), AutoJs6 APK 선택 방법을 설명하는 새 페이지; [Plugins](https://docs.autojs6.com/#/plugins?id=提供脚本模块的插件) 및 [Bundled Libraries](https://docs.autojs6.com/#/bundledLibraries?id=相关链接) 페이지에서 이 페이지로 연결
+- `업데이트` [Automator](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): "제한된 설정" 절에 AutoJs6가 Shizuku 또는 Root 권한을 가진 경우 해당 셸로 실제 제한 상태를 확인하는 방식과 안내 대화상자의 "Shizuku로 제한 해제" / "Root로 제한 해제" 버튼 (해제 후 바로 접근성 서비스 활성화) 설명 추가 (AutoJs6 6.8.1)
+- `업데이트` [AI](https://docs.autojs6.com/#/ai?id=aiagent): 3-Stove Agent 1.4.1부터 작업 화면에서 "AutoJs6 연결"을 눌렀으나 AutoJs6가 실행 중이 아니어서 요청이 전달되지 않은 경우 AutoJs6를 열어 연결을 완료한다는 설명 추가, 자동 연결은 AutoJs6로 전환하지 않음 (AutoJs6 6.8.1)
+- `업데이트` [Modules](https://docs.autojs6.com/#/modules?id=p-root): 부모 모듈이 없는 상대 경로를 require.root에서 찾지 못하면 메인 스크립트가 있는 디렉터리에서 다시 해석 (AutoJs6 6.8.1), require.resolve와 모듈을 찾지 못했을 때의 오류 메시지도 함께 설명
 - `업데이트` [Automator](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): "제한된 설정" 절 추가. Android 13 이상에서 앱 스토어 이외의 방법으로 설치한 AutoJs6의 접근성 스위치가 제한되는 증상, 조건과 해제 방법, 시스템 스위치를 거치지 않는 ADB / Shizuku / Root 활성화 방법, AutoJs6 6.8.1부터 제공되는 안내 대화상자와 서비스 관리자 상태 행 설명
 - `업데이트` [AI](https://docs.autojs6.com/#/ai): ai.agent.status 반환값에 `reason` 추가, `errorCode`가 `PLUGIN_UNAVAILABLE`일 때 연결하지 못한 이유와 해결 방법을 설명 (AutoJs6 6.8.1)
 - `업데이트` [AI](https://docs.autojs6.com/#/ai): 3-Stone AI의 대상 구성과 온라인 자격 증명은 플러그인 자체 화면에서 설정한다고 설명을 변경 (AutoJs6 6.8.1부터 개발자 옵션에 "AI 서비스 설정" 항목이 없음); [Memory](https://docs.autojs6.com/#/memory): 메모리 진단 페이지의 경로를 "설정 > 개발자 > 개발자 옵션 > 메모리 진단"으로 업데이트

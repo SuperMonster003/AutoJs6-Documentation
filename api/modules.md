@@ -58,7 +58,7 @@ console.log(circle.circumference(4));
 
 1. 移除可选的 `node:` 前缀.
 2. 对内置模块及 HTTP(S) 地址调用原生加载器.
-3. 从当前模块目录或 [require.root](#p-root) 开始解析本地文件或目录.
+3. 从当前模块目录或 [require.root](#p-root) 开始解析本地文件或目录. 没有父模块的相对路径 (`.`, `..` 或以 `./`, `../` 开头) 在 require.root 下解析不到时, 再从主脚本所在目录解析 (AutoJs6 6.8.1 起, 见 [require.root](#p-root)).
 4. 搜索 [require.paths](#m-paths) 返回的目录.
 5. 逐级搜索 `node_modules`.
 
@@ -109,6 +109,8 @@ JSON 模块会被解析后直接写入缓存.
 - { [string](dataTypes#string) } - 顶层模块解析根目录
 
 读取或设置没有父模块时使用的模块解析根目录. 初始值来自脚本运行时的当前工作目录.
+
+AutoJs6 6.8.1 起, 没有父模块的相对路径在该目录下解析不到时, 再从主脚本 (运行的文件, 或项目的主脚本) 所在目录解析, 两处都有同名模块时以该目录为准. 因此项目的 `project.json` 把 `main` 设为 `src/main.js` 时, 主脚本里 `require('./src/core/Core.js')` 与 `require('./core/Core.js')` 都能加载 `src/core/Core.js`. [require.resolve](#m-resolve) 按同样的顺序解析; 两处都解析不到时, 错误消息列出这两个目录. 裸模块名 (如 `'core/Core.js'`) 和模块内部的 `require()` 不受影响.
 
 ## [p+] cache
 

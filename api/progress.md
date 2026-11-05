@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-05 新增 [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68) (宿主 feedback-680 路线图 P5.2, AutoJs6 6.8.1): 功能与插件对照表 (OpenCV, OCR, 条码, OpenCC, 拼音, Pinyin4j, Java Libraries, Bundled Libraries, MediaInfo, 终端, 离线文档, 打包模板, 分包安装), 常见报错与对应插件, "需要安装插件" 对话框的用法, 插件安装失败 FAQ (索引回退域, 下载重试与其他下载方式, 安装包检查原因, "[ 旧 SDK 插件 ]"), AutoJs6 安装包的 ABI 选择; 侧边栏与目录在 "疑难解答" 后加入该页, [插件 (Plugins)](plugins#提供脚本模块的插件) 与 [脚本库 (Bundled Libraries)](bundledLibraries#相关链接) 增加链接. 宿主插件中心与插件安装向导的 "从 6.7 升级到 6.8" 菜单项打开本页.
+
 2026-11-05 [AI](ai#aiagent) 增补 (宿主 feedback-680 路线图 P3.6, AutoJs6 6.8.1): 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而 AutoJs6 未在运行, 请求没有送达 (例如 ColorOS 不允许其他应用在后台启动 AutoJs6) 时, 打开 AutoJs6 完成连接; 打开任务台时的自动连接不切换到 AutoJs6.
 
 2026-11-05 [模块 (Modules)](modules#p-root) 增补 (宿主 feedback-680 路线图 P2.6, AutoJs6 6.8.1): 没有父模块的相对路径在 require.root 下解析不到时, 再从主脚本所在目录解析, 两处都有同名模块时以 require.root 为准, require.resolve 同样处理, 两处都解析不到时错误消息列出两个目录; 裸模块名与模块内部的 `require()` 不受影响. 依据为宿主 ScriptRequire 的 JVM 单元测试与模拟器上的本地项目运行及 VS Code 远程项目运行. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.

@@ -2,6 +2,8 @@
 
 ## v6.8.0
 
+- `新增` [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68), 列出 6.8 起改由插件提供的功能与对应插件, 常见报错的含义, 插件安装失败的处理办法 (索引加载失败, 下载失败, 安装包检查未通过) 以及 AutoJs6 安装包的选择; [插件 (Plugins)](plugins#提供脚本模块的插件) 与 [脚本库 (Bundled Libraries)](bundledLibraries#相关链接) 增加该页链接
+
 - `更新` [AI](ai#aiagent): 说明 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而请求因 AutoJs6 未在运行没有送达时会打开 AutoJs6 完成连接, 自动连接不切换 (AutoJs6 6.8.1)
 
 - `更新` [模块 (Modules)](modules#p-root): 没有父模块的相对路径在 require.root 下解析不到时, 再从主脚本所在目录解析 (AutoJs6 6.8.1), require.resolve 与找不到模块时的错误消息同步说明

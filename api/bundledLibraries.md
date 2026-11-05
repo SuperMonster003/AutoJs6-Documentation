@@ -115,3 +115,4 @@ try {
 - [AutoJs6-Plugin-Bundled-Libraries](https://github.com/SuperMonster003/AutoJs6-Plugin-Bundled-Libraries): 插件仓库, 含 README 与发行历史.
 - [模块 (Module)](modules): `require` 的解析规则与内置模块.
 - [插件 (Plugins)](plugins): 插件中心与提供脚本模块的插件.
+- [从 6.7 升级到 6.8](upgradeTo68): 6.8 起改由插件提供的其他功能, 常见报错与插件安装失败的处理.

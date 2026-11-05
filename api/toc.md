@@ -11,6 +11,7 @@
 * [Manual - AutoJs6 使用手册](manual)
 - [Runtime APIs - 运行时 API](runtimeApis)
 * [Q & A - 疑难解答](qa)
+- [Upgrade to 6.8 - 从 6.7 升级到 6.8](upgradeTo68)
 * [Suspicious - 存疑内容](suspicious)
 
 <div class="line"></div>

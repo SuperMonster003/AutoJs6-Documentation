@@ -280,7 +280,21 @@ run.result.then((result) => console.log(result.status, result.summary), console.
 
 - <ins>**returns**</ins> { [object](dataTypes#object) } - 当前链路状态快照
 
-包含 `state`, `queuedCount`, 可选 `runningRunId` 与 `errorCode`. `state` 为 `detached`, `attaching`, `attached`, `host_unavailable` 或 `failed`. 同步读取不会尝试启用或连接插件.
+包含 `state`, `queuedCount`, 可选 `runningRunId`, `errorCode` 与 `reason`. `state` 为 `detached`, `attaching`, `attached`, `host_unavailable` 或 `failed`. 同步读取不会尝试启用或连接插件.
+
+`errorCode` 为 `PLUGIN_UNAVAILABLE` 时, AutoJs6 6.8.1 起附带 `reason`, 说明最近一次连接未能建立的原因:
+
+| reason | 含义 | 处理 |
+|---|---|---|
+| `NOT_INSTALLED` | 未安装 3-Stove Agent | 在插件中心安装 |
+| `NOT_TRUSTED` | 插件未授权, 或签名未被确认 | 在插件中心授权; 签名未被识别时在 3-Stove Agent 中打开 AutoJs6 以确认 |
+| `DISABLED` | 插件在插件中心被关闭, 或应用在系统设置中被停用 | 在插件中心启用, 并检查系统设置 |
+| `NOT_ACTIVATED` | 插件处于停止状态 (例如安装后从未打开) | 打开一次 3-Stove Agent |
+| `INCOMPATIBLE` | 插件与当前 AutoJs6 版本不兼容 | 将两者都更新到最新版本 |
+| `NO_RESPONSE` | 插件服务无法绑定, 或连接期间插件进程退出 | 在系统设置中允许 3-Stove Agent 自启动和后台运行, 然后重试 |
+| `REQUEST_DROPPED` | 插件发来的连接请求未通过身份校验, 或脚本目录设置无效 | 将 3-Stove Agent 更新到最新版本后重试 |
+
+插件恢复可用后 `reason` 随之清除; `state` 为 `failed` 时保留到下一次连接. 未列出的取值按缺失处理. 同一原因也会在插件发来的连接请求未完成时写入全局日志.
 
 ### ai.agent.result(value)
 

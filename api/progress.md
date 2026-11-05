@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-05 [AI](ai#aiagentstatus) 增补 (宿主 feedback-680 路线图 P3.2, AutoJs6 6.8.1): ai.agent.status 的返回值在 `errorCode` 为 `PLUGIN_UNAVAILABLE` 时附带 `reason` (NOT_INSTALLED, NOT_TRUSTED, DISABLED, NOT_ACTIVATED, INCOMPATIBLE, NO_RESPONSE, REQUEST_DROPPED), 页面列出各取值的含义与处理方法; 插件发来的连接请求未完成时, 宿主把同一原因写入全局日志. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
+
 2026-11-05 开发者选项入口调整 (AutoJs6 6.8.1): [AI](ai) 中 3-Stone AI 的目标配置与在线凭据改为说明在插件自身的界面中设置 (桌面图标或 "插件中心 > 3-Stone AI > 设置 > 跳转到启动页"), 宿主开发者选项的 "AI 服务设置" 与 "邮件设置" 入口已移除; [内存 (Memory)](memory) 中内存诊断页面的路径更新为 "设置 > 开发者 > 开发者选项 > 内存诊断" (设置页面新增 "开发者" 分类, 关于页面长按应用图标仍可打开).
 
 2026-11-05 勘误 (Java Libraries 插件路线图附录 D Q5): [插件 (Plugins)](plugins) 页的模块表与 [邮件 (Mail)](mail) 页两处正文中的邮件插件名更正为 3-Stamp Mail (原写作 Angus Mail, 插件已改名; 更新日志中的历史条目保持原样); [脚本化 Java](scriptingJava) 中以 importPackage, importClass 与常量引用导入 Java 类后 `typeof` 的三个示例结果更正为 `'function'` (Rhino 中 Java 类可作构造函数调用, `typeof` 返回 `'function'`; Packages 与包对象仍为 `'object'`).

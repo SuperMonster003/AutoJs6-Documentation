@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `更新` [AI](https://docs.autojs6.com/#/ai): ai.agent.status の戻り値に `reason` を追加, `errorCode` が `PLUGIN_UNAVAILABLE` のとき接続できなかった理由と対処方法を説明 (AutoJs6 6.8.1)
 - `更新` [AI](https://docs.autojs6.com/#/ai): 3-Stone AI のターゲット設定とオンライン認証情報はプラグイン自身の画面で設定すると説明を変更 (AutoJs6 6.8.1 以降, デベロッパーオプションに "AI サービス設定" の入口はありません); [Memory](https://docs.autojs6.com/#/memory): メモリ診断ページのパスを "設定 > 開発者 > デベロッパーオプション > メモリ診断" に更新
 - `修正` [Plugins](https://docs.autojs6.com/#/plugins) と [Mail](https://docs.autojs6.com/#/mail): メールモジュールのプラグイン名を 3-Stamp Mail に訂正 (以前は Angus Mail と記載); [Scripting Java](https://docs.autojs6.com/#/scriptingJava): 例でインポートした Java クラスに対する `typeof` の結果を `'function'` に訂正 (以前は `'object'`)
 - `更新` [Settings](https://docs.autojs6.com/#/settings?id=插件设置迁移): "プラグイン設定の移行" の節を追加. AutoJs6 6.8.1 以降 "AutoJs6 の設定を管理" のエクスポート, インポート, バックアップに公式プラグインの設定が含まれる仕組み, 機密を含むプラグイン設定の暗号化と除外, 最初に対応した 3-Macaw Speech 1.5.0, MCP Server 1.3.0, 3-Stove Agent 1.4.0 が移行する範囲, プラグインが common-plugin-api 1.1.0 で provider を宣言してエクスポートとインポートを実装する方法を説明; [Plugins](https://docs.autojs6.com/#/plugins) ページからリンク

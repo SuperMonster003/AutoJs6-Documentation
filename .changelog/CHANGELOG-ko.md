@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `업데이트` [AI](https://docs.autojs6.com/#/ai): ai.agent.status 반환값에 `reason` 추가, `errorCode`가 `PLUGIN_UNAVAILABLE`일 때 연결하지 못한 이유와 해결 방법을 설명 (AutoJs6 6.8.1)
 - `업데이트` [AI](https://docs.autojs6.com/#/ai): 3-Stone AI의 대상 구성과 온라인 자격 증명은 플러그인 자체 화면에서 설정한다고 설명을 변경 (AutoJs6 6.8.1부터 개발자 옵션에 "AI 서비스 설정" 항목이 없음); [Memory](https://docs.autojs6.com/#/memory): 메모리 진단 페이지의 경로를 "설정 > 개발자 > 개발자 옵션 > 메모리 진단"으로 업데이트
 - `수정` [Plugins](https://docs.autojs6.com/#/plugins) 및 [Mail](https://docs.autojs6.com/#/mail): 메일 모듈의 플러그인 이름을 3-Stamp Mail로 정정 (이전 표기 Angus Mail); [Scripting Java](https://docs.autojs6.com/#/scriptingJava): 예제에서 가져온 Java 클래스에 대한 `typeof` 결과를 `'function'`으로 정정 (이전 표기 `'object'`)
 - `업데이트` [Settings](https://docs.autojs6.com/#/settings?id=插件设置迁移): "플러그인 설정 마이그레이션" 절 추가, AutoJs6 6.8.1부터 "AutoJs6 설정 관리"의 내보내기, 가져오기, 백업에 공식 플러그인의 설정이 포함되는 방식, 민감한 내용을 담은 플러그인 설정의 암호화와 제외, 처음 지원하는 3-Macaw Speech 1.5.0, MCP Server 1.3.0, 3-Stove Agent 1.4.0이 옮기는 범위, 플러그인이 common-plugin-api 1.1.0으로 provider를 선언하고 내보내기와 가져오기를 구현하는 방법 설명; [Plugins](https://docs.autojs6.com/#/plugins) 페이지에 링크 추가

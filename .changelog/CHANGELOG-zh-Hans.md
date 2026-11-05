@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `更新` [AI](https://docs.autojs6.com/#/ai): ai.agent.status 的返回值增加 `reason`, 在 `errorCode` 为 `PLUGIN_UNAVAILABLE` 时说明连接未能建立的原因及处理方法 (AutoJs6 6.8.1)
 - `更新` [AI](https://docs.autojs6.com/#/ai): 3-Stone AI 的目标配置与在线凭据改为说明在插件自身的界面中设置 (AutoJs6 6.8.1 起开发者选项不再提供 "AI 服务设置" 入口); [内存 (Memory)](https://docs.autojs6.com/#/memory): 内存诊断页面的路径更新为 "设置 > 开发者 > 开发者选项 > 内存诊断"
 - `修复` [插件 (Plugins)](https://docs.autojs6.com/#/plugins) 与 [邮件 (Mail)](https://docs.autojs6.com/#/mail): 邮件模块的插件名更正为 3-Stamp Mail (原写作 Angus Mail); [脚本化 Java](https://docs.autojs6.com/#/scriptingJava): 导入 Java 类后 `typeof` 的示例结果更正为 `'function'` (原写作 `'object'`)
 - `更新` [应用设置 (Settings)](https://docs.autojs6.com/#/settings?id=插件设置迁移): 补充 "插件设置迁移" 一节, 说明 AutoJs6 6.8.1 起 "管理 AutoJs6 设置" 的导出, 导入与备份如何包含官方插件的设置, 含敏感内容的插件设置如何加密与略去, 首批支持的 3-Macaw Speech 1.5.0, MCP Server 1.3.0 与 3-Stove Agent 1.4.0 迁移的范围, 以及插件如何以 common-plugin-api 1.1.0 声明 provider 并实现导出与导入; [插件 (Plugins)](https://docs.autojs6.com/#/plugins) 页加入链接

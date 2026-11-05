@@ -173,7 +173,7 @@ settings.categories()
 | --- | --- | --- | --- |
 | 3-Macaw Speech | 1.5.0 及以上 | 语音, 触发方式, 常驻唤醒, 外观与更新检查的设置. 不含模型, 已登记的说话人, 常驻唤醒等组件的开关与本机记录 | 从不 |
 | MCP Server | 1.3.0 及以上 | 服务配置 (端口, 监听范围等), 工具分组开关, 访问令牌与已配对的客户端. 导入改变了正在运行的服务的监听设置时, 插件自行重启后生效 | 有访问令牌或已配对的客户端时 |
-| 3-Stove Agent | 1.4.0 及以上 | 智能体设置, 插件外观与 MCP 服务器配置. 导入不会开启 "完全访问", 该项计为跳过 | 任一 MCP 服务器配置含令牌时 |
+| 3-Stove Agent | 1.4.0 及以上 | 智能体设置, 插件外观与 MCP 服务器配置. 导入不会开启 "完全访问", 该项计为跳过; "撤销上次导入" 恢复导入前本机的 "完全访问" | 任一 MCP 服务器配置含令牌时 |
 
 ### 敏感设置
 
@@ -246,6 +246,7 @@ class SettingsTransferProvider : PluginSettingsTransferProvider() {
 
 - `exportSettings(request)` 返回 `Exported(settings, entries, sensitive)`. `settings` 为设置的 JSON 对象, `entries` 为导出向导中显示的条目数, `sensitive` 参阅 [敏感设置](#敏感设置). 只导出用户选择的设置, 不包含缓存, 本机记录, 下载的文件, 模型与历史记录. `request.purpose` 为 `export` (导出) 或 `backup` (备份), 两者应返回相同的内容.
 - `importSettings(settings, source, request)` 返回 `Imported(written, skipped, restartNeeded)`. 导入应当宽松: 只写入认识且有效的条目, 其余计入 `skipped`; 文档未提及的设置保持原值; 一次写入全部条目, 同一文档重复导入的结果相同. `source` 提供导出该文档的插件版本 (`versionCode`, `versionName`), 用于迁移旧版本的设置. 部分设置需要重启插件后生效时, 将 `restartNeeded` 设为 `true`.
+- 自 common-plugin-api 1.1.1 起, 导入时 `request.purpose` 为 `import` (导入归档) 或 `undo` ("撤销上次导入", 交还的是本机在那次导入之前的备份), `request.isUndo` 在后者时为 `true`; AutoJs6 6.8.0 不传该值, 视为 `import`. 只允许在本机设置的条目 (例如用户在本机授予的权限) 可在导入归档时跳过, 在撤销时接受. 使用 1.1.0 的插件不区分两者.
 - 覆写 `restartProcessAfterImport` 为 `true` 时 (默认为 `false`), 导入结果的 `restartNeeded` 为 `true` 时插件进程在返回结果约 500 毫秒后退出, 插件有界面在前台时不退出; 下次调用或绑定时插件重新启动.
 - 抛出 `PluginSettingsTransferException` 可返回指定的错误码, 例如插件正在迁移自身数据时返回 `BUSY`, 导出向导将该插件显示为正忙.
 

@@ -8,7 +8,7 @@
 
 - `修复` [插件 (Plugins)](plugins) 与 [邮件 (Mail)](mail): 邮件模块的插件名更正为 3-Stamp Mail (原写作 Angus Mail); [脚本化 Java](scriptingJava): 导入 Java 类后 `typeof` 的示例结果更正为 `'function'` (原写作 `'object'`)
 
-- `更新` [应用设置 (Settings)](settings#插件设置迁移): 补充 "插件设置迁移" 一节, 说明 AutoJs6 6.8.1 起 "管理 AutoJs6 设置" 的导出, 导入与备份如何包含官方插件的设置, 含敏感内容的插件设置如何加密与略去, 首批支持的 3-Macaw Speech 1.5.0, MCP Server 1.3.0 与 3-Stove Agent 1.4.0 迁移的范围, 以及插件如何以 common-plugin-api 1.1.0 声明 provider 并实现导出与导入; [插件 (Plugins)](plugins) 页加入链接
+- `更新` [应用设置 (Settings)](settings#插件设置迁移): 补充 "插件设置迁移" 一节, 说明 AutoJs6 6.8.1 起 "管理 AutoJs6 设置" 的导出, 导入与备份如何包含官方插件的设置, 含敏感内容的插件设置如何加密与略去, 首批支持的 3-Macaw Speech 1.5.0, MCP Server 1.3.0 与 3-Stove Agent 1.4.0 迁移的范围, 以及插件如何以 common-plugin-api 1.1.0 声明 provider 并实现导出与导入 (自 1.1.1 起可区分导入与撤销导入); [插件 (Plugins)](plugins) 页加入链接
 
 - `更新` [脚本化 Java](scriptingJava#官方插件导出的-Java-包): 补充 "官方插件导出的 Java 包" 一节, 说明 AutoJs6 6.8.1 起 Pinyin4j 插件 1.4.0 与 Java Libraries 插件 1.0.0 按原包名提供 Pinyin4j, Apache Commons Lang3, Apache Commons IO 与 Jackson 的 Java 类, 插件不可用时的提示与做法, 已不再内置的库及其替代模块, 以及打包应用如何带入这些类; [插件 (Plugins)](plugins) 与 [Pinyin4j](pinyin4j) 页加入链接
 

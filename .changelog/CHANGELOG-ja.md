@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `修正` [Plugins](https://docs.autojs6.com/#/plugins) と [Mail](https://docs.autojs6.com/#/mail): メールモジュールのプラグイン名を 3-Stamp Mail に訂正 (以前は Angus Mail と記載); [Scripting Java](https://docs.autojs6.com/#/scriptingJava): 例でインポートした Java クラスに対する `typeof` の結果を `'function'` に訂正 (以前は `'object'`)
 - `更新` [Settings](https://docs.autojs6.com/#/settings?id=插件设置迁移): "プラグイン設定の移行" の節を追加. AutoJs6 6.8.1 以降 "AutoJs6 の設定を管理" のエクスポート, インポート, バックアップに公式プラグインの設定が含まれる仕組み, 機密を含むプラグイン設定の暗号化と除外, 最初に対応した 3-Macaw Speech 1.5.0, MCP Server 1.3.0, 3-Stove Agent 1.4.0 が移行する範囲, プラグインが common-plugin-api 1.1.0 で provider を宣言してエクスポートとインポートを実装する方法を説明; [Plugins](https://docs.autojs6.com/#/plugins) ページからリンク
 - `更新` [Scripting Java](https://docs.autojs6.com/#/scriptingJava?id=官方插件导出的-Java-包): "公式プラグインがエクスポートする Java パッケージ" の節を追加. AutoJs6 6.8.1 以降, Pinyin4j プラグイン 1.4.0 と Java Libraries プラグイン 1.0.0 が元のパッケージ名で提供する Pinyin4j, Apache Commons Lang3, Apache Commons IO, Jackson の Java クラス, プラグインが利用できない場合のメッセージと対処, 同梱されなくなったライブラリと代替モジュール, パッケージ化したアプリにこれらのクラスを含める方法を説明. [Plugins](https://docs.autojs6.com/#/plugins) と [Pinyin4j](https://docs.autojs6.com/#/pinyin4j) のページからリンク
 - `更新` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) と [settings.export](https://docs.autojs6.com/#/settings?id=m-export): AutoJs6 6.8.1 以降のプラグインカテゴリ. categories は検出された公式プラグインをパッケージ名順に列挙 (kind は `'plugin'`, label と available 付き, 利用できない場合は reason 付き), export は `plugin:` にパッケージ名を続けたカテゴリ id を受け付けてそのプラグインの設定を書き込む. 機密な設定を宣言したプラグインは `sensitive`, 利用できないプラグインは `unavailable` として記録

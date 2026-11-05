@@ -211,7 +211,7 @@ let client = mail.connect({ provider: preset.id, address: 'someone@foxmail.com',
 
 - <ins>**returns**</ins> { [Object](dataTypes#object)[[]](dataTypes#array) } - 插件设置页保存的账户
 
-每项包含 `alias`, `address`, `user`, `name`, `provider`, `auth`, `receive`, `imap`, `pop3`, `smtp`, `default` 与 `updatedAt`, 不包含任何凭据. 在插件设置页经浏览器以 Google / Microsoft 账号登录的账户 (Angus Mail 1.2.0) 另有 `oauth` 对象 (`provider` 为 `google` 或 `microsoft`, `authorizedAt` 与 `expiresAt` 为 UTC 毫秒, `needsReauth` 为 true 时表示刷新被拒, 需在插件设置页重新登录), 其 `auth` 为 `xoauth2`, 访问令牌由插件自行续期, 令牌本身不会出现在这里. 保存的账户无法解析时只包含 `alias` 与 `error`. 字段含义见 [MailAccountOptions](mailAccountOptionsType#保存的账户-saved-accounts).
+每项包含 `alias`, `address`, `user`, `name`, `provider`, `auth`, `receive`, `imap`, `pop3`, `smtp`, `default` 与 `updatedAt`, 不包含任何凭据. 在插件设置页经浏览器以 Google / Microsoft 账号登录的账户 (3-Stamp Mail 1.2.0) 另有 `oauth` 对象 (`provider` 为 `google` 或 `microsoft`, `authorizedAt` 与 `expiresAt` 为 UTC 毫秒, `needsReauth` 为 true 时表示刷新被拒, 需在插件设置页重新登录), 其 `auth` 为 `xoauth2`, 访问令牌由插件自行续期, 令牌本身不会出现在这里. 保存的账户无法解析时只包含 `alias` 与 `error`. 字段含义见 [MailAccountOptions](mailAccountOptionsType#保存的账户-saved-accounts).
 
 ### mail.accounts.has(alias)
 
@@ -1036,7 +1036,7 @@ setTimeout(() => {
 
 ### 邮件到达时运行脚本 (Run a Script on Mail Arrival)
 
-Angus Mail 插件 1.1.0 起 (需要携带邮件契约版本 2 的 AutoJs6 构建), 插件设置页的 "守望" 页面可以在没有脚本运行时为已保存账户保持 IMAP IDLE 或轮询连接 (前台服务), 并在新邮件到达时唤醒 AutoJs6 的定时任务 "邮件到达时" (长按脚本 > 定时任务 > 广播触发 > 邮件到达时, 选择守望并可选填写发件人 / 主题过滤). 被启动的脚本通过 `engines.myEngine().execArgv.mail` 读取该事件: `triggerId` (守望名), `alias` (已保存账户的别名), `address`, `folder`, `message` (新邮件的信封, `bodyLoaded` 为 false) 与 `receivedAt` (插件看到该邮件的 UTC 毫秒). 同一封邮件只启动一次, 同一任务每 3 秒至多启动一次 (连续到达时以最后一封为准).
+3-Stamp Mail 插件 1.1.0 起 (需要携带邮件契约版本 2 的 AutoJs6 构建), 插件设置页的 "守望" 页面可以在没有脚本运行时为已保存账户保持 IMAP IDLE 或轮询连接 (前台服务), 并在新邮件到达时唤醒 AutoJs6 的定时任务 "邮件到达时" (长按脚本 > 定时任务 > 广播触发 > 邮件到达时, 选择守望并可选填写发件人 / 主题过滤). 被启动的脚本通过 `engines.myEngine().execArgv.mail` 读取该事件: `triggerId` (守望名), `alias` (已保存账户的别名), `address`, `folder`, `message` (新邮件的信封, `bodyLoaded` 为 false) 与 `receivedAt` (插件看到该邮件的 UTC 毫秒). 同一封邮件只启动一次, 同一任务每 3 秒至多启动一次 (连续到达时以最后一封为准).
 
 ```js
 let argv = engines.myEngine().execArgv;

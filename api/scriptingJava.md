@@ -27,21 +27,21 @@ Packages.java === java; // true
 
 ```js
 importPackage(java.io);
-typeof File === 'object'; // true
+typeof File === 'function'; // true
 ```
 
 上述示例相当于 Java 的导入声明语句 `import java.io.*;`
 
 ```js
 importClass(java.io.File);
-typeof File === 'object'; // true
+typeof File === 'function'; // true
 ```
 
 上述示例相当于 Java 的导入声明语句 `import java.io.File;`
 
 ```js
 const File = java.io.File;
-typeof File === 'object'; // true
+typeof File === 'function'; // true
 ```
 
 上述示例也可使用解构赋值方式导入 File 类: `const {File} = java.io;`

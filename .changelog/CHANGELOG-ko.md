@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `수정` [Plugins](https://docs.autojs6.com/#/plugins) 및 [Mail](https://docs.autojs6.com/#/mail): 메일 모듈의 플러그인 이름을 3-Stamp Mail로 정정 (이전 표기 Angus Mail); [Scripting Java](https://docs.autojs6.com/#/scriptingJava): 예제에서 가져온 Java 클래스에 대한 `typeof` 결과를 `'function'`으로 정정 (이전 표기 `'object'`)
 - `업데이트` [Settings](https://docs.autojs6.com/#/settings?id=插件设置迁移): "플러그인 설정 마이그레이션" 절 추가, AutoJs6 6.8.1부터 "AutoJs6 설정 관리"의 내보내기, 가져오기, 백업에 공식 플러그인의 설정이 포함되는 방식, 민감한 내용을 담은 플러그인 설정의 암호화와 제외, 처음 지원하는 3-Macaw Speech 1.5.0, MCP Server 1.3.0, 3-Stove Agent 1.4.0이 옮기는 범위, 플러그인이 common-plugin-api 1.1.0으로 provider를 선언하고 내보내기와 가져오기를 구현하는 방법 설명; [Plugins](https://docs.autojs6.com/#/plugins) 페이지에 링크 추가
 - `업데이트` [Scripting Java](https://docs.autojs6.com/#/scriptingJava?id=官方插件导出的-Java-包): "공식 플러그인이 내보내는 Java 패키지" 절 추가, AutoJs6 6.8.1부터 Pinyin4j 플러그인 1.4.0과 Java Libraries 플러그인 1.0.0이 원래 패키지 이름으로 제공하는 Pinyin4j, Apache Commons Lang3, Apache Commons IO, Jackson의 Java 클래스, 플러그인을 사용할 수 없을 때의 메시지와 해결 방법, 더 이상 포함되지 않는 라이브러리와 대체 모듈, 패키징된 앱에 이 클래스를 포함하는 방법을 설명; [Plugins](https://docs.autojs6.com/#/plugins) 및 [Pinyin4j](https://docs.autojs6.com/#/pinyin4j) 페이지에서 링크
 - `업데이트` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) 및 [settings.export](https://docs.autojs6.com/#/settings?id=m-export): AutoJs6 6.8.1부터 플러그인 카테고리 지원, categories는 발견된 공식 플러그인을 패키지 이름순으로 나열 (kind는 `'plugin'`, label과 available 포함, 사용할 수 없으면 reason 포함), export는 `plugin:` 뒤에 패키지 이름을 붙인 카테고리 id를 받아 해당 플러그인의 설정을 기록; 민감한 설정을 선언한 플러그인은 `sensitive`, 사용할 수 없는 플러그인은 `unavailable`로 기록

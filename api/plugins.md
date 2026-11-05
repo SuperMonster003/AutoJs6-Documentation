@@ -62,7 +62,7 @@ exp.test('hello');
 | [Files - 文件](files#m-batchrename) 的 files.batchRename | Batch Rename |
 | [Gallery - 相册](gallery) | 3-Maple Image |
 | [Installer - 安装器](installer) | 3-Setup Installer |
-| [Mail - 邮件](mail) | Angus Mail |
+| [Mail - 邮件](mail) | 3-Stamp Mail |
 | [OCR - 光学字符识别](ocr) | OCR 插件 |
 | [OpenCC - 中文转换](opencc) | OpenCC 插件 |
 | [Pinyin - 拼音](pinyin) | Pinyin 插件 |

@@ -78,6 +78,10 @@ Bundled Libraries 插件不可用时, `require` 上述名称或读取 axios 等�
 
 语言运行时插件让 AutoJs6 运行其他语言的脚本文件, 它们给脚本的 API 见各自页面: [Python 运行时](pythonRuntime) (`.py`, `autojs6` 包), [Java 运行时](javaRuntime) (`.java`) 与 [Kotlin 运行时](kotlinRuntime) (`.kt`, JVM Entry API), [Lua 运行时](luaRuntime) (`.lua`, `autojs` 模块).
 
+### 插件设置迁移
+
+自 AutoJs6 6.8.1 起, 声明支持设置迁移的官方插件, 其设置随 设置 > 配置 > "管理 AutoJs6 设置" 一同导出与导入, 首批为 3-Macaw Speech 1.5.0, MCP Server 1.3.0 与 3-Stove Agent 1.4.0 及以上版本. 迁移的范围, 敏感设置的处理, 以及插件如何以 common-plugin-api 1.1.0 声明并实现迁移, 参阅 [插件设置迁移](settings#插件设置迁移).
+
 ## 项目插件
 
 项目插件是依附于项目的一组 JavaScript 模块, 它们位于项目根目录的 `plugins` 文件夹中, 由 AutoJs6 通过 [plugins.load](#m-load) 方法加载并使用.

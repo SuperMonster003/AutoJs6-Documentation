@@ -146,6 +146,113 @@ settings.categories()
     .forEach(c => console.log(`${c.id} (${c.kind}): ${c.title}, ${c.entries} 项`));
 ```
 
+## 插件设置迁移
+
+**`6.8.1`**
+
+自 AutoJs6 6.8.1 起, 设置 > 配置 > "管理 AutoJs6 设置" 的导出与导入同样迁移官方插件的设置. 插件同时满足以下条件时参与迁移, 不满足的插件不会被调用:
+
+- 插件为官方插件, 且已在插件中心启用
+- 插件声明支持设置迁移 (参阅 [插件接入](#插件接入))
+
+插件的设置保存在设置归档的 `plugins/<包名>/settings.json` 中 (含敏感内容时加密保存, 参阅 [敏感设置](#敏感设置)). AutoJs6 不修改插件给出的内容, 导入时交还插件自身导入. 各操作对插件设置的处理如下:
+
+| 操作 | 插件设置 |
+| --- | --- |
+| 导出向导 | 在应用设置分类之后的 "官方插件" 分组中列出, 显示条目数. 默认勾选, 含敏感内容的插件除外. 插件 10 秒内未响应或调用失败时显示为不可用, 不能勾选 |
+| [settings.export](#m-export) | 只导出 `categories` 中明确请求的 `plugin:<包名>`, 不导出含敏感内容的插件 |
+| 周期备份 | 包含全部参与迁移的插件, 含敏感内容的插件除外 |
+| 导入前的备份 | 包含参与迁移的插件, 供 "撤销上次导入" 恢复插件原有的设置. 导入过程中经插件中心安装或启用的插件不在其中 |
+| 修改设置, 导入, 重置或撤销后的自动备份 | 不包含插件 |
+
+导入的归档含有本机未安装或未启用的插件时, 导入向导为其增加 "安装插件" 或 "启用插件" 一项, 经插件中心安装或启用后继续导入该插件的设置; 未安装或未启用即返回时, 该插件的设置不导入. 结果页按插件列出写入与跳过的条目数. 插件表示部分设置需要重启插件后生效时, 结果页给出提示; AutoJs6 不会重启插件, 由插件自行处理. AutoJs6 6.8.0 导入此类归档时略过插件设置, 其余分类照常导入.
+
+### 支持设置迁移的插件
+
+| 插件 | 插件版本 | 迁移的设置 | 含敏感内容的情况 |
+| --- | --- | --- | --- |
+| 3-Macaw Speech | 1.5.0 及以上 | 语音, 触发方式, 常驻唤醒, 外观与更新检查的设置. 不含模型, 已登记的说话人, 常驻唤醒等组件的开关与本机记录 | 从不 |
+| MCP Server | 1.3.0 及以上 | 服务配置 (端口, 监听范围等), 工具分组开关, 访问令牌与已配对的客户端. 导入改变了正在运行的服务的监听设置时, 插件自行重启后生效 | 有访问令牌或已配对的客户端时 |
+| 3-Stove Agent | 1.4.0 及以上 | 智能体设置, 插件外观与 MCP 服务器配置. 导入不会开启 "完全访问", 该项计为跳过 | 任一 MCP 服务器配置含令牌时 |
+
+### 敏感设置
+
+插件导出的设置含有令牌, 密码, API 密钥或配对密钥等机密时, 应将其标记为敏感 (sensitive). 对于敏感的插件设置, AutoJs6:
+
+- 在归档中与 "凭据与授权" 分类一样加密保存: 使用本机密钥加密, 导出时设置了 "插件密钥密码" 则同时用该密码加密. 未设置密码时只能在导出它的设备上的 AutoJs6 中导入; 设置了密码时, 在其他设备上输入该密码即可导入
+- 在导出向导中默认不勾选, 勾选时显示与 "凭据与授权" 分类相同的警告
+- 不允许脚本导出: [settings.categories](#m-categories) 中其 `sensitive` 为 `true`, [settings.export](#m-export) 将其以 `reason: 'sensitive'` 记入 `skipped`
+- 不写入周期备份
+
+插件也可以不导出机密并标记为不敏感, 此时设置以未加密的 JSON 保存.
+
+### 插件接入
+
+本节面向官方插件的开发者. 插件经 Android ContentProvider 的 `call` 方法与 AutoJs6 交换设置, 完整的契约 (请求与结果的键, 文档格式, 错误码, 版本规则与大小上限) 参阅 [插件设置迁移协议 V1](https://github.com/SuperMonster003/AutoJs6/blob/master/docs/dev/plugin-settings-transfer-protocol-v1.md).
+
+添加插件开发库 common-plugin-api 1.1.0 或以上版本:
+
+```kotlin
+dependencies {
+    implementation("io.github.supermonster003:autojs6-common-plugin-api:1.1.0")
+}
+```
+
+继承 `PluginSettingsTransferProvider` 并实现导出与导入. 设置保存在 SharedPreferences 中时, 可直接使用 `SharedPreferencesSettingsTransfer`:
+
+```kotlin
+import android.content.Context
+import org.autojs.plugin.common.api.PluginSettingsTransferProvider
+import org.autojs.plugin.common.api.SharedPreferencesSettingsTransfer
+import org.autojs.plugin.common.api.SharedPreferencesSettingsTransfer.Key
+import org.json.JSONObject
+
+class SettingsTransferProvider : PluginSettingsTransferProvider() {
+
+    private val transfer by lazy {
+        val preferences = requireNotNull(context).getSharedPreferences("settings", Context.MODE_PRIVATE)
+        SharedPreferencesSettingsTransfer(
+            SharedPreferencesSettingsTransfer.Store(
+                name = "settings",
+                preferences = preferences,
+                keys = listOf(Key.string("key_sample_mode"), Key.int("key_sample_limit"), Key.string("key_sample_token")),
+                sensitiveKeys = setOf("key_sample_token"),
+            ),
+        )
+    }
+
+    override fun exportSettings(request: Request) = transfer.exportSettings()
+
+    override fun importSettings(settings: JSONObject, source: Source, request: Request) = transfer.importSettings(settings)
+}
+```
+
+在 `AndroidManifest.xml` 的 `application` 中声明 provider 与协议版本. provider 的授权名必须为 `<包名>.autojs6.settings`, 并受 `org.autojs.permission.PLUGIN` 权限保护:
+
+```xml
+<application>
+    <provider
+        android:name=".SettingsTransferProvider"
+        android:authorities="${applicationId}.autojs6.settings"
+        android:exported="true"
+        android:permission="org.autojs.permission.PLUGIN" />
+    <meta-data
+        android:name="org.autojs.plugin.contract.SETTINGS_TRANSFER"
+        android:value="1" />
+</application>
+```
+
+`PluginSettingsTransferProvider` 在调用插件的实现之前检查调用方: 调用方须持有 `org.autojs.permission.PLUGIN` 权限, 否则抛出 SecurityException (provider 的 `android:permission` 属性不约束 `call`). 它还检查协议版本与 256 KiB 的文档大小上限, 并将异常转换为契约的错误码. 两个方法在插件的 Binder 线程中执行, 须在 10 秒内返回, 且不能显示界面.
+
+- `exportSettings(request)` 返回 `Exported(settings, entries, sensitive)`. `settings` 为设置的 JSON 对象, `entries` 为导出向导中显示的条目数, `sensitive` 参阅 [敏感设置](#敏感设置). 只导出用户选择的设置, 不包含缓存, 本机记录, 下载的文件, 模型与历史记录. `request.purpose` 为 `export` (导出) 或 `backup` (备份), 两者应返回相同的内容.
+- `importSettings(settings, source, request)` 返回 `Imported(written, skipped, restartNeeded)`. 导入应当宽松: 只写入认识且有效的条目, 其余计入 `skipped`; 文档未提及的设置保持原值; 一次写入全部条目, 同一文档重复导入的结果相同. `source` 提供导出该文档的插件版本 (`versionCode`, `versionName`), 用于迁移旧版本的设置. 部分设置需要重启插件后生效时, 将 `restartNeeded` 设为 `true`.
+- 覆写 `restartProcessAfterImport` 为 `true` 时 (默认为 `false`), 导入结果的 `restartNeeded` 为 `true` 时插件进程在返回结果约 500 毫秒后退出, 插件有界面在前台时不退出; 下次调用或绑定时插件重新启动.
+- 抛出 `PluginSettingsTransferException` 可返回指定的错误码, 例如插件正在迁移自身数据时返回 `BUSY`, 导出向导将该插件显示为正忙.
+
+`SharedPreferencesSettingsTransfer` 由一个或多个 `Store` 构成, 每个 `Store` 对应一个 SharedPreferences 文件, 列出参与迁移的键及其类型 (`Key.bool`, `Key.int`, `Key.long`, `Key.float`, `Key.string`, `Key.stringSet` 与 `Key.json`). 导出只写出有值且类型相符的键; 导入跳过未知的文件与键, 类型不符或无效的值, 每个文件只提交一次. `sensitiveKeys` 中的键有值时, 导出的设置标记为敏感.
+
+AutoJs6 6.8.0 及更早的版本不会调用该 provider, 因此支持设置迁移不需要提高插件要求的 AutoJs6 最低版本.
+
 ## 设置键兼容别名
 
 下表中的每一组名称指向同一项 AutoJs6 设置.

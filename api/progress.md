@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-05 应用设置 (Settings) 增补: [插件设置迁移](settings#插件设置迁移) (宿主 settings 路线图 P19.2, AutoJs6 6.8.1): 导出向导, settings.export, 周期备份与导入前备份对官方插件设置的处理, 导入时安装或启用缺失插件的部署项, [支持设置迁移的插件](settings#支持设置迁移的插件) (3-Macaw Speech 1.5.0, MCP Server 1.3.0, 3-Stove Agent 1.4.0 迁移的范围与含敏感内容的情况), [敏感设置](settings#敏感设置) 的加密与略去, [插件接入](settings#插件接入) (common-plugin-api 1.1.0 的 PluginSettingsTransferProvider, SharedPreferencesSettingsTransfer 与 restartProcessAfterImport, AndroidManifest.xml 中的 provider 与 meta-data 声明, 链接宿主的插件设置迁移协议 V1); [插件 (Plugins)](plugins#插件设置迁移) 页加入链接. AutoJs6 6.8.1 与上述插件版本尚未发布, 此条不表示官方发布.
+
 2026-11-05 脚本化 Java 增补: [官方插件导出的 Java 包](scriptingJava#官方插件导出的-Java-包) (Java Libraries 插件路线图 P3.1, AutoJs6 6.8.1): Pinyin4j 插件 1.4.0 与 Java Libraries 插件 1.0.0 导出的 Java 包 (Pinyin4j, Apache Commons Lang3 3.18.0, Apache Commons IO 2.8.0, Jackson 2.13.4.2) 及代表类, 插件未安装 / 未授权 / 已关闭 / 版本过旧时的提示与做法, 已不再内置的库与替代模块, 打包应用的带入方式 (扫描命中自动带入, 拼接类名在打包页 "支持库" 中勾选 "Java Libraries", 带入的副本只读); [插件 (Plugins)](plugins) 与 [Pinyin4j](pinyin4j) 页加入链接. AutoJs6 6.8.1 与 Java Libraries 插件 1.0.0 尚未发布, 此条不表示官方发布.
 
 2026-11-05 应用设置 (Settings) 增补: 插件分类 (宿主 settings 路线图 P17.2, AutoJs6 6.8.1): [settings.categories](settings#m-categories) 在设置分类之后按包名列出已发现的官方插件 (kind `'plugin'`, label, available, 不可用时附 reason), [settings.export](settings#m-export) 接受 `plugin:<包名>` 分类并写入插件设置, 声明含敏感内容的插件记 `sensitive`, 不可用的插件记 `unavailable`. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.

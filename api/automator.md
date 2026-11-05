@@ -95,7 +95,7 @@ RootAutomator 通过 Root 或可访问输入设备的 Shizuku 向设备输入系
 
 ## 受限设置 (Restricted settings)
 
-Android 13 (API 33) 起, 系统会把非应用商店方式安装的应用的无障碍服务开关设为受限. 受限时, 系统 "无障碍" 设置中的 AutoJs6 条目在 Android 15 及以上显示为灰色并标注 "由受限设置控制", 在 Android 13 / 14 中点开后弹出 "受限设置" 对话框, 开关都无法打开. 受限状态由系统保存, AutoJs6 自身无法读取或解除, 因此 `auto()`, `auto.start()` 或 `auto.launchSettings()` 打开系统设置页后, 需要先按下文解除限制, 再打开开关.
+Android 13 (API 33) 起, 系统会把非应用商店方式安装的应用的无障碍服务开关设为受限. 受限时, 系统 "无障碍" 设置中的 AutoJs6 条目在 Android 15 及以上显示为灰色并标注 "由受限设置控制", 在 Android 13 / 14 中点开后弹出 "受限设置" 对话框, 开关都无法打开. 受限状态由系统保存, AutoJs6 未获得 Shizuku 或 Root 权限时无法读取或解除, 因此 `auto()`, `auto.start()` 或 `auto.launchSettings()` 打开系统设置页后, 需要先按下文解除限制, 再打开开关.
 
 受限的条件:
 
@@ -115,6 +115,8 @@ Android 13 (API 33) 起, 系统会把非应用商店方式安装的应用的无�
 - Shizuku / Root: AutoJs6 获得 Shizuku 或 Root 权限后, 同样可以直接启用无障碍服务. 也可以在 ADB, Shizuku 或 Root 的 Shell 中执行 `cmd appops set org.autojs.autojs6 ACCESS_RESTRICTED_SETTINGS allow` 解除限制.
 
 AutoJs6 6.8.1 起, 从系统 "无障碍" 设置返回后服务仍未启用且安装来源可能受限时, AutoJs6 弹出说明对话框, 提供 "去应用信息", "改用 ADB / Shizuku 启用" 与 "查看说明" 三个入口, 每次安装或更新后最多自动显示一次; 无障碍服务管理器的状态区显示 "受限设置" 一行, 点击可再次查看说明.
+
+AutoJs6 已获得 Shizuku 或 Root 权限时 (优先使用 Shizuku), 上述判断改为经其 Shell 读取系统记录的实际受限状态, 不再按安装来源推测: 确认未受限时不弹出说明对话框, 服务管理器的 "受限设置" 一行显示 "否 (经 Shizuku 核实)" 等; 确认受限时对话框提供 "用 Shizuku 解除" 或 "用 Root 解除" 按钮, 点击后执行 `cmd appops set org.autojs.autojs6 ACCESS_RESTRICTED_SETTINGS allow` 解除限制, 并经同一权限直接启用无障碍服务, 无需再去系统设置页; 解除失败时提示原因并回到原说明. 使用 Root 时, Root 管理器可能弹出授权提示.
 
 ## 工具集与事件驱动等待
 

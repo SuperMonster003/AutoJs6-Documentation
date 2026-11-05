@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-05 [自动化 (Automator)](automator#受限设置-restricted-settings) 增补 (宿主 feedback-680 路线图 P8.4, AutoJs6 6.8.1): AutoJs6 已获得 Shizuku 或 Root 权限 (优先 Shizuku) 时经其 Shell 读取 `ACCESS_RESTRICTED_SETTINGS` 的实际状态, 代替按安装来源的推测 (确认未受限时不弹出说明对话框, 服务管理器状态行标明 "经 Shizuku 核实" 等); 确认受限时说明对话框提供 "用 Shizuku 解除" / "用 Root 解除" 按钮, 执行 `cmd appops set ... ACCESS_RESTRICTED_SETTINGS allow` 后经同一权限直接启用无障碍服务, 失败时提示原因并回到原说明; Root 管理器可能弹出授权提示. 行为在 Android 13 与 Android 16 模拟器上核实 (Root 以 root 身份运行的 Shizuku 代替). AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
+
 2026-11-05 新增 [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68) (宿主 feedback-680 路线图 P5.2, AutoJs6 6.8.1): 功能与插件对照表 (OpenCV, OCR, 条码, OpenCC, 拼音, Pinyin4j, Java Libraries, Bundled Libraries, MediaInfo, 终端, 离线文档, 打包模板, 分包安装), 常见报错与对应插件, "需要安装插件" 对话框的用法, 插件安装失败 FAQ (索引回退域, 下载重试与其他下载方式, 安装包检查原因, "[ 旧 SDK 插件 ]"), AutoJs6 安装包的 ABI 选择; 侧边栏与目录在 "疑难解答" 后加入该页, [插件 (Plugins)](plugins#提供脚本模块的插件) 与 [脚本库 (Bundled Libraries)](bundledLibraries#相关链接) 增加链接. 宿主插件中心与插件安装向导的 "从 6.7 升级到 6.8" 菜单项打开本页.
 
 2026-11-05 [AI](ai#aiagent) 增补 (宿主 feedback-680 路线图 P3.6, AutoJs6 6.8.1): 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而 AutoJs6 未在运行, 请求没有送达 (例如 ColorOS 不允许其他应用在后台启动 AutoJs6) 时, 打开 AutoJs6 完成连接; 打开任务台时的自动连接不切换到 AutoJs6.

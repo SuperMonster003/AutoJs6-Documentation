@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-05 开发者选项入口调整 (AutoJs6 6.8.1): [AI](ai) 中 3-Stone AI 的目标配置与在线凭据改为说明在插件自身的界面中设置 (桌面图标或 "插件中心 > 3-Stone AI > 设置 > 跳转到启动页"), 宿主开发者选项的 "AI 服务设置" 与 "邮件设置" 入口已移除; [内存 (Memory)](memory) 中内存诊断页面的路径更新为 "设置 > 开发者 > 开发者选项 > 内存诊断" (设置页面新增 "开发者" 分类, 关于页面长按应用图标仍可打开).
+
 2026-11-05 勘误 (Java Libraries 插件路线图附录 D Q5): [插件 (Plugins)](plugins) 页的模块表与 [邮件 (Mail)](mail) 页两处正文中的邮件插件名更正为 3-Stamp Mail (原写作 Angus Mail, 插件已改名; 更新日志中的历史条目保持原样); [脚本化 Java](scriptingJava) 中以 importPackage, importClass 与常量引用导入 Java 类后 `typeof` 的三个示例结果更正为 `'function'` (Rhino 中 Java 类可作构造函数调用, `typeof` 返回 `'function'`; Packages 与包对象仍为 `'object'`).
 
 2026-11-05 应用设置 (Settings) 增补: [插件设置迁移](settings#插件设置迁移) (宿主 settings 路线图 P19.2, AutoJs6 6.8.1): 导出向导, settings.export, 周期备份与导入前备份对官方插件设置的处理, 导入时安装或启用缺失插件的部署项, [支持设置迁移的插件](settings#支持设置迁移的插件) (3-Macaw Speech 1.5.0, MCP Server 1.3.0, 3-Stove Agent 1.4.0 迁移的范围与含敏感内容的情况), [敏感设置](settings#敏感设置) 的加密与略去, [插件接入](settings#插件接入) (common-plugin-api 1.1.0 的 PluginSettingsTransferProvider, SharedPreferencesSettingsTransfer 与 restartProcessAfterImport, AndroidManifest.xml 中的 provider 与 meta-data 声明, 链接宿主的插件设置迁移协议 V1); [插件 (Plugins)](plugins#插件设置迁移) 页加入链接. AutoJs6 6.8.1 与上述插件版本尚未发布, 此条不表示官方发布.

@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-05 [AI](ai#aiagent) 增补 (宿主 feedback-680 路线图 P3.6, AutoJs6 6.8.1): 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而 AutoJs6 未在运行, 请求没有送达 (例如 ColorOS 不允许其他应用在后台启动 AutoJs6) 时, 打开 AutoJs6 完成连接; 打开任务台时的自动连接不切换到 AutoJs6.
+
 2026-11-05 [模块 (Modules)](modules#p-root) 增补 (宿主 feedback-680 路线图 P2.6, AutoJs6 6.8.1): 没有父模块的相对路径在 require.root 下解析不到时, 再从主脚本所在目录解析, 两处都有同名模块时以 require.root 为准, require.resolve 同样处理, 两处都解析不到时错误消息列出两个目录; 裸模块名与模块内部的 `require()` 不受影响. 依据为宿主 ScriptRequire 的 JVM 单元测试与模拟器上的本地项目运行及 VS Code 远程项目运行. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
 
 2026-11-05 [自动化 (Automator)](automator#受限设置-restricted-settings) 增补 (宿主 feedback-680 路线图 P8.3, AutoJs6 6.8.1): "受限设置" 一节说明 Android 13 起非应用商店安装 (经 "软件包安装程序" 安装或更新) 的 AutoJs6 无障碍开关受限时的表现 (Android 15 及以上条目变灰并标注 "由受限设置控制", Android 13 / 14 点开后弹出 "受限设置"), adb 覆盖安装不解除, Android 13 / 14 解除后侧载更新重新受限而 Android 15 及以上不会 (卸载重装会), 解除步骤 (先点一次条目, 再到 "应用信息" 页 "更多" 菜单 "允许受限设置", HyperOS 的应用信息页入口), 受限时仍可用的 ADB `WRITE_SECURE_SETTINGS`, Shizuku / Root 启用方式与 `cmd appops set ... ACCESS_RESTRICTED_SETTINGS allow`, 以及 6.8.1 起的说明对话框与无障碍服务管理器 "受限设置" 状态行. 行为在 Android 13 与 Android 16 模拟器上核实, HyperOS 入口来自公开资料. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.

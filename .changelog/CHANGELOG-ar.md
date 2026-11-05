@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `تحديث` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) و[settings.export](https://docs.autojs6.com/#/settings?id=m-export): فئات الإضافات بدءا من AutoJs6 6.8.1, إذ تسرد categories الإضافات الرسمية المكتشفة حسب اسم الحزمة (kind هو `'plugin'`, مع label وavailable, ومع reason عند عدم التوفر), وتقبل export معرف فئة يتكون من `plugin:` متبوعا باسم الحزمة وتكتب إعدادات تلك الإضافة; تسجل الإضافة التي تعلن عن إعدادات حساسة بالسبب `sensitive`, وغير المتوفرة بالسبب `unavailable`
 - `تحديث` [مصمم 3-Block Compose (Compose Designer)](https://docs.autojs6.com/#/composeDesigner) و [UI](https://docs.autojs6.com/#/ui): مع 3-Block Compose 2.0.0, شرح معاينة التخطيط داخل محرر AutoJs6 (مفتاح "معاينة" في شريط الأدوات, والنقر على عنصر للانتقال إلى سطره في الشيفرة, وتقييم الارتباطات في نطاق آمن فقط) وعنصر "فتح في مصمم 3-Block Compose"; وأصبح إصدار AutoJs6 المطلوب مكتوبا بصيغة 6.8.0 أو أحدث
 - `إضافة جديدة` [async/await و continuation](https://docs.autojs6.com/#/asyncAwait): دوال async ومولدات async و for await في محرك Rhino, وتوقيت تشغيل استدعاءات Promise المدمج, والعمل مع continuation, والخيوط, والرفض غير المعالج, والتنبيه عند انتهاء البرنامج النصي.
 - `تحديث` [ImguiSession.once](https://docs.autojs6.com/#/imguiSessionType?id=m-once): توضيح اختلاف الإصدارات: يمرر الملحق 1.18.0 وما قبله كائن الحدث فقط إلى المستمعين; ومن 1.18.1 يمرر `(event, session)` كما في on

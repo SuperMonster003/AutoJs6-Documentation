@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `Обновление` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) и [settings.export](https://docs.autojs6.com/#/settings?id=m-export): категории плагинов начиная с AutoJs6 6.8.1, categories перечисляет найденные официальные плагины по имени пакета (kind `'plugin'`, с label и available, а для недоступных с reason), export принимает id категории вида `plugin:` с именем пакета и записывает настройки этого плагина; плагин, объявивший конфиденциальные настройки, отмечается как `sensitive`, недоступный как `unavailable`
 - `Обновление` [Дизайнер 3-Block Compose (Compose Designer)](https://docs.autojs6.com/#/composeDesigner) и [UI](https://docs.autojs6.com/#/ui): для 3-Block Compose 2.0.0 описан предпросмотр макета в редакторе AutoJs6 (переключатель "Предварительный просмотр" на панели инструментов, касание виджета переходит к его строке в коде, привязки вычисляются только в безопасной области) и пункт "Открыть в дизайнере 3-Block Compose"; требуемая версия AutoJs6 теперь указана как 6.8.0 или новее
 - `Новое` [async/await и continuation](https://docs.autojs6.com/#/asyncAwait): async-функции, async-генераторы и for await в движке Rhino, момент вызова колбэков встроенного Promise, работа с continuation, потоки, необработанные отклонения и уведомление при завершении скрипта.
 - `Обновление` [ImguiSession.once](https://docs.autojs6.com/#/imguiSessionType?id=m-once): уточнены различия версий: плагин 1.18.0 и более ранние передают слушателям только объект события; начиная с 1.18.1 передается `(event, session)`, как в on

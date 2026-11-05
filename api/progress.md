@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-05 应用设置 (Settings) 增补: 插件分类 (宿主 settings 路线图 P17.2, AutoJs6 6.8.1): [settings.categories](settings#m-categories) 在设置分类之后按包名列出已发现的官方插件 (kind `'plugin'`, label, available, 不可用时附 reason), [settings.export](settings#m-export) 接受 `plugin:<包名>` 分类并写入插件设置, 声明含敏感内容的插件记 `sensitive`, 不可用的插件记 `unavailable`. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
+
 2026-11-05 3-Block Compose 设计器与用户界面配合 3-Block Compose 2.0.0 (P11.11): [与 AutoJs6 的衔接](composeDesigner#与-autojs6-的衔接) 补充 AutoJs6 编辑器内的布局预览 ([AutoJs6 编辑器中的布局预览](composeDesigner#autojs6-编辑器中的布局预览), [在编辑器中预览布局](ui#在编辑器中预览布局)) 与 "在 3-Block Compose 设计器中打开" 入口; 设计器页中 "宿主提交 xxx 之后的 6.8.0 构建" 的表述 (公开历史中没有这些提交) 统一改为 "AutoJs6 6.8.0 及以上", 预览契约 v2 / v3 注明只出现在 6.8.0 正式发布前的测试构建中.
 
 2026-11-03 Rhino 的 async/await, Promise 统一到内建实现 (rhino-class P9.7): [async/await 与 continuation](asyncAwait).

@@ -71,6 +71,7 @@ generator\auto-generate-for-autojs6.bat
 
 ### v6.8.0
 
+- `更新` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) 與 [settings.export](https://docs.autojs6.com/#/settings?id=m-export): AutoJs6 6.8.1 起支援插件分類, categories 按套件名稱列出已發現的官方插件 (kind 為 `'plugin'`, 附 label 與 available, 不可用時附 reason), export 接受 `plugin:` 後接套件名稱的分類 id 並寫入該插件的設定; 聲明含敏感內容的插件記為 `sensitive`, 不可用的插件記為 `unavailable`
 - `更新` [3-Block Compose 設計器 (Compose Designer)](https://docs.autojs6.com/#/composeDesigner) 與 [用户界面 (UI)](https://docs.autojs6.com/#/ui): 配合 3-Block Compose 2.0.0, 補充 AutoJs6 編輯器內的佈局預覽 (工具欄 "預覽" 開關, 點按控件跳到源碼行, 綁定只在安全作用域內求值) 與 "在 3-Block Compose 設計器中打開" 入口; 所需的 AutoJs6 版本統一寫作 6.8.0 及以上
 - `新增` [async/await 與 continuation](https://docs.autojs6.com/#/asyncAwait): Rhino 引擎的 async 函數, async 生成器與 for await, 內建 Promise 的回調時機, 與 continuation 的配合, 線程, 未捕獲的拒絕, 以及腳本結束時的提示.
 - `更新` [ImguiSession.once](https://docs.autojs6.com/#/imguiSessionType?id=m-once): 寫明版本差異, 插件 1.18.0 及更早只把事件對象傳給監聽器, 1.18.1 起與 on 相同傳 `(event, session)`

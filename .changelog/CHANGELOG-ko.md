@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `업데이트` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) 및 [settings.export](https://docs.autojs6.com/#/settings?id=m-export): AutoJs6 6.8.1부터 플러그인 카테고리 지원, categories는 발견된 공식 플러그인을 패키지 이름순으로 나열 (kind는 `'plugin'`, label과 available 포함, 사용할 수 없으면 reason 포함), export는 `plugin:` 뒤에 패키지 이름을 붙인 카테고리 id를 받아 해당 플러그인의 설정을 기록; 민감한 설정을 선언한 플러그인은 `sensitive`, 사용할 수 없는 플러그인은 `unavailable`로 기록
 - `업데이트` [3-Block Compose 디자이너 (Compose Designer)](https://docs.autojs6.com/#/composeDesigner) 와 [UI](https://docs.autojs6.com/#/ui): 3-Block Compose 2.0.0 에 맞춰 AutoJs6 편집기 안의 레이아웃 미리보기 (도구 모음의 미리보기 스위치, 위젯을 탭하면 소스 줄로 이동, 바인딩은 안전한 범위에서만 평가) 와 "3-Block Compose 디자이너에서 열기" 진입점을 추가. 필요한 AutoJs6 버전은 6.8.0 이상으로 통일
 - `추가` [async/await와 continuation](https://docs.autojs6.com/#/asyncAwait): Rhino 엔진의 async 함수, async 제너레이터와 for await, 내장 Promise 콜백의 실행 시점, continuation과의 연동, 스레드, 처리되지 않은 거부, 스크립트 종료 시 알림.
 - `업데이트` [ImguiSession.once](https://docs.autojs6.com/#/imguiSessionType?id=m-once): 버전 차이를 명시. 플러그인 1.18.0 이하는 이벤트 객체만 리스너에 전달하고, 1.18.1부터 on과 동일하게 `(event, session)`을 전달

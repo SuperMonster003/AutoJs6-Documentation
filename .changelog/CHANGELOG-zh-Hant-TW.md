@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `更新` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) 與 [settings.export](https://docs.autojs6.com/#/settings?id=m-export): AutoJs6 6.8.1 起支援外掛分類, categories 依套件名稱列出已發現的官方外掛 (kind 為 `'plugin'`, 附 label 與 available, 無法使用時附 reason), export 接受 `plugin:` 後接套件名稱的分類 id 並寫入該外掛的設定; 聲明含敏感內容的外掛記為 `sensitive`, 無法使用的外掛記為 `unavailable`
 - `更新` [3-Block Compose 設計器 (Compose Designer)](https://docs.autojs6.com/#/composeDesigner) 與 [使用者介面 (UI)](https://docs.autojs6.com/#/ui): 配合 3-Block Compose 2.0.0, 補充 AutoJs6 編輯器內的佈局預覽 (工具列 "預覽" 開關, 點按元件跳到原始碼行, 繫結只在安全作用域內求值) 與 "在 3-Block Compose 設計器中開啟" 入口; 所需的 AutoJs6 版本統一寫作 6.8.0 以上
 - `新增` [async/await 與 continuation](https://docs.autojs6.com/#/asyncAwait): Rhino 引擎的 async 函式, async 產生器與 for await, 內建 Promise 的回呼時機, 與 continuation 的配合, 執行緒, 未捕捉的拒絕, 以及指令碼結束時的提示.
 - `更新` [ImguiSession.once](https://docs.autojs6.com/#/imguiSessionType?id=m-once): 寫明版本差異, 外掛 1.18.0 及更早只把事件物件傳給監聽器, 1.18.1 起與 on 相同傳 `(event, session)`

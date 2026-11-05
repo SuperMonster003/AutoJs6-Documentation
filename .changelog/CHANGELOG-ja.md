@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `更新` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) と [settings.export](https://docs.autojs6.com/#/settings?id=m-export): AutoJs6 6.8.1 以降のプラグインカテゴリ. categories は検出された公式プラグインをパッケージ名順に列挙 (kind は `'plugin'`, label と available 付き, 利用できない場合は reason 付き), export は `plugin:` にパッケージ名を続けたカテゴリ id を受け付けてそのプラグインの設定を書き込む. 機密な設定を宣言したプラグインは `sensitive`, 利用できないプラグインは `unavailable` として記録
 - `更新` [3-Block Compose デザイナー (Compose Designer)](https://docs.autojs6.com/#/composeDesigner) と [UI](https://docs.autojs6.com/#/ui): 3-Block Compose 2.0.0 に合わせて, AutoJs6 エディター内のレイアウトプレビュー (ツールバーの "プレビュー" スイッチ, ウィジェットをタップするとソースの行へ移動, バインディングは安全なスコープでのみ評価) と "3-Block Compose デザイナーで開く" の入口を追記. 必要な AutoJs6 のバージョンは 6.8.0 以降に統一
 - `新機能` [async/await と continuation](https://docs.autojs6.com/#/asyncAwait): Rhino エンジンの async 関数, async ジェネレーターと for await, 組み込み Promise のコールバックが実行されるタイミング, continuation との連携, スレッド, 未処理の拒否, およびスクリプト終了時の通知.
 - `更新` [ImguiSession.once](https://docs.autojs6.com/#/imguiSessionType?id=m-once): バージョンの違いを明記. プラグイン 1.18.0 以前はイベントオブジェクトのみをリスナーに渡し, 1.18.1 以降は on と同じく `(event, session)` を渡す

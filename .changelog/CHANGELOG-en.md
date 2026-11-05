@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `Update` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) and [settings.export](https://docs.autojs6.com/#/settings?id=m-export): plugin categories from AutoJs6 6.8.1, categories lists the discovered official plugins by package name (kind `'plugin'`, with label and available, and reason when unavailable), export accepts a category id of `plugin:` followed by a package name and writes the settings of that plugin; a plugin that declares sensitive settings is reported as `sensitive`, an unavailable one as `unavailable`
 - `Update` [3-Block Compose Designer](https://docs.autojs6.com/#/composeDesigner) and [UI](https://docs.autojs6.com/#/ui): for 3-Block Compose 2.0.0, describe the layout preview inside the AutoJs6 editor (the "Preview" switch on the toolbar, tapping a widget to jump to its source line, bindings evaluated only in a safe scope) and the "Open in 3-Block Compose designer" entry; the required AutoJs6 version is now written as 6.8.0 or later
 - `Feature` [async/await and continuation](https://docs.autojs6.com/#/asyncAwait): async functions, async generators and for await in the Rhino engine, when the callbacks of the built-in Promise run, working with continuation, threads, unhandled rejections, and the notice when a script ends.
 - `Update` [ImguiSession.once](https://docs.autojs6.com/#/imguiSessionType?id=m-once): clarify version differences: plugin 1.18.0 and earlier pass only the event object to listeners; from 1.18.1, `(event, session)` is passed, as with on

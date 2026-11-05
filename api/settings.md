@@ -72,13 +72,13 @@ settings.setEnabled('stable_mode', !previous);
 **`6.8.0`** **`Non-UI`**
 
 - **[ path ]** { [string](dataTypes#string) } - 归档文件或文件夹的路径, 相对路径按脚本工作目录解析 (与 [files.path](files#m-path) 相同); 省略时写入 AutoJs6 工作路径下的 `backups/settings/` 文件夹
-- **[ categories ]** { [string](dataTypes#string) | [string](dataTypes#string)[] } - 分类 id 或分类 id 数组, 可由 [categories](#m-categories) 获取; 省略时为导出向导默认勾选的分类
+- **[ categories ]** { [string](dataTypes#string) | [string](dataTypes#string)[] } - 分类 id 或分类 id 数组, 可由 [categories](#m-categories) 获取, 插件分类为 `plugin:<包名>`; 省略时为导出向导默认勾选的分类 (不含插件)
 - <ins>**returns**</ins> {{
     - path: [string](dataTypes#string) - 写入的归档文件的绝对路径;
-    - categories: [string](dataTypes#string)[] - 写入归档的分类 id, 按设置页顺序排列;
+    - categories: [string](dataTypes#string)[] - 写入归档的分类 id, 设置与数据分类按设置页顺序排列, 插件分类按包名排在其后;
     - entries: [number](dataTypes#number) - 写入的条目总数;
     - unexportable: [number](dataTypes#number) - 无法写入归档而被略去的设置值数量;
-    - skipped: {{ id: [string](dataTypes#string); reason: `'sensitive'` | `'empty'` }}[] - 请求了但未写入的分类及原因;
+    - skipped: {{ id: [string](dataTypes#string); reason: `'sensitive'` | `'empty'` | `'unavailable'` }}[] - 请求了但未写入的分类及原因;
 - }} - 导出结果
 
 将 AutoJs6 设置导出为设置归档 (zip 文件). 归档格式与 设置 > 配置 > "管理 AutoJs6 设置" > "导出设置" 向导导出的文件相同, 可在同一页面的 "导入设置" 中导入.
@@ -89,11 +89,13 @@ settings.setEnabled('stable_mode', !previous);
 
 脚本不能导出凭据. 请求 `credentials` 分类时, 该分类不会写入, 并以 `reason: 'sensitive'` 记入 `skipped`. 数据分类没有可导出的内容时 (例如没有快捷方式), 该分类不会写入, 并以 `reason: 'empty'` 记入 `skipped`.
 
+从 AutoJs6 6.8.1 起, 插件分类 `plugin:<包名>` 导出该官方插件的设置, 与导出向导中勾选该插件的结果相同, 导入设置时交由插件自身导入. 只有明确请求的插件才会导出. 插件声明其设置含敏感内容时, 脚本同样不能导出, 该插件以 `reason: 'sensitive'` 记入 `skipped`. 插件未安装, 未启用, 不是官方插件, 不支持设置迁移或导出失败 (例如 10 秒内未响应) 时, 以 `reason: 'unavailable'` 记入 `skipped`. 请求的插件全部被略去时仍会写入归档.
+
 以下情况抛出异常, 且不会写入任何文件:
 
 - `path` 不是字符串, 或为空白字符串
 - `categories` 不是字符串或字符串数组, 或为空数组
-- `categories` 含未知的分类 id, 或只请求了 `credentials`
+- `categories` 含未知的分类 id (插件分类须为 `plugin:<包名>` 形式), 或只请求了 `credentials`
 - 在 UI 线程中调用
 
 归档超过 16 MB 或写入失败时同样抛出异常.
@@ -109,6 +111,13 @@ let result = settings.export('./exports/', [ 'appearance', 'general', 'credentia
 result.skipped.forEach(s => console.log(`${s.id}: ${s.reason}`)); // 打印 "credentials: sensitive".
 ```
 
+```js
+// 导出外观设置与全部可用且不含敏感内容的插件设置.
+let plugins = settings.categories().filter(c => c.kind === 'plugin' && c.available && !c.sensitive);
+let result = settings.export(null, [ 'appearance' ].concat(plugins.map(c => c.id)));
+console.log(result.categories.join(', '));
+```
+
 ## [m] categories
 
 ### categories()
@@ -116,17 +125,20 @@ result.skipped.forEach(s => console.log(`${s.id}: ${s.reason}`)); // 打印 "cre
 **`6.8.0`** **`Non-UI`**
 
 - <ins>**returns**</ins> {{
-    - id: [string](dataTypes#string) - 分类 id, 可用于 [export](#m-export) 的 `categories` 参数;
-    - title: [string](dataTypes#string) - 分类名称, 随应用语言变化;
-    - kind: `'settings'` | `'data'` - 种类, 分别为设置分类与数据分类 (快捷方式, 颜色库);
+    - id: [string](dataTypes#string) - 分类 id, 可用于 [export](#m-export) 的 `categories` 参数; 插件分类为 `plugin:<包名>`;
+    - title: [string](dataTypes#string) - 分类名称, 随应用语言变化; 插件分类为插件名称;
+    - kind: `'settings'` | `'data'` | `'plugin'` - 种类, 分别为设置分类, 数据分类 (快捷方式, 颜色库) 与插件分类;
+    - label: [string](dataTypes#string) - 插件名称, 仅插件分类有此属性;
     - entries: [number](dataTypes#number) - 当前可导出的条目数;
-    - defaultSelected: [boolean](dataTypes#boolean) - 是否属于 [export](#m-export) 的默认分类;
-    - sensitive: [boolean](dataTypes#boolean) - 是否为敏感分类 (凭据), 敏感分类不能由脚本导出;
+    - defaultSelected: [boolean](dataTypes#boolean) - 是否属于 [export](#m-export) 的默认分类, 插件分类总是 `false`;
+    - sensitive: [boolean](dataTypes#boolean) - 是否为敏感分类 (凭据, 或声明设置含敏感内容的插件), 敏感分类不能由脚本导出;
+    - available: [boolean](dataTypes#boolean) - 插件当前能否导出设置, 仅插件分类有此属性;
+    - reason: `'timeout'` | `'denied'` | `'busy'` | `'failed'` - 插件不能导出的原因, 分别为 10 秒内未响应, 插件拒绝调用, 插件正忙与其他失败, 仅 `available` 为 `false` 的插件分类有此属性;
 - }}[] - 分类信息数组
 
-获取全部设置分类, 按设置页顺序排列, 与导出向导的分类列表相同.
+获取全部设置分类, 按设置页顺序排列, 与导出向导的分类列表相同. 从 AutoJs6 6.8.1 起, 设置分类之后按包名列出每个已发现的官方插件 (已安装, 已启用且支持设置迁移) 各一项. 插件不能导出时, 其 `entries` 为 `0`, `sensitive` 为 `false`.
 
-统计条目数需要读取设置与数据, 因此不能在 UI 线程中调用.
+统计条目数需要读取设置与数据, 并调用每个插件 (每个插件最多等待 10 秒), 因此不能在 UI 线程中调用.
 
 ```js
 settings.categories()

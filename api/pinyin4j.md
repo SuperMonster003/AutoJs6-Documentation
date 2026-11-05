@@ -21,6 +21,8 @@ pinyin4j 模块用于将中文转换为拼音字符串, 查询逐 Unicode 码点
 
 自 AutoJs6 6.8.0 起, pinyin4j 转换由外置 Pinyin4j 插件提供. 调用转换方法前, 必须安装并启用与当前 AutoJs6 版本兼容的 Pinyin4j 插件. 未发现可用插件引擎时, 调用将抛出异常.
 
+自 AutoJs6 6.8.1 起, Pinyin4j 插件 1.4.0 及以上版本还导出 Java 包 `net.sourceforge.pinyin4j`, 脚本可以直接使用 `net.sourceforge.pinyin4j.PinyinHelper` 等原库的 Java 类, 详见 [官方插件导出的 Java 包](scriptingJava#官方插件导出的-Java-包).
+
 Node.js Runtime 的公开 `pinyin4j` 模块通过宿主调用相同插件能力, 返回 Promise. Bun 使用显式客户端, 详见 [运行时 API](runtimeApis).
 
 ---

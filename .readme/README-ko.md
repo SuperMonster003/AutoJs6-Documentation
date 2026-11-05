@@ -71,6 +71,7 @@ generator\auto-generate-for-autojs6.bat
 
 ### v6.8.0
 
+- `업데이트` [Scripting Java](https://docs.autojs6.com/#/scriptingJava?id=官方插件导出的-Java-包): "공식 플러그인이 내보내는 Java 패키지" 절 추가, AutoJs6 6.8.1부터 Pinyin4j 플러그인 1.4.0과 Java Libraries 플러그인 1.0.0이 원래 패키지 이름으로 제공하는 Pinyin4j, Apache Commons Lang3, Apache Commons IO, Jackson의 Java 클래스, 플러그인을 사용할 수 없을 때의 메시지와 해결 방법, 더 이상 포함되지 않는 라이브러리와 대체 모듈, 패키징된 앱에 이 클래스를 포함하는 방법을 설명; [Plugins](https://docs.autojs6.com/#/plugins) 및 [Pinyin4j](https://docs.autojs6.com/#/pinyin4j) 페이지에서 링크
 - `업데이트` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) 및 [settings.export](https://docs.autojs6.com/#/settings?id=m-export): AutoJs6 6.8.1부터 플러그인 카테고리 지원, categories는 발견된 공식 플러그인을 패키지 이름순으로 나열 (kind는 `'plugin'`, label과 available 포함, 사용할 수 없으면 reason 포함), export는 `plugin:` 뒤에 패키지 이름을 붙인 카테고리 id를 받아 해당 플러그인의 설정을 기록; 민감한 설정을 선언한 플러그인은 `sensitive`, 사용할 수 없는 플러그인은 `unavailable`로 기록
 - `업데이트` [3-Block Compose 디자이너 (Compose Designer)](https://docs.autojs6.com/#/composeDesigner) 와 [UI](https://docs.autojs6.com/#/ui): 3-Block Compose 2.0.0 에 맞춰 AutoJs6 편집기 안의 레이아웃 미리보기 (도구 모음의 미리보기 스위치, 위젯을 탭하면 소스 줄로 이동, 바인딩은 안전한 범위에서만 평가) 와 "3-Block Compose 디자이너에서 열기" 진입점을 추가. 필요한 AutoJs6 버전은 6.8.0 이상으로 통일
 - `추가` [async/await와 continuation](https://docs.autojs6.com/#/asyncAwait): Rhino 엔진의 async 함수, async 제너레이터와 for await, 내장 Promise 콜백의 실행 시점, continuation과의 연동, 스레드, 처리되지 않은 거부, 스크립트 종료 시 알림.

@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `更新` [脚本化 Java](https://docs.autojs6.com/#/scriptingJava?id=官方插件导出的-Java-包): 补充 "官方插件导出的 Java 包" 一节, 说明 AutoJs6 6.8.1 起 Pinyin4j 插件 1.4.0 与 Java Libraries 插件 1.0.0 按原包名提供 Pinyin4j, Apache Commons Lang3, Apache Commons IO 与 Jackson 的 Java 类, 插件不可用时的提示与做法, 已不再内置的库及其替代模块, 以及打包应用如何带入这些类; [插件 (Plugins)](https://docs.autojs6.com/#/plugins) 与 [Pinyin4j](https://docs.autojs6.com/#/pinyin4j) 页加入链接
 - `更新` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) 与 [settings.export](https://docs.autojs6.com/#/settings?id=m-export): AutoJs6 6.8.1 起支持插件分类, categories 按包名列出已发现的官方插件 (kind 为 `'plugin'`, 附 label 与 available, 不可用时附 reason), export 接受 `plugin:` 后接包名的分类 id 并写入该插件的设置; 声明含敏感内容的插件记为 `sensitive`, 不可用的插件记为 `unavailable`
 - `更新` [3-Block Compose 设计器 (Compose Designer)](https://docs.autojs6.com/#/composeDesigner) 与 [用户界面 (UI)](https://docs.autojs6.com/#/ui): 配合 3-Block Compose 2.0.0, 补充 AutoJs6 编辑器内的布局预览 (工具栏 "预览" 开关, 点按控件跳到源码行, 绑定只在安全作用域内求值) 与 "在 3-Block Compose 设计器中打开" 入口; 所需的 AutoJs6 版本统一写作 6.8.0 及以上
 - `新增` [async/await 与 continuation](https://docs.autojs6.com/#/asyncAwait): Rhino 引擎的 async 函数, async 生成器与 for await, 内建 Promise 的回调时机, 与 continuation 的配合, 线程, 未捕获的拒绝, 以及脚本结束时的提示.

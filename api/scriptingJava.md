@@ -62,6 +62,102 @@ typeof org.joda.time.LocalDateTime.now; // "function"
 typeof org.opencv.core.Point; // "function"
 ```
 
+## 官方插件导出的 Java 包
+
+**`6.8.1`**
+
+自 AutoJs6 6.8.0 起, 一部分过去内置的 Java 库不再随 AutoJs6 安装包提供. 自 AutoJs6 6.8.1 起, 其中的 Pinyin4j, Apache Commons Lang3, Apache Commons IO 与 Jackson 由官方插件重新提供: 在插件中心安装并启用下表的插件后, 脚本照常以完整类名使用这些类 (也可以先 `importClass` 或 `importPackage`), 包名与类名都与原库相同, 写法与 AutoJs6 6.8.0 之前一样.
+
+| 插件 | 插件版本 | 库 | Java 包 | 代表类 |
+| --- | --- | --- | --- | --- |
+| Pinyin4j | 1.4.0 及以上 | Pinyin4j 2.5.1 | `net.sourceforge.pinyin4j` | `PinyinHelper`, `format.HanyuPinyinOutputFormat` |
+| Java Libraries | 1.0.0 及以上 | Apache Commons Lang3 3.18.0 | `org.apache.commons.lang3` | `StringUtils`, `time.DateFormatUtils`, `builder.ToStringBuilder` |
+| Java Libraries | 1.0.0 及以上 | Apache Commons IO 2.8.0 | `org.apache.commons.io` | `IOUtils`, `FileUtils`, `FilenameUtils` |
+| Java Libraries | 1.0.0 及以上 | Jackson 2.13.4.2 (jackson-databind 2.13.4.2, jackson-core 与 jackson-annotations 2.13.4) | `com.fasterxml.jackson` | `databind.ObjectMapper`, `databind.JsonNode`, `core.JsonFactory`, `annotation.JsonProperty` |
+
+表中的代表类省略了所在的 Java 包, 例如 `time.DateFormatUtils` 的完整类名为 `org.apache.commons.lang3.time.DateFormatUtils`. Java Libraries 中三个库的版本与 AutoJs6 6.7.0 内置的相同, 原有脚本无需修改; 各类的用法以库的官方文档为准.
+
+```js
+let StringUtils = org.apache.commons.lang3.StringUtils;
+console.log(StringUtils.isBlank('  ')); // true
+console.log(StringUtils.capitalize('autojs6')); // Autojs6
+
+importClass(org.apache.commons.io.FilenameUtils);
+console.log(FilenameUtils.getExtension('a/b.tar.gz')); // gz
+
+let mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+let tree = mapper.readTree('{"name": "AutoJs6", "version": 6}');
+console.log(tree.get('version').asInt()); // 6
+console.log(mapper.writeValueAsString(tree)); // {"name":"AutoJs6","version":6}
+
+let PinyinHelper = net.sourceforge.pinyin4j.PinyinHelper;
+console.log(PinyinHelper.toHanyuPinyinStringArray('汉'.charCodeAt(0))[0]); // han4
+```
+
+这些类由 AutoJs6 直接从插件的安装包加载, 在运行脚本的 AutoJs6 进程中执行, 调用时不启动插件进程. 不引用这些包的脚本不受影响.
+
+> 注: Pinyin4j 插件 1.4.0 之前的版本只提供 [pinyin4j](pinyin4j) 模块, 不导出 Java 包.
+
+> 注: 与 AutoJs6 6.7.0 相同, Java Libraries 中的库经过 core library desugaring, 参数或返回值为 `java.time` 类型的方法使用的是脱糖后的 `j$.time` 类型.
+
+### 插件不可用时
+
+插件未安装, 未授权, 在插件中心被关闭, 或已安装的版本没有导出该包时, 脚本无法使用这些类:
+
+- 引用类名本身不会立即出错 (Rhino 把找不到的名字当作 Java 包, `typeof` 得到 `'object'` 而不是 `'function'`), 调用方法, 用 `new` 构造对象或传给 `importClass` 时才出错.
+- 脚本因这类错误结束时, AutoJs6 在错误消息之后附带一条指引 (控制台与 toast 中都有), 指引的文字随 AutoJs6 的语言变化.
+
+| 插件状态 | 指引的做法 |
+| --- | --- |
+| 未安装, 或已卸载 | 在 AutoJs6 > 插件中心 安装该插件 |
+| 未获授权 | 在 AutoJs6 > 插件中心 授权该插件 |
+| 在插件中心被关闭 | 在 AutoJs6 > 插件中心 启用该插件 |
+| 已安装的版本没有导出该类 (如 Pinyin4j 1.3.x) | 在 AutoJs6 > 插件中心 将该插件更新到上表的版本或更高版本 |
+
+例如 Java Libraries 未安装时, 调用 `org.apache.commons.lang3.StringUtils.isBlank('')` 的脚本以错误结束, 其后的指引为 `The Java class org.apache.commons.lang3.StringUtils is provided by the official plugin "Java Libraries", which is not installed. Install the plugin in AutoJs6 > Plugin center.`
+
+安装, 关闭或卸载插件后立即生效, 不需要重启 AutoJs6.
+
+以下情况不附指引:
+
+- 脚本自己用 `try...catch` 捕获的错误.
+- 先取出方法再调用, 如 `let f = org.apache.commons.lang3.StringUtils.isBlank; f('')`: 错误消息只含变量名.
+
+`java.lang.Class.forName` 按名字查找时找不到插件中的类, 请以完整类名引用或使用 `importClass`.
+
+### 已不再内置的库
+
+下表的库自 AutoJs6 6.8.0 起不再内置, 也没有插件导出它们的 Java 包. 自 AutoJs6 6.8.1 起, 脚本用到其中的类并因此出错结束时, 错误消息之后说明该库已不再内置; 有替代模块时一并给出模块与提供它的插件, 例如 `The Java class javax.mail.Session belongs to JavaMail, which AutoJs6 no longer includes since 6.8.0. Use the mail module instead, provided by the plugin "3-Stamp Mail" (AutoJs6 > Plugin center).`
+
+| 库 | Java 包 | 替代 |
+| --- | --- | --- |
+| OpenCC (android-opencc) | `com.zqc.opencc` | [opencc](opencc) 模块, 插件 3-Hanzi CC |
+| ML Kit Barcode Scanning | `com.google.mlkit.vision.barcode` | [barcode](barcode) 模块, 插件 ML Kit Barcode |
+| ML Kit Text Recognition | `com.google.mlkit.vision.text` | [ocr](ocr) 模块, 插件 ML Kit OCR (Chinese) |
+| ML Kit (其余, 如 `com.google.mlkit.vision.common.InputImage`) | `com.google.mlkit` | [ocr](ocr) / [barcode](barcode) 模块, 插件 ML Kit OCR (Chinese) / ML Kit Barcode |
+| JavaMail | `javax.mail`, `javax.activation`, `com.sun.mail` | [mail](mail) 模块, 插件 3-Stamp Mail |
+| Jieba Analysis | `com.huaban.analysis.jieba` | 无 |
+| ICU4J | `com.ibm.icu` | 无 |
+| Log4j, Android Logging Log4j | `org.apache.log4j`, `de.mindpipe.android.logging.log4j` | 无 |
+| Flexmark | `com.vladsch.flexmark` | 无 |
+| GitHub API | `org.kohsuke.github` | 无 |
+| Android Device Names | `com.jaredrummler.android.device` | 无 |
+| Spongy Castle | `org.spongycastle` | 无 |
+
+Apache Commons Lang3, Commons IO 与 Jackson 同样自 AutoJs6 6.8.0 起不再内置, 自 6.8.1 起改由 Java Libraries 插件提供, 用到时给出的是上一节的安装或启用指引.
+
+> 注: [runtime.loadJar](runtime#m-loadjar) 只把 jar 中的类转为 dex, 不保留 jar 内的资源. Jieba Analysis, ICU4J, JavaMail 等依赖自带资源的库用这种方式加载后仍不能正常工作.
+
+### 打包的应用
+
+用 AutoJs6 打包应用时, 可以把上表插件中的 Java 包一并带入生成的应用, 打包的应用在没有安装这些插件的设备上也能使用这些类:
+
+- 打包功能扫描项目中的脚本, 发现上表 Java 包中的名字 (如 `org.apache.commons.lang3.StringUtils`, `importPackage(com.fasterxml.jackson.databind)`, 注释与字符串中的名字也算) 即从本设备已安装的插件带入对应插件的全部导出包. Pinyin4j 与 Java Libraries 都适用.
+- 名字在运行时才拼接出来 (如 `Packages['org.apache.commons.' + 'lang3'].StringUtils`) 时扫描无法发现. 此时在打包页面的 "支持库" 中勾选 "Java Libraries", 打包时带上该插件的全部 Java 包. 加密的脚本与超过 4 MB 的文件不扫描, 它们用到的类同样需要勾选此项. 勾选只对 Java Libraries 有效, Pinyin4j 的类请在脚本中写出完整类名.
+- 带入要求打包所用的设备上已安装并启用对应插件 (版本不低于上表). 插件未安装, 未授权, 被关闭或版本没有导出时打包照常完成, 打包成功的对话框列出未打包的 Java 包, 原因与做法, 处理后重新打包即可.
+
+打包的应用运行时先使用带入的副本: 首次使用时解出到应用的私有目录并设为只读, 设备上已安装的插件不会取代它; 要换用新版插件中的库, 用新版插件重新打包. 没有带入时, 如果所在设备安装并启用了对应插件, 则使用该插件. 两者都没有时, 脚本以错误结束, 其后的指引说明需要在该设备上安装并启用插件及其最低版本 (打包的应用没有插件中心, 指引不提插件中心), 例如 `The Java class org.apache.commons.lang3.StringUtils is provided by the official plugin "Java Libraries". Install and enable the plugin (1.0.0 or later) on this device.` 打包的应用用到 "已不再内置的库" 时, 只说明该库已不再内置, 不给出替代插件.
+
 ## 与 Java 协作
 
 Rhino 提供了在 JavaScript 代码中 [ 创建 Java 类 / 调用 Java 方法 / 访问变量 ] 等能力.

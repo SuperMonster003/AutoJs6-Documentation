@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-05 脚本化 Java 增补: [官方插件导出的 Java 包](scriptingJava#官方插件导出的-Java-包) (Java Libraries 插件路线图 P3.1, AutoJs6 6.8.1): Pinyin4j 插件 1.4.0 与 Java Libraries 插件 1.0.0 导出的 Java 包 (Pinyin4j, Apache Commons Lang3 3.18.0, Apache Commons IO 2.8.0, Jackson 2.13.4.2) 及代表类, 插件未安装 / 未授权 / 已关闭 / 版本过旧时的提示与做法, 已不再内置的库与替代模块, 打包应用的带入方式 (扫描命中自动带入, 拼接类名在打包页 "支持库" 中勾选 "Java Libraries", 带入的副本只读); [插件 (Plugins)](plugins) 与 [Pinyin4j](pinyin4j) 页加入链接. AutoJs6 6.8.1 与 Java Libraries 插件 1.0.0 尚未发布, 此条不表示官方发布.
+
 2026-11-05 应用设置 (Settings) 增补: 插件分类 (宿主 settings 路线图 P17.2, AutoJs6 6.8.1): [settings.categories](settings#m-categories) 在设置分类之后按包名列出已发现的官方插件 (kind `'plugin'`, label, available, 不可用时附 reason), [settings.export](settings#m-export) 接受 `plugin:<包名>` 分类并写入插件设置, 声明含敏感内容的插件记 `sensitive`, 不可用的插件记 `unavailable`. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
 
 2026-11-05 3-Block Compose 设计器与用户界面配合 3-Block Compose 2.0.0 (P11.11): [与 AutoJs6 的衔接](composeDesigner#与-autojs6-的衔接) 补充 AutoJs6 编辑器内的布局预览 ([AutoJs6 编辑器中的布局预览](composeDesigner#autojs6-编辑器中的布局预览), [在编辑器中预览布局](ui#在编辑器中预览布局)) 与 "在 3-Block Compose 设计器中打开" 入口; 设计器页中 "宿主提交 xxx 之后的 6.8.0 构建" 的表述 (公开历史中没有这些提交) 统一改为 "AutoJs6 6.8.0 及以上", 预览契约 v2 / v3 注明只出现在 6.8.0 正式发布前的测试构建中.

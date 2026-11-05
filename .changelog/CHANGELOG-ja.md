@@ -15,6 +15,7 @@
 
 # v6.8.0
 
+- `更新` [Scripting Java](https://docs.autojs6.com/#/scriptingJava?id=官方插件导出的-Java-包): "公式プラグインがエクスポートする Java パッケージ" の節を追加. AutoJs6 6.8.1 以降, Pinyin4j プラグイン 1.4.0 と Java Libraries プラグイン 1.0.0 が元のパッケージ名で提供する Pinyin4j, Apache Commons Lang3, Apache Commons IO, Jackson の Java クラス, プラグインが利用できない場合のメッセージと対処, 同梱されなくなったライブラリと代替モジュール, パッケージ化したアプリにこれらのクラスを含める方法を説明. [Plugins](https://docs.autojs6.com/#/plugins) と [Pinyin4j](https://docs.autojs6.com/#/pinyin4j) のページからリンク
 - `更新` [settings.categories](https://docs.autojs6.com/#/settings?id=m-categories) と [settings.export](https://docs.autojs6.com/#/settings?id=m-export): AutoJs6 6.8.1 以降のプラグインカテゴリ. categories は検出された公式プラグインをパッケージ名順に列挙 (kind は `'plugin'`, label と available 付き, 利用できない場合は reason 付き), export は `plugin:` にパッケージ名を続けたカテゴリ id を受け付けてそのプラグインの設定を書き込む. 機密な設定を宣言したプラグインは `sensitive`, 利用できないプラグインは `unavailable` として記録
 - `更新` [3-Block Compose デザイナー (Compose Designer)](https://docs.autojs6.com/#/composeDesigner) と [UI](https://docs.autojs6.com/#/ui): 3-Block Compose 2.0.0 に合わせて, AutoJs6 エディター内のレイアウトプレビュー (ツールバーの "プレビュー" スイッチ, ウィジェットをタップするとソースの行へ移動, バインディングは安全なスコープでのみ評価) と "3-Block Compose デザイナーで開く" の入口を追記. 必要な AutoJs6 のバージョンは 6.8.0 以降に統一
 - `新機能` [async/await と continuation](https://docs.autojs6.com/#/asyncAwait): Rhino エンジンの async 関数, async ジェネレーターと for await, 組み込み Promise のコールバックが実行されるタイミング, continuation との連携, スレッド, 未処理の拒否, およびスクリプト終了時の通知.

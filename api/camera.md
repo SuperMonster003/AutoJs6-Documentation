@@ -229,7 +229,7 @@ camera.list((cameras, err) => {
 
 一步拍照. 本脚本已有打开的会话时使用该会话的镜头; 否则临时打开相机, 拍照后关闭. `ui: true` 时打开插件的取景页由用户拍照 (要求 AutoJs6 处于前台, 否则 `UI_REQUIRES_FOREGROUND`), 用户未拍照就离开时返回 `null`, 取景页等待用户, 没有期限.
 
-指定 `path` 时 AutoJs6 把 JPEG 原样 (保留 EXIF) 写入该路径, 相对路径按脚本工作目录解析; 写入先在同一目录生成隐藏的临时文件, 完成后改名为目标文件. `quality` 为 JPEG 质量 (1 - 100, 默认 95). 返回的图像与 [images.captureScreen](images#m-capturescreen) 的结果一样由脚本回收, 不受 [帧的生命周期](#相机-camera) 限制; 未回收的图像在脚本结束时回收.
+指定 `path` 时 AutoJs6 把 JPEG 原样 (保留 EXIF) 写入该路径, 相对路径按脚本工作目录解析; 写入先在同一目录生成隐藏的临时文件, 完成后改名为目标文件. `quality` 为 JPEG 质量 (1 - 100, 默认 95). 返回的图像是普通的 [ImageWrapper](imageWrapperType), 不受 [帧的生命周期](#相机-camera) 限制, 用完后由脚本调用 `recycle()` 回收 (与 [images.captureScreen](image) 返回的受截图模块管理的图像不同).
 
 不能在 UI 线程上调用, 请使用 [captureAsync](#m-captureasync).
 

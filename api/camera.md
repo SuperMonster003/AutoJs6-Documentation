@@ -209,6 +209,8 @@ camera.list((cameras, err) => {
 
 在 UI 线程上调用时立即返回, 会话在后台连接 (见 [线程与调用形式](#线程与调用形式)); 在其他线程上会话打开后才返回. 会话在 [close](#m-close), 脚本结束或插件关闭它时结束; 脚本结束时 AutoJs6 自动关闭会话.
 
+AutoJs6 在后台或手机停在锁屏时 (Android 11 及以上), 系统不允许插件使用相机: `open` 照常返回会话, 但收不到帧, 会话先触发 `CAMERA_DISABLED` 的 `"error"` 事件, 再以原因 `policy` 关闭. 需要在后台取帧时, 在 AutoJs6 位于前台时打开会话, 已打开的会话在 AutoJs6 退到后台或熄屏后照常出帧.
+
 ## [m] capture
 
 ### camera.capture(options?)
@@ -276,7 +278,7 @@ if (shot === null) toastLog('已取消');
 | `PERMISSION_DENIED` | 插件没有相机权限, 可调用 [requestPermission](#m-requestpermission) |
 | `CAMERA_BUSY` | 其他会话或插件的取景页正在使用相机, `details.holder` 指出占用者 |
 | `CAMERA_UNAVAILABLE` | 没有符合 `facing` / `id` 的镜头, 或其他应用正在使用相机 |
-| `CAMERA_DISABLED` | 当前不允许使用相机: 后台无相机能力, 设备策略或系统的相机隐私开关 |
+| `CAMERA_DISABLED` | 当前不允许使用相机: AutoJs6 在后台或锁屏时打开会话 (以会话的 `"error"` 事件报告, 随后以 `policy` 关闭), 设备策略或系统的相机隐私开关 |
 | `UI_REQUIRES_FOREGROUND` | 打开取景页或授权页时 AutoJs6 不在前台 |
 | `UNSUPPORTED` | 插件或镜头不支持该功能, 或插件契约版本不兼容 |
 | `INVALID_ARGUMENT` | 选项缺失, 类型错误或超出范围, 或在不允许的线程上调用 |
@@ -535,10 +537,10 @@ session.analyze((img) => {
 | --- | --- | --- |
 | `frame` | `(img, meta)` | 每一帧; `img` 只在监听器执行期间有效 |
 | `dropped` | `(count, lastSeq)` | 有帧被丢弃时 (分批报告), `count` 为本次分析累计丢弃数 |
-| `error` | `(err)` | 不结束会话的失败, 以及 UI 线程上排队调用的失败, `err` 为 [CameraError](#c-cameraerror) |
+| `error` | `(err)` | 不结束会话的失败, UI 线程上排队调用的失败, 以及会话因相机被禁用而以 `policy` 关闭之前的 `CAMERA_DISABLED`, `err` 为 [CameraError](#c-cameraerror) |
 | `close` | `(reason)` | 会话结束, 只触发一次 |
 
-关闭原因 `reason`: `script` ([close](#m-close) 或脚本结束), `pluginUi` (插件的取景页接管了相机, 监听器执行后脚本被停止), `cameraDisconnected` (镜头断开), `policy` (系统策略禁止使用相机), `error` (打开失败或插件进程退出), `host` (AutoJs6 结束了会话, 如插件被停用).
+关闭原因 `reason`: `script` ([close](#m-close) 或脚本结束), `pluginUi` (插件的取景页接管了相机, 监听器执行后脚本被停止), `cameraDisconnected` (镜头断开), `policy` (系统不允许使用相机, 如 AutoJs6 在后台或锁屏时打开的会话; 关闭前先触发 `CAMERA_DISABLED` 的 `"error"` 事件), `error` (打开失败或插件进程退出), `host` (AutoJs6 结束了会话, 如插件被停用).
 
 ```js
 let session = camera.open({ facing: 'front' });

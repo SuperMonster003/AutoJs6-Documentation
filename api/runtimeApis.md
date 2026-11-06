@@ -2031,6 +2031,13 @@ Bun 通过 AUTOJS6_HOST_CLIENT_MODULE 加载 SDK 并 createHostClient, 再使用
 | speaker.remove(name, callOptions?) | 是否删除 |
 | synthesize(text, path, options?, callOptions?) / synthesizeAsync | 已发布 WAV 文件的路径, 大小, 采样率, 时长与模型信息 |
 | speak(text, options?, callOptions?) | 使用插件系统 TTS 引擎完成朗读的结果 |
+| prepare(options?, callOptions?) / prepareAsync | 预加载模型引擎后的 leaseId, modelId 和 loadMillis (引擎已加载时为 0) |
+| release(leaseId?, callOptions?) | 带 leaseId 时为插件是否仍持有该租约; 省略时归还本客户端的全部租约, 结果为插件仍持有的个数 |
+| resident.get(callOptions?) | 常驻唤醒词配置 (enabled 和 rules) |
+| resident.set(config, callOptions?) | 保存后的常驻唤醒词配置 |
+| resident.enable(callOptions?) / resident.disable(callOptions?) | started 和 restartNeeded |
+| resident.enabled | 属性 (getter), Promise 的结果为常驻唤醒词是否开启; 插件无法判断时为 false, 不会拒绝 |
+| resident.on('hit', listener) / resident.off('hit', listener?) | undefined; on 在命中观察登记后完成 |
 | models.list(filter?, callOptions?) | ModelInfo 数组, 支持 kind/language/installed 过滤 |
 | models.install(id, options?, callOptions?) / models.installAsync | 安装后的 ModelInfo |
 | models.importFile(path, options?, callOptions?) | 导入本地 tar.bz2/zip 模型后的 ModelInfo |
@@ -2076,6 +2083,46 @@ listen/wake 返回后应立即注册监听器. ready 之前的 state 为 pending
 Session 的 id, modelId, startedAt, source, round, state, reason, isEnded, result() 和 isActive() 在当前 JS 线程读取. on/once/off/removeListener/removeAllListeners 同步返回会话. stop(), cancel() 和 feed(pcm) 返回 Promise, resolve 为会话本身; feed 仅适用于 external 会话, 固定 16 kHz, 单次最多 1 MiB. 同一会话的 feed/stop/cancel 按调用顺序执行. stop 等待的是停止请求完成, 最终文本以 end 事件为准.
 
 WakeSession 提供 keywords 和共同状态属性, 支持 stop/isActive 及事件方法. 一个听写轮次的 stop/cancel 只结束该轮次; 旧轮次句柄不会停止后续轮次. WakeSession.stop 结束唤醒及仍活动的轮次.
+
+### 预加载与常驻唤醒词
+
+宿主 AutoJs6 6.8.1, Node Runtime 2.2.0 和 Bun Runtime 0.23.0 提供语音契约第 3 版的 prepare, release 和 resident, 以及 listen/wake 的 keepLoaded 与 wake 的 background 选项. Bun 使用 host.speech.prepare, host.speech.resident 等同名成员. 语音插件需要提供对应功能 (speechPrepare, speechResident, speechBackgroundWake, 可通过 capabilities().features 查询); 插件或宿主不支持时, Promise 以 code 为 FEATURE_UNAVAILABLE 的 SpeechError 拒绝, resident.enabled 为 false.
+
+prepare(options?) 在首个会话之前加载模型引擎. options 支持 model, language 和 kind ('asr' 为默认值, 或 'kws'), 省略 model 时加载该类别的默认模型. 加载的等待期限为 2 分钟, 插件报告进度时顺延. 得到的租约属于当前客户端, 持续到 release, close 或脚本结束.
+
+listen 与 wake 的 keepLoaded 在会话结束后继续保留引擎: true 保留到 release 或脚本结束, 1..1440 表示保留的分钟数, false, 0 或省略时不保留, 更大的值为 LIMIT_EXCEEDED. 保留时会话的 ready 事件带 leaseId. thenListen 的轮次选项不接受 keepLoaded.
+
+release(leaseId) 归还一个租约, 结果为插件是否仍持有它; 本客户端未持有的租约结果为 false. release() 归还本客户端的全部租约, 结果为插件仍持有的个数; 没有租约时直接得到 0, 不访问插件.
+
+wake 的 background 为 true 时, 唤醒会话把麦克风让给其他麦克风会话, 对方结束后自动恢复, 期间依次收到 paused 和 resumed 事件. 默认值为 false.
+
+resident 管理插件在没有脚本运行时也保持监听的常驻唤醒词. set 接受规则数组或 { rules }, 最多 10 条, 替换全部规则. 规则可以是关键词字符串 (动作为 'open'), 也可以是 { keyword, action, script, arguments } 对象:
+
+- keyword 为 1..32 个字符, 去除首尾空白后不能重复.
+- action 为 'open' (打开插件面板, 默认值), 'script', 'broadcast' 或 'notify'.
+- script 仅用于且必须用于 'script' 动作, 相对路径按工作目录解析.
+- arguments 仅用于 'script' 动作, 最多 1024 个字符.
+
+宿主先校验规则 (INVALID_OPTIONS / LIMIT_EXCEEDED), 再交给插件保存. enable/disable 的 restartNeeded 为 true 表示系统拒绝了后台启动, 开关已保存, 下次打开插件时生效.
+
+resident.on('hit', listener) 的首个监听器登记命中观察, 登记完成后 Promise 完成; 插件拒绝时 Promise 拒绝并移除该监听器. 存在监听器期间脚本保持运行. hit 事件包含 keyword, matchedText, action 和 timeMillis. off('hit', listener) 移除该监听器最近一次的登记, 省略 listener 时移除全部; 最后一个监听器移除后观察结束. close 和脚本结束同样结束观察.
+
+```js
+"nodejs";
+let speech = require('autojs6:speech');
+try {
+    let lease = await speech.prepare({ kind: 'kws' });
+    console.log(lease.loadMillis);
+    await speech.resident.set(['hello', { keyword: 'run', action: 'script', script: 'task.js' }]);
+    console.log(await speech.resident.enabled);
+    await speech.release(lease.leaseId);
+} catch (e) {
+    if (e.code !== 'FEATURE_UNAVAILABLE') throw e;
+    console.log('The speech plugin does not offer contract version 3');
+} finally {
+    await speech.close();
+}
+```
 
 ### 错误, 资源和运行条件
 

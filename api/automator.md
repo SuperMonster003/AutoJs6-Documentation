@@ -1004,6 +1004,68 @@ console.log(state.hasService, state.isOperational);
 
 包名和 Activity 名称均可用时返回 `packageName/activityName`, 否则返回空字符串.
 
+## 前台应用的判定 (Foreground app)
+
+**`6.8.1`** **`A11Y`**
+
+[currentPackage](global#m-currentpackage) / [currentActivity](global#m-currentactivity) 的 `a11y` 模式以窗口状态事件与系统窗口列表的焦点变化维护前台组件, 已失去焦点或已关闭的窗口补发的事件不会覆盖结果, 焦点切回此前见过的窗口时随即恢复其记录 (维护规则见 [currentPackage(mode?)](global#m-currentpackage)). 需要在脚本中借助 [registerEvent](#m-registerevent) 判定 "是否回到桌面" 时, 系统的无障碍事件有三点需要留意 _[`issue #585`](http://issues.autojs6.com/585)_:
+
+1. 桌面本体与最近任务共用包名. 最近任务 (Recents) 通常由桌面应用提供, 两者的事件只在类名上有差别, 且类名因 ROM 而异 (如同为 `com.android.launcher` 包的 `com.android.launcher.Launcher` 与 `android.widget.ListView`), 只按包名判断会把打开最近任务误判为回到桌面.
+2. 桌面的事件可能晚于应用的事件到达. 从最近任务点击卡片回到应用后, 桌面的窗口事件仍可能持续补发数秒, 此时事件的 `packageName` 并不是真实前台. 事件到达的先后本身就是信号: 应用的事件在后, 说明应用已接管. 监听器中读取 `currentPackage()` 即可避开, 它只在事件窗口确实持有焦点时更新 (**`6.8.1`** 起在监听器中读取到的结果已包含触发它的事件).
+3. 无法匹配时不判定. 类名既不像桌面本体也不像最近任务时, 保持上一次的结论, 不要强行判定. 以 Launcher3 为基础的桌面 (如 Pixel 的 Quickstep) 的最近任务与桌面本体是同一个 Activity, 类名无法区分, 此时只能确定 "已离开应用", 不能确定 "回到桌面本体".
+
+桌面应用的包名用 PackageManager 查询, 不要写死: 各 ROM 的包名不同, 用户也可能更换桌面.
+
+```js
+auto();
+
+/* 已安装的桌面应用包名. 系统设置中的后备桌面 (FallbackHome) 优先级为负, 不计入. */
+let launcherPackages = (() => {
+    let Intent = android.content.Intent;
+    let intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+    let list = context.getPackageManager().queryIntentActivities(intent, 0);
+    let packages = [];
+    for (let i = 0; i < list.size(); i += 1) {
+        let info = list.get(i);
+        if (info.priority >= 0) {
+            packages.push(String(info.activityInfo.packageName));
+        }
+    }
+    return packages;
+})();
+
+let isHomeClass = cls => /(^|\.)(\w*Launcher\w*|\w*Home\w*|Workspace)$/.test(cls);
+let isRecentsClass = cls => /Recents|Quickstep|Overview|TaskView|RecentApps/i.test(cls);
+
+let isOnHome = false;
+
+auto.registerEvent('window_state_changed', e => {
+    let pkg = String(e.packageName || '');
+    let cls = String(e.className || '');
+    if (!launcherPackages.includes(pkg)) {
+        if (pkg === currentPackage()) {
+            isOnHome = false; /* 应用已持有焦点. */
+        }
+        return;
+    }
+    if (currentPackage() !== pkg) {
+        return; /* 桌面的迟到事件, 焦点已在别的应用. */
+    }
+    if (isRecentsClass(cls)) {
+        isOnHome = false; /* 最近任务, 不算回到桌面. */
+    } else if (isHomeClass(cls)) {
+        isOnHome = true;
+    }
+    /* 其他类名 (如弹窗, 列表) 无法判定, 保持上一次的结论. */
+    console.log(`${pkg} / ${cls} -> ${isOnHome ? '桌面' : '非桌面'}`);
+});
+
+events.on('exit', () => auto.removeEvent('window_state_changed'));
+setInterval(() => void 0, 1e3); /* 保持脚本运行. */
+```
+
+只需要知道 "当前是否在某个应用内" 而不关心桌面本体与最近任务的区别时, 省去类名判断, 比较 `launcherPackages.includes(currentPackage())` 即可. 需要更早得到焦点变化时可同时监听 `windows_changed` 事件, 它由系统在窗口列表变化时发出, 不依赖桌面应用自身是否发送事件.
+
 ## [m] clearCache
 
 ### clearCache()

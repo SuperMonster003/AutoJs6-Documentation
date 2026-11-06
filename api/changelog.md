@@ -2,6 +2,8 @@
 
 ## v6.8.0
 
+- `新增` [自动化 (Automator)](automator#前台应用的判定-foreground-app): 补充 "前台应用的判定" 一节, 说明用 registerEvent 判定回到桌面时的三个要点 (桌面本体与最近任务共用包名, 只能按类名区分且类名因 ROM 而异; 桌面的事件可能晚于应用的事件到达; 无法匹配时不判定) 及示例, 桌面包名改为经 PackageManager 查询; [全局对象 (Global)](global#m-currentpackage): currentPackage 补充 a11y 模式的维护规则 (已失去焦点或已关闭窗口的补发事件不更新结果, AutoJs6 6.8.1 起跟随系统窗口列表的焦点变化, 监听器中读取到的结果已包含触发它的事件) (AutoJs6 issue #585)
+
 - `新增` [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68), 列出 6.8 起改由插件提供的功能与对应插件, 常见报错的含义, 插件安装失败的处理办法 (索引加载失败, 下载失败, 安装包检查未通过) 以及 AutoJs6 安装包的选择; [插件 (Plugins)](plugins#提供脚本模块的插件) 与 [脚本库 (Bundled Libraries)](bundledLibraries#相关链接) 增加该页链接
 
 - `新增` [相机 (Camera)](camera): 3-Prism Camera 插件提供的 camera 模块 (AutoJs6 6.8.1), 包括拍照, 连续帧分析, 预览与相机控制, 会话对象, 事件与错误码; 页首说明帧的生命周期 (回调期间有效, 返回即回收, 保留需 clone, 回调过慢时丢帧), 以及省略参数按插件设置页的默认值补齐, UI 线程上的调用形式, 镜像规则与插件网络权限的用途

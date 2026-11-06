@@ -72,6 +72,7 @@ generator\auto-generate-for-autojs6.bat
 ### v6.8.0
 
 - `新機能` [Upgrade to 6.8](https://docs.autojs6.com/#/upgradeTo68): 6.8 からプラグインで提供される機能と対応するプラグイン, よくあるエラーメッセージの意味, プラグインのインストールに失敗したときの対処 (インデックスを読み込めない, ダウンロードに失敗する, パッケージの検査に通らない), AutoJs6 の APK の選び方を説明する新しいページ; [Plugins](https://docs.autojs6.com/#/plugins?id=提供脚本模块的插件) と [Bundled Libraries](https://docs.autojs6.com/#/bundledLibraries?id=相关链接) からこのページにリンク
+- `新機能` [Camera](https://docs.autojs6.com/#/camera): 3-Prism Camera プラグインが提供する camera モジュール (AutoJs6 6.8.1). 撮影, 連続フレーム解析, プレビューとカメラ制御, セッションオブジェクト, イベントとエラーコードを説明; ページ冒頭でフレームの有効期間 (コールバック中のみ有効, 戻ると回収, 保持するには clone, コールバックが遅いとフレームを破棄) を説明し, 省略したオプションがプラグインの設定画面の既定値で補われること, UI スレッドでの呼び出し形式, ミラーの規則, プラグインのネットワーク権限の用途も記載
 - `更新` [Automator](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): "制限付き設定" の節に, AutoJs6 が Shizuku または Root の権限を持つときにそのシェルで実際の制限状態を確認すること, および案内ダイアログの "Shizuku で制限を解除" / "Root で制限を解除" ボタン (解除後そのままユーザー補助サービスを有効化) を追記 (AutoJs6 6.8.1)
 - `更新` [AI](https://docs.autojs6.com/#/ai?id=aiagent): 3-Stove Agent 1.4.1 以降, タスク画面で "AutoJs6 に接続" をタップしたとき, AutoJs6 が実行されておらず要求が届かなかった場合は AutoJs6 を開いて接続を完了することを説明. 自動接続では AutoJs6 に切り替えない (AutoJs6 6.8.1)
 - `更新` [Modules](https://docs.autojs6.com/#/modules?id=p-root): 親モジュールのない相対パスが require.root で解決できない場合, メインスクリプトのあるディレクトリから解決する (AutoJs6 6.8.1). require.resolve とモジュールが見つからないときのエラーメッセージも合わせて説明

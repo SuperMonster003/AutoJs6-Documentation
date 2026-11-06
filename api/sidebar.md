@@ -21,6 +21,7 @@
 * [Barcode - 条码](barcode)
 * [Base64](base64)
 - [Bundled Libraries - 脚本库](bundledLibraries)
+- [Camera - 相机](camera)
 * [Canvas - 画布](canvas)
 * [Color - 颜色](color)
 - [3-Block Compose](compose)

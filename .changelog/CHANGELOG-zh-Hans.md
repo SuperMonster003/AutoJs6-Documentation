@@ -16,6 +16,7 @@
 # v6.8.0
 
 - `新增` [从 6.7 升级到 6.8 (Upgrade to 6.8)](https://docs.autojs6.com/#/upgradeTo68), 列出 6.8 起改由插件提供的功能与对应插件, 常见报错的含义, 插件安装失败的处理办法 (索引加载失败, 下载失败, 安装包检查未通过) 以及 AutoJs6 安装包的选择; [插件 (Plugins)](https://docs.autojs6.com/#/plugins?id=提供脚本模块的插件) 与 [脚本库 (Bundled Libraries)](https://docs.autojs6.com/#/bundledLibraries?id=相关链接) 增加该页链接
+- `新增` [相机 (Camera)](https://docs.autojs6.com/#/camera): 3-Prism Camera 插件提供的 camera 模块 (AutoJs6 6.8.1), 包括拍照, 连续帧分析, 预览与相机控制, 会话对象, 事件与错误码; 页首说明帧的生命周期 (回调期间有效, 返回即回收, 保留需 clone, 回调过慢时丢帧), 以及省略参数按插件设置页的默认值补齐, UI 线程上的调用形式, 镜像规则与插件网络权限的用途
 - `更新` [自动化 (Automator)](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): "受限设置" 一节补充 AutoJs6 已获得 Shizuku 或 Root 权限时经其 Shell 核实实际受限状态, 以及说明对话框中的 "用 Shizuku 解除" / "用 Root 解除" 按钮 (解除后直接启用无障碍服务) (AutoJs6 6.8.1)
 - `更新` [AI](https://docs.autojs6.com/#/ai?id=aiagent): 说明 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而请求因 AutoJs6 未在运行没有送达时会打开 AutoJs6 完成连接, 自动连接不切换 (AutoJs6 6.8.1)
 - `更新` [模块 (Modules)](https://docs.autojs6.com/#/modules?id=p-root): 没有父模块的相对路径在 require.root 下解析不到时, 再从主脚本所在目录解析 (AutoJs6 6.8.1), require.resolve 与找不到模块时的错误消息同步说明

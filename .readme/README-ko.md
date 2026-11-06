@@ -72,6 +72,7 @@ generator\auto-generate-for-autojs6.bat
 ### v6.8.0
 
 - `추가` [Upgrade to 6.8](https://docs.autojs6.com/#/upgradeTo68): 6.8 부터 플러그인이 제공하는 기능과 해당 플러그인, 자주 보는 오류 메시지의 의미, 플러그인 설치에 실패했을 때의 대처 방법 (인덱스를 불러오지 못함, 다운로드 실패, 패키지 검사를 통과하지 못함), AutoJs6 APK 선택 방법을 설명하는 새 페이지; [Plugins](https://docs.autojs6.com/#/plugins?id=提供脚本模块的插件) 및 [Bundled Libraries](https://docs.autojs6.com/#/bundledLibraries?id=相关链接) 페이지에서 이 페이지로 연결
+- `추가` [Camera](https://docs.autojs6.com/#/camera): 3-Prism Camera 플러그인이 제공하는 camera 모듈 (AutoJs6 6.8.1). 촬영, 연속 프레임 분석, 미리보기와 카메라 제어, 세션 객체, 이벤트와 오류 코드를 설명; 페이지 첫머리에서 프레임 수명 (콜백 중에만 유효, 반환 시 회수, 보관하려면 clone, 콜백이 느리면 프레임 버림)을 설명하고, 생략한 옵션이 플러그인 설정 화면의 기본값으로 채워지는 점, UI 스레드에서의 호출 형식, 미러 규칙, 플러그인 네트워크 권한의 용도도 기재
 - `업데이트` [Automator](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): "제한된 설정" 절에 AutoJs6가 Shizuku 또는 Root 권한을 가진 경우 해당 셸로 실제 제한 상태를 확인하는 방식과 안내 대화상자의 "Shizuku로 제한 해제" / "Root로 제한 해제" 버튼 (해제 후 바로 접근성 서비스 활성화) 설명 추가 (AutoJs6 6.8.1)
 - `업데이트` [AI](https://docs.autojs6.com/#/ai?id=aiagent): 3-Stove Agent 1.4.1부터 작업 화면에서 "AutoJs6 연결"을 눌렀으나 AutoJs6가 실행 중이 아니어서 요청이 전달되지 않은 경우 AutoJs6를 열어 연결을 완료한다는 설명 추가, 자동 연결은 AutoJs6로 전환하지 않음 (AutoJs6 6.8.1)
 - `업데이트` [Modules](https://docs.autojs6.com/#/modules?id=p-root): 부모 모듈이 없는 상대 경로를 require.root에서 찾지 못하면 메인 스크립트가 있는 디렉터리에서 다시 해석 (AutoJs6 6.8.1), require.resolve와 모듈을 찾지 못했을 때의 오류 메시지도 함께 설명

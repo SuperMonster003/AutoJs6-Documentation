@@ -126,9 +126,11 @@ wake.on('wake', e => {
 
 | 事件 | 回调参数 | 说明 |
 | --- | --- | --- |
-| `ready` | `({ sessionId, modelId })` | 模型已加载, 开始检测 |
+| `ready` | `({ sessionId, modelId, leaseId? })` | 模型已加载, 开始检测; 以 `keepLoaded` 打开时带租约的 `leaseId` (AutoJs6 6.8.1 起) |
 | `wake` | `({ keyword, score, timestampMillis, listen? })` | 检测到关键词 |
 | `warning` | `({ code, message })` | 非致命问题, 会话继续 |
+| `paused` | `({ reason })` | 以 `background: true` 打开的会话为其他麦克风会话让出麦克风, 会话继续 (AutoJs6 6.8.1 起) |
+| `resumed` | `({ reason })` | 让出结束, 重新开始检测 (AutoJs6 6.8.1 起) |
 | `error` | `(err: SpeechError)` | 会话失败, 随后以原因 `'error'` 触发 `end` |
 | `end` | `({ reason })` | 会话已结束, 不再有事件 |
 
@@ -144,5 +146,6 @@ wake.on('wake', e => {
 - `warning` 的常见代码为 `PERMISSION_DENIED`, 含义同 [SpeechSession](speechSessionType#事件-events).
 - `end` 的原因: `'stopped'`, `'error'` (插件侧失败或插件进程退出), `'overflow'` (脚本积压的事件超过 512 条或 8 MiB, 先触发 `code` 为 `LIMIT_EXCEEDED` 的 `error`).
 - 被临时接管期间不触发任何事件; 接管结束后自动恢复检测, 不会补发接管期间的命中.
+- `paused` 与 `resumed` 只在以 `background: true` 打开的会话上触发 (3-Macaw Speech 1.6.0 起), 成对出现. `paused` 的 `reason` 为让它暂停的会话类别: `'listen'` (听写会话或后台会话的 `thenListen` 轮次), `'wake'` (不带 `background` 的唤醒会话), `'plugin'` (插件界面); `resumed` 的 `reason` 为刚结束的会话类别. 暂停期间不报告 `wake`, 状态仍为 `'active'`; 打开时麦克风已被占用的会话在 `ready` 之后立即触发 `paused`. 见 [会话仲裁](speech#会话仲裁).
 
 事件对象都是普通 JavaScript 对象, `error` 事件的参数为 [SpeechError](speech#c-speecherror).

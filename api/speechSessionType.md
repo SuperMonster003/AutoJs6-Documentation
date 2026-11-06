@@ -178,7 +178,7 @@ session.on('end', () => console.log(session.result()));
 
 | 事件 | 回调参数 | 说明 |
 | --- | --- | --- |
-| `ready` | `({ sessionId, modelId })` | 模型已加载, 开始收音或接受输入 |
+| `ready` | `({ sessionId, modelId, leaseId? })` | 模型已加载, 开始收音或接受输入; 以 `keepLoaded` 打开时带租约的 `leaseId` (AutoJs6 6.8.1 起, 见 [引擎预热与保留](speech#引擎预热与保留)) |
 | `partial` | `({ text, segmentIndex })` | 当前一句话到目前为止的文字; 流式模型逐字更新, 离线模型按语音段更新 |
 | `final` | `({ text, segmentIndex, startMillis, endMillis, language?, tags? })` | 一句话的最终文字; 时间相对会话的音频开头, 单位为毫秒 |
 | `endpoint` | `()` | 一句话结束, 紧随其 `final` 之后; 流式与离线模型都会触发 |

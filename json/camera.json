@@ -1,0 +1,706 @@
+{
+  "source": "..\\api\\camera.md",
+  "modules": [
+    {
+      "textRaw": "相机 (Camera)",
+      "name": "相机_(camera)",
+      "desc": "<!-- runtime-support:begin camera -->\n<!-- 本段由 generator/runtime-support.js 根据 AutoJs6 运行时覆盖矩阵生成, 不要手动修改; 数据源 ksp -->\n<table>\n<thead>\n<tr>\n<th>运行时支持</th>\n<th>Rhino</th>\n<th>Node.js 主线程</th>\n<th>Node.js Worker</th>\n<th>Bun</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>入口</td>\n<td><code>camera</code></td>\n<td><code>autojs6:camera</code>, <code>$autojs.camera</code></td>\n<td><code>autojs6:camera</code>, <code>$autojs.camera</code></td>\n<td><code>host.camera</code></td>\n</tr>\n<tr>\n<td>状态</td>\n<td>已支持 8 项</td>\n<td>已支持 8 项</td>\n<td>已支持 8 项</td>\n<td>需授权 8 项</td>\n</tr>\n<tr>\n<td>授权</td>\n<td>-</td>\n<td>-</td>\n<td>-</td>\n<td><code>camera.control</code> 8 项</td>\n</tr>\n</tbody>\n</table>\n<p>各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.</p>\n<p>Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 <a href=\"runtimeApis#执行方式\">运行时 API</a>.</p>\n<!-- runtime-support:end -->\n<p><code>camera</code> 模块用于在脚本中使用 3-Prism Camera 插件的相机能力: 拍照 (可直接存为 JPEG 文件), 连续取帧做识别 (例如配合 <a href=\"ocr\">ocr</a>, <a href=\"barcode\">barcode</a> 或 YOLO 物体检测), 在 ui 布局或悬浮窗的 SurfaceView 中显示预览, 以及手电, 闪光, 变焦, 曝光与对焦控制. 相机由插件打开, 帧经共享内存交给 AutoJs6, 画面与照片只在插件和 AutoJs6 之间传递.</p>\n<p>从 AutoJs6 6.8.1 (构建 6641) 起, 本模块由外置 3-Prism Camera 插件 (AutoJs6-Plugin-Three-Prism-Camera) 1.0.0 及以上版本提供, 宿主不包含相机实现. 调用前需在插件中心安装并启用插件. 插件未安装时方法抛出 <code>code</code> 为 <code>PLUGIN_NOT_INSTALLED</code> 的 <a href=\"#c-cameraerror\">CameraError</a>, 被禁用时为 <code>PLUGIN_DISABLED</code>, 插件要求更高版本的 AutoJs6 时为 <code>HOST_VERSION_TOO_LOW</code>. <a href=\"#m-isavailable\">camera.isAvailable</a> 可预先探测, 不会抛出.</p>\n<p>本模块在 Rhino 中注册为全局名称 <code>camera</code>, 并提供 <code>$camera</code> 别名, 二者指向同一对象. 本页的签名与同步返回值描述 Rhino. Node.js 主线程与 Worker 通过 <code>require(&#39;autojs6:camera&#39;)</code> (或 <code>$autojs.camera</code>) 使用, Bun 通过 <code>host.camera</code> (需授权 <code>camera.control</code>) 使用, 成员, 选项, 错误码与关闭原因相同, 但全部返回 Promise; 这些运行时没有可用于预览的 View, <code>preview</code> 与 <code>stopPreview</code> 以 <code>UNSUPPORTED</code> 拒绝, 照片用 <code>camera.recycle(image)</code> 回收. 参阅 <a href=\"runtimeApis#执行方式\">运行时 API</a>.</p>\n<blockquote>\n<p><strong>帧的生命周期</strong>: <a href=\"#m-analyze\">analyze</a> 回调里的 <code>img</code> 只在回调执行期间有效, 回调返回后立即回收, 之后再访问会抛出 &quot;图像已回收&quot;. 要在回调之外使用, 先调用 <code>img.clone()</code> 得到副本, 用完后自行 <code>recycle()</code>. 回调耗时超过帧间隔时新帧会被丢弃而不是排队, 丢弃数量见 <code>state().dropped</code> 与 <code>&quot;dropped&quot;</code> 事件.</p>\n</blockquote>\n<pre><code class=\"lang-js\">// 实时扫码: 帧只在回调里有效\nlet session = camera.open({ resolution: &#39;1280x720&#39; });\nsession.analyze((img, meta) =&gt; {\n    let codes = barcode.detect(img);\n    if (codes.length &gt; 0) {\n        toastLog(codes[0].rawValue);\n        session.close();\n    }\n});\nevents.on(&#39;exit&#39;, () =&gt; session.close());\n</code></pre>\n",
+      "modules": [
+        {
+          "textRaw": "准备工作",
+          "name": "准备工作",
+          "desc": "<ol>\n<li>在插件中心安装并启用 3-Prism Camera. 插件为 <code>arm64-v8a</code>, <code>armeabi-v7a</code>, <code>x86_64</code> 与 <code>x86</code> 各提供一个安装包, 另有适用于全部设备的 <code>universal</code> 安装包; 支持 Android 7.0 (API 24) 及以上.</li>\n<li>授予插件相机权限. 相机在插件进程内打开, 因此相机权限由插件自己持有, AutoJs6 的相机权限不能代替. 可以在插件的设置页授权, 也可以由脚本调用 <a href=\"#m-requestpermission\">camera.requestPermission</a> 打开插件的授权页. 插件缺少权限时打开相机失败于 <code>PERMISSION_DENIED</code>.</li>\n<li>会话打开期间, 插件以相机类型的前台服务运行并显示一条通知, 这样 AutoJs6 退到后台或熄屏后仍能继续取帧; 会话关闭后通知随即消失. Android 13 及以上需要允许插件发送通知才能看到它.</li>\n</ol>\n<p>插件申请网络权限只用于设置页的检查更新: 读取 AutoJs6 官方插件索引, 与已安装版本的 versionCode 比较, 有新版本时提示下载; 打开设置页时自动检查, 每 12 小时最多一次, 可以在设置页关闭. 相机画面, 照片与设置不会离开设备, 插件也不申请存储权限, 照片只在指定 <code>path</code> 时由 AutoJs6 写入文件.</p>\n",
+          "type": "module",
+          "displayName": "准备工作"
+        },
+        {
+          "textRaw": "默认值与插件设置页",
+          "name": "默认值与插件设置页",
+          "desc": "<p><a href=\"#m-open\">camera.open</a> 与 <a href=\"#m-capture\">camera.capture</a> 省略 <code>facing</code> / <code>id</code>, <code>resolution</code> 或 <code>fps</code> 时, AutoJs6 不发送对应的键, 由插件按其设置页的默认值补齐:</p>\n<ul>\n<li>镜头: 设置页的 &quot;默认镜头&quot;, 用户未修改时为后置镜头.</li>\n<li>分析分辨率: 设置页的默认分析分辨率, 用户未修改时为 <code>640x480</code>.</li>\n<li>帧率: 设置页的默认帧率, 用户未修改时由设备决定.</li>\n</ul>\n<p><a href=\"#m-analyze\">analyze</a> 省略的分辨率与帧率沿用 <code>open</code> 的值. 实际生效的镜头, 分辨率与帧率以 <a href=\"#m-state\">state</a> 与帧的 <code>meta</code> 为准, 脚本需要固定值时应显式传入.</p>\n",
+          "type": "module",
+          "displayName": "默认值与插件设置页"
+        },
+        {
+          "textRaw": "线程与调用形式",
+          "name": "线程与调用形式",
+          "desc": "<p>插件的绑定在 AutoJs6 的主线程上应答, 因此 UI 线程 (<code>&quot;ui&quot;;</code> 脚本的界面回调) 不能同步等待插件. 各方法在 UI 线程上的行为如下:</p>\n<ul>\n<li>发现类调用 <a href=\"#m-isavailable\">isAvailable</a>, <a href=\"#m-capabilities\">capabilities</a>, <a href=\"#m-list\">list</a> 与 <a href=\"#m-requestpermission\">requestPermission</a> 有三种形式, 返回形式只取决于线程与参数, 与插件是否已连接无关:<ul>\n<li>在 UI 线程上不传回调: 返回 Promise, 以同步形式的返回值兑现, 失败时以 <a href=\"#c-cameraerror\">CameraError</a> 拒绝 (<code>isAvailable</code> 只兑现).</li>\n<li>在任意线程上以函数为唯一参数: 立即返回 <code>undefined</code>, 之后在调用它的脚本线程上调用 <code>callback(value, null)</code> 或 <code>callback(null, error)</code>, 与 <a href=\"http\">http</a> 的回调形式一致.</li>\n<li>在其他线程上不传回调: 等待插件应答后同步返回.</li>\n<li>参数为 <code>undefined</code> 或 <code>null</code> 视为未传回调, 其他参数抛出 <code>INVALID_ARGUMENT</code>.</li>\n</ul>\n</li>\n<li><a href=\"#m-open\">camera.open</a> 在 UI 线程上检查选项后立即返回会话, 并在后台连接插件与打开相机; 连接期间 <code>state().open</code> 为 <code>false</code>, 在 UI 线程上调用的 <code>preview</code>, <code>stopPreview</code>, <code>analyze</code>, <code>stopAnalysis</code>, <code>torch</code>, <code>flashMode</code>, <code>zoom</code>, <code>zoomLinear</code> 与 <code>exposure</code> 先检查参数, 再按调用顺序排队, 打开后依次执行. 排队的调用或打开本身失败时以会话的 <code>&quot;error&quot;</code> 事件报告 (没有监听器时输出到控制台), 打开失败后会话以原因 <code>error</code> 关闭. 在其他线程上 <code>open</code> 等会话打开后才返回.</li>\n<li>连接期间在 UI 线程上调用 <a href=\"#m-zoomstate\">zoomState</a> 与 <a href=\"#m-exposurestate\">exposureState</a> 抛出 <code>INVALID_ARGUMENT</code>, 因为它们需要镜头的应答: 在 <code>state().open</code> 为 <code>true</code> 之后再读取.</li>\n<li><a href=\"#m-capture\">camera.capture</a>, 会话的 <a href=\"#m-capture-1\">capture</a> 与 <a href=\"#m-focusat\">focusAt</a> 在 UI 线程上抛出 <code>INVALID_ARGUMENT</code>, 请在 <a href=\"threads#m-start\">threads.start</a> 的线程中调用, 或在 UI 线程上使用 <a href=\"#m-captureasync\">captureAsync</a>.</li>\n</ul>\n",
+          "type": "module",
+          "displayName": "线程与调用形式"
+        },
+        {
+          "textRaw": "方向与镜像",
+          "name": "方向与镜像",
+          "desc": "<ul>\n<li>帧默认按屏幕方向旋正 (<code>upright: true</code>), 帧的 <code>meta.rotationDegrees</code> 给出旋转角度; <code>upright: false</code> 时帧保持传感器方向.</li>\n<li>帧与拍照默认不镜像, 前置镜头也一样, 因此识别结果与真实画面一致; <code>mirror: true</code> 时帧与拍照同时水平镜像.</li>\n<li>前置镜头的预览总是镜像 (与系统相机一致), 不受 <code>mirror</code> 影响; <code>state().previewMirrored</code> 表示当前预览是否镜像.</li>\n<li>拍照得到的 JPEG 保留 EXIF 方向, AutoJs6 解码时按 EXIF 旋转, 因此返回的图像与写入的文件一致.</li>\n</ul>\n",
+          "type": "module",
+          "displayName": "独占与 CAMERA_BUSY"
+        },
+        {
+          "textRaw": "独占与 CAMERA_BUSY",
+          "name": "独占与_camera_busy",
+          "desc": "<p>整个插件同一时间只有一个相机会话, 可以是某个脚本的会话, 也可以是插件自己的取景页. 已有会话时 <a href=\"#m-open\">camera.open</a> 失败于 <code>CAMERA_BUSY</code>, 错误的 <code>details.holder</code> 指出占用者: 脚本的路径, 或 <code>pluginUi</code> (插件的取景页). 取景页显示正在使用相机的脚本并提供 &quot;停止此脚本&quot; 按钮; 用户按下后插件关闭该会话, 脚本先收到原因为 <code>pluginUi</code> 的 <code>&quot;close&quot;</code> 事件, 监听器执行后该脚本被停止. 其他应用占用相机时为 <code>CAMERA_UNAVAILABLE</code>.</p>\n",
+          "type": "module",
+          "displayName": "独占与 CAMERA_BUSY"
+        },
+        {
+          "textRaw": "限制",
+          "name": "限制",
+          "desc": "<table>\n<thead>\n<tr>\n<th>项目</th>\n<th>限制</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>会话</td>\n<td>整个插件 1 个 (脚本会话或取景页)</td>\n</tr>\n<tr>\n<td>分析分辨率</td>\n<td>160x120 - 1920x1080</td>\n</tr>\n<tr>\n<td>分析帧率</td>\n<td>1 - 60</td>\n</tr>\n<tr>\n<td>拍照 JPEG</td>\n<td>64 MiB, 超出时为 <code>LIMIT_EXCEEDED</code></td>\n</tr>\n<tr>\n<td><code>quality</code></td>\n<td>1 - 100, 默认 95</td>\n</tr>\n<tr>\n<td><code>focusAt</code></td>\n<td>最多等待 5 秒对上焦; <code>size</code> 0 - 1 (默认 0.15); <code>autoCancelMillis</code> 0 - 60000 (默认 5000)</td>\n</tr>\n<tr>\n<td>等待期限</td>\n<td>拍照结果与打开会话各 15 秒, 其他调用 10 秒, 超出时为 <code>TIMEOUT</code>; 取景页与授权页等待用户, 无期限</td>\n</tr>\n<tr>\n<td>镜头列表</td>\n<td>最多 16 个镜头, 每个列表最多 64 个分辨率</td>\n</tr>\n</tbody>\n</table>\n<hr>\n<p style=\"font: bold 2em sans-serif; color: #FF7043\">camera</p>\n\n<hr>\n",
+          "type": "module",
+          "displayName": "限制"
+        },
+        {
+          "textRaw": "[m] isAvailable",
+          "name": "[m]_isavailable",
+          "methods": [
+            {
+              "textRaw": "camera.isAvailable()",
+              "type": "method",
+              "name": "isAvailable",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 1/2</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> | <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 插件是否已安装, 已启用且与当前 AutoJs6 兼容; 在 UI 线程上为兑现该值的 Promise</li>\n</ul>\n<p>探测插件可用性, 不抛出插件错误. 返回 <code>true</code> 不表示插件已获得相机权限, 权限状态见 <a href=\"#m-capabilities\">capabilities</a> 的 <code>permissionGranted</code>.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            },
+            {
+              "textRaw": "camera.isAvailable(callback)",
+              "type": "method",
+              "name": "isAvailable",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 2/2</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>callback</strong> { <a href=\"dataTypes#function\">(</a>available: <a href=\"dataTypes#boolean\">boolean</a>, error: <a href=\"dataTypes#null\">null</a><a href=\"dataTypes#function\">)</a> <a href=\"dataTypes#function\">=&gt;</a> <a href=\"dataTypes#void\">void</a> } - 结果回调, 在调用线程上执行</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n<p>立即返回, 结果经回调交付. 参阅 <a href=\"#线程与调用形式\">线程与调用形式</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "callback"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] isAvailable"
+        },
+        {
+          "textRaw": "[m] capabilities",
+          "name": "[m]_capabilities",
+          "methods": [
+            {
+              "textRaw": "camera.capabilities()",
+              "type": "method",
+              "name": "capabilities",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 1/2</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> {{<ul>\n<li>contractVersion: <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#null\">null</a>;</li>\n<li>features: <a href=\"dataTypes#string\">string</a>[];</li>\n<li>engineVersion: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a>;</li>\n<li>permissionGranted: <a href=\"dataTypes#boolean\">boolean</a> | <a href=\"dataTypes#null\">null</a>;</li>\n<li>sharedMemory: <a href=\"dataTypes#boolean\">boolean</a> | <a href=\"dataTypes#null\">null</a>;</li>\n<li>cameraCount: <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#null\">null</a>;</li>\n</ul>\n</li>\n<li>}} - 插件能力; 在 UI 线程上为兑现该对象的 Promise</li>\n</ul>\n<p>返回插件的契约版本, 功能列表, CameraX 版本, 是否持有相机权限, 帧是否经共享内存传输 (Android 8.1 及以上为 <code>true</code>, 更早的系统逐帧经文件传输, 帧率受限) 与镜头数量.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            },
+            {
+              "textRaw": "camera.capabilities(callback)",
+              "type": "method",
+              "name": "capabilities",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 2/2</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>callback</strong> { <a href=\"dataTypes#function\">(</a>value: <a href=\"dataTypes#object\">Object</a> | <a href=\"dataTypes#null\">null</a>, error: <a href=\"#c-cameraerror\">CameraError</a> | <a href=\"dataTypes#null\">null</a><a href=\"dataTypes#function\">)</a> <a href=\"dataTypes#function\">=&gt;</a> <a href=\"dataTypes#void\">void</a> } - 结果回调, 在调用线程上执行</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "callback"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] capabilities"
+        },
+        {
+          "textRaw": "[m] requestPermission",
+          "name": "[m]_requestpermission",
+          "methods": [
+            {
+              "textRaw": "camera.requestPermission()",
+              "type": "method",
+              "name": "requestPermission",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 1/2</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> | <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 插件此后是否持有相机权限; 在 UI 线程上为兑现该值的 Promise</li>\n</ul>\n<p>插件已持有相机权限时立即返回 <code>true</code>. 否则打开插件的授权页, 等待用户返回 (最多两分钟) 后返回插件是否持有权限. 打开授权页要求 AutoJs6 处于前台, 否则抛出 <code>UI_REQUIRES_FOREGROUND</code>.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            },
+            {
+              "textRaw": "camera.requestPermission(callback)",
+              "type": "method",
+              "name": "requestPermission",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 2/2</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>callback</strong> { <a href=\"dataTypes#function\">(</a>granted: <a href=\"dataTypes#boolean\">boolean</a> | <a href=\"dataTypes#null\">null</a>, error: <a href=\"#c-cameraerror\">CameraError</a> | <a href=\"dataTypes#null\">null</a><a href=\"dataTypes#function\">)</a> <a href=\"dataTypes#function\">=&gt;</a> <a href=\"dataTypes#void\">void</a> } - 结果回调, 在调用线程上执行</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "callback"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] requestPermission"
+        },
+        {
+          "textRaw": "[m] list",
+          "name": "[m]_list",
+          "methods": [
+            {
+              "textRaw": "camera.list()",
+              "type": "method",
+              "name": "list",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 1/2</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#object\">Object</a>[] | <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 镜头列表; 在 UI 线程上为兑现该数组的 Promise</li>\n</ul>\n<p>每个镜头为 <code>{ id, facing, hasFlash, sensorRotation, zoomRange, exposureRange, exposureStep, analysisResolutions, captureResolutions }</code>: <code>facing</code> 为 <code>&quot;back&quot;</code>, <code>&quot;front&quot;</code> 或 <code>&quot;external&quot;</code>, <code>zoomRange</code> 与 <code>exposureRange</code> 为 <code>[min, max]</code>, 两个分辨率列表为 <code>&quot;宽x高&quot;</code> 字符串. <code>id</code> 可传给 <a href=\"#m-open\">open</a> 的 <code>id</code> 选项.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            },
+            {
+              "textRaw": "camera.list(callback)",
+              "type": "method",
+              "name": "list",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 2/2</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>callback</strong> { <a href=\"dataTypes#function\">(</a>cameras: <a href=\"dataTypes#object\">Object</a>[] | <a href=\"dataTypes#null\">null</a>, error: <a href=\"#c-cameraerror\">CameraError</a> | <a href=\"dataTypes#null\">null</a><a href=\"dataTypes#function\">)</a> <a href=\"dataTypes#function\">=&gt;</a> <a href=\"dataTypes#void\">void</a> } - 结果回调, 在调用线程上执行</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n<pre><code class=\"lang-js\">camera.list((cameras, err) =&gt; {\n    if (err) return console.error(err.code, err.message);\n    cameras.forEach(c =&gt; console.log(c.id, c.facing, c.analysisResolutions.join(&#39;, &#39;)));\n});\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "callback"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] list"
+        },
+        {
+          "textRaw": "[m] open",
+          "name": "[m]_open",
+          "methods": [
+            {
+              "textRaw": "camera.open(options?)",
+              "type": "method",
+              "name": "open",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ options ]</strong> {{<ul>\n<li>facing?: <code>&quot;back&quot;</code> | <code>&quot;front&quot;</code>;</li>\n<li>id?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>resolution?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>fps?: <a href=\"dataTypes#number\">number</a>;</li>\n<li>upright?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>mirror?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>flashMode?: <code>&quot;auto&quot;</code> | <code>&quot;on&quot;</code> | <code>&quot;off&quot;</code>;</li>\n</ul>\n</li>\n<li>}} - 会话选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-camerasession\">CameraSession</a> } - 相机会话</li>\n</ul>\n<p>独占打开相机并返回会话. 选项:</p>\n<ul>\n<li><code>facing</code> 与 <code>id</code> 二选一, 都省略时由插件设置页的默认镜头决定 (见 <a href=\"#默认值与插件设置页\">默认值与插件设置页</a>).</li>\n<li><code>resolution</code>: 分析的目标分辨率, 如 <code>&quot;1280x720&quot;</code>; 实际尺寸见 <code>state().resolution</code> 与帧的 <code>meta</code>. 省略时取设置页的默认值.</li>\n<li><code>fps</code>: 目标帧率, 省略时取设置页的默认值.</li>\n<li><code>upright</code>: 帧是否按屏幕方向旋正, 默认 <code>true</code>.</li>\n<li><code>mirror</code>: 帧与拍照是否镜像, 默认 <code>false</code>; 不影响预览 (见 <a href=\"#方向与镜像\">方向与镜像</a>).</li>\n<li><code>flashMode</code>: 拍照的闪光模式, 默认 <code>&quot;auto&quot;</code>.</li>\n</ul>\n<p>在 UI 线程上调用时立即返回, 会话在后台连接 (见 <a href=\"#线程与调用形式\">线程与调用形式</a>); 在其他线程上会话打开后才返回. 会话在 <a href=\"#m-close\">close</a>, 脚本结束或插件关闭它时结束; 脚本结束时 AutoJs6 自动关闭会话.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] open"
+        },
+        {
+          "textRaw": "[m] capture",
+          "name": "[m]_capture",
+          "methods": [
+            {
+              "textRaw": "camera.capture(options?)",
+              "type": "method",
+              "name": "capture",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ options ]</strong> {{<ul>\n<li>ui?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>facing?: <code>&quot;back&quot;</code> | <code>&quot;front&quot;</code>;</li>\n<li>id?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>path?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>quality?: <a href=\"dataTypes#number\">number</a>;</li>\n<li>flashMode?: <code>&quot;auto&quot;</code> | <code>&quot;on&quot;</code> | <code>&quot;off&quot;</code>;</li>\n<li>resolution?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>mirror?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n</ul>\n</li>\n<li>}} - 拍照选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"imageWrapperType\">ImageWrapper</a> | <a href=\"dataTypes#null\">null</a> } - 照片; 用户离开取景页时为 <code>null</code></li>\n</ul>\n<p>一步拍照. 本脚本已有打开的会话时使用该会话的镜头; 否则临时打开相机, 拍照后关闭. <code>ui: true</code> 时打开插件的取景页由用户拍照 (要求 AutoJs6 处于前台, 否则 <code>UI_REQUIRES_FOREGROUND</code>), 用户未拍照就离开时返回 <code>null</code>, 取景页等待用户, 没有期限.</p>\n<p>指定 <code>path</code> 时 AutoJs6 把 JPEG 原样 (保留 EXIF) 写入该路径, 相对路径按脚本工作目录解析; 写入先在同一目录生成隐藏的临时文件, 完成后改名为目标文件. <code>quality</code> 为 JPEG 质量 (1 - 100, 默认 95). 返回的图像是普通的 <a href=\"imageWrapperType\">ImageWrapper</a>, 不受 <a href=\"#相机-camera\">帧的生命周期</a> 限制, 用完后由脚本调用 <code>recycle()</code> 回收 (与 <a href=\"image\">images.captureScreen</a> 返回的受截图模块管理的图像不同).</p>\n<p>不能在 UI 线程上调用, 请使用 <a href=\"#m-captureasync\">captureAsync</a>.</p>\n<pre><code class=\"lang-js\">let img = camera.capture({ path: files.join(files.getSdcardPath(), &#39;prism.jpg&#39;) });\ntoastLog(img.getWidth() + &#39;x&#39; + img.getHeight());\nimg.recycle();\n\n// 让用户在取景页拍一张\nlet shot = camera.capture({ ui: true });\nif (shot === null) toastLog(&#39;已取消&#39;);\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] capture"
+        },
+        {
+          "textRaw": "[m] captureAsync",
+          "name": "[m]_captureasync",
+          "methods": [
+            {
+              "textRaw": "camera.captureAsync(options?)",
+              "type": "method",
+              "name": "captureAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">Object</a> } - 同 <a href=\"#m-capture\">capture</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"imageWrapperType\">ImageWrapper</a> 或 <code>null</code></li>\n</ul>\n<p><a href=\"#m-capture\">capture</a> 的异步形态, 可以在 UI 线程上调用.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] captureAsync"
+        },
+        {
+          "textRaw": "[C] CameraError",
+          "name": "[c]_cameraerror",
+          "modules": [
+            {
+              "textRaw": "CameraError",
+              "name": "cameraerror",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<p>相机失败的错误类, 通过 <code>camera.CameraError</code> 访问, 继承 <code>Error</code>. <code>e instanceof camera.CameraError</code> 可判断错误类型.</p>\n<ul>\n<li><code>name</code>: <code>&quot;CameraError&quot;</code>.</li>\n<li><code>code</code>: 错误码, 见下表.</li>\n<li><code>message</code>: 当前应用语言的说明; 插件或选项检查给出更多细节时附在括号中 (细节不翻译).</li>\n<li><code>details</code>: <code>{ holder, cameraId, limit, reason }</code>, <code>holder</code> 为占用者 (<code>CAMERA_BUSY</code>), <code>cameraId</code> 为相关镜头 (<code>CAMERA_UNAVAILABLE</code>), <code>limit</code> 为超出的上限 (<code>INVALID_ARGUMENT</code>, <code>LIMIT_EXCEEDED</code>), <code>reason</code> 为未翻译的细节; 不适用的字段为 <code>null</code>.</li>\n<li><code>toString()</code> 返回 <code>CameraError [code]: message</code>.</li>\n</ul>\n<table>\n<thead>\n<tr>\n<th>错误码</th>\n<th>含义</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>PLUGIN_NOT_INSTALLED</code></td>\n<td>未安装 3-Prism Camera 插件</td>\n</tr>\n<tr>\n<td><code>PLUGIN_DISABLED</code></td>\n<td>插件已在插件中心停用</td>\n</tr>\n<tr>\n<td><code>HOST_VERSION_TOO_LOW</code></td>\n<td>插件要求更高版本的 AutoJs6</td>\n</tr>\n<tr>\n<td><code>PERMISSION_DENIED</code></td>\n<td>插件没有相机权限, 可调用 <a href=\"#m-requestpermission\">requestPermission</a></td>\n</tr>\n<tr>\n<td><code>CAMERA_BUSY</code></td>\n<td>其他会话或插件的取景页正在使用相机, <code>details.holder</code> 指出占用者</td>\n</tr>\n<tr>\n<td><code>CAMERA_UNAVAILABLE</code></td>\n<td>没有符合 <code>facing</code> / <code>id</code> 的镜头, 或其他应用正在使用相机</td>\n</tr>\n<tr>\n<td><code>CAMERA_DISABLED</code></td>\n<td>当前不允许使用相机: 后台无相机能力, 设备策略或系统的相机隐私开关</td>\n</tr>\n<tr>\n<td><code>UI_REQUIRES_FOREGROUND</code></td>\n<td>打开取景页或授权页时 AutoJs6 不在前台</td>\n</tr>\n<tr>\n<td><code>UNSUPPORTED</code></td>\n<td>插件或镜头不支持该功能, 或插件契约版本不兼容</td>\n</tr>\n<tr>\n<td><code>INVALID_ARGUMENT</code></td>\n<td>选项缺失, 类型错误或超出范围, 或在不允许的线程上调用</td>\n</tr>\n<tr>\n<td><code>SESSION_CLOSED</code></td>\n<td>会话已关闭, 插件进程退出或绑定丢失</td>\n</tr>\n<tr>\n<td><code>TIMEOUT</code></td>\n<td>调用或拍照结果未在期限内到达</td>\n</tr>\n<tr>\n<td><code>LIMIT_EXCEEDED</code></td>\n<td>结果超出上限, 如超过 64 MiB 的 JPEG</td>\n</tr>\n<tr>\n<td><code>INTERNAL</code></td>\n<td>其他错误</td>\n</tr>\n</tbody>\n</table>\n<pre><code class=\"lang-js\">try {\n    camera.open();\n} catch (e) {\n    if (e instanceof camera.CameraError &amp;&amp; e.code === &#39;CAMERA_BUSY&#39;) {\n        toastLog(&#39;相机正被占用: &#39; + e.details.holder);\n    } else {\n        throw e;\n    }\n}\n</code></pre>\n",
+              "type": "module",
+              "displayName": "CameraError"
+            }
+          ],
+          "type": "module",
+          "displayName": "[C] CameraError"
+        },
+        {
+          "textRaw": "[C] CameraSession",
+          "name": "[c]_camerasession",
+          "modules": [
+            {
+              "textRaw": "CameraSession",
+              "name": "camerasession",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<p><a href=\"#m-open\">camera.open</a> 返回的会话对象, 是 <a href=\"eventEmitterType\">EventEmitter</a> 的实例. 事件在打开会话的脚本线程上到达; 分析进行中时脚本保持运行, 直到 <a href=\"#m-stopanalysis\">stopAnalysis</a>, <a href=\"#m-close\">close</a> 或会话结束. 控制方法返回会话本身, 可以链式调用.</p>\n",
+              "type": "module",
+              "displayName": "CameraSession"
+            }
+          ],
+          "type": "module",
+          "displayName": "[C] CameraSession"
+        },
+        {
+          "textRaw": "[p#] holder",
+          "name": "[p#]_holder",
+          "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Getter</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> }</li>\n</ul>\n<p>持有会话的脚本路径.</p>\n",
+          "type": "module",
+          "displayName": "[p#] holder"
+        },
+        {
+          "textRaw": "[p#] dropped",
+          "name": "[p#]_dropped",
+          "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Getter</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#number\">number</a> }</li>\n</ul>\n<p>当前分析 (或最近一次分析) 中被丢弃的帧数.</p>\n",
+          "type": "module",
+          "displayName": "[p#] dropped"
+        },
+        {
+          "textRaw": "[m#] preview",
+          "name": "[m#]_preview",
+          "methods": [
+            {
+              "textRaw": "preview(view, options?)",
+              "type": "method",
+              "name": "preview",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>view</strong> { <a href=\"https://developer.android.com/reference/android/view/SurfaceView\">android.view.SurfaceView</a> } - ui 布局 (如 <code>&lt;surfaceview id=&quot;cam&quot;/&gt;</code>) 或悬浮窗中的 SurfaceView</li>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">Object</a> } - 预留, 目前没有可用的键</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-camerasession\">CameraSession</a> }</li>\n</ul>\n<p>在 SurfaceView 中显示相机画面. 预览跟随 surface: 尺寸变化时重新开始, surface 销毁时停止. 前置镜头的预览总是镜像. 调用之后的失败以 <code>&quot;error&quot;</code> 事件到达.</p>\n<pre><code class=\"lang-js\">&quot;ui&quot;;\nui.layout(&lt;frame&gt;&lt;surfaceview id=&quot;cam&quot; w=&quot;*&quot; h=&quot;*&quot;/&gt;&lt;/frame&gt;);\nlet s = camera.open().preview(ui.cam).torch(true).zoom(2);\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "view"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] preview"
+        },
+        {
+          "textRaw": "[m#] stopPreview",
+          "name": "[m#]_stoppreview",
+          "methods": [
+            {
+              "textRaw": "stopPreview()",
+              "type": "method",
+              "name": "stopPreview",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-camerasession\">CameraSession</a> }</li>\n</ul>\n<p>停止预览.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] stopPreview"
+        },
+        {
+          "textRaw": "[m#] analyze",
+          "name": "[m#]_analyze",
+          "methods": [
+            {
+              "textRaw": "analyze(callback?, options?)",
+              "type": "method",
+              "name": "analyze",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ callback ]</strong> { <a href=\"dataTypes#function\">(</a>img: <a href=\"imageWrapperType\">ImageWrapper</a>, meta: <a href=\"dataTypes#object\">Object</a><a href=\"dataTypes#function\">)</a> <a href=\"dataTypes#function\">=&gt;</a> <a href=\"dataTypes#void\">void</a> } - 帧回调</li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>resolution?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>fps?: <a href=\"dataTypes#number\">number</a>;</li>\n<li>upright?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>mirror?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n</ul>\n</li>\n<li>}} - 覆盖 <a href=\"#m-open\">open</a> 的同名选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-camerasession\">CameraSession</a> }</li>\n</ul>\n<p>开始连续取帧; 已有的分析先停止. 回调与 <code>&quot;frame&quot;</code> 监听器在调用 <code>analyze</code> 的线程上执行, 收到的 <code>img</code> 只在执行期间有效 (见 <a href=\"#相机-camera\">帧的生命周期</a>). 只传选项时只触发 <code>&quot;frame&quot;</code> 事件.</p>\n<p>帧的 <code>meta</code> 为 <code>{ seq, width, height, rotationDegrees, upright, mirrored, timestamp, facing, dropped }</code>: <code>seq</code> 为递增的帧序号, <code>timestamp</code> 为毫秒, <code>dropped</code> 为本次分析到目前为止丢弃的帧数.</p>\n<pre><code class=\"lang-js\">// 保留一帧到回调之外\nlet kept = null;\nsession.analyze((img) =&gt; {\n    if (!kept) kept = img.clone();\n});\n// 用完后 kept.recycle()\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "callback?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] analyze"
+        },
+        {
+          "textRaw": "[m#] stopAnalysis",
+          "name": "[m#]_stopanalysis",
+          "methods": [
+            {
+              "textRaw": "stopAnalysis()",
+              "type": "method",
+              "name": "stopAnalysis",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-camerasession\">CameraSession</a> }</li>\n</ul>\n<p>停止分析. 返回后不再有帧到达.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] stopAnalysis"
+        },
+        {
+          "textRaw": "[m#] capture",
+          "name": "[m#]_capture",
+          "methods": [
+            {
+              "textRaw": "capture(options?)",
+              "type": "method",
+              "name": "capture",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ options ]</strong> {{<ul>\n<li>path?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>quality?: <a href=\"dataTypes#number\">number</a>;</li>\n<li>flashMode?: <code>&quot;auto&quot;</code> | <code>&quot;on&quot;</code> | <code>&quot;off&quot;</code>;</li>\n<li>resolution?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>mirror?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n</ul>\n</li>\n<li>}} - 拍照选项, 含义同 <a href=\"#m-capture\">camera.capture</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"imageWrapperType\">ImageWrapper</a> } - 照片, 由脚本回收</li>\n</ul>\n<p>用当前会话的镜头拍照, 分析与预览不中断. 同一会话的拍照按调用顺序进行. 不能在 UI 线程上调用, 请使用 <a href=\"#m-captureasync-1\">captureAsync</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] capture"
+        },
+        {
+          "textRaw": "[m#] captureAsync",
+          "name": "[m#]_captureasync",
+          "methods": [
+            {
+              "textRaw": "captureAsync(options?)",
+              "type": "method",
+              "name": "captureAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">Object</a> } - 同 <a href=\"#m-capture-1\">capture</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"imageWrapperType\">ImageWrapper</a></li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] captureAsync"
+        },
+        {
+          "textRaw": "[m#] torch",
+          "name": "[m#]_torch",
+          "methods": [
+            {
+              "textRaw": "torch(enabled)",
+              "type": "method",
+              "name": "torch",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>enabled</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否打开手电</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-camerasession\">CameraSession</a> }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "enabled"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] torch"
+        },
+        {
+          "textRaw": "[m#] flashMode",
+          "name": "[m#]_flashmode",
+          "methods": [
+            {
+              "textRaw": "flashMode(mode)",
+              "type": "method",
+              "name": "flashMode",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>mode</strong> { <code>&quot;auto&quot;</code> | <code>&quot;on&quot;</code> | <code>&quot;off&quot;</code> } - 拍照的闪光模式</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-camerasession\">CameraSession</a> }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "mode"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] flashMode"
+        },
+        {
+          "textRaw": "[m#] zoom",
+          "name": "[m#]_zoom",
+          "methods": [
+            {
+              "textRaw": "zoom(ratio)",
+              "type": "method",
+              "name": "zoom",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>ratio</strong> { <a href=\"dataTypes#number\">number</a> } - 变焦倍率, 范围见 <a href=\"#m-zoomstate\">zoomState</a> 或镜头的 <code>zoomRange</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-camerasession\">CameraSession</a> }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "ratio"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] zoom"
+        },
+        {
+          "textRaw": "[m#] zoomLinear",
+          "name": "[m#]_zoomlinear",
+          "methods": [
+            {
+              "textRaw": "zoomLinear(linear)",
+              "type": "method",
+              "name": "zoomLinear",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>linear</strong> { <a href=\"dataTypes#number\">number</a> } - 0 - 1, 在最小与最大变焦之间线性取值</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-camerasession\">CameraSession</a> }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "linear"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] zoomLinear"
+        },
+        {
+          "textRaw": "[m#] zoomState",
+          "name": "[m#]_zoomstate",
+          "methods": [
+            {
+              "textRaw": "zoomState()",
+              "type": "method",
+              "name": "zoomState",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> {{ ratio: <a href=\"dataTypes#number\">number</a>; min: <a href=\"dataTypes#number\">number</a>; max: <a href=\"dataTypes#number\">number</a>; linear: <a href=\"dataTypes#number\">number</a> }}</li>\n</ul>\n<p>当前变焦状态. 在 UI 线程上打开的会话连接期间调用抛出 <code>INVALID_ARGUMENT</code>, 请在 <code>state().open</code> 为 <code>true</code> 之后读取.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] zoomState"
+        },
+        {
+          "textRaw": "[m#] exposure",
+          "name": "[m#]_exposure",
+          "methods": [
+            {
+              "textRaw": "exposure(index)",
+              "type": "method",
+              "name": "exposure",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>index</strong> { <a href=\"dataTypes#number\">number</a> } - 曝光补偿档位 (整数), 范围见 <a href=\"#m-exposurestate\">exposureState</a> 或镜头的 <code>exposureRange</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-camerasession\">CameraSession</a> }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "index"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] exposure"
+        },
+        {
+          "textRaw": "[m#] exposureState",
+          "name": "[m#]_exposurestate",
+          "methods": [
+            {
+              "textRaw": "exposureState()",
+              "type": "method",
+              "name": "exposureState",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> {{ index: <a href=\"dataTypes#number\">number</a>; min: <a href=\"dataTypes#number\">number</a>; max: <a href=\"dataTypes#number\">number</a>; step: <a href=\"dataTypes#number\">number</a> }}</li>\n</ul>\n<p>当前曝光补偿状态, <code>step</code> 为每档的 EV 值. 连接期间的限制同 <a href=\"#m-zoomstate\">zoomState</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] exposureState"
+        },
+        {
+          "textRaw": "[m#] focusAt",
+          "name": "[m#]_focusat",
+          "methods": [
+            {
+              "textRaw": "focusAt(x, y, options?)",
+              "type": "method",
+              "name": "focusAt",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>x</strong> { <a href=\"dataTypes#number\">number</a> } - 0 - 1, 相对旋正后画面的横坐标</li>\n<li><strong>y</strong> { <a href=\"dataTypes#number\">number</a> } - 0 - 1, 相对旋正后画面的纵坐标</li>\n<li><strong>[ options ]</strong> {{ size?: <a href=\"dataTypes#number\">number</a>; autoCancelMillis?: <a href=\"dataTypes#number\">number</a> }} - 测光区域大小 (0 - 1, 默认 0.15) 与锁定后自动取消的毫秒数 (0 - 60000, 默认 5000)</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否对上焦</li>\n</ul>\n<p>在指定位置对焦与测光, 最多等待 5 秒. 不能在 UI 线程上调用.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "x"
+                    },
+                    {
+                      "name": "y"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] focusAt"
+        },
+        {
+          "textRaw": "[m#] state",
+          "name": "[m#]_state",
+          "methods": [
+            {
+              "textRaw": "state()",
+              "type": "method",
+              "name": "state",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#object\">Object</a> } - 会话状态</li>\n</ul>\n<p>返回 <code>{ open, previewing, analyzing, id, facing, resolution, fps, previewMirrored, torch, flashMode, zoom, exposure, frames, dropped, holder }</code>. <code>open</code> 在 UI 线程上打开的会话连接期间与会话关闭后为 <code>false</code>; <code>resolution</code> 与 <code>fps</code> 为生效中的分析尺寸与帧率, 未在分析时为 <code>null</code>; <code>frames</code> 为已交付的帧数.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] state"
+        },
+        {
+          "textRaw": "[m#] close",
+          "name": "[m#]_close",
+          "methods": [
+            {
+              "textRaw": "close()",
+              "type": "method",
+              "name": "close",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n<p>关闭会话并释放相机, 原因为 <code>script</code>. 可以重复调用. 连接期间调用会放弃排队的调用.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] close"
+        },
+        {
+          "textRaw": "[m#] isClosed",
+          "name": "[m#]_isclosed",
+          "methods": [
+            {
+              "textRaw": "isClosed()",
+              "type": "method",
+              "name": "isClosed",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] isClosed"
+        },
+        {
+          "textRaw": "[m#] on",
+          "name": "[m#]_on",
+          "methods": [
+            {
+              "textRaw": "on(event, listener)",
+              "type": "method",
+              "name": "on",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>event</strong> { <a href=\"dataTypes#string\">string</a> } - 事件名</li>\n<li><strong>listener</strong> { <a href=\"dataTypes#function\">Function</a> } - 监听器</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-camerasession\">CameraSession</a> }</li>\n</ul>\n<p>注册监听器. <code>once</code> 形态相同, 只触发一次; <code>off(event, listener?)</code> 移除监听器, 省略 <code>listener</code> 时移除该事件的全部监听器. 事件:</p>\n<table>\n<thead>\n<tr>\n<th>事件</th>\n<th>参数</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>frame</code></td>\n<td><code>(img, meta)</code></td>\n<td>每一帧; <code>img</code> 只在监听器执行期间有效</td>\n</tr>\n<tr>\n<td><code>dropped</code></td>\n<td><code>(count, lastSeq)</code></td>\n<td>有帧被丢弃时 (分批报告), <code>count</code> 为本次分析累计丢弃数</td>\n</tr>\n<tr>\n<td><code>error</code></td>\n<td><code>(err)</code></td>\n<td>不结束会话的失败, 以及 UI 线程上排队调用的失败, <code>err</code> 为 <a href=\"#c-cameraerror\">CameraError</a></td>\n</tr>\n<tr>\n<td><code>close</code></td>\n<td><code>(reason)</code></td>\n<td>会话结束, 只触发一次</td>\n</tr>\n</tbody>\n</table>\n<p>关闭原因 <code>reason</code>: <code>script</code> (<a href=\"#m-close\">close</a> 或脚本结束), <code>pluginUi</code> (插件的取景页接管了相机, 监听器执行后脚本被停止), <code>cameraDisconnected</code> (镜头断开), <code>policy</code> (系统策略禁止使用相机), <code>error</code> (打开失败或插件进程退出), <code>host</code> (AutoJs6 结束了会话, 如插件被停用).</p>\n<pre><code class=\"lang-js\">let session = camera.open({ facing: &#39;front&#39; });\nsession.on(&#39;dropped&#39;, (count) =&gt; console.log(&#39;丢帧&#39;, count));\nsession.on(&#39;close&#39;, (reason) =&gt; console.log(&#39;会话结束:&#39;, reason));\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "event"
+                    },
+                    {
+                      "name": "listener"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] on"
+        }
+      ],
+      "type": "module",
+      "displayName": "相机 (Camera)"
+    }
+  ]
+}

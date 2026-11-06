@@ -1,0 +1,99 @@
+{
+  "source": "..\\api\\upgradeTo68.md",
+  "miscs": [
+    {
+      "textRaw": "从 6.7 升级到 6.8 (Upgrade to 6.8)",
+      "name": "从 6.7 升级到 6.8 (Upgrade to 6.8)",
+      "type": "misc",
+      "desc": "<p>自 AutoJs6 6.8.0 起, OCR, 条码识别, OpenCV, OpenCC, 拼音, 脚本库, 离线文档等过去内置的功能改由独立安装的官方插件提供. 在 6.7 上正常运行的脚本, 升级后报 &quot;缺少依赖插件&quot; 一类错误时, 多数只需要安装对应的插件, 不需要修改代码.</p>\n<p>本页面不是脚本 API. 本页列出需要安装哪个插件, 常见报错的含义, 插件安装失败时的处理办法, 以及 AutoJs6 安装包怎么选.</p>\n<hr>\n",
+      "miscs": [
+        {
+          "textRaw": "快速处理",
+          "name": "快速处理",
+          "desc": "<ul>\n<li>脚本运行时弹出 &quot;需要安装插件&quot; 对话框 (AutoJs6 6.8.1 起): 点 &quot;去安装&quot; 打开插件安装向导, 脚本缺少的插件已预先选中. 点 &quot;本次不再提示&quot; 后, 到 AutoJs6 重新启动之前, 这些插件缺失时不再弹出对话框. 同一次运行只弹出一次, 对话框打开期间发现的其他缺失插件会并入其中.</li>\n<li>脚本在后台运行 (没有打开的 AutoJs6 界面) 时, 改为发送一条通知, 同时在日志页打印一行带 &quot;去安装&quot; 链接的提示. 点按通知或 &quot;去安装&quot; 都会打开插件安装向导, 缺少的插件已预先选中.</li>\n<li>也可以直接用插件安装向导按分类勾选并批量安装官方插件, 入口: 设置向导, 主页插件标签页的悬浮按钮菜单, 或插件中心的 &quot;+&quot; 菜单 &gt; &quot;插件安装向导&quot;.</li>\n<li>插件中心的入口为主页抽屉 &gt; &quot;插件中心&quot;. 插件中心与插件安装向导的菜单中都有 &quot;从 6.7 升级到 6.8&quot;, 用于打开本页.</li>\n</ul>\n<p>官方插件安装后默认启用. 插件在插件中心被关闭, 或未获授权时, 功能同样不可用, 需要在插件中心重新启用或授权.</p>\n<hr>\n",
+          "type": "misc",
+          "displayName": "快速处理"
+        },
+        {
+          "textRaw": "功能与插件对照",
+          "name": "功能与插件对照",
+          "desc": "<p>下表左列为 AutoJs6 6.7 内置的功能, 右列为 6.8 起提供该功能的官方插件. 插件名称以插件中心显示的为准.</p>\n<table>\n<thead>\n<tr>\n<th>6.7 内置的功能</th>\n<th>6.8 起需要的插件</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"image\">images</a> 中依赖 OpenCV 的方法, 如找图, 找色, 模板匹配, 缩放与滤镜</td>\n<td>OpenCV</td>\n<td>打包的应用用到这些方法时, 需在打包时勾选 OpenCV 插件</td>\n</tr>\n<tr>\n<td><a href=\"ocr\">ocr</a> 光学字符识别</td>\n<td>ML Kit OCR, Paddle OCR, Rapid OCR 中的任意一个</td>\n<td>可同时安装多个, 默认按 ML Kit, Paddle, Rapid 的顺序选用 (参阅 <a href=\"ocr#p-mode\">ocr.mode</a>)</td>\n</tr>\n<tr>\n<td><a href=\"barcode\">barcode</a> 条码与 <a href=\"qrcode\">qrcode</a> 二维码</td>\n<td>ML Kit Barcode</td>\n<td>-</td>\n</tr>\n<tr>\n<td><a href=\"opencc\">opencc</a> 中文简繁转换</td>\n<td>3-Hanzi CC</td>\n<td>-</td>\n</tr>\n<tr>\n<td><a href=\"pinyin\">pinyin</a> 拼音</td>\n<td>Pinyin</td>\n<td>-</td>\n</tr>\n<tr>\n<td><a href=\"pinyin4j\">pinyin4j</a> 模块</td>\n<td>Pinyin4j</td>\n<td>-</td>\n</tr>\n<tr>\n<td>Java 类 <code>net.sourceforge.pinyin4j.*</code></td>\n<td>Pinyin4j (1.4.0 及以上)</td>\n<td>AutoJs6 6.8.1 起 (参阅 <a href=\"scriptingJava#官方插件导出的-Java-包\">官方插件导出的 Java 包</a>)</td>\n</tr>\n<tr>\n<td>Java 类 <code>org.apache.commons.lang3.*</code>, <code>org.apache.commons.io.*</code>, <code>com.fasterxml.jackson.*</code></td>\n<td>Java Libraries</td>\n<td>AutoJs6 6.8.1 起, 库的版本与 6.7.0 内置的相同</td>\n</tr>\n<tr>\n<td><code>require</code> 加载的 axios, cheerio, dayjs, i18n, pangu, lodash 与 Node.js 兼容模块 (buffer, events, fs, os, path, process, nodejs), 以及全局对象 axios, cheerio, dayjs, i18n, pangu</td>\n<td>Bundled Libraries</td>\n<td>参阅 <a href=\"bundledLibraries\">脚本库</a></td>\n</tr>\n<tr>\n<td>Java 类 <code>javax.mail.*</code> (JavaMail)</td>\n<td>3-Stamp Mail</td>\n<td>改用 <a href=\"mail\">mail</a> 模块, 不再提供 JavaMail 的 Java 类</td>\n</tr>\n<tr>\n<td><a href=\"mediainfo\">mediainfo</a> 媒体信息</td>\n<td>MediaInfo</td>\n<td>-</td>\n</tr>\n<tr>\n<td>应用内终端</td>\n<td>3-Shell Terminal</td>\n<td>脚本通过 <a href=\"terminal\">terminal</a> 管理终端会话</td>\n</tr>\n<tr>\n<td>应用内离线文档</td>\n<td>Offline Docs</td>\n<td>也可直接访问在线文档站</td>\n</tr>\n<tr>\n<td>打包应用</td>\n<td>APK Builder Template</td>\n<td>打包时校验模板与 AutoJs6 是否兼容</td>\n</tr>\n<tr>\n<td>安装 APKS / XAPK 等分包安装包</td>\n<td>3-Setup Installer</td>\n<td>普通 APK 在插件不可用时使用系统安装器</td>\n</tr>\n</tbody>\n</table>\n<p>Jieba Analysis, ICU4J, Log4j, Flexmark, GitHub API 等 Java 库自 6.8.0 起不再内置, 也没有插件提供, 完整列表参阅 <a href=\"scriptingJava#已不再内置的库\">已不再内置的库</a>.</p>\n<p>6.8 还新增了一批需要插件才能使用的功能, 例如运行 Node.js 脚本与项目 (Node.js Runtime 插件), Bun, Python, Lua, QuickJS, Java, Kotlin, TypeScript 脚本 (对应的运行时插件), 以及 <a href=\"compose\">compose</a>, <a href=\"speech\">speech</a>, <a href=\"gallery\">gallery</a>, <a href=\"installer\">installer</a>, <a href=\"mail\">mail</a>, <a href=\"epub\">epub</a>, <a href=\"yolo\">yolo</a>, <a href=\"ai\">ai</a> 等模块. 模块与插件的完整对应关系参阅 <a href=\"plugins#提供脚本模块的插件\">提供脚本模块的插件</a>.</p>\n<hr>\n",
+          "type": "misc",
+          "displayName": "功能与插件对照"
+        },
+        {
+          "textRaw": "常见报错与对应插件",
+          "name": "常见报错与对应插件",
+          "desc": "<p>报错的文字随 AutoJs6 的语言变化, 下表的示例为简体中文界面下的文字, 其中带引号的名称为缺少的插件.</p>\n<table>\n<thead>\n<tr>\n<th>报错 (示例)</th>\n<th>原因</th>\n<th>做法</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>缺少依赖插件: &quot;OpenCV&quot;, 可在 AutoJs6 &quot;插件中心&quot; 搜索并在线安装相关的官方插件</code></td>\n<td>未安装 OpenCV 插件</td>\n<td>安装 OpenCV 插件</td>\n</tr>\n<tr>\n<td><code>缺少 &quot;ML Kit Barcode plugin&quot; 所需的插件. 请先安装插件, 然后重试.</code></td>\n<td>未安装提供该模块的插件</td>\n<td>按 <a href=\"#功能与插件对照\">功能与插件对照</a> 安装对应插件</td>\n</tr>\n<tr>\n<td><code>插件 &quot;...&quot; 已在插件中心关闭</code> (AutoJs6 6.8.1 起), <code>插件 &quot;...&quot; 未在插件中心启用</code> (AutoJs6 6.8.0)</td>\n<td>插件已安装, 但在插件中心被关闭</td>\n<td>在插件中心启用该插件</td>\n</tr>\n<tr>\n<td><code>插件 &quot;...&quot; 未在插件中心获得授权</code></td>\n<td>插件已安装, 但未获授权</td>\n<td>在插件中心授权该插件</td>\n</tr>\n<tr>\n<td><code>当前插件需要更高版本的 AutoJs6 宿主环境 (要求 versionCode: ..., 当前 versionCode: ...), 需要升级 AutoJs6.</code></td>\n<td>已安装的插件比 AutoJs6 新</td>\n<td>升级 AutoJs6</td>\n</tr>\n<tr>\n<td><code>Cannot find module &#39;dayjs&#39;: it is provided by the official plugin &quot;Bundled Libraries&quot;, which is not installed. Install the plugin in AutoJs6 &gt; Plugin center.</code></td>\n<td><code>require</code> 的库或读取的全局对象由 Bundled Libraries 提供, 插件不可用</td>\n<td>安装或启用 Bundled Libraries, 错误的 <code>code</code> 为 <code>MODULE_NOT_FOUND</code>, <code>reason</code> 的含义参阅 <a href=\"bundledLibraries#插件不可用时\">插件不可用时</a></td>\n</tr>\n<tr>\n<td><code>The Java class org.apache.commons.lang3.StringUtils is provided by the official plugin &quot;Java Libraries&quot;, which is not installed. Install the plugin in AutoJs6 &gt; Plugin center.</code></td>\n<td>用到的 Java 类由 Java Libraries 提供, 插件未安装</td>\n<td>安装 Java Libraries (AutoJs6 6.8.1 起)</td>\n</tr>\n<tr>\n<td><code>The Java class javax.mail.Session belongs to JavaMail, which AutoJs6 no longer includes since 6.8.0. Use the mail module instead, provided by the plugin &quot;3-Stamp Mail&quot; (AutoJs6 &gt; Plugin center).</code></td>\n<td>该 Java 库已不再内置</td>\n<td>按提示改用替代模块, 没有替代时参阅 <a href=\"scriptingJava#已不再内置的库\">已不再内置的库</a></td>\n</tr>\n<tr>\n<td><code>No enabled trusted Node.js runtime plugin service found.</code></td>\n<td>运行 Node.js 脚本, 但没有可用的 Node.js Runtime 插件</td>\n<td>安装并启用 Node.js Runtime 插件</td>\n</tr>\n</tbody>\n</table>\n<p>脚本用 <code>try...catch</code> 自己捕获的插件错误不会弹出 &quot;需要安装插件&quot; 对话框, 需要根据错误消息自行处理.</p>\n<hr>\n",
+          "type": "misc",
+          "displayName": "常见报错与对应插件"
+        },
+        {
+          "textRaw": "不需要插件的行为变化",
+          "name": "不需要插件的行为变化",
+          "desc": "<p>以下变化与插件无关, 依赖旧行为的脚本可能需要调整:</p>\n<ul>\n<li>Rhino 引擎的 Promise 及部分语法行为改为与 ECMAScript 规范一致, 例如 Promise 回调改为微任务执行, 为 <code>const</code> 变量重新赋值时抛出 <code>TypeError</code>.</li>\n<li>console 控件及控制台浮动窗口改为显示当前脚本的日志, 全局日志通过 globalconsole 控件或日志页面查看.</li>\n<li>打包应用的目标 SDK 版本由 29 调整为 37, 共享存储及本地网络访问需要按系统要求授权.</li>\n</ul>\n<p>完整的变化列表参阅 AutoJs6 的 <a href=\"https://github.com/SuperMonster003/AutoJs6/blob/master/app/src/main/assets-app/doc/CHANGELOG-zh-Hans.md\">发行历史</a>.</p>\n<hr>\n",
+          "type": "misc",
+          "displayName": "不需要插件的行为变化"
+        },
+        {
+          "textRaw": "插件安装失败怎么办",
+          "name": "插件安装失败怎么办",
+          "desc": "<p>以下说明适用于 AutoJs6 6.8.1 及以上版本. 下载或安装失败的对话框会写明错误与原因, 处理前先查看其中的说明.</p>\n",
+          "modules": [
+            {
+              "textRaw": "插件列表为空或插件索引加载失败",
+              "name": "插件列表为空或插件索引加载失败",
+              "desc": "<p>插件列表来自 GitHub 上的插件索引. AutoJs6 先从 <code>raw.githubusercontent.com</code> 读取, 失败时自动改用 <code>cdn.jsdelivr.net</code> 与 <code>fastly.jsdelivr.net</code>. 全部失败时, 插件中心与插件安装向导列出已尝试的域名与各自的错误 (如 &quot;域名无法解析&quot;, &quot;连接超时&quot;, &quot;安全连接 (TLS) 失败&quot;), 并继续显示上次成功加载的列表.</p>\n<p>做法: 检查网络连接与代理设置后重新打开或刷新列表. 只有某个域名失败时, 列表仍可正常加载.</p>\n",
+              "type": "module",
+              "displayName": "插件列表为空或插件索引加载失败"
+            },
+            {
+              "textRaw": "插件下载失败",
+              "name": "插件下载失败",
+              "desc": "<p>下载失败时 AutoJs6 自动重试 2 次. 仍然失败时, 对话框显示错误, 域名, HTTP 状态与已下载的大小, 并在 &quot;其他下载方式&quot; 中提供:</p>\n<ul>\n<li>&quot;复制下载链接&quot;: 复制插件安装包的下载地址, 在其他设备或网络下载后传到本机安装.</li>\n<li>&quot;用浏览器下载&quot;: 用浏览器下载安装包, 下载完成后在浏览器或文件管理器中打开安装包即可安装.</li>\n<li>&quot;用系统下载管理器下载&quot;: 由系统下载管理器下载, 完成后自动继续安装.</li>\n</ul>\n<p>插件安装向导批量安装时, 安装结束后的汇总列出下载失败的插件, 其中的 &quot;其他下载方式&quot; 同样提供以上三种方式 (失败的插件有多个时先选择其中一个).</p>\n<p>手动下载的安装包也可以在插件中心的 &quot;+&quot; 菜单 &gt; 从 &quot;本地文件&quot; 安装.</p>\n",
+              "type": "module",
+              "displayName": "插件下载失败"
+            },
+            {
+              "textRaw": "安装包检查未通过",
+              "name": "安装包检查未通过",
+              "desc": "<p>AutoJs6 在安装前检查下载的安装包, 检查未通过时不开始安装, 对话框说明具体原因:</p>\n<table>\n<thead>\n<tr>\n<th>原因</th>\n<th>做法</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>文件大小与索引不符, 或不是有效的安装包</td>\n<td>下载不完整或文件已被替换, 重新下载, 必要时换用其他下载方式</td>\n</tr>\n<tr>\n<td>包名或版本号 (versionCode) 与索引不符</td>\n<td>下载到的不是所选的插件或版本, 重新下载; 仍不符时可能是索引尚未更新, 稍后再试</td>\n</tr>\n<tr>\n<td>签名与已安装的版本不同</td>\n<td>需要先卸载已安装的版本再安装, 卸载会清除该插件的数据</td>\n</tr>\n<tr>\n<td>版本低于已安装的版本</td>\n<td>Android 不允许直接降级安装, 需要先卸载已安装的版本</td>\n</tr>\n<tr>\n<td>需要更高的 Android 版本</td>\n<td>该插件不支持本设备的 Android 版本</td>\n</tr>\n<tr>\n<td>只支持其他 CPU 架构 (ABI)</td>\n<td>改选 <code>universal</code> 或与本设备 ABI 一致的插件变体</td>\n</tr>\n<tr>\n<td>存储空间不足</td>\n<td>清理存储空间后重试</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "安装包检查未通过"
+            },
+            {
+              "textRaw": "安装被系统阻止或取消",
+              "name": "安装被系统阻止或取消",
+              "desc": "<ul>\n<li>首次安装时, 系统可能要求允许 AutoJs6 安装未知应用, 按系统提示允许后重试.</li>\n<li>&quot;安装被设备策略或用户限制阻止&quot;: 设备的管理策略或系统设置禁止安装应用, 需要在系统设置中解除限制.</li>\n<li>安装 APKS / XAPK 等分包安装包需要 3-Setup Installer 插件. 具备 Shizuku, Root 或 Dhizuku 授权时, 插件安装向导可以通过该插件静默安装.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "插件中心显示 \"[ 旧 SDK 插件 ]\""
+            },
+            {
+              "textRaw": "插件中心显示 \"[ 旧 SDK 插件 ]\"",
+              "name": "插件中心显示_\"[_旧_sdk_插件_]\"",
+              "desc": "<p>这是本机已安装, 但任何插件索引都未收录的旧版 SDK 插件, 例如为其他 Auto.js 版本开发的插件. AutoJs6 6.8 的 ocr 等模块不使用这类插件, 需要相应的功能时, 请安装 <a href=\"#功能与插件对照\">功能与插件对照</a> 中的官方插件.</p>\n<hr>\n",
+              "type": "module",
+              "displayName": "插件中心显示 \"[ 旧 SDK 插件 ]\""
+            }
+          ],
+          "type": "misc",
+          "displayName": "插件安装失败怎么办"
+        },
+        {
+          "textRaw": "AutoJs6 安装包怎么选",
+          "name": "autojs6_安装包怎么选",
+          "desc": "<p>每个版本的 <a href=\"https://github.com/SuperMonster003/AutoJs6/releases\">发行页面</a> 提供 5 个 APK, 功能相同, 区别只在于文件名中的 ABI (内置原生库适用的 CPU 架构):</p>\n<ul>\n<li><code>arm64-v8a</code>: 64 位 ARM 设备, 即近年的绝大多数手机与平板.</li>\n<li><code>armeabi-v7a</code>: 32 位 ARM 设备, 多为较旧的手机, 或只运行 32 位应用的系统.</li>\n<li><code>x86_64</code> / <code>x86</code>: x86 架构的设备, 主要是电脑上的 Android 模拟器 (<code>x86_64</code> 为 64 位, <code>x86</code> 为 32 位).</li>\n<li><code>universal</code>: 包含以上全部 ABI, 可安装在任何设备上, 体积只略大于单一 ABI 版本 (以 6.8.0 为例约多 1.2 MB).</li>\n</ul>\n<p>不确定下载哪个时, 选择文件名含 <code>universal</code> 的 APK. 各 APK 签名与版本号相同, 之后可以互相覆盖安装. 从 6.7 升级时直接覆盖安装, 已有的脚本与设置会保留.</p>\n<p>部分插件同样按 ABI 拆分发布. 插件支持的 ABI 与本设备不符时, 插件中心在下载前给出提示.</p>\n<hr>\n",
+          "type": "misc",
+          "displayName": "AutoJs6 安装包怎么选"
+        },
+        {
+          "textRaw": "相关链接",
+          "name": "相关链接",
+          "desc": "<ul>\n<li><a href=\"plugins\">插件</a></li>\n<li><a href=\"bundledLibraries\">脚本库 (Bundled Libraries)</a></li>\n<li><a href=\"scriptingJava#官方插件导出的-Java-包\">官方插件导出的 Java 包</a></li>\n<li><a href=\"https://github.com/SuperMonster003/AutoJs6/releases\">AutoJs6 发行页面</a></li>\n</ul>\n",
+          "type": "misc",
+          "displayName": "相关链接"
+        }
+      ]
+    }
+  ]
+}

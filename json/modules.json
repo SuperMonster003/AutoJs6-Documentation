@@ -21,7 +21,7 @@
               "textRaw": "require(id)",
               "type": "method",
               "name": "require",
-              "desc": "<p><strong><code>Global</code></strong></p>\n<ul>\n<li><strong>id</strong> { <a href=\"dataTypes#string\">string</a> } - 模块标识或路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#any\">any</a> } - 模块导出值</li>\n</ul>\n<p>解析并加载模块.</p>\n<p>模块标识按以下顺序处理:</p>\n<ol>\n<li>移除可选的 <code>node:</code> 前缀.</li>\n<li>对内置模块及 HTTP(S) 地址调用原生加载器.</li>\n<li>从当前模块目录或 <a href=\"#p-root\">require.root</a> 开始解析本地文件或目录.</li>\n<li>搜索 <a href=\"#m-paths\">require.paths</a> 返回的目录.</li>\n<li>逐级搜索 <code>node_modules</code>.</li>\n</ol>\n<p>没有已知扩展名时, 解析器依次尝试 <code>.js</code>, <code>.mjs</code> 和 <code>.json</code>. 无法解析且原生加载器也不能提供模块时, 抛出代码为 <code>MODULE_NOT_FOUND</code> 的错误.</p>\n<pre><code class=\"lang-js\">let path = require(&#39;node:path&#39;);\nlet config = require(&#39;./config.json&#39;);\nlet helper = require(&#39;./lib/helper&#39;);\n</code></pre>\n",
+              "desc": "<p><strong><code>Global</code></strong></p>\n<ul>\n<li><strong>id</strong> { <a href=\"dataTypes#string\">string</a> } - 模块标识或路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#any\">any</a> } - 模块导出值</li>\n</ul>\n<p>解析并加载模块.</p>\n<p>模块标识按以下顺序处理:</p>\n<ol>\n<li>移除可选的 <code>node:</code> 前缀.</li>\n<li>对内置模块及 HTTP(S) 地址调用原生加载器.</li>\n<li>从当前模块目录或 <a href=\"#p-root\">require.root</a> 开始解析本地文件或目录. 没有父模块的相对路径 (<code>.</code>, <code>..</code> 或以 <code>./</code>, <code>../</code> 开头) 在 require.root 下解析不到时, 再从主脚本所在目录解析 (AutoJs6 6.8.1 起, 见 <a href=\"#p-root\">require.root</a>).</li>\n<li>搜索 <a href=\"#m-paths\">require.paths</a> 返回的目录.</li>\n<li>逐级搜索 <code>node_modules</code>.</li>\n</ol>\n<p>没有已知扩展名时, 解析器依次尝试 <code>.js</code>, <code>.mjs</code> 和 <code>.json</code>. 无法解析且原生加载器也不能提供模块时, 抛出代码为 <code>MODULE_NOT_FOUND</code> 的错误.</p>\n<pre><code class=\"lang-js\">let path = require(&#39;node:path&#39;);\nlet config = require(&#39;./config.json&#39;);\nlet helper = require(&#39;./lib/helper&#39;);\n</code></pre>\n",
               "signatures": [
                 {
                   "params": [
@@ -116,7 +116,7 @@
         {
           "textRaw": "[p] root",
           "name": "[p]_root",
-          "desc": "<p><strong><code>Getter/Setter</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> } - 顶层模块解析根目录</li>\n</ul>\n<p>读取或设置没有父模块时使用的模块解析根目录. 初始值来自脚本运行时的当前工作目录.</p>\n",
+          "desc": "<p><strong><code>Getter/Setter</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> } - 顶层模块解析根目录</li>\n</ul>\n<p>读取或设置没有父模块时使用的模块解析根目录. 初始值来自脚本运行时的当前工作目录.</p>\n<p>AutoJs6 6.8.1 起, 没有父模块的相对路径在该目录下解析不到时, 再从主脚本 (运行的文件, 或项目的主脚本) 所在目录解析, 两处都有同名模块时以该目录为准. 因此项目的 <code>project.json</code> 把 <code>main</code> 设为 <code>src/main.js</code> 时, 主脚本里 <code>require(&#39;./src/core/Core.js&#39;)</code> 与 <code>require(&#39;./core/Core.js&#39;)</code> 都能加载 <code>src/core/Core.js</code>. <a href=\"#m-resolve\">require.resolve</a> 按同样的顺序解析; 两处都解析不到时, 错误消息列出这两个目录. 裸模块名 (如 <code>&#39;core/Core.js&#39;</code>) 和模块内部的 <code>require()</code> 不受影响.</p>\n",
           "type": "module",
           "displayName": "[p] root"
         },

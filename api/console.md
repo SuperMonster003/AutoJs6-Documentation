@@ -6,10 +6,14 @@
 | 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
 | --- | --- | --- | --- | --- |
 | 入口 | `console`, 全局 9 项 | `autojs6:console` | `autojs6:console` | `host.console` |
-| 状态 | 已支持 65 项 | 已支持 65 项 | 已支持 65 项 | 需授权 65 项 |
+| 状态 | 已支持 66 项 | 已支持 65 项, 待补 1 项 | 已支持 65 项, 待补 1 项 | 需授权 65 项, 待补 1 项 |
 | 授权 | - | - | - | `console.control` 65 项 |
 
-各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.
+差异项 (1 项): 下表列出入口, 状态或授权与同列多数 API 不同的 API, 未列出的 API 与同列多数一致.
+
+| API | Node.js 主线程 | Node.js Worker | Bun |
+| --- | --- | --- | --- |
+| `console.restoredEntryCount` | <span title="pending">待补</span> | <span title="pending">待补</span> | <span title="pending">待补</span> |
 
 返回对象 (1 个): 本页说明的对象的成员状态, 每个对象一行.
 
@@ -1331,6 +1335,18 @@ console.assert(function () {
 - <ins>**returns**</ins> { [this](console) }
 
 清空控制台日志内容.
+
+## [p] restoredEntryCount
+
+### restoredEntryCount
+
+**`6.8.1`** **`Getter`** **`READONLY`**
+
+- { [number](dataTypes#number) | [null](dataTypes#null) }
+
+控制台从 AutoJs6 上一个进程恢复的日志条目数. AutoJs6 自 6.8.1 起把日志页 (进程级的全局控制台) 的条目保存在应用私有目录 (至多 2000 条或 1 MB), 被系统结束后重新启动时, 日志页把这些条目恢复在本进程的条目之前: 读取期间为 `null`, 读取完成后为恢复的条数, 没有可恢复的条目时为 `0`. 清空日志页的同时删除保存的条目.
+
+只有全局控制台恢复条目. 脚本中的 `console` 是该脚本自己的控制台 (它的输出同时转发给全局控制台), 因此在脚本中读取本属性始终得到 `0`. 恢复的条目只在日志页显示, 不会出现在 MCP 与 Node.js / Bun 的控制台尾随读取中.
 
 ## [m] print
 

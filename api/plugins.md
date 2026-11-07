@@ -69,6 +69,7 @@ exp.test('hello');
 | [Pinyin - 拼音](pinyin) | Pinyin 插件 |
 | [Speech - 语音](speech) | 3-Macaw Speech |
 | [Terminal - 终端](terminal) | 3-Shell Terminal |
+| [Video - 视频](video), [Audio - 音频](audio) (`video.record` 与 `audio.record` 除外) | [3-Slate Studio](threeSlateStudio) |
 | [YOLO - 目标检测](yolo) | YOLO Provider 插件 |
 
 Bundled Libraries 插件不可用时, `require` 上述名称或读取 axios 等全局对象抛出代码为 `MODULE_NOT_FOUND` 的错误, 错误消息说明如何安装或开启.

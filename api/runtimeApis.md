@@ -358,6 +358,8 @@ try {
 
 `screen_recorder` / `autojs6:screen_recorder` 在主线程和 CJS/ESM/嵌套 Worker 中提供同一组方法. 先通过 `images.requestScreenCapture()` 或 `media_projection.requestScreenCapture()` 完成 Android 授权. `screen_capture` 是必要的执行能力; 有声录屏另需 `media` 和 `media.recording`, 并要求宿主具有 Android RECORD_AUDIO 权限. 原始 `autojs6:bridge` 调用同样执行这些检查.
 
+Node.js 的 `images.requestScreenCapture()` 以一次普通桥接调用等待用户确认, 受桥接调用 30 秒的等待上限约束: 用户 30 秒内没有在系统对话框中确认时, 调用以 `ERR_AUTOJS6_BRIDGE_TIMEOUT` 失败, 对话框随之关闭. 需要录屏的脚本应提示用户及时确认, 失败后可以重新调用. AutoJs6 6.8.1 起 Node.js 与 Bun 还可以使用 [视频 (Video)](video) 与 [音频 (Audio)](audio) 模块 (`autojs6:video` / `autojs6:audio`, Bun 为 `host.video` / `host.audio`), 其录屏与内录同样先经过这一步, 见 [Node.js 与 Bun](video#nodejs-与-bun).
+
 | 方法 | 返回值 | 行为 |
 | --- | --- | --- |
 | `start(path, options?)` | `Promise<ActiveRecording>` | 启动本次执行唯一的录屏, 拒绝覆盖已有文件 |

@@ -1,0 +1,1310 @@
+{
+  "source": "..\\api\\video.md",
+  "modules": [
+    {
+      "textRaw": "视频 (Video)",
+      "name": "视频_(video)",
+      "desc": "<!-- runtime-support:begin video -->\n<!-- 本段由 generator/runtime-support.js 根据 AutoJs6 运行时覆盖矩阵生成, 不要手动修改; 数据源 ksp -->\n<table>\n<thead>\n<tr>\n<th>运行时支持</th>\n<th>Rhino</th>\n<th>Node.js 主线程</th>\n<th>Node.js Worker</th>\n<th>Bun</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>入口</td>\n<td><code>video</code>, <code>video.subtitles</code></td>\n<td><code>autojs6:video</code>, <code>$autojs.video</code></td>\n<td><code>autojs6:video</code>, <code>$autojs.video</code></td>\n<td><code>host.video</code></td>\n</tr>\n<tr>\n<td>状态</td>\n<td>已支持 40 项</td>\n<td>已支持 40 项</td>\n<td>已支持 40 项</td>\n<td>需授权 40 项</td>\n</tr>\n<tr>\n<td>授权</td>\n<td>-</td>\n<td>-</td>\n<td>-</td>\n<td><code>mediastudio.control</code> 40 项</td>\n</tr>\n</tbody>\n</table>\n<p>差异项 (4 项): 下表列出入口, 状态或授权与同列多数 API 不同的 API, 未列出的 API 与同列多数一致.</p>\n<table>\n<thead>\n<tr>\n<th>API</th>\n<th>Node.js 主线程</th>\n<th>Node.js Worker</th>\n<th>Bun</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>video.subtitles.parse</code></td>\n<td><span title=\"bridged\">已支持</span>: <code>subtitles.parse</code> (<code>autojs6:video</code>)</td>\n<td><span title=\"bridged\">已支持</span>: <code>subtitles.parse</code> (<code>autojs6:video</code>)</td>\n<td><span title=\"capability-gated\">需授权</span> <code>mediastudio.control</code>: <code>host.video.subtitles.parse</code></td>\n</tr>\n<tr>\n<td><code>video.subtitles.parseAsync</code></td>\n<td><span title=\"bridged\">已支持</span>: <code>subtitles.parseAsync</code> (<code>autojs6:video</code>)</td>\n<td><span title=\"bridged\">已支持</span>: <code>subtitles.parseAsync</code> (<code>autojs6:video</code>)</td>\n<td><span title=\"capability-gated\">需授权</span> <code>mediastudio.control</code>: <code>host.video.subtitles.parseAsync</code></td>\n</tr>\n<tr>\n<td><code>video.subtitles.write</code></td>\n<td><span title=\"bridged\">已支持</span>: <code>subtitles.write</code> (<code>autojs6:video</code>)</td>\n<td><span title=\"bridged\">已支持</span>: <code>subtitles.write</code> (<code>autojs6:video</code>)</td>\n<td><span title=\"capability-gated\">需授权</span> <code>mediastudio.control</code>: <code>host.video.subtitles.write</code></td>\n</tr>\n<tr>\n<td><code>video.subtitles.writeAsync</code></td>\n<td><span title=\"bridged\">已支持</span>: <code>subtitles.writeAsync</code> (<code>autojs6:video</code>)</td>\n<td><span title=\"bridged\">已支持</span>: <code>subtitles.writeAsync</code> (<code>autojs6:video</code>)</td>\n<td><span title=\"capability-gated\">需授权</span> <code>mediastudio.control</code>: <code>host.video.subtitles.writeAsync</code></td>\n</tr>\n</tbody>\n</table>\n<p>Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 <a href=\"runtimeApis#执行方式\">运行时 API</a>.</p>\n<!-- runtime-support:end -->\n<p><code>video</code> 模块用于在脚本中录屏, 以及借助 3-Slate Studio 插件加工视频: 按时间裁剪, 拼接, 变速, 缩放 / 旋转 / 裁切 / 翻转, 文字与图片叠加, 抽帧与缩略图, 转 GIF, 抽取或去除音轨, 转码, 多轨时间线合成 (转场, 叠加与字幕) 以及字幕烧录. 音频的录制与加工见 <a href=\"audio\">音频 (Audio)</a>.</p>\n<p>本模块自 AutoJs6 6.8.1 起提供. 录屏 (<a href=\"#m-record\">video.record</a>) 由 AutoJs6 自己完成, 不需要插件. 其余加工方法由外置的 3-Slate Studio 插件 (AutoJs6-Plugin-Three-Slate-Studio) 1.0.0 及以上版本执行: AutoJs6 检查参数并补全默认输出路径, 再把请求交给插件, 插件在自己的进程中编解码并写出文件. 插件缺失时加工方法抛出 (或以 Promise 拒绝) <code>code</code> 为 <code>PLUGIN_UNAVAILABLE</code> 的 <a href=\"#c-mediastudioerror\">MediaStudioError</a>, 其消息为插件中心的本地化缺插件提示; 插件被禁用或未授权时为 <code>PLUGIN_DISABLED</code>; 插件版本或契约不兼容时为 <code>PLUGIN_INCOMPATIBLE</code>. <a href=\"#m-isavailable\">video.isAvailable</a> 可预先探测. 插件的安装, 权限与界面见 <a href=\"threeSlateStudio\">3-Slate Studio</a>.</p>\n<p>本模块在 Rhino 中注册为全局名称 <code>video</code>, 并提供 <code>$video</code> 别名, 二者指向同一对象. <a href=\"audio\">audio</a> 模块与它共用任务表, 错误类型与参数约定. 本页的签名与同步返回值描述 Rhino; Node.js 与 Bun 见 <a href=\"#nodejs-与-bun\">Node.js 与 Bun</a>.</p>\n<pre><code class=\"lang-js\">let clip = video.trim(&#39;/sdcard/Movies/a.mp4&#39;, { start: 2000, duration: 5000 });\nlet gif = video.toGif(clip.path, { fps: 10, width: 480 });\nconsole.log(gif.path, gif.sizeBytes);\n</code></pre>\n",
+      "modules": [
+        {
+          "textRaw": "准备工作",
+          "name": "准备工作",
+          "desc": "<ol>\n<li>在插件中心安装并启用 3-Slate Studio. 安装向导把它列在 &quot;工具&quot; 分类中.</li>\n<li>授予插件 &quot;所有文件访问&quot; 权限. 插件按脚本给出的路径直接读写文件, 默认输出目录也位于共享存储, 插件未获授权时加工失败于 <code>STORAGE_PERMISSION_DENIED</code>, 同时打开插件的授权页面 (每分钟至多一次). <a href=\"#m-frame\">video.frame</a> 不留下文件, 但同样需要该权限: 插件先把画面写成默认输出目录中的隐藏临时图片, 再由 AutoJs6 读取并删除. 输入与输出都位于插件私有目录 (<code>Android/data/io.github.supermonster003.autojs6.plugin.three.slate.studio/</code>) 时不需要该权限.</li>\n<li>录屏前先调用 <a href=\"image#m-images-requestscreencapture-options\">images.requestScreenCapture</a> 取得截图会话, 见 <a href=\"#m-record\">video.record</a>.</li>\n</ol>\n",
+          "type": "module",
+          "displayName": "准备工作"
+        },
+        {
+          "textRaw": "参数约定",
+          "name": "参数约定",
+          "desc": "<ul>\n<li>输入与输出都是文件路径. 相对路径按脚本工作目录解析 (与 <a href=\"files#m-path\">files.path</a> 相同), 不接受 <code>content://</code>, <code>file://</code> 等 URI.</li>\n<li>必需参数之后的参数按类型识别: 字符串为输出路径, 对象为选项, <code>null</code> 与 <code>undefined</code> 表示使用默认输出. 输出路径与选项的先后顺序不限, 但各至多一个, 出现第二个字符串或第二个对象时以 <code>INVALID_OPTIONS</code> 拒绝. 本页按常见顺序书写签名, 例如 <code>video.trim(src, options?, output?)</code> 也可以写作 <code>video.trim(src, output, options)</code>.</li>\n<li>选项像 <code>JSON.stringify</code> 一样序列化后交给插件, 回调函数 <code>onProgress</code> 被单独取出. 未知的选项键按名称以 <code>INVALID_OPTIONS</code> 拒绝, 类型或取值范围错误同样为 <code>INVALID_OPTIONS</code>, 错误消息写明键名; 输入个数, GIF 帧数等上限为 <code>LIMIT_EXCEEDED</code>. 时间以毫秒计, 除另有说明外须为整数.</li>\n<li>显式输出路径的扩展名须与操作相符: 视频为 <code>.mp4</code>, <a href=\"#m-extractaudio\">extractAudio</a> 为 <code>.m4a</code>, <code>.wav</code>, <code>.flac</code> 或 <code>.ogg</code>, 图片为 <code>.png</code>, <code>.jpg</code> 或 <code>.jpeg</code>, GIF 为 <code>.gif</code> (不区分大小写), 否则为 <code>UNSUPPORTED_FORMAT</code>. 音频与图片的扩展名在省略 <code>format</code> 选项时决定输出格式, 两者同时给出时须一致. 输出文件已存在, 或者正被本脚本另一个未完成的任务使用时为 <code>IO_ERROR</code>.</li>\n<li>编码视频的操作默认使用 H.264, <code>codec: &#39;h265&#39;</code> 可选; 设备没有所需编码器时为 <code>UNSUPPORTED_FORMAT</code>. 视频码率省略时由插件按尺寸与帧率估算 (1080p 30 fps 的 H.264 约 8 Mbit/s, H.265 取其 0.6 倍).</li>\n</ul>\n",
+          "type": "module",
+          "displayName": "默认输出"
+        },
+        {
+          "textRaw": "默认输出",
+          "name": "默认输出",
+          "desc": "<p>省略输出路径时, 输出写到以下位置, 与插件界面工具箱的默认目录相同. 表中的 <code>/sdcard</code> 指设备的主共享存储.</p>\n<table>\n<thead>\n<tr>\n<th>输出</th>\n<th>目录</th>\n<th>文件名</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>视频加工结果</td>\n<td><code>/sdcard/Movies/3-Slate Studio/</code></td>\n<td><code>&lt;源名&gt;-&lt;操作&gt;-&lt;yyyyMMdd-HHmmss&gt;.mp4</code></td>\n</tr>\n<tr>\n<td><a href=\"#m-extractaudio\">extractAudio</a> 与 <a href=\"audio\">audio</a> 的加工结果</td>\n<td><code>/sdcard/Music/3-Slate Studio/</code></td>\n<td><code>&lt;源名&gt;-&lt;操作&gt;-&lt;yyyyMMdd-HHmmss&gt;.m4a</code> (或 <code>format</code> 指定的扩展名)</td>\n</tr>\n<tr>\n<td><a href=\"#m-thumbnail\">thumbnail</a>, <a href=\"#m-togif\">toGif</a> 与 <a href=\"#m-frames\">frames</a></td>\n<td><code>/sdcard/Pictures/3-Slate Studio/</code></td>\n<td>缩略图 <code>.jpg</code>, GIF <code>.gif</code>, 抽帧为同名文件夹</td>\n</tr>\n<tr>\n<td>录屏 <a href=\"#m-record\">video.record</a></td>\n<td><code>/sdcard/Movies/AutoJs6/</code></td>\n<td><code>screen-&lt;yyyyMMdd-HHmmss&gt;.mp4</code></td>\n</tr>\n<tr>\n<td>录音 <a href=\"audio#m-record\">audio.record</a></td>\n<td><code>/sdcard/Music/AutoJs6/</code></td>\n<td><code>audio-&lt;yyyyMMdd-HHmmss&gt;.m4a</code> (或 <code>.wav</code>)</td>\n</tr>\n</tbody>\n</table>\n<ul>\n<li><code>&lt;源名&gt;</code> 为第一个输入的文件主名, 没有单一来源的操作 (<a href=\"#m-concat\">concat</a>, <a href=\"#m-compose\">compose</a>, <a href=\"audio#m-mix\">audio.mix</a>) 为 <code>slate</code>; <code>&lt;操作&gt;</code> 为操作名, 例如 <code>trim</code>, <code>toGif</code>, <code>audioMix</code>.</li>\n<li>名称已被占用 (已有同名文件或文件夹, 或是本脚本未完成任务的输出) 时依次追加 <code>-1</code>, <code>-2</code> 等序号.</li>\n<li>加工结果在完成后登记到系统媒体库, 相册与音乐应用随即可见; <a href=\"#m-frame\">video.frame</a> 的临时图片与字幕文件不登记. 录制结果保存后同样经媒体扫描登记.</li>\n<li>插件设置页的 &quot;输出目录&quot; 只影响插件界面的工具箱, 不改变脚本的默认输出.</li>\n</ul>\n",
+          "type": "module",
+          "displayName": "默认输出"
+        },
+        {
+          "textRaw": "任务, 进度与取消",
+          "name": "任务, 进度与取消",
+          "desc": "<ul>\n<li>同步形态阻塞当前线程直至任务结束, 不能在 UI 线程调用 (抛出 <code>INVALID_OPTIONS</code>). UI 模式中请使用对应的 <code>Async</code> 形态, 它返回 Promise, 可以在 UI 线程调用, 错误以 <a href=\"#c-mediastudioerror\">MediaStudioError</a> 拒绝 Promise.</li>\n<li><code>options.onProgress(progress)</code> 接收 <a href=\"#mediastudioprogress\">MediaStudioProgress</a>. 同步形态在调用线程上执行回调, <code>Async</code> 形态在脚本线程上执行; 同一任务的两次进度至少间隔 200 ms. 回调抛出的第一个错误在任务结束后抛出 (<code>Async</code> 形态以它拒绝 Promise).</li>\n<li>插件同时编码至多 2 个任务 (插件设置页的 &quot;任务并发数&quot; 可改为 1), 其余排队; 同一脚本未完成的加工任务至多 4 个, 第 5 个失败于 <code>TASK_LIMIT</code>. 插件设置页的 &quot;硬件编码器偏好&quot; 同样作用于脚本的任务.</li>\n<li>停止脚本或调用 <a href=\"#m-cancelall\">video.cancelAll</a> 会取消未完成的任务, 插件删除写到一半的输出, 调用以 <code>TASK_CANCELLED</code> 结束. 正在进行的录制在脚本停止时自动停止并保存.</li>\n<li><a href=\"#m-tasks\">video.tasks</a> 列出本脚本的插件任务 (video 与 audio 共用一张表), 插件界面的 &quot;任务&quot; 页也显示它们.</li>\n<li>结果的 <code>warnings</code> 数组给出不中断任务的提示: <code>OUTPUT_LARGE</code> (输出或某个输入超过 2 GiB), <code>DURATION_LONG</code> (超过 60 分钟), 以及自由文本, 例如裁剪改为重编码, 混音被整体缩放, 转场被 GPU 回退替换.</li>\n<li>AutoJs6 等待插件接受请求至多 10 秒 (<a href=\"#m-probe\">probe</a> 为 30 秒), 任务本身不限时长. 长任务运行满 10 秒后, 插件启动带进度通知的前台服务.</li>\n</ul>\n",
+          "type": "module",
+          "displayName": "时间线 (Timeline)"
+        },
+        {
+          "textRaw": "时间线 (Timeline)",
+          "name": "时间线_(timeline)",
+          "desc": "<p><a href=\"#m-compose\">video.compose</a> 按一个时间线对象合成视频: 多条视频轨与音频轨, 片段间的转场, 文字与图片叠加, 以及字幕. 插件界面的时间线剪辑器导出时使用同一管线, 其工程文件 (<code>.slate.json</code>) 就是这个对象加上界面状态, 剪辑器的结果页给出等价的 <code>video.compose</code> 代码.</p>\n<pre><code class=\"lang-js\">let timeline = {\n    width: 1280, height: 720, frameRate: 30, background: &#39;#000000&#39;,\n    video: [{\n        clips: [\n            { src: &#39;/sdcard/Movies/a.mp4&#39;, start: 0, end: 8000 },\n            { src: &#39;/sdcard/Movies/b.mp4&#39;, start: 2000, end: 10000, transition: { type: &#39;dissolve&#39;, duration: 500 } },\n        ],\n    }],\n    audio: [{\n        clips: [{ src: &#39;/sdcard/Music/bgm.m4a&#39;, end: 15500, volume: 0.4, fadeIn: 1000, fadeOut: 2000 }],\n    }],\n    overlays: [\n        { type: &#39;text&#39;, text: &#39;Hello&#39;, from: 1000, to: 4000, x: &#39;50%&#39;, y: &#39;10%&#39;, fontSize: 48, stroke: &#39;#000000&#39; },\n    ],\n    subtitles: { src: &#39;/sdcard/Movies/a.srt&#39;, style: { fontSize: 40 } },\n};\nlet result = video.compose(timeline, { onProgress: p =&gt; console.log(p.stage, p.percent) });\nconsole.log(result.path, result.durationMillis);\n</code></pre>\n<p>顶层键:</p>\n<table>\n<thead>\n<tr>\n<th>键</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>width</code> / <code>height</code></td>\n<td>输出尺寸, 16 - 8192, 向下取偶数. 省略时取第一条视频轨第一段经裁切与旋转后的尺寸</td>\n</tr>\n<tr>\n<td><code>frameRate</code></td>\n<td>输出帧率, 整数 1 - 120, 默认 30</td>\n</tr>\n<tr>\n<td><code>background</code></td>\n<td>无画面处的底色, 颜色写法同叠加的 <code>color</code>, 默认黑色</td>\n</tr>\n<tr>\n<td><code>video</code></td>\n<td>视频轨数组, 至多 8 条; 每条为 <code>{ clips: [...] }</code>. 数组顺序即叠放顺序, <code>video[0]</code> 在最下层</td>\n</tr>\n<tr>\n<td><code>audio</code></td>\n<td>音频轨数组, 至多 16 条; 每条为 <code>{ clips: [...] }</code></td>\n</tr>\n<tr>\n<td><code>overlays</code></td>\n<td>叠加物数组, 写法同 <a href=\"#m-overlay\">video.overlay</a> 的 <code>overlays</code>, 位于全部视频轨之上; 空数组表示无叠加</td>\n</tr>\n<tr>\n<td><code>subtitles</code></td>\n<td>字幕 <code>{ src, style? }</code> 或 <code>{ cues, style? }</code>, 写法同 <a href=\"#m-burnsubtitles\">video.burnSubtitles</a> (<code>style</code> 不含 <code>codec</code> / <code>bitRate</code>), 画在叠加物之上</td>\n</tr>\n</tbody>\n</table>\n<p>整个时间线至少有一个视频片段, 片段 (视频与音频合计) 至多 256 个.</p>\n<p>视频片段:</p>\n<table>\n<thead>\n<tr>\n<th>键</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>src</code></td>\n<td>源文件的绝对路径 (脚本中可写相对路径, AutoJs6 先解析为绝对路径), 必需</td>\n</tr>\n<tr>\n<td><code>start</code> / <code>end</code></td>\n<td>取用的源区间, <code>end</code> 不含; <code>start</code> 默认 0, <code>end</code> 省略时到源结尾</td>\n</tr>\n<tr>\n<td><code>at</code></td>\n<td>片段在时间线上的开始位置; 省略时紧接同一轨道的上一段 (首段为 0)</td>\n</tr>\n<tr>\n<td><code>speed</code></td>\n<td>播放速度 0.25 - 8, 默认 1, 声音保持音高</td>\n</tr>\n<tr>\n<td><code>volume</code></td>\n<td>片段自带声音的音量, 线性倍数 0 - 16, 默认 1</td>\n</tr>\n<tr>\n<td><code>transform</code></td>\n<td><code>{ scale?, rotate?, crop?, flip?, fit? }</code>: <code>scale</code> 大于 0 且至多 8, 默认 1; <code>rotate</code> 为 90 的倍数 (顺时针); <code>crop</code> 为 <code>{ x?, y?, width, height }</code> (像素); <code>flip</code> 为 <code>none</code>, <code>horizontal</code>, <code>vertical</code> 或 <code>both</code>; <code>fit</code> 为 <code>contain</code> (默认), <code>cover</code> 或 <code>stretch</code></td>\n</tr>\n<tr>\n<td><code>transition</code></td>\n<td>与上一段之间的转场 <code>{ type, duration?, direction? }</code>, 见下表; 首段不能有转场</td>\n</tr>\n</tbody>\n</table>\n<p>音频片段有 <code>src</code>, <code>start</code>, <code>end</code>, <code>at</code> 与 <code>volume</code> (含义同视频片段), 另有 <code>fadeIn</code> 与 <code>fadeOut</code> (淡入, 淡出的时长).</p>\n<p>转场 (<code>transition.type</code>), 时长 <code>duration</code> 为 100 - 3000 ms, 默认 500:</p>\n<table>\n<thead>\n<tr>\n<th>类型</th>\n<th>效果</th>\n<th>与上一段重叠</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>cut</code></td>\n<td>直接切换, 忽略时长</td>\n<td>否</td>\n</tr>\n<tr>\n<td><code>fade</code></td>\n<td>先淡出到黑场, 再淡入, 两侧各占时长的一半</td>\n<td>否</td>\n</tr>\n<tr>\n<td><code>dissolve</code></td>\n<td>叠化</td>\n<td>是</td>\n</tr>\n<tr>\n<td><code>slide</code></td>\n<td>推移, <code>direction</code> 为 <code>left</code> (默认), <code>right</code>, <code>up</code> 或 <code>down</code></td>\n<td>是</td>\n</tr>\n<tr>\n<td><code>wipe</code></td>\n<td>擦除, <code>direction</code> 同上</td>\n<td>是</td>\n</tr>\n<tr>\n<td><code>zoom</code></td>\n<td>上一段放大淡出, 本段由小放大</td>\n<td>是</td>\n</tr>\n<tr>\n<td><code>blur</code></td>\n<td>模糊叠化</td>\n<td>是</td>\n</tr>\n</tbody>\n</table>\n<p>定位规则 (插件探测源文件之后检查):</p>\n<ul>\n<li>同一轨道的片段不能重叠, 只有带重叠转场的片段在上一段结尾之前 <code>duration</code> 开始; 这种片段若显式给出 <code>at</code>, 必须恰好等于该位置. 转场不能长于前后任一片段.</li>\n<li>片段之间的空档与全部轨道之外的时段显示 <code>background</code>, 并且无声. 输出时长为所有片段结尾的最大值.</li>\n<li>叠加物与字幕的时间按时间线计算.</li>\n<li>错误消息带有从 <code>timeline.</code> 起的字段路径, 例如 <code>timeline.video[0].clips[1].at (1000) must be 2500 ...</code>; 合成失败时不留下半成品文件.</li>\n</ul>\n<p>GPU 回退: <code>fade</code>, <code>wipe</code> 与 <code>blur</code> 使用着色器, 设备的 GPU 处理失败时, 插件先把 <code>wipe</code> / <code>blur</code> 换成 <code>dissolve</code>, <code>fade</code> 换成 <code>cut</code> 重新导出, 仍失败则全部换成 <code>cut</code>, 每次替换都在结果的 <code>warnings</code> 中说明.</p>\n<p>同时解码的来源: 带重叠转场的视频轨在转场期间同时解码前后两段, 因此一个时间线至多约有 8 x 2 + 16 = 32 个来源同时解码, 超出设备编解码器的能力时导出失败于 <code>CODEC_ERROR</code>, 消息给出估算的来源数并建议减少视频轨或重叠转场. 实测 Sony G8441 (Android 9), XQ-AT72 (Android 12) 与 XQ-DQ72 (Android 13) 上 6 条带重叠转场的视频轨加 16 条音频轨可以导出, 8 + 16 则失败.</p>\n<p>合成的音轨与 <a href=\"audio#m-mix\">audio.mix</a> 一样分两遍处理: 各来源相加后会削波时整体缩放到 -1 dBFS, 并在 <code>warnings</code> 中报告峰值与缩放量; 不会削波时保持原电平.</p>\n",
+          "type": "module",
+          "displayName": "时间线 (Timeline)"
+        },
+        {
+          "textRaw": "字幕 (Subtitles)",
+          "name": "字幕_(subtitles)",
+          "desc": "<p><a href=\"#m-burnsubtitles\">video.burnSubtitles</a>, 时间线的 <code>subtitles</code> 与 <a href=\"#p-subtitles\">video.subtitles</a> 使用同一套字幕规则.</p>\n<ul>\n<li>字幕条目 (cue) 为 <code>{ start, end, text }</code>: 时间为整数毫秒, <code>end</code> 大于 <code>start</code>; <code>text</code> 为 1 - 1000 个字符, 不能只有空白, 可以含 SRT 标记 (<code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;u&gt;</code>, <code>&lt;font color&gt;</code>), 换行用 <code>\\n</code>. 一个数组至多 10000 条.</li>\n<li>字幕文件至多 16 MiB, 编码为 UTF-8 (可带 BOM) 或带 BOM 的 UTF-16; 非法的 UTF-8 字节被替换并给出警告. 格式先按扩展名 (<code>.srt</code> / <code>.ass</code> / <code>.ssa</code>), 再按内容判断.</li>\n<li>SRT: 容忍缺少序号, 缺少空行, 以句点分隔的毫秒与 CRLF 换行; 没有文本或结尾不晚于开头的条目被跳过并给出警告, 时间重叠的条目保留.</li>\n<li>ASS (基础子集): 读取 <code>[Script Info]</code> 的 <code>PlayResX</code> / <code>PlayResY</code> 与 <code>WrapStyle</code>, <code>[V4+ Styles]</code> 或 <code>[V4 Styles]</code> (SSA 的对齐方式自动换算) 中的字体, 字号, 主色, 边框色, 背景色, 粗体, 斜体, <code>BorderStyle</code> (3 为底框), <code>Outline</code>, <code>Shadow</code>, <code>Alignment</code> 与边距, 以及 <code>Dialogue</code> 的时间, 样式与文本. 内联标签只认 <code>\\b</code>, <code>\\i</code>, <code>\\c</code> / <code>\\1c</code>, <code>\\fs</code>, <code>\\an</code> 与 <code>\\pos</code>, 以及换行 <code>\\N</code>, <code>\\n</code> 与硬空格 <code>\\h</code>; 绘图 (<code>\\p</code>) 不显示, 卡拉 OK, 动画等其他标签被忽略, 汇总为一条警告. 3-Slate Studio 1.1.0 安装 FFmpeg 大库后, ASS 计划改用 libass 完整渲染.</li>\n<li>默认样式 (SRT 与条目数组): 字号为画面高度的 1/18, 白字黑边, 底部居中, 上下与左右边距为画面的 5%. ASS 按自身样式渲染, 字号与位置按 <code>PlayResY</code> 缩放到输出尺寸; <code>style</code> 中给出的键覆盖每个样式.</li>\n<li><code>style</code> 的键与文字叠加相同 (<code>font</code>, <code>fontSize</code>, <code>bold</code>, <code>italic</code>, <code>color</code>, <code>stroke</code>, <code>strokeWidth</code>, <code>shadow</code>, <code>shadowRadius</code>, <code>shadowDx</code>, <code>shadowDy</code>), 另有 <code>background</code> (每行文字后的底框颜色), <code>align</code> (锚点, 取值同叠加的 <code>anchor</code>, 默认 <code>bottom</code>), <code>marginV</code> 与 <code>marginH</code> (像素 0 - 4096 或百分比 <code>&#39;0%&#39;</code> - <code>&#39;50%&#39;</code>).</li>\n<li>同一时刻显示的多条字幕不互相覆盖: 位于底部的按开始时间自下而上堆叠, 位于顶部的自上而下堆叠. 字幕画在叠加物之上.</li>\n</ul>\n",
+          "type": "module",
+          "displayName": "字幕 (Subtitles)"
+        },
+        {
+          "textRaw": "Node.js 与 Bun",
+          "name": "node.js_与_bun",
+          "desc": "<p>Node.js 主线程与 Worker 通过 <code>require(&#39;autojs6:video&#39;)</code> / <code>require(&#39;autojs6:audio&#39;)</code> (或 <code>$autojs.video</code> / <code>$autojs.audio</code>) 使用本模块, Bun 通过 <code>host.video</code> / <code>host.audio</code> 使用 (Node.js Runtime 2.2.0, Bun Runtime 0.23.0 及以上). 成员, 参数, 选项, 结果与错误码同 Rhino, 但全部方法返回 Promise; 录制句柄的 <code>stop</code>, <code>cancel</code>, <code>status</code> 与 <code>capture</code> 也返回 Promise, <code>capture</code> 得到图片句柄, 由脚本回收. 参阅 <a href=\"runtimeApis#执行方式\">运行时 API</a>.</p>\n<ul>\n<li>Node.js 按调用检查项目声明的能力: 加工方法, <code>tasks</code> 与 <code>cancelAll</code> 需要 <code>media</code>; <code>video.record</code> 需要 <code>screen_capture</code>, 录制声音时另需 <code>media</code> 与 <code>media.recording</code>; <code>audio.record</code> 需要 <code>media</code> 与 <code>media.recording</code>.</li>\n<li>Bun 需要授权 <code>mediastudio.control</code> (默认关闭). 录屏另需 <code>screen.capture</code> 与 <code>screen.record</code>, 录制麦克风需要 <code>screen.record.microphone</code>, 内录需要 <code>screen.capture</code> 与 <code>screen.record.playback</code>, 与 Bun 的 <code>host.screenRecorder</code> 是同一组开关.</li>\n<li>录屏前同样要在同一次执行中先 <code>await images.requestScreenCapture()</code>. Node.js 的该调用受桥接调用 30 秒的等待上限约束: 用户 30 秒内没有在系统对话框中确认时, 调用以 <code>ERR_AUTOJS6_BRIDGE_TIMEOUT</code> 失败并关闭对话框, 应提示用户及时确认后重试. Bun 的 <code>host.images.requestScreenCapture</code> 可用 <code>timeoutMs</code> 指定等待时间, 参阅 <a href=\"runtimeApis#bun-截图与录屏授权\">Bun 截图与录屏授权</a>.</li>\n<li>带 <code>onStop</code> 的录制在结束前保持执行; 执行结束时 AutoJs6 保存仍在进行的录制, 并取消本次执行未完成的加工任务.</li>\n</ul>\n",
+          "type": "module",
+          "displayName": "Node.js 与 Bun"
+        },
+        {
+          "textRaw": "FFmpeg 命令透传 (计划中)",
+          "name": "ffmpeg_命令透传_(计划中)",
+          "desc": "<p>3-Slate Studio 1.1.0 计划提供 FFmpeg 命令透传 (<code>video.ffmpeg</code>), FFmpeg 将作为按 ABI 下载的大库 (LGPL) 由插件安装, 同时增加 MP3, WebM 与 MKV 输出, 并以 libass 完整渲染 ASS 字幕. 当前版本 (1.0.0) 没有这些功能, 调用 <code>video.ffmpeg</code> 时该属性不存在.</p>\n<p>第三方插件 <code>org.autojs.plugin.ffmpeg</code> (Garage, 由 <code>plugins.load</code> 加载后调用 <code>ffmpeg.inProcess.exec</code>) 的常见用法, 在 1.0.0 中可先按下表改用对应的方法. <code>video.ffmpeg</code> 发布后, 本节将补充命令透传的迁移写法.</p>\n<table>\n<thead>\n<tr>\n<th>FFmpeg 用法</th>\n<th>对应方法</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>-ss</code> / <code>-t</code> / <code>-to</code> 截取片段</td>\n<td><a href=\"#m-trim\">video.trim</a>, <a href=\"audio#m-trim\">audio.trim</a></td>\n</tr>\n<tr>\n<td>concat 拼接</td>\n<td><a href=\"#m-concat\">video.concat</a>, <a href=\"audio#m-concat\">audio.concat</a></td>\n</tr>\n<tr>\n<td><code>setpts</code> / <code>atempo</code> 变速</td>\n<td><a href=\"#m-speed\">video.speed</a>, <a href=\"audio#m-speed\">audio.speed</a></td>\n</tr>\n<tr>\n<td><code>scale</code>, <code>transpose</code>, <code>crop</code>, <code>hflip</code> / <code>vflip</code></td>\n<td><a href=\"#m-transform\">video.transform</a></td>\n</tr>\n<tr>\n<td><code>-c:v</code>, <code>-b:v</code>, <code>-r</code> 与音频参数的转码</td>\n<td><a href=\"#m-transcode\">video.transcode</a>, <a href=\"audio#m-convert\">audio.convert</a></td>\n</tr>\n<tr>\n<td><code>drawtext</code> / <code>overlay</code> 水印</td>\n<td><a href=\"#m-overlay\">video.overlay</a></td>\n</tr>\n<tr>\n<td>按时间或间隔导出图片</td>\n<td><a href=\"#m-frames\">video.frames</a>, <a href=\"#m-thumbnail\">video.thumbnail</a></td>\n</tr>\n<tr>\n<td>转 GIF</td>\n<td><a href=\"#m-togif\">video.toGif</a></td>\n</tr>\n<tr>\n<td><code>-vn</code> 抽取音频, <code>-an</code> 去除音轨</td>\n<td><a href=\"#m-extractaudio\">video.extractAudio</a>, <a href=\"#m-removeaudio\">video.removeAudio</a></td>\n</tr>\n<tr>\n<td><code>subtitles</code> 烧录字幕</td>\n<td><a href=\"#m-burnsubtitles\">video.burnSubtitles</a></td>\n</tr>\n<tr>\n<td><code>volume</code>, <code>loudnorm</code>, <code>afade</code></td>\n<td><a href=\"audio#m-volume\">audio.volume</a></td>\n</tr>\n<tr>\n<td><code>amix</code> 混音</td>\n<td><a href=\"audio#m-mix\">audio.mix</a></td>\n</tr>\n<tr>\n<td><code>xfade</code> 转场与多段合成</td>\n<td><a href=\"#m-compose\">video.compose</a></td>\n</tr>\n</tbody>\n</table>\n<hr>\n<p style=\"font: bold 2em sans-serif; color: #FF7043\">video</p>\n\n<hr>\n",
+          "type": "module",
+          "displayName": "FFmpeg 命令透传 (计划中)"
+        },
+        {
+          "textRaw": "[m] isAvailable",
+          "name": "[m]_isavailable",
+          "methods": [
+            {
+              "textRaw": "video.isAvailable()",
+              "type": "method",
+              "name": "isAvailable",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否装有兼容, 已启用且已授权的 3-Slate Studio 插件</li>\n</ul>\n<p>探测插件可用性, 不抛出插件错误, 可以在 UI 线程调用. 返回 <code>true</code> 不表示插件已获得 &quot;所有文件访问&quot; 权限. 录屏不需要插件, 不受它影响.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] isAvailable"
+        },
+        {
+          "textRaw": "[m] version",
+          "name": "[m]_version",
+          "methods": [
+            {
+              "textRaw": "video.version()",
+              "type": "method",
+              "name": "version",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioversion\">MediaStudioVersion</a> } - 插件版本与契约版本</li>\n</ul>\n<p>返回所选插件的包名, 版本与已实现的操作. 插件不可用时抛出 <code>PLUGIN_UNAVAILABLE</code>, <code>PLUGIN_DISABLED</code> 或 <code>PLUGIN_INCOMPATIBLE</code>.</p>\n<pre><code class=\"lang-js\">let v = video.version();\nconsole.log(v.versionName, v.contractVersion, v.ops.join(&#39;, &#39;));\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] version"
+        },
+        {
+          "textRaw": "[m] record",
+          "name": "[m]_record",
+          "methods": [
+            {
+              "textRaw": "video.record(output?, options?)",
+              "type": "method",
+              "name": "record",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 文件路径, 省略时见 <a href=\"#默认输出\">默认输出</a></li>\n<li><strong>[ options ]</strong> { <a href=\"#videorecordoptions\">VideoRecordOptions</a> } - 录屏选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#screenrecording\">ScreenRecording</a> } - 录屏句柄</li>\n</ul>\n<p>开始录屏, 录制开始后立即返回句柄. 录屏由 AutoJs6 完成 (H.264 + AAC, MP4), 不需要插件.</p>\n<ul>\n<li>需要截图会话: 先调用 <a href=\"image#m-images-requestscreencapture-options\">images.requestScreenCapture</a>, 否则失败于 <code>PERMISSION_DENIED</code>. 录制期间 <a href=\"image#m-images-capturescreen\">images.captureScreen</a> 照常可用, 它返回录屏中的当前画面, 不额外申请授权.</li>\n<li>同一脚本同时只能有一个录屏, 第二个失败于 <code>LIMIT_EXCEEDED</code>.</li>\n<li>省略 <code>width</code> / <code>height</code> 时按设备编码器能力取默认尺寸: 截图尺寸向下取到编码器要求的对齐倍数, 超出编码器上限时等比缩小 (例如 720 x 1650 的屏幕在要求 16 对齐的编码器上录成 720 x 1648). 显式给出的尺寸不受支持时失败于 <code>INVALID_OPTIONS</code>, 消息给出最接近的可用尺寸.</li>\n<li>录制声音 (<code>audio</code> 不为 <code>none</code>) 需要 AutoJs6 的麦克风权限; 内录 (<code>playback</code> / <code>mixed</code>) 需要 Android 10 及以上, 不允许被录制的应用的声音为静音.</li>\n<li>文件先以临时名写在目标旁边, 保存时才移入, 因此取消或失败的录制不留下文件; 显式输出已存在时为 <code>IO_ERROR</code>.</li>\n<li>脚本停止时正在进行的录屏自动停止并保存. <code>maxDuration</code> 到时自动停止并保存.</li>\n</ul>\n<pre><code class=\"lang-js\">images.requestScreenCapture();\nlet rec = video.record({ audio: &#39;none&#39;, frameRate: 30, onStop: info =&gt; console.log(&#39;结束:&#39;, info.reason) });\nsleep(10000);\nlet clip = rec.stop();\nconsole.log(clip.path, clip.width, clip.height, clip.durationMillis);\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] record"
+        },
+        {
+          "textRaw": "[m] probe",
+          "name": "[m]_probe",
+          "methods": [
+            {
+              "textRaw": "video.probe(src)",
+              "type": "method",
+              "name": "probe",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 媒体文件路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediainfo\">MediaInfo</a> } - 媒体信息</li>\n</ul>\n<p>读取视频或音频文件的时长, 尺寸, 旋转, 帧率, 码率, 编码与各轨道信息. 不支持的文件为 <code>UNSUPPORTED_FORMAT</code>, 插件无权读取时为 <code>STORAGE_PERMISSION_DENIED</code>.</p>\n<pre><code class=\"lang-js\">let info = video.probe(&#39;/sdcard/Movies/a.mp4&#39;);\nconsole.log(info.width, info.height, info.durationMillis, info.videoCodec, info.audioCodec);\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] probe"
+        },
+        {
+          "textRaw": "[m] probeAsync",
+          "name": "[m]_probeasync",
+          "methods": [
+            {
+              "textRaw": "video.probeAsync(src)",
+              "type": "method",
+              "name": "probeAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 媒体文件路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediainfo\">MediaInfo</a></li>\n</ul>\n<p><a href=\"#m-probe\">video.probe</a> 的异步形态, 可在 UI 线程使用.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] probeAsync"
+        },
+        {
+          "textRaw": "[m] trim",
+          "name": "[m]_trim",
+          "methods": [
+            {
+              "textRaw": "video.trim(src, options?, output?)",
+              "type": "method",
+              "name": "trim",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videotrimoptions\">VideoTrimOptions</a> } - 裁剪范围</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>保留源视频的一段时间. 插件优先免重编码裁剪 (只重编码到第一个关键帧), 失败时改用 H.264 重编码并在 <code>warnings</code> 中说明. <code>end</code> 晚于源结尾时截到结尾, <code>start</code> 不早于源结尾为 <code>INVALID_OPTIONS</code>.</p>\n<pre><code class=\"lang-js\">let r = video.trim(&#39;/sdcard/Movies/a.mp4&#39;, { start: 1000, end: 6000 }, &#39;/sdcard/Movies/a-part.mp4&#39;);\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] trim"
+        },
+        {
+          "textRaw": "[m] trimAsync",
+          "name": "[m]_trimasync",
+          "methods": [
+            {
+              "textRaw": "video.trimAsync(src, options?, output?)",
+              "type": "method",
+              "name": "trimAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videotrimoptions\">VideoTrimOptions</a> } - 裁剪范围</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-trim\">video.trim</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] trimAsync"
+        },
+        {
+          "textRaw": "[m] concat",
+          "name": "[m]_concat",
+          "methods": [
+            {
+              "textRaw": "video.concat(sources, options?, output?)",
+              "type": "method",
+              "name": "concat",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>sources</strong> { <a href=\"dataTypes#string\">string</a>[] } - 源视频路径, 按拼接顺序, 至多 256 个</li>\n<li><strong>[ options ]</strong> { <a href=\"#videoconcatoptions\">VideoConcatOptions</a> } - 尺寸与编码选项</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>按顺序拼接多个视频. 输出尺寸默认为第一段的显示尺寸, 尺寸不同的片段按 <code>fit</code> 缩放; 部分片段没有音轨时补静音.</p>\n<pre><code class=\"lang-js\">let r = video.concat([&#39;/sdcard/Movies/a.mp4&#39;, &#39;/sdcard/Movies/b.mp4&#39;], { width: 1280, height: 720, fit: &#39;cover&#39; });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "sources"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] concat"
+        },
+        {
+          "textRaw": "[m] concatAsync",
+          "name": "[m]_concatasync",
+          "methods": [
+            {
+              "textRaw": "video.concatAsync(sources, options?, output?)",
+              "type": "method",
+              "name": "concatAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>sources</strong> { <a href=\"dataTypes#string\">string</a>[] } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videoconcatoptions\">VideoConcatOptions</a> } - 尺寸与编码选项</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-concat\">video.concat</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "sources"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] concatAsync"
+        },
+        {
+          "textRaw": "[m] speed",
+          "name": "[m]_speed",
+          "methods": [
+            {
+              "textRaw": "video.speed(src, options, output?)",
+              "type": "method",
+              "name": "speed",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>options</strong> { <a href=\"#videospeedoptions\">VideoSpeedOptions</a> } - 速度选项, <code>factor</code> 必需</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>以 0.25 - 8 倍的速度重新编码视频. <code>keepPitch</code> 默认为 <code>true</code>, 声音保持原音高.</p>\n<pre><code class=\"lang-js\">let r = video.speed(&#39;/sdcard/Movies/a.mp4&#39;, { factor: 2 });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] speed"
+        },
+        {
+          "textRaw": "[m] speedAsync",
+          "name": "[m]_speedasync",
+          "methods": [
+            {
+              "textRaw": "video.speedAsync(src, options, output?)",
+              "type": "method",
+              "name": "speedAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>options</strong> { <a href=\"#videospeedoptions\">VideoSpeedOptions</a> } - 速度选项</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-speed\">video.speed</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] speedAsync"
+        },
+        {
+          "textRaw": "[m] transform",
+          "name": "[m]_transform",
+          "methods": [
+            {
+              "textRaw": "video.transform(src, options?, output?)",
+              "type": "method",
+              "name": "transform",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videotransformoptions\">VideoTransformOptions</a> } - 缩放, 旋转, 裁切与翻转</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>依次执行裁切, 顺时针旋转, 翻转与缩放. 尺寸只给 <code>width</code> 或 <code>height</code> 之一时保持宽高比, 两者都给时按 <code>fit</code> 适配.</p>\n<pre><code class=\"lang-js\">let r = video.transform(&#39;/sdcard/Movies/a.mp4&#39;, { crop: { x: 0, y: 0, width: 720, height: 720 }, rotate: 90, width: 480 });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] transform"
+        },
+        {
+          "textRaw": "[m] transformAsync",
+          "name": "[m]_transformasync",
+          "methods": [
+            {
+              "textRaw": "video.transformAsync(src, options?, output?)",
+              "type": "method",
+              "name": "transformAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videotransformoptions\">VideoTransformOptions</a> } - 缩放, 旋转, 裁切与翻转</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-transform\">video.transform</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] transformAsync"
+        },
+        {
+          "textRaw": "[m] overlay",
+          "name": "[m]_overlay",
+          "methods": [
+            {
+              "textRaw": "video.overlay(src, overlays, output?, options?)",
+              "type": "method",
+              "name": "overlay",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>overlays</strong> { <a href=\"#videooverlay\">VideoOverlay</a>[] } - 文字与图片叠加物, 1 - 64 个</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><strong>[ options ]</strong> {{ codec?: <a href=\"dataTypes#string\">string</a>; bitRate?: <a href=\"dataTypes#number\">number</a>; onProgress?: <a href=\"dataTypes#function\">Function</a> }} - 编码选项与进度回调</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>在视频上一次绘制多个文字或图片叠加物, 每个叠加物可以限定出现的时间段与透明度. 字体文件与图片和输入文件一样检查存在与可读; 图片不能解码时为 <code>UNSUPPORTED_FORMAT</code>; 叠加物开始时间晚于视频结尾时在 <code>warnings</code> 中说明.</p>\n<pre><code class=\"lang-js\">let r = video.overlay(&#39;/sdcard/Movies/a.mp4&#39;, [\n    { type: &#39;text&#39;, text: &#39;AutoJs6&#39;, x: &#39;50%&#39;, y: &#39;8%&#39;, fontSize: 48, stroke: &#39;#000000&#39; },\n    { type: &#39;image&#39;, src: &#39;/sdcard/Pictures/logo.png&#39;, x: &#39;95%&#39;, y: &#39;95%&#39;, anchor: &#39;bottom-right&#39;, width: &#39;15%&#39;, alpha: 0.8 },\n]);\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "overlays"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] overlay"
+        },
+        {
+          "textRaw": "[m] overlayAsync",
+          "name": "[m]_overlayasync",
+          "methods": [
+            {
+              "textRaw": "video.overlayAsync(src, overlays, output?, options?)",
+              "type": "method",
+              "name": "overlayAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>overlays</strong> { <a href=\"#videooverlay\">VideoOverlay</a>[] } - 文字与图片叠加物</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><strong>[ options ]</strong> {{ codec?: <a href=\"dataTypes#string\">string</a>; bitRate?: <a href=\"dataTypes#number\">number</a>; onProgress?: <a href=\"dataTypes#function\">Function</a> }} - 编码选项与进度回调</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-overlay\">video.overlay</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "overlays"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] overlayAsync"
+        },
+        {
+          "textRaw": "[m] frames",
+          "name": "[m]_frames",
+          "methods": [
+            {
+              "textRaw": "video.frames(src, options?, outputDir?)",
+              "type": "method",
+              "name": "frames",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videoframesoptions\">VideoFramesOptions</a> } - 取帧方式与图片格式</li>\n<li><strong>[ outputDir ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出文件夹路径, 省略时见 <a href=\"#默认输出\">默认输出</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#string\">string</a>[] } - 写出的图片路径, 按取帧顺序</li>\n</ul>\n<p>从视频中抽取多帧并保存为图片, 返回路径数组. 取帧方式四选一: <code>at</code> (一个时间点), <code>times</code> (多个时间点, 按给出的顺序), 或在 <code>start</code> - <code>end</code> 范围内按 <code>every</code> (间隔) 或 <code>count</code> (帧数, 每帧取所在时段的中点); <code>every</code> 与 <code>count</code> 同时给出时取间隔序列的前 <code>count</code> 帧. 单次至多 1000 帧, 超出为 <code>LIMIT_EXCEEDED</code>; 时间点晚于视频结尾为 <code>INVALID_OPTIONS</code>.</p>\n<ul>\n<li>文件名为 <code>&lt;源名&gt;-&lt;n&gt;.&lt;ext&gt;</code>, <code>n</code> 从 1 起, 至少 4 位 (<code>a-0001.png</code>). 文件夹中已有同名文件时为 <code>IO_ERROR</code>, 不覆盖.</li>\n<li>帧按视频的旋转信息摆正. 失败或取消时删除本任务写出的帧, 文件夹由本任务新建时一并删除.</li>\n<li>关键帧间隔较长的视频抽帧较慢: 每一帧都要从前一个关键帧开始解码.</li>\n</ul>\n<pre><code class=\"lang-js\">let paths = video.frames(&#39;/sdcard/Movies/a.mp4&#39;, { every: 1000, count: 10, format: &#39;jpg&#39;, width: 640 });\npaths.forEach(p =&gt; console.log(p));\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "outputDir?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] frames"
+        },
+        {
+          "textRaw": "[m] framesAsync",
+          "name": "[m]_framesasync",
+          "methods": [
+            {
+              "textRaw": "video.framesAsync(src, options?, outputDir?)",
+              "type": "method",
+              "name": "framesAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videoframesoptions\">VideoFramesOptions</a> } - 取帧方式与图片格式</li>\n<li><strong>[ outputDir ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出文件夹路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"dataTypes#string\">string</a>[]</li>\n</ul>\n<p><a href=\"#m-frames\">video.frames</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "outputDir?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] framesAsync"
+        },
+        {
+          "textRaw": "[m] frame",
+          "name": "[m]_frame",
+          "methods": [
+            {
+              "textRaw": "video.frame(src, at, options?)",
+              "type": "method",
+              "name": "frame",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>at</strong> { <a href=\"dataTypes#number\">number</a> } - 时间点 (毫秒)</li>\n<li><strong>[ options ]</strong> { <a href=\"#videoframeoptions\">VideoFrameOptions</a> } - 图片格式与宽度</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"imageWrapperType\">ImageWrapper</a> } - 该时间点的画面</li>\n</ul>\n<p>取视频某一时刻的画面, 返回图像对象, 可直接交给 <a href=\"image\">images</a> 模块处理, 用完后调用 <code>recycle()</code> 回收. 不接受输出路径.</p>\n<p>插件把画面写成 <code>/sdcard/Movies/3-Slate Studio/</code> 中的隐藏临时图片 (不登记媒体库), AutoJs6 解码后立即删除, 因此本方法与默认输出一样需要插件的 &quot;所有文件访问&quot; 权限, 未授权时失败于 <code>STORAGE_PERMISSION_DENIED</code>. <code>format</code> 只接受 <code>png</code>, <code>jpg</code> 与 <code>jpeg</code>, 其他值为 <code>UNSUPPORTED_FORMAT</code>; 纯音频文件为 <code>UNSUPPORTED_FORMAT</code>.</p>\n<pre><code class=\"lang-js\">let img = video.frame(&#39;/sdcard/Movies/a.mp4&#39;, 1500);\nconsole.log(img.getWidth(), img.getHeight());\nimg.recycle();\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "at"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] frame"
+        },
+        {
+          "textRaw": "[m] frameAsync",
+          "name": "[m]_frameasync",
+          "methods": [
+            {
+              "textRaw": "video.frameAsync(src, at, options?)",
+              "type": "method",
+              "name": "frameAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>at</strong> { <a href=\"dataTypes#number\">number</a> } - 时间点 (毫秒)</li>\n<li><strong>[ options ]</strong> { <a href=\"#videoframeoptions\">VideoFrameOptions</a> } - 图片格式与宽度</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"imageWrapperType\">ImageWrapper</a></li>\n</ul>\n<p><a href=\"#m-frame\">video.frame</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "at"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] frameAsync"
+        },
+        {
+          "textRaw": "[m] thumbnail",
+          "name": "[m]_thumbnail",
+          "methods": [
+            {
+              "textRaw": "video.thumbnail(src, options?, output?)",
+              "type": "method",
+              "name": "thumbnail",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videothumbnailoptions\">VideoThumbnailOptions</a> } - 时间点, 格式与宽度</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出图片路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>生成一张缩略图. 时间点默认为时长的 1/3, 默认格式为 JPG (质量 85), 宽度默认为 320 与原宽中的较小者.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] thumbnail"
+        },
+        {
+          "textRaw": "[m] thumbnailAsync",
+          "name": "[m]_thumbnailasync",
+          "methods": [
+            {
+              "textRaw": "video.thumbnailAsync(src, options?, output?)",
+              "type": "method",
+              "name": "thumbnailAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videothumbnailoptions\">VideoThumbnailOptions</a> } - 时间点, 格式与宽度</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出图片路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-thumbnail\">video.thumbnail</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] thumbnailAsync"
+        },
+        {
+          "textRaw": "[m] toGif",
+          "name": "[m]_togif",
+          "methods": [
+            {
+              "textRaw": "video.toGif(src, options?, output?)",
+              "type": "method",
+              "name": "toGif",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videotogifoptions\">VideoToGifOptions</a> } - 范围, 帧率, 宽度, 循环与抖动</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 GIF 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>把视频的一段转为 GIF 动画 (插件自带编码器, 每帧至多 256 色, 颜色更多时按中位切分生成调色板). 默认 10 fps, 宽度为 480 与原宽中的较小者, 无限循环. 单次至多 600 帧 (帧数 = 时长 x <code>fps</code>), 超出为 <code>LIMIT_EXCEEDED</code>, 可先裁剪或降低帧率.</p>\n<pre><code class=\"lang-js\">let gif = video.toGif(&#39;/sdcard/Movies/a.mp4&#39;, { start: 500, end: 2500, fps: 10, width: 320 });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] toGif"
+        },
+        {
+          "textRaw": "[m] toGifAsync",
+          "name": "[m]_togifasync",
+          "methods": [
+            {
+              "textRaw": "video.toGifAsync(src, options?, output?)",
+              "type": "method",
+              "name": "toGifAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videotogifoptions\">VideoToGifOptions</a> } - 范围, 帧率, 宽度, 循环与抖动</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 GIF 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-togif\">video.toGif</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] toGifAsync"
+        },
+        {
+          "textRaw": "[m] extractAudio",
+          "name": "[m]_extractaudio",
+          "methods": [
+            {
+              "textRaw": "video.extractAudio(src, options?, output?)",
+              "type": "method",
+              "name": "extractAudio",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"audio#audiooutputoptions\">AudioOutputOptions</a> } - 输出格式与音频参数</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出音频路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>把视频的声音保存为音频文件. 格式为 <code>m4a</code> (默认), <code>wav</code>, <code>flac</code> 或 <code>ogg</code> (Opus, Android 10 及以上). 输出 M4A 且未给出音频参数时直接复制 AAC 音轨, 不重新编码. 视频没有音轨时为 <code>UNSUPPORTED_FORMAT</code>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] extractAudio"
+        },
+        {
+          "textRaw": "[m] extractAudioAsync",
+          "name": "[m]_extractaudioasync",
+          "methods": [
+            {
+              "textRaw": "video.extractAudioAsync(src, options?, output?)",
+              "type": "method",
+              "name": "extractAudioAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"audio#audiooutputoptions\">AudioOutputOptions</a> } - 输出格式与音频参数</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出音频路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-extractaudio\">video.extractAudio</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] extractAudioAsync"
+        },
+        {
+          "textRaw": "[m] removeAudio",
+          "name": "[m]_removeaudio",
+          "methods": [
+            {
+              "textRaw": "video.removeAudio(src, output?)",
+              "type": "method",
+              "name": "removeAudio",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>去除视频的全部音轨, 视频轨原样复制, 不重新编码. 没有选项 (除 <code>onProgress</code> 外).</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] removeAudio"
+        },
+        {
+          "textRaw": "[m] removeAudioAsync",
+          "name": "[m]_removeaudioasync",
+          "methods": [
+            {
+              "textRaw": "video.removeAudioAsync(src, output?)",
+              "type": "method",
+              "name": "removeAudioAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-removeaudio\">video.removeAudio</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] removeAudioAsync"
+        },
+        {
+          "textRaw": "[m] transcode",
+          "name": "[m]_transcode",
+          "methods": [
+            {
+              "textRaw": "video.transcode(src, options?, output?)",
+              "type": "method",
+              "name": "transcode",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videotranscodeoptions\">VideoTranscodeOptions</a> } - 编码, 尺寸, 码率, 帧率与音频参数</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>以新的编码, 尺寸, 码率或帧率重新编码视频. <code>frameRate</code> 只降不升: 不低于源帧率时保留原帧率并在 <code>warnings</code> 中说明.</p>\n<pre><code class=\"lang-js\">video.transcodeAsync(&#39;/sdcard/Movies/big.mp4&#39;, { codec: &#39;h265&#39;, height: 720 }).then(r =&gt; toast(r.path));\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] transcode"
+        },
+        {
+          "textRaw": "[m] transcodeAsync",
+          "name": "[m]_transcodeasync",
+          "methods": [
+            {
+              "textRaw": "video.transcodeAsync(src, options?, output?)",
+              "type": "method",
+              "name": "transcodeAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#videotranscodeoptions\">VideoTranscodeOptions</a> } - 编码, 尺寸, 码率, 帧率与音频参数</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-transcode\">video.transcode</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "options?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] transcodeAsync"
+        },
+        {
+          "textRaw": "[m] compose",
+          "name": "[m]_compose",
+          "methods": [
+            {
+              "textRaw": "video.compose(timeline, output?, options?)",
+              "type": "method",
+              "name": "compose",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>timeline</strong> { <a href=\"#时间线-timeline\">VideoTimeline</a> } - 时间线对象</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><strong>[ options ]</strong> {{ codec?: <a href=\"dataTypes#string\">string</a>; bitRate?: <a href=\"dataTypes#number\">number</a>; onProgress?: <a href=\"dataTypes#function\">Function</a> }} - 编码选项与进度回调</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>按 <a href=\"#时间线-timeline\">时间线</a> 合成视频. AutoJs6 先检查时间线的键, 类型, 取值范围与数量上限, 需要读取媒体的规则 (源时长, 片段重叠, 转场长度) 由插件在探测源文件后检查.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "timeline"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] compose"
+        },
+        {
+          "textRaw": "[m] composeAsync",
+          "name": "[m]_composeasync",
+          "methods": [
+            {
+              "textRaw": "video.composeAsync(timeline, output?, options?)",
+              "type": "method",
+              "name": "composeAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>timeline</strong> { <a href=\"#时间线-timeline\">VideoTimeline</a> } - 时间线对象</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><strong>[ options ]</strong> {{ codec?: <a href=\"dataTypes#string\">string</a>; bitRate?: <a href=\"dataTypes#number\">number</a>; onProgress?: <a href=\"dataTypes#function\">Function</a> }} - 编码选项与进度回调</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-compose\">video.compose</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "timeline"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] composeAsync"
+        },
+        {
+          "textRaw": "[m] burnSubtitles",
+          "name": "[m]_burnsubtitles",
+          "methods": [
+            {
+              "textRaw": "video.burnSubtitles(src, subtitles, style?, output?)",
+              "type": "method",
+              "name": "burnSubtitles",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>subtitles</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"#subtitlecue\">SubtitleCue</a>[] } - SRT / ASS 字幕文件路径, 或字幕条目数组</li>\n<li><strong>[ style ]</strong> { <a href=\"#subtitlestyle\">SubtitleStyle</a> } - 字幕样式, 也可含编码选项 <code>codec</code>, <code>bitRate</code> 与回调 <code>onProgress</code></li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 加工结果</li>\n</ul>\n<p>把字幕烧录进画面, 规则见 <a href=\"#字幕-subtitles\">字幕</a>. 未识别的 ASS 标签与被跳过的条目在 <code>warnings</code> 中说明.</p>\n<pre><code class=\"lang-js\">let r = video.burnSubtitles(&#39;/sdcard/Movies/a.mp4&#39;, [\n    { start: 0, end: 2000, text: &#39;第一句&#39; },\n    { start: 2000, end: 4500, text: &#39;&lt;i&gt;第二句&lt;/i&gt;&#39; },\n], { fontSize: 42, color: &#39;#FFEB3B&#39;, background: &#39;#80000000&#39; });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "subtitles"
+                    },
+                    {
+                      "name": "style?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] burnSubtitles"
+        },
+        {
+          "textRaw": "[m] burnSubtitlesAsync",
+          "name": "[m]_burnsubtitlesasync",
+          "methods": [
+            {
+              "textRaw": "video.burnSubtitlesAsync(src, subtitles, style?, output?)",
+              "type": "method",
+              "name": "burnSubtitlesAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>src</strong> { <a href=\"dataTypes#string\">string</a> } - 源视频路径</li>\n<li><strong>subtitles</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"#subtitlecue\">SubtitleCue</a>[] } - 字幕文件路径或字幕条目数组</li>\n<li><strong>[ style ]</strong> { <a href=\"#subtitlestyle\">SubtitleStyle</a> } - 字幕样式与编码选项</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出 MP4 路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-burnsubtitles\">video.burnSubtitles</a> 的异步形态.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "src"
+                    },
+                    {
+                      "name": "subtitles"
+                    },
+                    {
+                      "name": "style?"
+                    },
+                    {
+                      "name": "output?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] burnSubtitlesAsync"
+        },
+        {
+          "textRaw": "[p+] subtitles",
+          "name": "[p+]_subtitles",
+          "desc": "<p>字幕文件的读取与写出, 不需要视频.</p>\n",
+          "type": "module",
+          "displayName": "[p+] subtitles"
+        },
+        {
+          "textRaw": "[m] tasks",
+          "name": "[m]_tasks",
+          "methods": [
+            {
+              "textRaw": "video.tasks()",
+              "type": "method",
+              "name": "tasks",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudiotask\">MediaStudioTask</a>[] } - 本脚本的插件任务</li>\n</ul>\n<p>列出本脚本提交给插件的任务, 包括 <a href=\"audio\">audio</a> 的任务, 以及最近结束的任务. 插件不可用时抛出 <code>PLUGIN_UNAVAILABLE</code> 等插件错误.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] tasks"
+        },
+        {
+          "textRaw": "[m] cancelAll",
+          "name": "[m]_cancelall",
+          "methods": [
+            {
+              "textRaw": "video.cancelAll()",
+              "type": "method",
+              "name": "cancelAll",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#number\">number</a> } - 取消的任务数</li>\n</ul>\n<p>取消本模块未完成的调用, 再取消本脚本中其他未完成的插件任务 (例如 audio 的任务), 返回取消的数量. 被取消的调用以 <code>TASK_CANCELLED</code> 结束. 可以在 UI 线程调用, 此时插件一侧的取消在后台进行, 返回值只计本模块的调用; 插件缺失时只取消本地的调用, 不抛出错误. 不影响录制, 录制用句柄的 <code>stop()</code> 或 <code>cancel()</code> 结束.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] cancelAll"
+        },
+        {
+          "textRaw": "[C] MediaStudioError",
+          "name": "[c]_mediastudioerror",
+          "methods": [
+            {
+              "textRaw": "new video.MediaStudioError(message?, code?, taskId?)",
+              "type": "method",
+              "name": "MediaStudioError",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ message ]</strong> { <a href=\"dataTypes#string\">string</a> } - 错误消息</li>\n<li><strong>[ code = &#39;INTERNAL_ERROR&#39; ]</strong> { <a href=\"dataTypes#string\">string</a> } - 错误代码, 见 <a href=\"#错误代码\">错误代码</a></li>\n<li><strong>[ taskId ]</strong> { <a href=\"dataTypes#number\">number</a> } - 所属任务的 ID</li>\n</ul>\n<p><code>video</code> 与 <code>audio</code> 模块的全部失败 (AutoJs6 的检查, 录制与插件任务) 都抛出本类的实例, <code>video.MediaStudioError</code> 与 <code>audio.MediaStudioError</code> 为同一构造器, 继承 <code>Error</code>. 实例的 <code>name</code> 为 <code>&#39;MediaStudioError&#39;</code>, <code>code</code> 为错误代码, <code>taskId</code> 只在失败属于某个插件任务时为数字, 否则为 <code>null</code>. <code>onProgress</code> 等脚本回调自己抛出的值保持原样.</p>\n<pre><code class=\"lang-js\">try {\n    video.trim(&#39;/sdcard/Movies/a.mp4&#39;, { start: 0, end: 3000 });\n} catch (e) {\n    if (e instanceof video.MediaStudioError) {\n        console.error(e.code, e.message);\n    } else {\n        throw e;\n    }\n}\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "message?"
+                    },
+                    {
+                      "name": "code?"
+                    },
+                    {
+                      "name": "taskId?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[C] MediaStudioError"
+        },
+        {
+          "textRaw": "选项 (Options)",
+          "name": "选项_(options)",
+          "modules": [
+            {
+              "textRaw": "VideoRecordOptions",
+              "name": "videorecordoptions",
+              "desc": "<p><a href=\"#m-record\">video.record</a> 的选项.</p>\n<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>width</code> / <code>height</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>视频尺寸, 偶数 2 - 8192, 须同时给出; 省略时见 <a href=\"#m-record\">video.record</a></td>\n</tr>\n<tr>\n<td><code>frameRate</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>帧率 1 - 120, 默认 30</td>\n</tr>\n<tr>\n<td><code>bitRate</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>视频码率 (bit/s), 默认 8000000</td>\n</tr>\n<tr>\n<td><code>audio</code></td>\n<td><a href=\"dataTypes#string\">string</a> 或 <a href=\"dataTypes#boolean\">boolean</a> 或 <a href=\"dataTypes#object\">Object</a></td>\n<td>声音: <code>&#39;none&#39;</code> (默认, 也可写 <code>false</code> 或 <code>null</code>), <code>&#39;mic&#39;</code> / <code>&#39;microphone&#39;</code> (也可写 <code>true</code>), <code>&#39;playback&#39;</code> (内录), <code>&#39;mixed&#39;</code> (麦克风与内录混合), 或 <code>{ source, sampleRate?, channels?, bitRate? }</code></td>\n</tr>\n<tr>\n<td><code>maxDuration</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>最长时长 (毫秒), 0 (默认) 为不限, 至多 86400000 (24 小时); 到时自动停止并保存, 停止原因为 <code>max-duration</code></td>\n</tr>\n<tr>\n<td><code>onStop</code></td>\n<td><a href=\"dataTypes#function\">Function</a></td>\n<td>录制结束时在脚本线程执行一次, 参数见 <a href=\"#recordingstopinfo\">RecordingStopInfo</a>; 设置后脚本在录制结束前保持运行</td>\n</tr>\n</tbody>\n</table>\n<p><code>audio</code> 对象的 <code>sampleRate</code> 为 8000 - 192000 Hz, 默认 48000; <code>channels</code> 为 1 或 2; <code>bitRate</code> 为 16000 - 320000 bit/s (AAC). 麦克风默认单声道 128 kbit/s, 内录与混合默认立体声 192 kbit/s.</p>\n",
+              "type": "module",
+              "displayName": "VideoRecordOptions"
+            },
+            {
+              "textRaw": "VideoTrimOptions",
+              "name": "videotrimoptions",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>start</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>开始时间, 默认 0</td>\n</tr>\n<tr>\n<td><code>end</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>结束时间 (不含); 与 <code>duration</code> 二选一, 都省略时到结尾</td>\n</tr>\n<tr>\n<td><code>duration</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>时长; 与 <code>end</code> 二选一</td>\n</tr>\n<tr>\n<td><code>onProgress</code></td>\n<td><a href=\"dataTypes#function\">Function</a></td>\n<td>进度回调, 见 <a href=\"#任务-进度与取消\">任务, 进度与取消</a>; 以下各选项对象均可包含</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "VideoTrimOptions"
+            },
+            {
+              "textRaw": "VideoConcatOptions",
+              "name": "videoconcatoptions",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>width</code> / <code>height</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>输出尺寸 16 - 8192, 默认为第一段的显示尺寸</td>\n</tr>\n<tr>\n<td><code>fit</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>尺寸不同的片段如何适配: <code>contain</code> (默认, 留边), <code>cover</code> (裁去多余), <code>stretch</code> (拉伸)</td>\n</tr>\n<tr>\n<td><code>codec</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td><code>h264</code> (默认) 或 <code>h265</code></td>\n</tr>\n<tr>\n<td><code>bitRate</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>视频码率 100000 - 200000000 bit/s, 默认按尺寸与帧率估算</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "VideoConcatOptions"
+            },
+            {
+              "textRaw": "VideoSpeedOptions",
+              "name": "videospeedoptions",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>factor</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>速度倍数 0.25 - 8, 必需</td>\n</tr>\n<tr>\n<td><code>keepPitch</code></td>\n<td><a href=\"dataTypes#boolean\">boolean</a></td>\n<td>是否保持音高, 默认 <code>true</code></td>\n</tr>\n<tr>\n<td><code>codec</code> / <code>bitRate</code></td>\n<td></td>\n<td>同 <a href=\"#videoconcatoptions\">VideoConcatOptions</a></td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "VideoSpeedOptions"
+            },
+            {
+              "textRaw": "VideoTransformOptions",
+              "name": "videotransformoptions",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>width</code> / <code>height</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>输出尺寸 16 - 8192; 与 <code>scale</code> 互斥</td>\n</tr>\n<tr>\n<td><code>scale</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>缩放倍数, 大于 0 且至多 8; 与 <code>width</code> / <code>height</code> 互斥</td>\n</tr>\n<tr>\n<td><code>rotate</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>顺时针旋转角度, 90 的倍数, 默认 0</td>\n</tr>\n<tr>\n<td><code>crop</code></td>\n<td>{{ x?: <a href=\"dataTypes#number\">number</a>; y?: <a href=\"dataTypes#number\">number</a>; width: <a href=\"dataTypes#number\">number</a>; height: <a href=\"dataTypes#number\">number</a> }}</td>\n<td>裁切区域 (像素, 按源画面), <code>x</code> / <code>y</code> 默认 0, <code>width</code> / <code>height</code> 至少 16</td>\n</tr>\n<tr>\n<td><code>flip</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td><code>none</code> (默认), <code>horizontal</code>, <code>vertical</code> 或 <code>both</code></td>\n</tr>\n<tr>\n<td><code>fit</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>同时给出宽高时的适配方式, 同 <a href=\"#videoconcatoptions\">VideoConcatOptions</a></td>\n</tr>\n<tr>\n<td><code>codec</code> / <code>bitRate</code></td>\n<td></td>\n<td>同 <a href=\"#videoconcatoptions\">VideoConcatOptions</a></td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "VideoTransformOptions"
+            },
+            {
+              "textRaw": "VideoTranscodeOptions",
+              "name": "videotranscodeoptions",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>width</code> / <code>height</code> / <code>fit</code></td>\n<td></td>\n<td>同 <a href=\"#videoconcatoptions\">VideoConcatOptions</a>, 默认保持源尺寸</td>\n</tr>\n<tr>\n<td><code>codec</code> / <code>bitRate</code></td>\n<td></td>\n<td>同 <a href=\"#videoconcatoptions\">VideoConcatOptions</a></td>\n</tr>\n<tr>\n<td><code>frameRate</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>帧率 1 - 120, 只降不升</td>\n</tr>\n<tr>\n<td><code>audio</code></td>\n<td>{{ bitRate?: <a href=\"dataTypes#number\">number</a>; sampleRate?: <a href=\"dataTypes#number\">number</a>; channels?: <a href=\"dataTypes#number\">number</a> }}</td>\n<td>音频参数: <code>bitRate</code> 8000 - 512000 bit/s; <code>sampleRate</code> 为 8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100 或 48000; <code>channels</code> 为 1 或 2</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "VideoTranscodeOptions"
+            },
+            {
+              "textRaw": "VideoOverlay",
+              "name": "videooverlay",
+              "desc": "<p><a href=\"#m-overlay\">video.overlay</a> 与时间线 <code>overlays</code> 的叠加物. 文字 (<code>type: &#39;text&#39;</code>) 与图片 (<code>type: &#39;image&#39;</code>) 共用位置与时间键.</p>\n<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>type</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td><code>text</code> 或 <code>image</code>, 必需</td>\n</tr>\n<tr>\n<td><code>x</code> / <code>y</code></td>\n<td><a href=\"dataTypes#number\">number</a> 或 <a href=\"dataTypes#string\">string</a></td>\n<td>位置: 数字为像素 (-16384 - 16384), 字符串为画面宽 / 高的百分比 (<code>&#39;-1000%&#39;</code> - <code>&#39;1000%&#39;</code>), 默认 <code>&#39;50%&#39;</code></td>\n</tr>\n<tr>\n<td><code>anchor</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>叠加物上与位置对齐的点: <code>center</code> (默认), <code>top-left</code>, <code>top</code>, <code>top-right</code>, <code>left</code>, <code>right</code>, <code>bottom-left</code>, <code>bottom</code>, <code>bottom-right</code></td>\n</tr>\n<tr>\n<td><code>from</code> / <code>to</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>显示的时间段, <code>from</code> 含, <code>to</code> 不含; <code>from</code> 默认 0, <code>to</code> 省略时到结尾</td>\n</tr>\n<tr>\n<td><code>alpha</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>不透明度 0 - 1, 默认 1</td>\n</tr>\n</tbody>\n</table>\n<p>文字叠加另有:</p>\n<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>text</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>文字, 1 - 1000 个字符, 必需; 可含 <code>\\n</code> 换行</td>\n</tr>\n<tr>\n<td><code>font</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td><code>sans-serif</code> (默认), <code>serif</code>, <code>monospace</code>, 或字体文件 (TTF / OTF) 的绝对路径</td>\n</tr>\n<tr>\n<td><code>fontSize</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>字号 (像素), 大于 0 且至多 1000, 默认 48</td>\n</tr>\n<tr>\n<td><code>bold</code> / <code>italic</code></td>\n<td><a href=\"dataTypes#boolean\">boolean</a></td>\n<td>粗体 / 斜体, 默认 <code>false</code></td>\n</tr>\n<tr>\n<td><code>color</code></td>\n<td><a href=\"dataTypes#string\">string</a> 或 <a href=\"dataTypes#number\">number</a></td>\n<td>文字颜色, 默认白色. 颜色可写 <code>#RGB</code>, <code>#RRGGBB</code>, <code>#AARRGGBB</code>, 颜色名或 ARGB 整数, 下同</td>\n</tr>\n<tr>\n<td><code>stroke</code> / <code>strokeWidth</code></td>\n<td></td>\n<td>描边颜色与宽度 (0 - 100 像素); 给出任一即描边, 颜色默认黑色, 宽度默认为字号的 1/16</td>\n</tr>\n<tr>\n<td><code>shadow</code> / <code>shadowRadius</code> / <code>shadowDx</code> / <code>shadowDy</code></td>\n<td></td>\n<td>阴影颜色, 半径 (0 - 100, 默认 4) 与偏移 (-100 - 100, 默认 2); 给出任一即加阴影, 颜色默认黑色</td>\n</tr>\n<tr>\n<td><code>align</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>多行文字的对齐: <code>left</code>, <code>center</code> (默认), <code>right</code></td>\n</tr>\n</tbody>\n</table>\n<p>图片叠加另有:</p>\n<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>src</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>图片的绝对路径, 必需</td>\n</tr>\n<tr>\n<td><code>scale</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>相对图片原尺寸的倍数, 大于 0 且至多 8; 与 <code>width</code> / <code>height</code> 互斥</td>\n</tr>\n<tr>\n<td><code>width</code> / <code>height</code></td>\n<td><a href=\"dataTypes#number\">number</a> 或 <a href=\"dataTypes#string\">string</a></td>\n<td>显示尺寸: 像素或画面宽 / 高的百分比; 只给一边时保持宽高比</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "VideoOverlay"
+            },
+            {
+              "textRaw": "VideoFramesOptions",
+              "name": "videoframesoptions",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>at</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>一个时间点; 与其他取帧键互斥</td>\n</tr>\n<tr>\n<td><code>times</code></td>\n<td><a href=\"dataTypes#number\">number</a>[]</td>\n<td>多个时间点, 至多 1000 个, 按给出的顺序取帧; 与其他取帧键互斥</td>\n</tr>\n<tr>\n<td><code>start</code> / <code>end</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>配合 <code>every</code> / <code>count</code> 的范围, <code>start</code> 默认 0, <code>end</code> 默认到结尾 (不含)</td>\n</tr>\n<tr>\n<td><code>every</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>取帧间隔 (毫秒)</td>\n</tr>\n<tr>\n<td><code>count</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>帧数 1 - 1000</td>\n</tr>\n<tr>\n<td><code>format</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td><code>png</code> (默认), <code>jpg</code> 或 <code>jpeg</code></td>\n</tr>\n<tr>\n<td><code>quality</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>JPG 质量 1 - 100, 默认 90; 只用于 JPG</td>\n</tr>\n<tr>\n<td><code>width</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>图片宽度 16 - 8192, 等比缩放, 默认为原宽</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "VideoFramesOptions"
+            },
+            {
+              "textRaw": "VideoFrameOptions",
+              "name": "videoframeoptions",
+              "desc": "<p><code>format</code>, <code>quality</code> 与 <code>width</code>, 含义与默认值同 <a href=\"#videoframesoptions\">VideoFramesOptions</a>.</p>\n",
+              "type": "module",
+              "displayName": "VideoFrameOptions"
+            },
+            {
+              "textRaw": "VideoThumbnailOptions",
+              "name": "videothumbnailoptions",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>at</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>时间点, 默认为时长的 1/3</td>\n</tr>\n<tr>\n<td><code>format</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td><code>jpg</code> (默认), <code>jpeg</code> 或 <code>png</code></td>\n</tr>\n<tr>\n<td><code>quality</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>JPG 质量 1 - 100, 默认 85</td>\n</tr>\n<tr>\n<td><code>width</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>宽度 16 - 8192, 默认为 320 与原宽中的较小者</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "VideoThumbnailOptions"
+            },
+            {
+              "textRaw": "VideoToGifOptions",
+              "name": "videotogifoptions",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>start</code> / <code>end</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>范围, <code>start</code> 默认 0, <code>end</code> (不含) 默认到结尾, 超出结尾时截到结尾</td>\n</tr>\n<tr>\n<td><code>fps</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>帧率, 整数 1 - 50, 默认 10</td>\n</tr>\n<tr>\n<td><code>width</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>宽度 16 - 8192, 默认为 480 与原宽中的较小者</td>\n</tr>\n<tr>\n<td><code>loop</code></td>\n<td><a href=\"dataTypes#boolean\">boolean</a> 或 <a href=\"dataTypes#number\">number</a></td>\n<td><code>true</code> (默认) 为无限循环, <code>false</code> 只播放一次, 整数 0 - 65535 为循环扩展中的重复次数 (0 为无限)</td>\n</tr>\n<tr>\n<td><code>dither</code></td>\n<td><a href=\"dataTypes#boolean\">boolean</a></td>\n<td>是否使用 Floyd-Steinberg 抖动, 默认 <code>false</code></td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "VideoToGifOptions"
+            },
+            {
+              "textRaw": "SubtitleCue",
+              "name": "subtitlecue",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>start</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>开始时间 (整数毫秒)</td>\n</tr>\n<tr>\n<td><code>end</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>结束时间 (整数毫秒), 大于 <code>start</code></td>\n</tr>\n<tr>\n<td><code>text</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>文本, 1 - 1000 个字符, 可含 SRT 标记; <a href=\"#m-subtitlesparse\">video.subtitles.parse</a> 返回的是去掉标记的纯文本</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "SubtitleCue"
+            },
+            {
+              "textRaw": "SubtitleStyle",
+              "name": "subtitlestyle",
+              "desc": "<p>字幕样式, 键与默认值见 <a href=\"#字幕-subtitles\">字幕</a>. 用于 <a href=\"#m-burnsubtitles\">video.burnSubtitles</a> 时还可包含 <code>codec</code> / <code>bitRate</code> (同 <a href=\"#videoconcatoptions\">VideoConcatOptions</a>) 与 <code>onProgress</code>.</p>\n",
+              "type": "module",
+              "displayName": "SubtitleStyle"
+            }
+          ],
+          "type": "module",
+          "displayName": "选项 (Options)"
+        },
+        {
+          "textRaw": "返回对象",
+          "name": "返回对象",
+          "modules": [
+            {
+              "textRaw": "MediaStudioResult",
+              "name": "mediastudioresult",
+              "desc": "<p>加工方法的结果. 键按操作给出, 未知的值不出现.</p>\n<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>path</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>输出文件的绝对路径</td>\n</tr>\n<tr>\n<td><code>durationMillis</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>时长</td>\n</tr>\n<tr>\n<td><code>width</code> / <code>height</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>视频与图片的显示尺寸 (已按旋转摆正)</td>\n</tr>\n<tr>\n<td><code>sizeBytes</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>文件大小</td>\n</tr>\n<tr>\n<td><code>mime</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>媒体类型, 例如 <code>video/mp4</code>, <code>audio/mp4</code>, <code>image/gif</code></td>\n</tr>\n<tr>\n<td><code>codec</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>主要编码, 例如 <code>h264</code>, <code>aac</code></td>\n</tr>\n<tr>\n<td><code>warnings</code></td>\n<td><a href=\"dataTypes#string\">string</a>[]</td>\n<td>提示, 见 <a href=\"#任务-进度与取消\">任务, 进度与取消</a></td>\n</tr>\n<tr>\n<td><code>taskId</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>插件任务 ID</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "MediaStudioResult"
+            },
+            {
+              "textRaw": "MediaInfo",
+              "name": "mediainfo",
+              "desc": "<p><a href=\"#m-probe\">video.probe</a> 与 <a href=\"audio#m-probe\">audio.probe</a> 的结果.</p>\n<table>\n<thead>\n<tr>\n<th>键</th>\n<th>类型</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>path</code> / <code>sizeBytes</code> / <code>durationMillis</code> / <code>mime</code></td>\n<td></td>\n<td>文件路径, 大小, 时长与容器类型</td>\n</tr>\n<tr>\n<td><code>hasVideo</code> / <code>hasAudio</code></td>\n<td><a href=\"dataTypes#boolean\">boolean</a></td>\n<td>是否有视频轨 / 音轨</td>\n</tr>\n<tr>\n<td><code>codec</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>视频编码, 无视频时为音频编码</td>\n</tr>\n<tr>\n<td><code>bitRate</code></td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>总码率 (bit/s)</td>\n</tr>\n<tr>\n<td><code>width</code> / <code>height</code> / <code>rotation</code> / <code>frameRate</code> / <code>videoCodec</code></td>\n<td></td>\n<td>第一条视频轨的编码尺寸, 旋转角度, 帧率与编码 (有视频时)</td>\n</tr>\n<tr>\n<td><code>audioCodec</code> / <code>sampleRate</code> / <code>channels</code></td>\n<td></td>\n<td>第一条音轨的编码, 采样率与声道数 (有音轨时)</td>\n</tr>\n<tr>\n<td><code>language</code></td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>语言标记 (有时)</td>\n</tr>\n<tr>\n<td><code>tracks</code></td>\n<td><a href=\"dataTypes#object\">Object</a>[]</td>\n<td>全部轨道, 每项含 <code>mime</code>, <code>codec</code>, <code>durationMillis</code> 等, 视频轨另有 <code>width</code>, <code>height</code>, <code>frameRate</code>, 音轨另有 <code>sampleRate</code>, <code>channels</code>, <code>bitRate</code>, <code>language</code></td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "MediaInfo"
+            },
+            {
+              "textRaw": "ScreenRecording",
+              "name": "screenrecording",
+              "desc": "<p><a href=\"#m-record\">video.record</a> 返回的录屏句柄.</p>\n<table>\n<thead>\n<tr>\n<th>成员</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>id</code></td>\n<td>录制 ID</td>\n</tr>\n<tr>\n<td><code>path</code></td>\n<td>输出文件路径</td>\n</tr>\n<tr>\n<td><code>stop()</code></td>\n<td>停止并保存, 等编码器收尾后返回 <a href=\"#recordingresult\">RecordingResult</a></td>\n</tr>\n<tr>\n<td><code>cancel()</code></td>\n<td>停止并丢弃, 不留下文件, 返回是否取消了正在进行的录制</td>\n</tr>\n<tr>\n<td><code>status()</code></td>\n<td>返回 <a href=\"#recordingstatus\">RecordingStatus</a></td>\n</tr>\n<tr>\n<td><code>capture()</code></td>\n<td>返回录屏的当前画面 <a href=\"imageWrapperType\">ImageWrapper</a>, 用完后回收</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "ScreenRecording"
+            },
+            {
+              "textRaw": "RecordingStatus",
+              "name": "recordingstatus",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>id</code> / <code>path</code></td>\n<td>录制 ID 与输出路径</td>\n</tr>\n<tr>\n<td><code>state</code></td>\n<td><code>recording</code>, <code>stopped</code>, <code>cancelled</code> 或 <code>failed</code></td>\n</tr>\n<tr>\n<td><code>width</code> / <code>height</code> / <code>frameRate</code> / <code>bitRate</code></td>\n<td>实际使用的视频参数 (录屏)</td>\n</tr>\n<tr>\n<td><code>format</code></td>\n<td><code>m4a</code> 或 <code>wav</code> (录音)</td>\n</tr>\n<tr>\n<td><code>audio</code></td>\n<td>声音参数 <code>{ source, sampleRate, channels, bitRate }</code>, 无声时为 <code>null</code>; <code>source</code> 为 <code>microphone</code>, <code>playback</code> 或 <code>mixed</code></td>\n</tr>\n<tr>\n<td><code>elapsedMillis</code></td>\n<td>已经过的时间</td>\n</tr>\n<tr>\n<td><code>recordedMillis</code></td>\n<td>已录制的时长, 不含暂停 (录音)</td>\n</tr>\n<tr>\n<td><code>maxDurationMillis</code></td>\n<td>最长时长, 0 为不限</td>\n</tr>\n<tr>\n<td><code>error</code></td>\n<td>失败原因, 未失败时为 <code>null</code></td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "RecordingStatus"
+            },
+            {
+              "textRaw": "RecordingResult",
+              "name": "recordingresult",
+              "desc": "<p><code>stop()</code> 的返回值与 <code>onStop</code> 在保存成功时收到的值.</p>\n<table>\n<thead>\n<tr>\n<th>键</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>id</code> / <code>path</code></td>\n<td>录制 ID 与保存的文件路径</td>\n</tr>\n<tr>\n<td><code>reason</code></td>\n<td>停止原因: <code>stopped</code> (调用 <code>stop()</code> 或脚本停止), <code>max-duration</code> (到达最长时长), <code>max-size</code> (WAV 达到 4 GiB 上限)</td>\n</tr>\n<tr>\n<td><code>sizeBytes</code> / <code>durationMillis</code> / <code>mime</code></td>\n<td>文件大小, 时长与媒体类型</td>\n</tr>\n<tr>\n<td><code>width</code> / <code>height</code> / <code>frameRate</code> / <code>bitRate</code> / <code>videoCodec</code> / <code>audioCodec</code></td>\n<td>视频参数 (录屏)</td>\n</tr>\n<tr>\n<td><code>format</code> / <code>elapsedMillis</code></td>\n<td>格式与经过的时间 (录音)</td>\n</tr>\n<tr>\n<td><code>audio</code></td>\n<td>声音参数, 同 <a href=\"#recordingstatus\">RecordingStatus</a></td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "RecordingResult"
+            },
+            {
+              "textRaw": "RecordingStopInfo",
+              "name": "recordingstopinfo",
+              "desc": "<p><code>onStop(info)</code> 的参数. 保存成功时为 <a href=\"#recordingresult\">RecordingResult</a>; 没有保存文件时为 <code>{ id, path, reason, error }</code>, <code>reason</code> 为 <code>cancelled</code> (调用 <code>cancel()</code>) 或 <code>recorder-error</code> (录制失败, <code>error</code> 为原因).</p>\n",
+              "type": "module",
+              "displayName": "RecordingStopInfo"
+            },
+            {
+              "textRaw": "MediaStudioProgress",
+              "name": "mediastudioprogress",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>percent</code></td>\n<td>进度 0 - 100, 不递减</td>\n</tr>\n<tr>\n<td><code>stage</code></td>\n<td>阶段: <code>queued</code>, <code>probing</code>, <code>decoding</code>, <code>encoding</code>, <code>muxing</code>, <code>writing</code></td>\n</tr>\n<tr>\n<td><code>etaMillis</code></td>\n<td>预计剩余时间, 未知时为 -1</td>\n</tr>\n<tr>\n<td><code>taskId</code></td>\n<td>插件任务 ID</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "MediaStudioProgress"
+            },
+            {
+              "textRaw": "MediaStudioTask",
+              "name": "mediastudiotask",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>taskId</code></td>\n<td>任务 ID</td>\n</tr>\n<tr>\n<td><code>op</code></td>\n<td>操作名, 例如 <code>trim</code>, <code>audioMix</code></td>\n</tr>\n<tr>\n<td><code>state</code></td>\n<td><code>queued</code>, <code>running</code>, <code>completed</code>, <code>failed</code> 或 <code>cancelled</code></td>\n</tr>\n<tr>\n<td><code>percent</code> / <code>stage</code></td>\n<td>最近的进度与阶段</td>\n</tr>\n<tr>\n<td><code>output</code></td>\n<td>输出路径</td>\n</tr>\n<tr>\n<td><code>origin</code></td>\n<td>提交方: <code>script</code> (脚本) 或 <code>studio</code> (插件界面)</td>\n</tr>\n<tr>\n<td><code>submittedAt</code></td>\n<td>提交时间 (毫秒时间戳)</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "MediaStudioTask"
+            },
+            {
+              "textRaw": "MediaStudioVersion",
+              "name": "mediastudioversion",
+              "desc": "<table>\n<thead>\n<tr>\n<th>键</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>packageName</code></td>\n<td>插件包名</td>\n</tr>\n<tr>\n<td><code>versionName</code> / <code>versionCode</code></td>\n<td>插件版本</td>\n</tr>\n<tr>\n<td><code>contractVersion</code></td>\n<td>插件实现的契约版本, AutoJs6 6.8.1 要求为 2</td>\n</tr>\n<tr>\n<td><code>ops</code></td>\n<td>插件已实现的操作名数组</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "MediaStudioVersion"
+            }
+          ],
+          "type": "module",
+          "displayName": "返回对象"
+        },
+        {
+          "textRaw": "错误代码",
+          "name": "错误代码",
+          "desc": "<table>\n<thead>\n<tr>\n<th>代码</th>\n<th>含义</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>PLUGIN_UNAVAILABLE</code></td>\n<td>没有安装 3-Slate Studio, 或无法连接</td>\n</tr>\n<tr>\n<td><code>PLUGIN_DISABLED</code></td>\n<td>插件已安装, 但在插件中心被禁用或未授权</td>\n</tr>\n<tr>\n<td><code>PLUGIN_INCOMPATIBLE</code></td>\n<td>插件版本或契约与当前 AutoJs6 不兼容</td>\n</tr>\n<tr>\n<td><code>INVALID_OPTIONS</code></td>\n<td>选项未知, 类型或取值范围错误, 缺少参数, 或同步方法在 UI 线程调用; 消息写明键名</td>\n</tr>\n<tr>\n<td><code>LIMIT_EXCEEDED</code></td>\n<td>超出上限 (输入个数, GIF 帧数, 抽帧数, 混音输入数, 时间线轨道与片段数, 字幕条目数), 同一脚本的第二个录屏, 或请求过大</td>\n</tr>\n<tr>\n<td><code>TASK_LIMIT</code></td>\n<td>本脚本已有 4 个未完成的加工任务</td>\n</tr>\n<tr>\n<td><code>UNSUPPORTED_FORMAT</code></td>\n<td>输入或输出的容器, 编码或字幕格式不受支持, 设备缺少所需编码器, 输出扩展名与操作不符, 或 Android 9 及以下输出 OGG</td>\n</tr>\n<tr>\n<td><code>CODEC_ERROR</code></td>\n<td>编解码或封装失败, 包括设备编解码器资源不足</td>\n</tr>\n<tr>\n<td><code>IO_ERROR</code></td>\n<td>输入不能读取, 输出不能写入 (文件不存在, 输出已存在, 输出被其他任务占用, 存储空间不足)</td>\n</tr>\n<tr>\n<td><code>STORAGE_PERMISSION_DENIED</code></td>\n<td>插件没有 &quot;所有文件访问&quot; 权限</td>\n</tr>\n<tr>\n<td><code>TASK_CANCELLED</code></td>\n<td>任务被 <code>cancelAll</code>, 脚本停止或宿主断开取消</td>\n</tr>\n<tr>\n<td><code>TASK_NOT_FOUND</code></td>\n<td>没有该 ID 的任务</td>\n</tr>\n<tr>\n<td><code>PERMISSION_DENIED</code></td>\n<td>录制缺少截图会话, 或麦克风权限被拒绝</td>\n</tr>\n<tr>\n<td><code>INTERNAL_ERROR</code></td>\n<td>其他错误, 包括插件进程退出, 应答异常与等待超时</td>\n</tr>\n</tbody>\n</table>\n<p>3-Slate Studio 1.1.0 计划增加 <code>LIBRARY_MISSING</code> (未安装 FFmpeg 大库).</p>\n",
+          "type": "module",
+          "displayName": "错误代码"
+        },
+        {
+          "textRaw": "限制",
+          "name": "限制",
+          "desc": "<table>\n<thead>\n<tr>\n<th>项目</th>\n<th>上限</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>同时编码</td>\n<td>整个插件 2 个 (插件设置页可改为 1)</td>\n</tr>\n<tr>\n<td>每个脚本未完成的加工任务</td>\n<td>4 个</td>\n</tr>\n<tr>\n<td>每个请求的输入</td>\n<td>256 个</td>\n</tr>\n<tr>\n<td>叠加物</td>\n<td>每次 64 个, 每个文字 1000 个字符</td>\n</tr>\n<tr>\n<td>抽帧</td>\n<td>每次 1000 张</td>\n</tr>\n<tr>\n<td>GIF</td>\n<td>600 帧, 1 - 50 fps</td>\n</tr>\n<tr>\n<td>时间线</td>\n<td>视频轨 8 条, 音频轨 16 条, 片段 256 个, 帧率 1 - 120</td>\n</tr>\n<tr>\n<td>字幕</td>\n<td>每个数组 10000 条, 每条 1000 个字符, 字幕文件 16 MiB</td>\n</tr>\n<tr>\n<td>速度倍数</td>\n<td>0.25 - 8</td>\n</tr>\n<tr>\n<td>转场时长</td>\n<td>100 - 3000 ms, 默认 500</td>\n</tr>\n<tr>\n<td>宽度与高度</td>\n<td>16 - 8192, 向下取偶数 (录屏为 2 - 8192 的偶数)</td>\n</tr>\n<tr>\n<td>视频码率 / 音频码率 / 帧率</td>\n<td>100 kbit/s - 200 Mbit/s / 8 - 512 kbit/s / 1 - 120</td>\n</tr>\n<tr>\n<td>时间</td>\n<td>整数毫秒, 0 - 2^53</td>\n</tr>\n<tr>\n<td>录制时长</td>\n<td>24 小时 (<code>maxDuration</code>)</td>\n</tr>\n<tr>\n<td>提示阈值</td>\n<td>2 GiB 或 60 分钟 (<code>warnings</code>, 不是错误)</td>\n</tr>\n</tbody>\n</table>\n",
+          "type": "module",
+          "displayName": "限制"
+        }
+      ],
+      "properties": [
+        {
+          "textRaw": "[m] subtitles.parse",
+          "name": "parse",
+          "modules": [
+            {
+              "textRaw": "video.subtitles.parse(path)",
+              "name": "video.subtitles.parse(path)",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - SRT / ASS 字幕文件路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#subtitlecue\">SubtitleCue</a>[] } - 字幕条目, 按文件顺序</li>\n</ul>\n<p>读取字幕文件, 返回纯文本的条目 (标记与样式已去掉). 条目数不受限制 (字幕文件至多 16 MiB).</p>\n<pre><code class=\"lang-js\">let cues = video.subtitles.parse(&#39;/sdcard/Movies/a.ass&#39;);\nconsole.log(cues.length, cues[0].start, cues[0].text);\n</code></pre>\n",
+              "type": "module",
+              "displayName": "video.subtitles.parse(path)"
+            }
+          ]
+        },
+        {
+          "textRaw": "[m] subtitles.parseAsync",
+          "name": "parseAsync",
+          "modules": [
+            {
+              "textRaw": "video.subtitles.parseAsync(path)",
+              "name": "video.subtitles.parseasync(path)",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 字幕文件路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#subtitlecue\">SubtitleCue</a>[]</li>\n</ul>\n<p><a href=\"#m-subtitlesparse\">video.subtitles.parse</a> 的异步形态.</p>\n",
+              "type": "module",
+              "displayName": "video.subtitles.parseAsync(path)"
+            }
+          ]
+        },
+        {
+          "textRaw": "[m] subtitles.write",
+          "name": "write",
+          "modules": [
+            {
+              "textRaw": "video.subtitles.write(path, cues, format?)",
+              "name": "video.subtitles.write(path,_cues,_format?)",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Non-UI</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 输出字幕文件路径, 以 <code>.srt</code> 或 <code>.ass</code> 结尾</li>\n<li><strong>cues</strong> { <a href=\"#subtitlecue\">SubtitleCue</a>[] } - 字幕条目, 1 - 10000 条</li>\n<li><strong>[ format ]</strong> { <code>&#39;srt&#39;</code> | <code>&#39;ass&#39;</code> | {{ format?: <a href=\"dataTypes#string\">string</a>; onProgress?: <a href=\"dataTypes#function\">Function</a> }} } - 格式, 省略时按扩展名决定</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#mediastudioresult\">MediaStudioResult</a> } - 写出结果</li>\n</ul>\n<p>把条目写成字幕文件. SRT 为 UTF-8 与 CRLF 换行; ASS 的分辨率为 1920 x 1080, <code>Default</code> 样式与烧录的默认样式一致. 不登记媒体库.</p>\n<pre><code class=\"lang-js\">let cues = video.subtitles.parse(&#39;/sdcard/Movies/a.srt&#39;);\nvideo.subtitles.write(&#39;/sdcard/Movies/a.ass&#39;, cues);\n</code></pre>\n",
+              "type": "module",
+              "displayName": "video.subtitles.write(path, cues, format?)"
+            }
+          ]
+        },
+        {
+          "textRaw": "[m] subtitles.writeAsync",
+          "name": "writeAsync",
+          "modules": [
+            {
+              "textRaw": "video.subtitles.writeAsync(path, cues, format?)",
+              "name": "video.subtitles.writeasync(path,_cues,_format?)",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 输出字幕文件路径</li>\n<li><strong>cues</strong> { <a href=\"#subtitlecue\">SubtitleCue</a>[] } - 字幕条目</li>\n<li><strong>[ format ]</strong> { <code>&#39;srt&#39;</code> | <code>&#39;ass&#39;</code> | {{ format?: <a href=\"dataTypes#string\">string</a>; onProgress?: <a href=\"dataTypes#function\">Function</a> }} } - 格式</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"#mediastudioresult\">MediaStudioResult</a></li>\n</ul>\n<p><a href=\"#m-subtitleswrite\">video.subtitles.write</a> 的异步形态.</p>\n",
+              "type": "module",
+              "displayName": "video.subtitles.writeAsync(path, cues, format?)"
+            }
+          ]
+        }
+      ],
+      "type": "module",
+      "displayName": "视频 (Video)"
+    }
+  ]
+}

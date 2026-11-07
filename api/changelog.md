@@ -8,6 +8,8 @@
 
 - `新增` [相机 (Camera)](camera): 3-Prism Camera 插件提供的 camera 模块 (AutoJs6 6.8.1), 包括拍照, 连续帧分析, 预览与相机控制, 会话对象, 事件与错误码; 页首说明帧的生命周期 (回调期间有效, 返回即回收, 保留需 clone, 回调过慢时丢帧), 以及省略参数按插件设置页的默认值补齐, UI 线程上的调用形式, 镜像规则与插件网络权限的用途
 
+- `新增` [闹钟 (Alarms)](alarms): 3-Chime Alarm 插件提供的 alarms 模块 (AutoJs6 6.8.1), 包括闹钟的新建, 查询, 修改与删除, 重复规则 (RRULE 子集与常见写法), 铃声, 振动与朗读, 响铃处理, 事件监听与登记脚本 (execArgv.alarm, currentEvent), 以及不需要插件的 alarms.system (系统时钟 Intent 与各时钟应用的已知差异); 页首说明脚本可以读写用户在插件界面建的闹钟, 以及 ColorOS 上要在 "自动启动" 列表中为插件与 AutoJs6 打开开关; [插件 (Plugins)](plugins#提供脚本模块的插件) 的模块表增加这一行
+
 - `更新` [自动化 (Automator)](automator#受限设置-restricted-settings): "受限设置" 一节补充 AutoJs6 已获得 Shizuku 或 Root 权限时经其 Shell 核实实际受限状态, 以及说明对话框中的 "用 Shizuku 解除" / "用 Root 解除" 按钮 (解除后直接启用无障碍服务) (AutoJs6 6.8.1)
 
 - `更新` [AI](ai#aiagent): 说明 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而请求因 AutoJs6 未在运行没有送达时会打开 AutoJs6 完成连接, 自动连接不切换 (AutoJs6 6.8.1)

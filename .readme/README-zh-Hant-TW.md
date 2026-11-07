@@ -71,8 +71,10 @@ generator\auto-generate-for-autojs6.bat
 
 ### v6.8.0
 
+- `新增` [自動化 (Automator)](https://docs.autojs6.com/#/automator?id=前台应用的判定-foreground-app): 補充 "前景應用程式的判定" 一節, 說明用 registerEvent 判定回到桌面時的三個要點 (桌面本體與最近任務共用套件名稱, 只能按類別名稱區分且類別名稱因 ROM 而異; 桌面的事件可能晚於應用程式的事件到達; 無法比對時不判定) 及範例, 桌面套件名稱改為經 PackageManager 查詢; [全域性物件 (Global)](https://docs.autojs6.com/#/global?id=m-currentpackage): currentPackage 補充 a11y 模式的維護規則 (已失去焦點或已關閉視窗的補發事件不更新結果, AutoJs6 6.8.1 起跟隨系統視窗清單的焦點變化, 監聽器中讀取到的結果已包含觸發它的事件) (AutoJs6 issue #585)
 - `新增` [從 6.7 升級到 6.8 (Upgrade to 6.8)](https://docs.autojs6.com/#/upgradeTo68), 列出 6.8 起改由外掛提供的功能與對應外掛, 常見錯誤訊息的含義, 外掛安裝失敗的處理方法 (索引載入失敗, 下載失敗, 安裝套件檢查未通過) 以及 AutoJs6 安裝套件的選擇; [外掛 (Plugins)](https://docs.autojs6.com/#/plugins?id=提供脚本模块的插件) 與 [指令碼庫 (Bundled Libraries)](https://docs.autojs6.com/#/bundledLibraries?id=相关链接) 增加該頁連結
 - `新增` [相機 (Camera)](https://docs.autojs6.com/#/camera): 3-Prism Camera 外掛提供的 camera 模組 (AutoJs6 6.8.1), 包括拍照, 連續影格分析, 預覽與相機控制, 工作階段物件, 事件與錯誤碼; 頁首說明影格的生命週期 (回呼期間有效, 返回即回收, 保留需 clone, 回呼過慢時捨棄影格), 以及省略參數按外掛設定頁的預設值補齊, UI 執行緒上的呼叫形式, 鏡像規則與外掛網路權限的用途
+- `新增` [鬧鐘 (Alarms)](https://docs.autojs6.com/#/alarms): 3-Chime Alarm 外掛提供的 alarms 模組 (AutoJs6 6.8.1), 包括鬧鐘的新增, 查詢, 修改與刪除, 重複規則 (RRULE 子集與常見寫法), 鈴聲, 震動與朗讀, 響鈴處理, 事件監聽與登記指令碼 (execArgv.alarm, currentEvent), 以及不需要外掛的 alarms.system (系統時鐘 Intent 與各時鐘應用程式的已知差異); 頁首說明指令碼可以讀寫使用者在外掛介面建立的鬧鐘, 以及 ColorOS 上要在 "自動啟動" 清單中為外掛與 AutoJs6 開啟開關; [外掛 (Plugins)](https://docs.autojs6.com/#/plugins?id=提供脚本模块的插件) 的模組表增加這一列
 - `更新` [自動化 (Automator)](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): "受限設定" 一節補充 AutoJs6 已取得 Shizuku 或 Root 權限時透過其 Shell 核實實際受限狀態, 以及說明對話框中的 "透過 Shizuku 解除" / "透過 Root 解除" 按鈕 (解除後直接啟用無障礙服務) (AutoJs6 6.8.1)
 - `更新` [AI](https://docs.autojs6.com/#/ai?id=aiagent): 說明 3-Stove Agent 1.4.1 起在任務台點選 "連接 AutoJs6" 而請求因 AutoJs6 未在執行沒有送達時會開啟 AutoJs6 完成連線, 自動連線不會切換到 AutoJs6 (AutoJs6 6.8.1)
 - `更新` [模組 (Modules)](https://docs.autojs6.com/#/modules?id=p-root): 沒有父模組的相對路徑在 require.root 下解析不到時, 再從主指令碼所在目錄解析 (AutoJs6 6.8.1), require.resolve 與找不到模組時的錯誤訊息一併說明

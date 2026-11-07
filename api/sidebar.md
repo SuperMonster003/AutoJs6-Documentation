@@ -14,6 +14,7 @@
 * - - - - - - - - - - - - - - - -
 
 * [AI - 人工智能](ai)
+- [Alarms - 闹钟](alarms)
 * [App - 通用应用](app)
 - [AutoJs4 Runtime - AutoJs4 运行时](autojs4Runtime)
 * [AutoJs6 - 本体应用](autojs)

@@ -55,6 +55,7 @@ exp.test('hello');
 | 模块 | 提供功能的插件 |
 | --- | --- |
 | [AI - 人工智能](ai) | 3-Stone AI (文本生成与会话), 3-Stove Agent (`ai.agent`) |
+| [Alarms - 闹钟](alarms) (`alarms.system` 除外) | 3-Chime Alarm |
 | [Barcode - 条码](barcode), [QR Code - 二维码](qrcode) | ML Kit Barcode |
 | [3-Block Compose](compose) | 3-Block Compose |
 | `require` 加载的 axios, cheerio, dayjs, i18n, pangu, lodash 与 Node.js 兼容模块, 见 [Bundled Libraries - 脚本库](bundledLibraries) | Bundled Libraries |

@@ -84,6 +84,37 @@ Bundled Libraries 插件不可用时, `require` 上述名称或读取 axios 等�
 
 自 AutoJs6 6.8.1 起, 声明支持设置迁移的官方插件, 其设置随 设置 > 配置 > "管理 AutoJs6 设置" 一同导出与导入, 首批为 3-Macaw Speech 1.5.0, MCP Server 1.3.0 与 3-Stove Agent 1.4.0 及以上版本. 迁移的范围, 敏感设置的处理, 以及插件如何以 common-plugin-api 1.1.0 声明并实现迁移, 参阅 [插件设置迁移](settings#插件设置迁移).
 
+### 插件设置页入口
+
+自 AutoJs6 6.8.1 起, 插件中心的插件设置页 (插件条目的设置按钮打开的页面) 在 "启动" 分组中显示 "打开插件设置页" 一项, 点按后打开插件自身的设置页. AutoJs6 按以下顺序查找插件的设置页:
+
+- 插件在 `AndroidManifest.xml` 的 `application` 中以 meta-data `org.autojs.plugin.SETTINGS_ACTION` 声明的 action.
+- 未声明该 meta-data 的 MCP Server 与 3-Shell Terminal, 按包名使用其原有的设置页 action.
+
+找不到设置页时不显示该项. 插件另有启动页 (`LAUNCHER` 入口) 且与设置页不是同一个 Activity 时, "跳转到启动页" 一项照常显示; 两者都没有时, "跳转到启动页" 显示为 "当前插件没有启动页" 且不可点按.
+
+meta-data 的值为 action 字符串. AutoJs6 只在插件自身的包内查找, 该包内须恰好有一个已启用并导出 (`android:exported="true"`) 的 Activity 以默认分类 (`android.intent.category.DEFAULT`) 响应该 action. 该 Activity 可以不受权限保护, 也可以受 `org.autojs.permission.PLUGIN` 保护, 受其他权限保护时不会被采用. 声明无效 (找不到或找到多个 Activity) 时按未声明处理.
+
+```xml
+<application>
+    <meta-data
+        android:name="org.autojs.plugin.SETTINGS_ACTION"
+        android:value="com.example.plugin.action.OPEN_SETTINGS" />
+
+    <activity
+        android:name=".SettingsActivity"
+        android:exported="true"
+        android:permission="org.autojs.permission.PLUGIN">
+        <intent-filter>
+            <action android:name="com.example.plugin.action.OPEN_SETTINGS" />
+            <category android:name="android.intent.category.DEFAULT" />
+        </intent-filter>
+    </activity>
+</application>
+```
+
+AutoJs6 6.8.0 及更早的版本忽略该 meta-data, 因此声明它不需要提高插件要求的 AutoJs6 最低版本. 官方插件 MCP Server, 3-Shell Terminal 与 3-Stove Agent 自各自的下一个版本起同样以该 meta-data 声明设置页; 未声明该 meta-data 的 3-Stove Agent 只显示 "跳转到启动页".
+
 ## 项目插件
 
 项目插件是依附于项目的一组 JavaScript 模块, 它们位于项目根目录的 `plugins` 文件夹中, 由 AutoJs6 通过 [plugins.load](#m-load) 方法加载并使用.

@@ -242,7 +242,7 @@ console.log(v.versionName, v.contractVersion, v.ops.join(', '));
 - 需要截图会话: 先调用 [images.requestScreenCapture](image#m-images-requestscreencapture-options), 否则失败于 `PERMISSION_DENIED`. 录制期间 [images.captureScreen](image#m-images-capturescreen) 照常可用, 它返回录屏中的当前画面, 不额外申请授权.
 - 同一脚本同时只能有一个录屏, 第二个失败于 `LIMIT_EXCEEDED`.
 - 省略 `width` / `height` 时按设备编码器能力取默认尺寸: 截图尺寸向下取到编码器要求的对齐倍数, 超出编码器上限时等比缩小 (例如 720 x 1650 的屏幕在要求 16 对齐的编码器上录成 720 x 1648). 显式给出的尺寸不受支持时失败于 `INVALID_OPTIONS`, 消息给出最接近的可用尺寸.
-- 录制声音 (`audio` 不为 `none`) 需要 AutoJs6 的麦克风权限; 内录 (`playback` / `mixed`) 需要 Android 10 及以上, 不允许被录制的应用的声音为静音.
+- 录制声音 (`audio` 不为 `none`) 需要 AutoJs6 的麦克风权限, 缺少时先弹出系统授权对话框, 规则同 [audio.record](audio#录音); 内录 (`playback` / `mixed`) 需要 Android 10 及以上, 不允许被录制的应用的声音为静音.
 - 文件先以临时名写在目标旁边, 保存时才移入, 因此取消或失败的录制不留下文件; 显式输出已存在时为 `IO_ERROR`.
 - 脚本停止时正在进行的录屏自动停止并保存. `maxDuration` 到时自动停止并保存.
 
@@ -1075,7 +1075,7 @@ try {
 | `STORAGE_PERMISSION_DENIED` | 插件没有 "所有文件访问" 权限 |
 | `TASK_CANCELLED` | 任务被 `cancelAll`, 脚本停止或宿主断开取消 |
 | `TASK_NOT_FOUND` | 没有该 ID 的任务 |
-| `PERMISSION_DENIED` | 录制缺少截图会话, 或麦克风权限被拒绝 |
+| `PERMISSION_DENIED` | 录制缺少截图会话, 或麦克风权限被拒绝或无法弹出授权对话框 |
 | `INTERNAL_ERROR` | 其他错误, 包括插件进程退出, 应答异常与等待超时 |
 
 3-Slate Studio 1.1.0 计划增加 `LIBRARY_MISSING` (未安装 FFmpeg 大库).

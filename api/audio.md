@@ -55,6 +55,7 @@ console.log(out.path, out.durationMillis);
 [audio.record](#m-record) 在 AutoJs6 进程中录音, 与 [video.record](video#m-record) 共用同一个录制内核.
 
 - 音源 `source`: `mic` / `microphone` (默认), `playback` (内录, 录制其他应用播放的声音), `mixed` (麦克风与内录混在一条音轨). 三者都需要 AutoJs6 的麦克风权限; `playback` 与 `mixed` 另需 Android 10 及以上, 并像录屏一样需要截图会话, 先调用 [images.requestScreenCapture](image#m-images-requestscreencapture-options), 否则失败于 `PERMISSION_DENIED`. 不允许被录制的应用的声音为静音.
+- 缺少麦克风权限时, AutoJs6 先弹出系统授权对话框并等待用户选择, 允许后照常开始录音. 用户拒绝, 或对话框无法弹出 (AutoJs6 没有前台界面且系统禁止从后台弹出界面, 如脚本在后台运行时) 时, 录音失败于 `PERMISSION_DENIED`, 此时需在系统设置中为 AutoJs6 授予麦克风权限. 对话框须在 5 秒内出现, 用户作答不限时, 脚本停止时等待随之结束.
 - 格式为 M4A (AAC) 或 WAV (PCM 16 位), 省略 `format` 时随输出扩展名, 都没有时为 M4A. 麦克风默认 48 kHz 单声道 128 kbit/s, 内录与混合默认 48 kHz 立体声 192 kbit/s.
 - 文件先以临时名写在目标旁边, 保存时才移入; 取消或失败的录音不留下文件. 显式输出已存在时为 `IO_ERROR`, 除非 `overwrite` 为 `true`.
 - 脚本停止时正在进行的录音自动停止并保存.

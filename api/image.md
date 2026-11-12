@@ -36,7 +36,7 @@
 | `ObjectFrame` (15 项) | 已支持 15 项 | 不适用 15 项 (需要 Java 对象) | 不适用 15 项 (需要 Java 对象) | 不适用 15 项 (需要 Java 对象) |
 | `PngQuantizationFileResult` (5 项) | 已支持 5 项 | 不适用 5 项 (需要 Java 对象) | 不适用 5 项 (需要 Java 对象) | 不适用 5 项 (需要 Java 对象) |
 | `PngQuantizationResult` (5 项) | 已支持 5 项 | 不适用 5 项 (需要 Java 对象) | 不适用 5 项 (需要 Java 对象) | 不适用 5 项 (需要 Java 对象) |
-| `ScreenCaptureOptions` (5 项) | 已支持 5 项 | 不适用 5 项 (需要 Java 对象) | 不适用 5 项 (需要 Java 对象) | 不适用 5 项 (需要 Java 对象) |
+| `ScreenCaptureOptions` (7 项) | 已支持 7 项 | 不适用 7 项 (需要 Java 对象) | 不适用 7 项 (需要 Java 对象) | 不适用 7 项 (需要 Java 对象) |
 
 Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 API](runtimeApis#执行方式).
 

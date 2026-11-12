@@ -225,7 +225,7 @@ Shizuku 不可操作或查询失败时返回空字符串.
 
 ## [p] state
 
-**`6.7.0`** **`Getter`**
+**`6.7.0`** **`[6.8.1]`** **`Getter`**
 
 - {{
     - isInstalled: [boolean](dataTypes#boolean);
@@ -238,12 +238,40 @@ Shizuku 不可操作或查询失败时返回空字符串.
 返回 Shizuku 状态快照. 每次读取都会创建一个新对象:
 
 - `isInstalled` 表示设备上是否存在可启动的 Shizuku 应用
-- `hasService` 表示 AutoJs6 是否已取得其 Shizuku 用户服务实例
-- `isRunning` 表示 AutoJs6 是否已收到 Shizuku Binder
-- `hasPermission` 表示 Shizuku 是否已向 AutoJs6 授权
-- `isOperational` 表示 `isRunning` 和 `hasPermission` 是否同时为 `true`
+- `isRunning` 表示 AutoJs6 是否已收到 Shizuku 服务端的 Binder, 即 Shizuku 正在运行且已与当前 AutoJs6 进程连接
+- `hasPermission` 表示 Shizuku 是否已向 AutoJs6 授权. 收到 Binder 之前无法读取授权状态, 此时总为 `false`, 即使 Shizuku 应用中显示已授权
+- `isOperational` 表示 `isRunning` 和 `hasPermission` 是否同时为 `true`, 此时即可执行 Shizuku 命令
+- `hasService` 表示 AutoJs6 是否已绑定其 Shizuku 用户服务 (执行命令的进程)
+
+Shizuku 服务端在 AutoJs6 进程启动后才向其发送 Binder, 因此进程刚启动时 (如退出后重新打开 AutoJs6, 或开机后由 "AutoJs6 启动时" 任务运行脚本), 以及 Shizuku 晚于 AutoJs6 启动时, `isRunning` 与 `hasPermission` 会短暂为 `false`.
+
+`isOperational` 为 `true` 而用户服务尚未绑定时, 读取 `state` (或调用 `hasService()`, `isOperational()`) 会在后台发起绑定且不等待, 用户服务进程启动后 `hasService` 变为 `true`, 通常约需 2 秒 (视设备而定). AutoJs6 6.8.1 之前的版本只在执行 Shizuku 命令时绑定用户服务, 在此之前 `hasService` 一直为 `false`.
 
 ```js
 let state = shizuku.state;
 console.log(state.isInstalled, state.isOperational);
 ```
+
+### 等待 Shizuku 可用
+
+脚本启动时 Shizuku 可能尚未连接. 需要等待时, 轮询 `shizuku.state` 直到 `isOperational` 为 `true`, 或直接执行一次命令: 执行命令时若尚未收到 Binder, 会先等待最多 3 秒 (AutoJs6 6.8.1). 不需要 `auto.restart()` 或打开 Shizuku 应用.
+
+```js
+/* 最多等待 10 秒, 直到 Shizuku 可用. */
+let deadline = Date.now() + 10e3;
+while (!shizuku.state.isOperational && Date.now() < deadline) {
+    sleep(200);
+}
+if (!shizuku.state.isOperational) {
+    throw Error('Shizuku 不可用, 请确认 Shizuku 服务已启动并已授权 AutoJs6');
+}
+console.log(shizuku('id').result.trim());
+```
+
+Shizuku 不可用时执行命令会抛出异常, 消息按以下顺序说明原因:
+
+- 未收到 Binder (等待 3 秒后仍未连接): "Shizuku 未运行或尚未连接", AutoJs6 6.8.1 之前的版本此时报 "缺少 Shizuku 访问权限"
+- 已连接但未授权: "缺少 Shizuku 访问权限"
+- 已授权但用户服务无法绑定: "无法使用 Shizuku 服务"
+
+首页抽屉的 "Shizuku 权限" 项在 Shizuku 已安装但尚未收到 Binder 时显示 "未运行或尚未连接" (AutoJs6 6.8.1).

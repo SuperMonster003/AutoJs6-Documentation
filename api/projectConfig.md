@@ -640,7 +640,7 @@ Screen capture foreground service not started: the manifest of this app does not
 
 把错误信息中的权限加入 [permissions](#permissions) 后重新打包即可.
 
-- `FOREGROUND_SERVICE_MEDIA_PROJECTION` 在默认清单中, 但不属于 [始终保留的前台服务权限](#始终保留的前台服务权限): 自定义清单中没有它时, 打包应用在 Android 14 及以上版本不能截图. 此前这种情况下同意截图授权后打包应用会崩溃 _[`issue #594`](http://issues.autojs6.com/594)_.
+- `FOREGROUND_SERVICE_MEDIA_PROJECTION` 在默认清单中, 但不属于 [始终保留的前台服务权限](#始终保留的前台服务权限): 自定义清单中没有它时, 打包应用在 Android 14 及以上版本不能截图. 此前这种情况下仍会弹出截图授权, 同意后系统拒绝启动截图所需的前台服务, images.requestScreenCapture 抛出系统的 SecurityException _[`issue #594`](http://issues.autojs6.com/594)_.
 - 相机与麦克风的前台服务权限不在默认清单中. 清单含 `CAMERA` / `RECORD_AUDIO` 时, APK Builder Template 插件同时保留对应的 `FOREGROUND_SERVICE_CAMERA` / `FOREGROUND_SERVICE_MICROPHONE` (见 [打包权限与平台边界](runtimeApis#打包权限与平台边界)), 一般不会遇到表中后两行的情况.
 - 打包应用未声明 `RECEIVE_BOOT_COMPLETED` 时, 设置页中的 "开机时" 开关不可用并说明原因, 见 [launchConfig.runOnBoot](#launchconfigrunonboot).
 - 上述检查属于打包应用的运行时, 随 APK Builder Template 插件内含的 Runtime Kit 进入打包应用, 需要该 Runtime Kit 来自 AutoJs6 6.8.1 或更高版本, 已经打包好的应用需要重新打包. runOnBoot 为 `true` 时保留 `RECEIVE_BOOT_COMPLETED` 是打包时的处理, 在 AutoJs6 (宿主) 中, 与 APK Builder Template 插件的版本无关.
@@ -713,9 +713,9 @@ AutoJs4 的 `scripts` (为单个脚本设置的配置) 不受支持, 保存后�
 
 自定义的 [permissions](#permissions) 中缺少前台服务权限. AutoJs6 6.8.1 起打包时始终保留这 2 项, 用它重新打包即可; 使用此前的版本时, 在清单中加入 `android.permission.FOREGROUND_SERVICE` 与 `android.permission.FOREGROUND_SERVICE_SPECIAL_USE` 后重新打包. 打包应用的运行时来自 AutoJs6 6.8.1 或更高版本时, 缺少权限不再崩溃, 开关保持关闭并提示原因 (见 [始终保留的前台服务权限](#始终保留的前台服务权限)).
 
-### 打包应用申请截图后崩溃
+### 打包应用同意截图授权后仍无法截图
 
-Android 14 及以上版本中, 自定义的 [permissions](#permissions) 缺少 `android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION` 时, 打包应用调用 images.requestScreenCapture 并同意截图授权后崩溃. 在清单中加入该权限后重新打包即可. 打包应用的运行时来自 AutoJs6 6.8.1 或更高版本时, 缺少该权限不再崩溃, 也不弹出截图授权, images.requestScreenCapture 抛出写明所缺权限的异常 (见 [缺少权限时的表现](#缺少权限时的表现)).
+Android 14 及以上版本中, 自定义的 [permissions](#permissions) 缺少 `android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION` 时, 打包应用调用 images.requestScreenCapture 仍会弹出截图授权, 同意后系统拒绝启动截图所需的前台服务, images.requestScreenCapture 抛出 SecurityException (信息含 "Starting FGS with type mediaProjection"). 在清单中加入该权限后重新打包即可. 打包应用的运行时来自 AutoJs6 6.8.1 或更高版本时, 缺少该权限时不再弹出截图授权, images.requestScreenCapture 直接抛出写明所缺权限的异常 (见 [缺少权限时的表现](#缺少权限时的表现)).
 
 ### 写进 permissions 的权限在打包页保存后不见了
 

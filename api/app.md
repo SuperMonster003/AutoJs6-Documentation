@@ -68,7 +68,11 @@ AutoJs6 版本名称, 例如 "3.0.0 Beta".
 - **appName** { [string](dataTypes#string) | [App](appType) } - 应用显示名, 预设别名或应用枚举
 - <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 是否已找到应用并提交启动请求
 
-按应用显示名启动应用. 预设别名和应用枚举先对应到其应用. 找不到该名称的应用, 或找到的应用没有启动入口时返回 `false`; 名称对应多个应用时只启动其中一个.
+按应用显示名启动应用. 预设别名和应用枚举先对应到其应用. 找不到该名称的应用, 或该名称的应用都没有启动入口时返回 `false`.
+
+名称对应多个应用时只启动其中一个: **`6.8.1`** 起优先选择有启动入口的应用, 此前取第一个匹配的应用, 它没有启动入口时返回 `false`. [app.getPackageName](#app-getpackagename-name) 不受影响, 仍返回第一个匹配的包名.
+
+应用显示名随 AutoJs6 (或打包应用) 的界面语言而不同. 例如 MIUI 在英文界面下有两个名为 "Settings" 的应用 (com.android.settings 与没有启动入口的 com.xiaomi.misettings), 在简体中文界面下则分别为 "设置" 与 "小米设置".
 
 返回 `true` 只表示启动请求已提交, 界面是否打开见 [启动失败或界面未打开](#启动失败或界面未打开-launch-failures).
 

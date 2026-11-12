@@ -36,6 +36,8 @@
 
 - `更新` [通用应用 (App)](app#启动失败或界面未打开-launch-failures): launch / launchPackage / launchApp 补充参数类型与返回值的含义, 并补充 "启动失败或界面未打开" 一节 (包可见性与 QUERY_ALL_PACKAGES 权限, 后台启动限制, 首行 auto() 停止脚本); [自动化 (Automator)](automator#auto-waitfor): auto.waitFor 补充打包应用使用自己的无障碍服务, 以及 "ui" 脚本先显示界面再在线程中等待服务的写法 (AutoJs6 6.8.1)
 
+- `更新` [通用应用 (App)](app#app-launchapp-appname): launchApp 补充名称对应多个应用时优先启动有启动入口的应用 (getPackageName 仍返回第一个匹配的包名), 以及应用显示名随界面语言而不同 (AutoJs6 6.8.1)
+
 - `更新` [AI](ai#aiagent): 说明 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而请求因 AutoJs6 未在运行没有送达时会打开 AutoJs6 完成连接, 自动连接不切换 (AutoJs6 6.8.1)
 
 - `更新` [模块 (Modules)](modules#p-root): 没有父模块的相对路径在 require.root 下解析不到时, 再从主脚本所在目录解析 (AutoJs6 6.8.1), require.resolve 与找不到模块时的错误消息同步说明

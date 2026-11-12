@@ -72,7 +72,13 @@
 - 布尔类型的键只接受 JSON 布尔值 `true` / `false`, 不接受字符串 `"true"`. 值为 `null` 的键视为未写.
 - [node](#node) 与 [bun](#bun) 段内的键名区分大小写, 不支持别名与宽松写法.
 - [agent](#agent) 段的键名必须写作小写 `agent`, 段内的键名区分大小写. 含有 agent 段的 `project.json` 必须是严格 JSON (不能有注释或末尾多余的逗号), 否则项目不会被登记.
-- `project.json` 不是合法 JSON 时, AutoJs6 先尝试修复常见的格式错误, 仍然失败时尽可能还原关键信息 (AutoJs6 6.6.1 起), 此时 name 为空则取项目目录名. 这一还原只识别部分键, 不能代替修正文件. AutoJs6 6.8.1 起, 这一还原能识别 [launchConfig](#launchconfig) 的全部键与别名 (此前用 showLogs, displayLogs, showSplash, hideSplash, showLauncher, hideLauncher, bootRun, bootAutoStart, autoStartOnBoot 或 splashText 写的值会被忽略, 按默认值处理).
+- `project.json` 不是合法 JSON 时, AutoJs6 先尝试修复常见的格式错误, 仍然失败时尽可能还原关键信息 (AutoJs6 6.6.1 起), 此时 name 为空则取项目目录名. 这一还原不能代替修正文件, 规则如下:
+    - 识别顶层, [launchConfig](#launchconfig) 与 [build](#build) 段的全部键与别名 (AutoJs6 6.8.1 起; 此前部分写法会被忽略, 按默认值处理, 例如顶层的 `version`, `mainScript` 与 `ignoredDirs`, launchConfig 的 `showLogs` 与 `splashText`, build 段的 `id`, `number` 与 `time`).
+    - `version`, `package`, `signature`, `ignore` 与 `feature` 只在顶层识别; `id`, `number` 与 `time` 只在 build 段 (或其别名 `buildInfo`) 内识别. 其余键在全文中查找, 写在注释或未知段中的同名键也可能被读取.
+    - 不读取 [node](#node), [bun](#bun) 与 [agent](#agent) 段 (AutoJs6 6.8.1 起; 此前段中的同名键可能被当作项目配置读取, 例如写在顶层 permissions 之后的 `node.permissions` 被当作打包应用的权限清单).
+    - 同一个键以多种写法出现时取规范键, 不按出现的先后.
+    - 字符串中的转义 (例如 `\"`) 保持原样, 不做还原.
+    - 用段名别名写的段 (例如 `launch`, `buildInfo`) 保存后写为规范名, 不像正常读取那样保留原写法 (见 [保存时的行为](#保存时的行为)).
 
 ---
 

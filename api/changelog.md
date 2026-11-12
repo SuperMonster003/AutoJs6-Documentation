@@ -22,6 +22,8 @@
 
 - `更新` [图像 (Image)](image#screen-capture-session-sharing): 补充 "屏幕捕获会话共享" 一节 (脚本, 子脚本, Node.js / Bun 执行, 网页与 MCP Server / 3-Stove Agent 的截图回退默认共用一个会话; 兼容判定, 参数不兼容时另建会话并说明原因, 被替换的参与者自动重新申请, isAsync 独占, 同一时刻只允许一个录屏, 最后一个参与者退出后释放, 设置项, 以及与 "投影媒体权限" 的区别), getScreenCaptureOptions 返回值的 isShared 与 participants, 并相应修改 requestScreenCapture, stopScreenCapture 与 captureScreen 的说明; [运行时 API (Runtime APIs)](runtimeApis) 与 [视频 (Video)](video#m-record) 同步说明 requireExistingPermission 与录屏数量限制 (AutoJs6 6.8.1)
 
+- `更新` [疑难解答 (Q & A)](qa#无响应与自动重启): 补充 "无响应与自动重启" 一节, 说明主线程无响应时写入的无响应报告与自动重启 (默认 60 秒, 10 分钟内最多 2 次, 可关闭; 重启后重新运行由 "AutoJs6 启动时" 触发的任务), 以及 AutoJs6 被系统冻结时的冻结记录, 一次性提示与保持后台运行的系统设置 (AutoJs6 6.8.1)
+
 - `更新` [运行时 API (Runtime APIs)](runtimeApis#nodejs-录屏与音频): 说明 Node.js 的 images.requestScreenCapture 受桥接调用 30 秒等待上限约束 (超时以 ERR_AUTOJS6_BRIDGE_TIMEOUT 失败, 授权对话框随之关闭), 并给出 video 与 audio 模块在 Node.js 与 Bun 中的入口
 
 - `更新` [自动化 (Automator)](automator#受限设置-restricted-settings): "受限设置" 一节补充 AutoJs6 已获得 Shizuku 或 Root 权限时经其 Shell 核实实际受限状态, 以及说明对话框中的 "用 Shizuku 解除" / "用 Root 解除" 按钮 (解除后直接启用无障碍服务) (AutoJs6 6.8.1)

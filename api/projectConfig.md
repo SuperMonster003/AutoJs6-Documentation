@@ -323,7 +323,9 @@ logsVisible 与 runOnBoot 在打包应用首次启动, 覆盖安装或 [build.id
 - 默认值: `false`
 - 别名: `bootRun`, `autoRunOnBoot`, `bootAutoStart`, `autoStartOnBoot`
 
-开机后是否自动运行主脚本 (不显示界面) (AutoJs6 6.7.0 起). 需要 [permissions](#permissions) 含有 `android.permission.RECEIVE_BOOT_COMPLETED` (默认清单已含). 部分系统还需要在系统设置中允许打包应用自启动.
+开机后是否自动运行主脚本 (不显示界面) (AutoJs6 6.7.0 起). 需要 [permissions](#permissions) 含有 `android.permission.RECEIVE_BOOT_COMPLETED` (默认清单已含). AutoJs6 6.8.1 起, 此项为 `true` 时打包始终保留该权限, 自定义的 permissions 中没有它也一样. 部分系统还需要在系统设置中允许打包应用自启动.
+
+打包应用未声明该权限时 (例如此项为 `false` 且自定义清单中没有该权限), 打包应用设置页中的 "开机时" 开关不可用, 说明文字为 "不可用: 应用未声明 RECEIVE_BOOT_COMPLETED 权限, 无法开机运行. 请重新打包应用以包含该权限", 见 [缺少权限时的表现](#缺少权限时的表现).
 
 ### launchConfig.requiresSharedStorage
 
@@ -593,7 +595,7 @@ android.permission.SYSTEM_ALERT_WINDOW
 写了 permissions 时, 清单整体替换默认清单, 不是在默认清单上追加: 打包应用只保留清单中列出的权限, 默认清单中没有列出的项会被去掉. 清单用于从打包模板已声明的权限中选择保留哪些, 不会为打包应用新增模板中没有的权限.
 
 - [node.permissions](#nodepermissions) 与 [bun.hostCapabilities](#bunhostcapabilities) 声明的能力需要的 Android 权限, 打包时另行补充, 不必写进 permissions.
-- 去掉某项权限后, 依赖它的功能在打包应用中无法使用. 例如 [runOnBoot](#launchconfigrunonboot) 需要 `RECEIVE_BOOT_COMPLETED`, [requiresSharedStorage](#launchconfigrequiressharedstorage) 需要共享存储相关权限.
+- 去掉某项权限后, 依赖它的功能在打包应用中无法使用. 例如 [runOnBoot](#launchconfigrunonboot) 需要 `RECEIVE_BOOT_COMPLETED` (AutoJs6 6.8.1 起 runOnBoot 为 `true` 时打包始终保留), Android 14 及以上版本的截图 ([images.requestScreenCapture](image#m-images-requestscreencapture-options)) 需要 `FOREGROUND_SERVICE_MEDIA_PROJECTION`, [requiresSharedStorage](#launchconfigrequiressharedstorage) 需要共享存储相关权限. 缺少前台服务权限时各功能的表现见 [缺少权限时的表现](#缺少权限时的表现).
 
 ### 始终保留的前台服务权限
 
@@ -619,6 +621,29 @@ android.permission.FOREGROUND_SERVICE_SPECIAL_USE
 | --- | --- | --- |
 | 打包时保留这 2 项 | AutoJs6 (宿主) | 使用 AutoJs6 6.8.1 或更高版本打包, 与 APK Builder Template 插件的版本无关 |
 | 缺少权限时不开启前台服务 | 打包应用的运行时 (Runtime Kit) | APK Builder Template 插件的 Runtime Kit 来自 AutoJs6 6.8.1 或更高版本 |
+
+### 缺少权限时的表现
+
+以下功能运行时要启动前台服务: Android 9 及以上需要 `FOREGROUND_SERVICE`, Android 14 及以上还需要表中对应类型的权限. 打包应用未声明这些权限时, AutoJs6 6.8.1 起不再启动前台服务, 而是报错并写明缺少的权限, 打包应用不会崩溃.
+
+| 功能 | Android 14 及以上还需要 | 缺少权限时 |
+| --- | --- | --- |
+| 截图 ([images.requestScreenCapture](image#m-images-requestscreencapture-options)) | `FOREGROUND_SERVICE_MEDIA_PROJECTION` | 不弹出截图授权, images.requestScreenCapture 抛出异常 |
+| 网页的后台录音与后台录像 ([后台网页录音](runtimeApis#后台网页录音)) | 按所用的设备: `FOREGROUND_SERVICE_CAMERA`, `FOREGROUND_SERVICE_MICROPHONE` | 网页的相机 / 麦克风请求被拒绝, 并经 `webCallbackError` 报告原因; view.startBackgroundRecording 返回的 Promise 被拒绝 |
+| recorder 模块的录音 ([Node.js 录屏与音频](runtimeApis#nodejs-录屏与音频)) | `FOREGROUND_SERVICE_MICROPHONE` | 录音无法开始, 返回错误 |
+
+错误信息为英文, 写出完整的权限名, 例如:
+
+```text
+Screen capture foreground service not started: the manifest of this app does not request android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION. For a packaged app, add it to "permissions" in project.json and build the app again
+```
+
+把错误信息中的权限加入 [permissions](#permissions) 后重新打包即可.
+
+- `FOREGROUND_SERVICE_MEDIA_PROJECTION` 在默认清单中, 但不属于 [始终保留的前台服务权限](#始终保留的前台服务权限): 自定义清单中没有它时, 打包应用在 Android 14 及以上版本不能截图. 此前这种情况下同意截图授权后打包应用会崩溃 _[`issue #594`](http://issues.autojs6.com/594)_.
+- 相机与麦克风的前台服务权限不在默认清单中. 清单含 `CAMERA` / `RECORD_AUDIO` 时, APK Builder Template 插件同时保留对应的 `FOREGROUND_SERVICE_CAMERA` / `FOREGROUND_SERVICE_MICROPHONE` (见 [打包权限与平台边界](runtimeApis#打包权限与平台边界)), 一般不会遇到表中后两行的情况.
+- 打包应用未声明 `RECEIVE_BOOT_COMPLETED` 时, 设置页中的 "开机时" 开关不可用并说明原因, 见 [launchConfig.runOnBoot](#launchconfigrunonboot).
+- 上述检查属于打包应用的运行时, 随 APK Builder Template 插件内含的 Runtime Kit 进入打包应用, 需要该 Runtime Kit 来自 AutoJs6 6.8.1 或更高版本, 已经打包好的应用需要重新打包. runOnBoot 为 `true` 时保留 `RECEIVE_BOOT_COMPLETED` 是打包时的处理, 在 AutoJs6 (宿主) 中, 与 APK Builder Template 插件的版本无关.
 
 ### 打包页的权限列表
 
@@ -687,6 +712,10 @@ AutoJs4 的 `scripts` (为单个脚本设置的配置) 不受支持, 保存后�
 ### 打包应用开启 "前台服务" 后崩溃
 
 自定义的 [permissions](#permissions) 中缺少前台服务权限. AutoJs6 6.8.1 起打包时始终保留这 2 项, 用它重新打包即可; 使用此前的版本时, 在清单中加入 `android.permission.FOREGROUND_SERVICE` 与 `android.permission.FOREGROUND_SERVICE_SPECIAL_USE` 后重新打包. 打包应用的运行时来自 AutoJs6 6.8.1 或更高版本时, 缺少权限不再崩溃, 开关保持关闭并提示原因 (见 [始终保留的前台服务权限](#始终保留的前台服务权限)).
+
+### 打包应用申请截图后崩溃
+
+Android 14 及以上版本中, 自定义的 [permissions](#permissions) 缺少 `android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION` 时, 打包应用调用 images.requestScreenCapture 并同意截图授权后崩溃. 在清单中加入该权限后重新打包即可. 打包应用的运行时来自 AutoJs6 6.8.1 或更高版本时, 缺少该权限不再崩溃, 也不弹出截图授权, images.requestScreenCapture 抛出写明所缺权限的异常 (见 [缺少权限时的表现](#缺少权限时的表现)).
 
 ### 写进 permissions 的权限在打包页保存后不见了
 

@@ -42,6 +42,8 @@
 
 - `更新` [模块 (Modules)](modules#p-root): 没有父模块的相对路径在 require.root 下解析不到时, 再从主脚本所在目录解析 (AutoJs6 6.8.1), require.resolve 与找不到模块时的错误消息同步说明
 
+- `更新` [HttpRequestBuilderOptions](httpRequestBuilderOptionsType#p-proxy): 补充仅对当前请求生效的 proxy 选项 (AutoJs6 6.8.1), 包括可用写法 ("host:port", "http://...", "socks5://...", "direct", { host, port, type } 对象与 java.net.Proxy) 与取值有误时的报错; client 一节补充 client.proxy 接受同样的写法并保存到共享客户端 (同一脚本的后续请求沿用, 设为 null 恢复跟随系统代理), 以及系统代理变化后清空空闲连接; [HTTP](http#m-client) 的 client 与 buildRequest 同步说明
+
 - `更新` [自动化 (Automator)](automator#受限设置-restricted-settings): 补充 "受限设置" 一节, 说明 Android 13 及以上非应用商店安装的 AutoJs6 无障碍开关受限的表现, 条件与解除方法, 不经系统开关的 ADB / Shizuku / Root 启用方式, 以及 AutoJs6 6.8.1 起的说明对话框与服务管理器状态行
 
 - `更新` [AI](ai): ai.agent.status 的返回值增加 `reason`, 在 `errorCode` 为 `PLUGIN_UNAVAILABLE` 时说明连接未能建立的原因及处理方法 (AutoJs6 6.8.1)

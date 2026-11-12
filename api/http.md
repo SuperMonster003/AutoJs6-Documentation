@@ -86,7 +86,7 @@ URL 未以 `"http://"` 或 `"https://"` 开头时, 自动补充 `"http://"`.
 
 - <ins>**returns**</ins> { [okhttp3.OkHttpClient](https://square.github.io/okhttp/4.x/okhttp/okhttp3/-ok-http-client/) } - 当前脚本运行时使用的 OkHttp 客户端
 
-获取当前脚本共享的 OkHttp 客户端. 请求选项中的 `timeout` 和 `client` 配置会基于并替换该客户端. 自 AutoJs6 6.8.0 起, `isInsecure` / `insecure` 仅作用于当前请求, 不会使后续请求继承其证书和主机名校验豁免.
+获取当前脚本共享的 OkHttp 客户端. 请求选项中的 `timeout` 和 `client` 配置会基于并替换该客户端. 自 AutoJs6 6.8.0 起, `isInsecure` / `insecure` 仅作用于当前请求, 不会使后续请求继承其证书和主机名校验豁免. 自 AutoJs6 6.8.1 起, 顶层的 [proxy](httpRequestBuilderOptionsType#p-proxy) 选项同样仅作用于当前请求, `client.proxy` 则保存到该客户端, 参见 [代理的写法与保存](httpRequestBuilderOptionsType#p-client).
 
 ## [m] buildRequest
 
@@ -98,7 +98,7 @@ URL 未以 `"http://"` 或 `"https://"` 开头时, 自动补充 `"http://"`.
 
 只构建请求, 不执行网络操作.
 
-此方法使用 `method`, `headers`, `contentType`, `body` 和 `files` 等构建选项, 但不应用 `timeout`, `maxRetries`, `cacheBody`, `bodyCacheThresholdBytes`, `isInsecure`, `insecure` 或 `client` 等运行时选项.
+此方法使用 `method`, `headers`, `contentType`, `body` 和 `files` 等构建选项, 但不应用 `timeout`, `maxRetries`, `cacheBody`, `bodyCacheThresholdBytes`, `isInsecure`, `insecure`, `proxy` 或 `client` 等运行时选项.
 
 ```js
 let request = http.buildRequest("https://example.com/api", {

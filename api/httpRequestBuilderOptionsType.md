@@ -5,7 +5,7 @@ HttpRequestBuilderOptions 是 `http` 模块用于构建请求和配置当前脚�
 选项分为两类:
 
 - `method`, `headers`, `contentType`, `body` 和 `files` 参与构建 [Okhttp3Request](okhttp3RequestType).
-- `timeout`, `maxRetries`, `cacheBody`, `bodyCacheThresholdBytes`, `isInsecure`, `insecure` 和 `client` 在执行请求时生效.
+- `timeout`, `maxRetries`, `cacheBody`, `bodyCacheThresholdBytes`, `isInsecure`, `insecure`, `proxy` 和 `client` 在执行请求时生效.
 
 [http.buildRequest](http#m-buildrequest) 只构建请求, 不应用第二类运行时选项.
 
@@ -141,9 +141,42 @@ HTTPS 连接还受不同条件约束:
 
 [isInsecure](#p-isinsecure) 的别名.
 
+## [p?] proxy
+
+**`6.8.1`**
+
+- { [string](dataTypes#string) | [Object](dataTypes#object) | [java.net.Proxy](https://docs.oracle.com/javase/8/docs/api/java/net/Proxy.html) }
+
+仅对当前请求使用的代理. 省略或为 `null` 时, 使用 [client](#p-client) 中保存的 `proxy`; 两者都未设置时跟随系统代理.
+
+可用写法:
+
+- `"host:port"` 或 `"http://host:port"`: HTTP 代理. IPv6 地址需加方括号, 如 `"[::1]:8080"`.
+- `"socks5://host:port"` 或 `"socks://host:port"`: SOCKS5 代理.
+- `"direct"`: 不使用代理, 直接连接, 与 `java.net.Proxy.NO_PROXY` 相同.
+- `{ host, port, type }`: `type` 可为 `"http"` (默认), `"socks"` (`"socks5"` 与之相同) 或 `"direct"`, 也可以是 `java.net.Proxy.Type`; `port` 可为整数或数字字符串; `type` 为 `"direct"` 时可省略 `host` 与 `port`.
+- `java.net.Proxy` 对象.
+
+代理地址中不能包含用户名和密码. 需要认证的 HTTP 代理, 通过 [client](#p-client) 的 `proxyAuthenticator` 提供 `okhttp3.Authenticator`.
+
+取值有误时 (例如缺少端口, 端口超出 `1` 到 `65535`, 或使用 `"https://"`, `"socks4://"` 等不支持的写法), 请求不会发出, 抛出的异常会写明错误原因并列出上述可用写法, 同一请求中的 `client` 配置也不会保存.
+
+此选项在 `client` 配置保存之后应用, 不会写入当前脚本的共享客户端, 同一脚本的后续请求仍使用 `client` 中保存的 `proxy` 或系统代理.
+
+```js
+/* 本次请求经由 SOCKS5 代理. */
+http.get("https://example.com", { proxy: "socks5://127.0.0.1:1080" });
+
+/* 本次请求直接连接, 不影响此前通过 client 保存的代理. */
+http.get("https://example.com", { proxy: "direct" });
+
+/* 对象写法. */
+http.get("https://example.com", { proxy: { host: "10.0.2.2", port: 8080 } });
+```
+
 ## [p?] client
 
-**`6.7.0`**
+**`6.7.0`** **`[6.8.1]`**
 
 - { [Object](dataTypes#object) }
 
@@ -171,3 +204,18 @@ let response = http.get("https://example.com", {
 });
 console.log(response.statusCode);
 ```
+
+`client.proxy` 除 `java.net.Proxy` 对象外, 自 AutoJs6 6.8.1 起还接受与 [proxy](#p-proxy) 选项相同的字符串和对象写法, 设为 `null` 时清除保存的代理, 恢复为跟随系统代理.
+
+与其他 `client` 配置一样, `client.proxy` 会保存到当前脚本的共享客户端: 同一脚本的后续请求即使省略 `client`, 也继续使用该代理, 直到再次设置 `client.proxy`. 只想让某一次请求使用其他代理时, 使用顶层的 [proxy](#p-proxy) 选项, 它不会改变保存的 `client.proxy`.
+
+```js
+/* 之后的请求都经由此 HTTP 代理. */
+http.get("https://example.com", { client: { proxy: "127.0.0.1:8080" } });
+http.get("https://example.com/next"); /* 仍经由 127.0.0.1:8080. */
+
+/* 恢复为跟随系统代理. */
+http.get("https://example.com", { client: { proxy: null } });
+```
+
+未设置代理的请求跟随系统代理 (例如 WLAN 设置中的代理). 自 AutoJs6 6.8.1 起, 系统代理开启, 关闭或更换后, 下一个请求开始前会清空当前脚本连接池中的空闲连接, 之后的请求按新的代理设置建立连接; 变化时仍在进行中的请求在原连接上完成, 该连接归还后同样被清空. 旧版本中, 切换系统代理之后的请求可能沿用此前建立的连接, 继续按原来的代理或直连发送, 直到该连接关闭.

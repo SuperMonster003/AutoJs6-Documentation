@@ -35,6 +35,7 @@
 - `更新` [通用应用 (App)](https://docs.autojs6.com/#/app?id=app-launchapp-appname): launchApp 补充名称对应多个应用时优先启动有启动入口的应用 (getPackageName 仍返回第一个匹配的包名), 以及应用显示名随界面语言而不同 (AutoJs6 6.8.1)
 - `更新` [AI](https://docs.autojs6.com/#/ai?id=aiagent): 说明 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而请求因 AutoJs6 未在运行没有送达时会打开 AutoJs6 完成连接, 自动连接不切换 (AutoJs6 6.8.1)
 - `更新` [模块 (Modules)](https://docs.autojs6.com/#/modules?id=p-root): 没有父模块的相对路径在 require.root 下解析不到时, 再从主脚本所在目录解析 (AutoJs6 6.8.1), require.resolve 与找不到模块时的错误消息同步说明
+- `更新` [HttpRequestBuilderOptions](https://docs.autojs6.com/#/httpRequestBuilderOptionsType?id=p-proxy): 补充仅对当前请求生效的 proxy 选项 (AutoJs6 6.8.1), 包括可用写法 ("host:port", "http://...", "socks5://...", "direct", { host, port, type } 对象与 java.net.Proxy) 与取值有误时的报错; client 一节补充 client.proxy 接受同样的写法并保存到共享客户端 (同一脚本的后续请求沿用, 设为 null 恢复跟随系统代理), 以及系统代理变化后清空空闲连接; [HTTP](https://docs.autojs6.com/#/http?id=m-client) 的 client 与 buildRequest 同步说明
 - `更新` [自动化 (Automator)](https://docs.autojs6.com/#/automator?id=受限设置-restricted-settings): 补充 "受限设置" 一节, 说明 Android 13 及以上非应用商店安装的 AutoJs6 无障碍开关受限的表现, 条件与解除方法, 不经系统开关的 ADB / Shizuku / Root 启用方式, 以及 AutoJs6 6.8.1 起的说明对话框与服务管理器状态行
 - `更新` [AI](https://docs.autojs6.com/#/ai): ai.agent.status 的返回值增加 `reason`, 在 `errorCode` 为 `PLUGIN_UNAVAILABLE` 时说明连接未能建立的原因及处理方法 (AutoJs6 6.8.1)
 - `更新` [AI](https://docs.autojs6.com/#/ai): 3-Stone AI 的目标配置与在线凭据改为说明在插件自身的界面中设置 (AutoJs6 6.8.1 起开发者选项不再提供 "AI 服务设置" 入口); [内存 (Memory)](https://docs.autojs6.com/#/memory): 内存诊断页面的路径更新为 "设置 > 开发者 > 开发者选项 > 内存诊断"

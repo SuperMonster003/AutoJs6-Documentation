@@ -12,11 +12,15 @@
 
 - `新增` [视频 (Video)](video) 与 [音频 (Audio)](audio): AutoJs6 自带的录屏与录音 (video.record, audio.record), 以及 3-Slate Studio 插件提供的视频与音频加工 (AutoJs6 6.8.1), 包括裁剪, 拼接, 变速, 缩放 / 旋转 / 裁切, 叠加, 抽帧与 GIF, 转码, 混音, 音量与格式转换, 多轨时间线合成 (转场, 叠加与字幕) 与字幕烧录; 页首说明默认输出位置, 插件的 "所有文件访问" 权限 (video.frame 同样需要), 同步与 Async 形态, 进度与取消, Node.js 与 Bun 的用法, 以及计划中的 FFmpeg 命令透传与第三方 FFmpeg 插件的对应写法; 新页 [3-Slate Studio](threeSlateStudio) 介绍插件的安装, 权限, 界面 (媒体库, 工具箱, 时间线剪辑器, 录音) 与代码生成, 以及计划中的 FFmpeg 大库; [插件 (Plugins)](plugins#提供脚本模块的插件) 的模块表增加这一行
 
+- `新增` [项目配置 (project.json)](projectConfig): project.json 全部 46 个键 (顶层, launchConfig, build, node, bun 与 agent) 的类型, 默认值, 别名与作用, 运行项目与打包应用各自读取的键, 键名的宽松匹配与保存时的行为 (保留原键名, 删除未知键, 写出默认值, 键名冲突), 权限清单 (默认 13 项, 自定义清单替换默认清单, AutoJs6 6.8.1 起始终保留前台服务 2 项), 反向别名 (hideLogs 等在 6.8.1 之前每保存一次值就翻转一次) 与来自 AutoJs4 / AutoX 的键, 以及常见问题; [疑难解答 (Q & A)](qa#打包应用不显示主界面) 的示例改用 logsVisible, [运行时 API (Runtime APIs)](runtimeApis#打包项目), [模块 (Modules)](modules) 与 [async/await 与 continuation](asyncAwait) 等页增加该页链接 (AutoJs6 issue #594, #596)
+
 - `更新` [插件 (Plugins)](plugins#插件设置页入口): 补充 "插件设置页入口" 一节, 说明插件中心的插件设置页按 meta-data `org.autojs.plugin.SETTINGS_ACTION`, MCP Server 与 3-Shell Terminal 原有的设置页 action 的顺序打开插件自身的设置页, 以及 meta-data 的写法与对 Activity 的要求 (AutoJs6 6.8.1)
 
 - `更新` [控制台 (Console)](console#p-restoredentrycount): 补充 restoredEntryCount 属性, 即日志页从 AutoJs6 上一个进程恢复的日志条目数 (读取期间为 null), 脚本中的 console 读取始终为 0 (AutoJs6 6.8.1)
 
 - `更新` [Shizuku](shizuku#p-state): 补充 state 各字段的含义 (isRunning 即已收到 Shizuku 服务端的 Binder, 收到之前 hasPermission 总为 false), 读取 state 时在后台绑定用户服务, "等待 Shizuku 可用" 一节 (轮询 state 或直接执行一次命令, 无需 auto.restart) 以及 Shizuku 不可用时执行命令的报错顺序 (AutoJs6 6.8.1)
+
+- `更新` [图像 (Image)](image#screen-capture-session-sharing): 补充 "屏幕捕获会话共享" 一节 (脚本, 子脚本, Node.js / Bun 执行, 网页与 MCP Server / 3-Stove Agent 的截图回退默认共用一个会话; 兼容判定, 参数不兼容时另建会话并说明原因, 被替换的参与者自动重新申请, isAsync 独占, 同一时刻只允许一个录屏, 最后一个参与者退出后释放, 设置项, 以及与 "投影媒体权限" 的区别), getScreenCaptureOptions 返回值的 isShared 与 participants, 并相应修改 requestScreenCapture, stopScreenCapture 与 captureScreen 的说明; [运行时 API (Runtime APIs)](runtimeApis) 与 [视频 (Video)](video#m-record) 同步说明 requireExistingPermission 与录屏数量限制 (AutoJs6 6.8.1)
 
 - `更新` [运行时 API (Runtime APIs)](runtimeApis#nodejs-录屏与音频): 说明 Node.js 的 images.requestScreenCapture 受桥接调用 30 秒等待上限约束 (超时以 ERR_AUTOJS6_BRIDGE_TIMEOUT 失败, 授权对话框随之关闭), 并给出 video 与 audio 模块在 Node.js 与 Bun 中的入口
 

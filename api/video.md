@@ -240,7 +240,7 @@ console.log(v.versionName, v.contractVersion, v.ops.join(', '));
 开始录屏, 录制开始后立即返回句柄. 录屏由 AutoJs6 完成 (H.264 + AAC, MP4), 不需要插件.
 
 - 需要截图会话: 先调用 [images.requestScreenCapture](image#m-images-requestscreencapture-options), 否则失败于 `PERMISSION_DENIED`. 录制期间 [images.captureScreen](image#m-images-capturescreen) 照常可用, 它返回录屏中的当前画面, 不额外申请授权.
-- 同一脚本同时只能有一个录屏, 第二个失败于 `LIMIT_EXCEEDED`.
+- 同一时刻只能有一个录屏, 第二个失败于 `LIMIT_EXCEEDED`, 消息注明正在录制的一方. AutoJs6 进程内的脚本与 Node.js / Bun 执行默认共用一个屏幕捕获会话, 因此该限制也作用于其他脚本的录屏, 见 [屏幕捕获会话共享](image#screen-capture-session-sharing).
 - 省略 `width` / `height` 时按设备编码器能力取默认尺寸: 截图尺寸向下取到编码器要求的对齐倍数, 超出编码器上限时等比缩小 (例如 720 x 1650 的屏幕在要求 16 对齐的编码器上录成 720 x 1648). 显式给出的尺寸不受支持时失败于 `INVALID_OPTIONS`, 消息给出最接近的可用尺寸.
 - 录制声音 (`audio` 不为 `none`) 需要 AutoJs6 的麦克风权限, 缺少时先弹出系统授权对话框, 规则同 [audio.record](audio#录音); 内录 (`playback` / `mixed`) 需要 Android 10 及以上, 不允许被录制的应用的声音为静音.
 - 文件先以临时名写在目标旁边, 保存时才移入, 因此取消或失败的录制不留下文件; 显式输出已存在时为 `IO_ERROR`.
@@ -1067,7 +1067,7 @@ try {
 | `PLUGIN_DISABLED` | 插件已安装, 但在插件中心被禁用或未授权 |
 | `PLUGIN_INCOMPATIBLE` | 插件版本或契约与当前 AutoJs6 不兼容 |
 | `INVALID_OPTIONS` | 选项未知, 类型或取值范围错误, 缺少参数, 或同步方法在 UI 线程调用; 消息写明键名 |
-| `LIMIT_EXCEEDED` | 超出上限 (输入个数, GIF 帧数, 抽帧数, 混音输入数, 时间线轨道与片段数, 字幕条目数), 同一脚本的第二个录屏, 或请求过大 |
+| `LIMIT_EXCEEDED` | 超出上限 (输入个数, GIF 帧数, 抽帧数, 混音输入数, 时间线轨道与片段数, 字幕条目数), 共用屏幕捕获会话时的第二个录屏, 或请求过大 |
 | `TASK_LIMIT` | 本脚本已有 4 个未完成的加工任务 |
 | `UNSUPPORTED_FORMAT` | 输入或输出的容器, 编码或字幕格式不受支持, 设备缺少所需编码器, 输出扩展名与操作不符, 或 Android 9 及以下输出 OGG |
 | `CODEC_ERROR` | 编解码或封装失败, 包括设备编解码器资源不足 |

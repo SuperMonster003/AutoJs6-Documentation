@@ -217,7 +217,7 @@ AutoJs6 内置模块支持相对路径引用, 其他情况可能需借助 `files
 ```json
 {
   "launchConfig": {
-    "hideLogs": true
+    "logsVisible": false
   }
 }
 ```
@@ -232,16 +232,20 @@ AutoJs6 内置模块支持相对路径引用, 其他情况可能需借助 `files
   "packageName": "org.autojs.example.first",
   "main": "main.js",
   "launchConfig": {
-    "hideLogs": true
+    "logsVisible": false
   }
 }
 ```
+
+也可以在打包页的 "运行配置" 中取消勾选 "启动时显示日志". 已安装的打包应用以其设置页的 "不显示主界面" 开关为准 (参阅 [项目配置 > launchConfig](projectConfig#launchconfig-1)).
+
+> 注: 旧版文档使用的 `"hideLogs": true` 与 `"logsVisible": false` 含义相同, 但 AutoJs6 6.8.1 之前每保存一次 project.json (包括打包) hideLogs 的值就翻转一次, 建议改用 logsVisible (参阅 [项目配置 > 反向别名](projectConfig#反向别名)).
 
 ### 打包应用的共享存储权限
 
 __`6.8.0`__
 
-`project.json` 中的 `launchConfig.requiresSharedStorage` 是布尔值, 默认 `false`. 打包界面的 "启动需要共享存储访问" 选项与此字段对应, 可随打包配置保存.
+`project.json` 中的 [launchConfig.requiresSharedStorage](projectConfig#launchconfigrequiressharedstorage) 是布尔值, 默认 `false`. 打包界面的 "启动需要共享存储访问" 选项与此字段对应, 可随打包配置保存.
 
 ```json
 {

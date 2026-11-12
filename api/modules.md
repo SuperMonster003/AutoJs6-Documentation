@@ -110,7 +110,7 @@ JSON 模块会被解析后直接写入缓存.
 
 读取或设置没有父模块时使用的模块解析根目录. 初始值来自脚本运行时的当前工作目录.
 
-AutoJs6 6.8.1 起, 没有父模块的相对路径在该目录下解析不到时, 再从主脚本 (运行的文件, 或项目的主脚本) 所在目录解析, 两处都有同名模块时以该目录为准. 因此项目的 `project.json` 把 `main` 设为 `src/main.js` 时, 主脚本里 `require('./src/core/Core.js')` 与 `require('./core/Core.js')` 都能加载 `src/core/Core.js`. [require.resolve](#m-resolve) 按同样的顺序解析; 两处都解析不到时, 错误消息列出这两个目录. 裸模块名 (如 `'core/Core.js'`) 和模块内部的 `require()` 不受影响.
+AutoJs6 6.8.1 起, 没有父模块的相对路径在该目录下解析不到时, 再从主脚本 (运行的文件, 或项目的主脚本) 所在目录解析, 两处都有同名模块时以该目录为准. 因此项目的 `project.json` 把 [main](projectConfig#main) 设为 `src/main.js` 时, 主脚本里 `require('./src/core/Core.js')` 与 `require('./core/Core.js')` 都能加载 `src/core/Core.js`. [require.resolve](#m-resolve) 按同样的顺序解析; 两处都解析不到时, 错误消息列出这两个目录. 裸模块名 (如 `'core/Core.js'`) 和模块内部的 `require()` 不受影响.
 
 ## [p+] cache
 

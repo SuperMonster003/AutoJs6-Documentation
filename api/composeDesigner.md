@@ -278,7 +278,7 @@ UI 工程的画布由已安装的 AutoJs6 绘制: 设计器把当前片段的 XM
 
 #### 文件夹工程
 
-- 私有工程第一次带着布局文件保存时, 由 `名称.js` 变为文件夹 `名称/`: 脚本改名为 `main.js`, 布局文件放在同一文件夹中, 草稿, 来源记录与图片目录随之迁移, 并生成 AutoJs6 的 `project.json` (`name`, `main`, `packageName` 为 `org.example.<名称>`, `versionName`, `versionCode`), 因此在 AutoJs6 中可以作为项目运行与打包. 首页以 `名称/` 显示文件夹工程.
+- 私有工程第一次带着布局文件保存时, 由 `名称.js` 变为文件夹 `名称/`: 脚本改名为 `main.js`, 布局文件放在同一文件夹中, 草稿, 来源记录与图片目录随之迁移, 并生成 AutoJs6 的 [`project.json`](projectConfig) (`name`, `main`, `packageName` 为 `org.example.<名称>`, `versionName`, `versionCode`), 因此在 AutoJs6 中可以作为项目运行与打包. 首页以 `名称/` 显示文件夹工程.
 - 新建工程时, UI 类型的 "布局" 可选 "脚本内", "AutoJs6 XML 文件" 或 "Android 原生 XML 文件"; 后两种直接创建文件夹工程, 原生模板为 `ui.useAndroidLayout()` 加 `res/layout/activity_main.xml`, 与 AutoJs6 示例 "Android 原生布局" 的组织方式相同.
 - 菜单 "导出到文件" 把文件夹工程 (或带布局文件的文档) 导出为一个 zip: `main.js` 在顶层, 缺少 `project.json` 时补上.
 - 首页菜单 "导入脚本或 zip" 也接受 zip, "导入文件夹" 接受一个文件夹: 顶层 (或唯一外层文件夹内) 有 `main.js` 时成为文件夹工程; 没有时, 唯一的顶层 `.js` 改名为 `main.js`; 只有一个脚本时成为普通工程. 含不安全路径 (`..`, 绝对路径), 超过 4096 个文件或 128 MB, 或找不到脚本的 zip 整体拒绝. 导入的 zip 与文件夹不记录来源.

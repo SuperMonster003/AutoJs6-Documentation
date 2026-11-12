@@ -277,7 +277,7 @@ let { engines, events } = await createHostClient();
 运行前的准备:
 
 - 在插件中心启用 ImGui 插件, 并授予 AutoJs6 悬浮窗权限.
-- Node.js 项目在 project.json 的 `node.permissions` 中声明 `engines`, `engines.exec` 和 `events`.
+- Node.js 项目在 project.json 的 [node.permissions](projectConfig#nodepermissions) 中声明 `engines`, `engines.exec` 和 `events`.
 - Bun 在插件中心开启 `engines.control`, `engines.exec` 和 `events.observe`, 打包项目在 `bun.hostCapabilities` 中声明.
 
 行为说明:

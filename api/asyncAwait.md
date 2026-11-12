@@ -83,7 +83,7 @@ console.log('sync');
 
 | 位置 | 写法 |
 |---|---|
-| 脚本顶层 | `continuation.await(promise)` 或 `promise.await()`, 需要 `continuation` 特性 |
+| 脚本顶层 | `continuation.await(promise)` 或 `promise.await()`, 需要 `continuation` 特性 (项目配置的 [useFeatures](projectConfig#usefeatures)) |
 | 函数内 | 写成 async 函数, 用 `await` |
 | Promise 回调内 | 写成 async 函数, 或继续用 `then` |
 

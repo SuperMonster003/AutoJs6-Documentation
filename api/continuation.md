@@ -22,11 +22,12 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 `continuation` 模块用于捕获和恢复 Rhino 脚本执行状态.
 
-此模块仅在脚本项目配置的 `useFeatures` 数组包含 `"continuation"` 时可用:
+此模块仅在脚本项目配置的 [useFeatures](projectConfig#usefeatures) 数组包含 `"continuation"` 时可用:
 
 ```json
 {
-  "scripts": {},
+  "name": "continuation-demo",
+  "main": "main.js",
   "useFeatures": [ "continuation" ]
 }
 ```

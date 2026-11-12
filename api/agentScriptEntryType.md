@@ -1,6 +1,6 @@
 # AgentScriptEntry - Agent 登记脚本
 
-[ai.agent.catalog](ai#aiagentcatalogquery) 返回的只读元数据快照. 脚本必须通过项目 project.json 的 agent 字段或文件头 @agent 注释显式登记.
+[ai.agent.catalog](ai#aiagentcatalogquery) 返回的只读元数据快照. 脚本必须通过项目 project.json 的 [agent 字段](projectConfig#agent-1) 或文件头 @agent 注释显式登记.
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |

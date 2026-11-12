@@ -12,7 +12,7 @@
 
 - `新增` [视频 (Video)](video) 与 [音频 (Audio)](audio): AutoJs6 自带的录屏与录音 (video.record, audio.record), 以及 3-Slate Studio 插件提供的视频与音频加工 (AutoJs6 6.8.1), 包括裁剪, 拼接, 变速, 缩放 / 旋转 / 裁切, 叠加, 抽帧与 GIF, 转码, 混音, 音量与格式转换, 多轨时间线合成 (转场, 叠加与字幕) 与字幕烧录; 页首说明默认输出位置, 插件的 "所有文件访问" 权限 (video.frame 同样需要), 同步与 Async 形态, 进度与取消, Node.js 与 Bun 的用法, 以及计划中的 FFmpeg 命令透传与第三方 FFmpeg 插件的对应写法; 新页 [3-Slate Studio](threeSlateStudio) 介绍插件的安装, 权限, 界面 (媒体库, 工具箱, 时间线剪辑器, 录音) 与代码生成, 以及计划中的 FFmpeg 大库; [插件 (Plugins)](plugins#提供脚本模块的插件) 的模块表增加这一行
 
-- `新增` [项目配置 (project.json)](projectConfig): project.json 全部 46 个键 (顶层, launchConfig, build, node, bun 与 agent) 的类型, 默认值, 别名与作用, 运行项目与打包应用各自读取的键, 键名的宽松匹配与保存时的行为 (保留原键名, 删除未知键, 写出默认值, 键名冲突), 权限清单 (默认 13 项, 自定义清单替换默认清单, AutoJs6 6.8.1 起始终保留前台服务 2 项), 反向别名 (hideLogs 等在 6.8.1 之前每保存一次值就翻转一次) 与来自 AutoJs4 / AutoX 的键, 以及常见问题; [疑难解答 (Q & A)](qa#打包应用不显示主界面) 的示例改用 logsVisible, [运行时 API (Runtime APIs)](runtimeApis#打包项目), [模块 (Modules)](modules) 与 [async/await 与 continuation](asyncAwait) 等页增加该页链接 (AutoJs6 issue #594, #596)
+- `新增` [项目配置 (project.json)](projectConfig): project.json 全部 46 个键 (顶层, launchConfig, build, node, bun 与 agent) 的类型, 默认值, 别名与作用, 运行项目与打包应用各自读取的键, 键名的宽松匹配与保存时的行为 (保留原键名, 删除未知键, 写出默认值, 键名冲突), 权限清单 (默认 13 项, 自定义清单替换默认清单, AutoJs6 6.8.1 起始终保留前台服务 2 项), 反向别名 (hideLogs 等在 6.8.1 之前打包时与写法相反, 每保存一次值也翻转一次) 与来自 AutoJs4 / AutoX 的键, 以及常见问题; [疑难解答 (Q & A)](qa#打包应用不显示主界面) 的示例改用 logsVisible, [运行时 API (Runtime APIs)](runtimeApis#打包项目), [模块 (Modules)](modules) 与 [async/await 与 continuation](asyncAwait) 等页增加该页链接 (AutoJs6 issue #594, #596)
 
 - `更新` [插件 (Plugins)](plugins#插件设置页入口): 补充 "插件设置页入口" 一节, 说明插件中心的插件设置页按 meta-data `org.autojs.plugin.SETTINGS_ACTION`, MCP Server 与 3-Shell Terminal 原有的设置页 action 的顺序打开插件自身的设置页, 以及 meta-data 的写法与对 Activity 的要求 (AutoJs6 6.8.1)
 

@@ -86,7 +86,7 @@
 - 值为空 (未设置) 的键不写出.
 - 在项目配置页或打包页保存时, 同一个键同时以两种写法出现 (例如同时有 `packageName` 与 `package`) 会报键名冲突, 需要先删去其中一个 (AutoJs6 6.7.0 起). 打包完成后写回打包信息时不报错, 保留原写法的那个.
 - 打包页保存时, [excludeDirs](#excludedirs) 总会加入 `build` 目录, [permissions](#permissions) 写成完整的权限名.
-- 反向别名 (例如 `hideLogs`) 在 AutoJs6 6.8.1 之前每保存一次值就翻转一次, 见 [反向别名](#反向别名).
+- 反向别名 (例如 `hideLogs`) 在 AutoJs6 6.8.1 之前打包时与写法相反, 每保存一次值也翻转一次, 见 [反向别名](#反向别名).
 
 ---
 
@@ -604,11 +604,21 @@ android.permission.FOREGROUND_SERVICE
 android.permission.FOREGROUND_SERVICE_SPECIAL_USE
 ```
 
-原因: 打包应用的设置页有 "前台服务" 开关, 开启后运行前台服务需要这 2 项权限 (Android 14 及以上的前台服务类型为 specialUse, 需要后一项). 此前, 自定义清单中没有这 2 项时, 在打包应用中开启 "前台服务" 会导致打包应用崩溃 _[`issue #594`](http://issues.autojs6.com/594)_.
+原因: 打包应用的设置页有 "前台服务" 开关, 开启后运行前台服务需要这 2 项权限 (Android 9 及以上需要前一项; Android 14 及以上的前台服务类型为 specialUse, 还需要后一项). 此前, 自定义清单中没有这 2 项时, 在打包应用中开启 "前台服务" 会导致打包应用崩溃 _[`issue #594`](http://issues.autojs6.com/594)_.
 
-- 打包页中这 2 项的复选框总是选中且不能取消, 旁边注明原因. 载入的 `project.json` 中没有这 2 项时, 复选框同样显示为选中, 保存后清单中包含它们.
+- 打包页中这 2 项的复选框总是选中且不能取消, 说明文字的最后一行是 "始终保留: 打包后的应用需要此权限运行前台服务". 载入的 `project.json` 中没有这 2 项时, 复选框同样显示为选中, 在打包页保存后清单中包含它们.
 - 默认清单中的其余 11 项仍可去掉.
 - 使用 AutoJs6 6.8.1 之前的版本打包时, 请在自定义清单中手动加入这 2 项.
+- 已经打包好的应用不会随 AutoJs6 升级而改变. 缺少这 2 项的应用, 需要重新打包才能使用前台服务.
+
+打包应用缺少这 2 项权限时 (例如使用 AutoJs6 6.8.1 之前的版本打包), 开启 "前台服务" 不再崩溃: 开关保持关闭, 并提示一次 "前台服务未启动: 应用未声明 FOREGROUND_SERVICE, FOREGROUND_SERVICE_SPECIAL_USE 权限. 请重新打包应用以包含该权限" (只列出缺少的项). 这项检查属于打包应用的运行时, 随 APK Builder Template 插件内含的 Runtime Kit 进入打包应用, 需要该 Runtime Kit 来自 AutoJs6 6.8.1 或更高版本; 更早的 Runtime Kit 打包出的应用缺少权限时仍会崩溃.
+
+两部分修复分别到达打包应用:
+
+| 修复 | 所在位置 | 生效条件 |
+| --- | --- | --- |
+| 打包时保留这 2 项 | AutoJs6 (宿主) | 使用 AutoJs6 6.8.1 或更高版本打包, 与 APK Builder Template 插件的版本无关 |
+| 缺少权限时不开启前台服务 | 打包应用的运行时 (Runtime Kit) | APK Builder Template 插件的 Runtime Kit 来自 AutoJs6 6.8.1 或更高版本 |
 
 ### 打包页的权限列表
 
@@ -636,11 +646,14 @@ android.permission.FOREGROUND_SERVICE_SPECIAL_USE
 | `hideLogShortcut` | [logShortcutVisible](#launchconfiglogshortcutvisible) |
 | `hideSettingsShortcut` | [settingsShortcutVisible](#launchconfigsettingsshortcutvisible) |
 
-保存 `project.json` 时保留原来的键名 (见 [保存时的行为](#保存时的行为)). AutoJs6 6.8.1 起, 写回反向别名时同样把值取反, 保存前后含义不变.
+保存 `project.json` 时保留原来的键名 (见 [保存时的行为](#保存时的行为)). AutoJs6 6.8.1 起, 写回反向别名时同样把值取反, 保存与打包前后含义不变. 这项修复在 AutoJs6 (宿主) 中, 与 APK Builder Template 插件的版本无关.
 
-AutoJs6 6.8.1 之前的版本写回反向别名时没有取反, 每保存一次 (项目配置页保存, 打包页保存或打包, 打包完成后写回打包信息), 值就翻转一次 _[`issue #596`](http://issues.autojs6.com/596)_. 例如 `"hideLogs": true` 保存后变成 `"hideLogs": false`, 打包应用因此可能不再显示日志页面.
+AutoJs6 6.8.1 之前的版本写回反向别名时没有取反 _[`issue #596`](http://issues.autojs6.com/596)_:
 
-规避方式: 改用规范键 (如 `"logsVisible": false`), 并核对一次当前的值. 已被旧版本翻转过的值无法判断哪一次才是本意, AutoJs6 6.8.1 不会自动更正, 请按需要的效果重新填写.
+- 打包出的应用与写法相反, 第一次打包就是如此. 例如写了 `"hideLogs": true` 的项目, 打包应用仍显示日志页面; 写了 `"hideLogs": false` 的项目, 打包应用反而不显示日志页面.
+- 每保存一次 (项目配置页保存, 打包页保存或打包, 打包完成后写回打包信息), `project.json` 中的值就翻转一次. 例如 `"hideLogs": true` 保存后变成 `"hideLogs": false`.
+
+规避方式: 改用规范键 (如 `"logsVisible": false`), 并核对一次当前的值. 已被旧版本翻转过的值无法判断哪一次才是本意, AutoJs6 6.8.1 不会自动更正, 请按需要的效果重新填写. 用旧版本打包的应用, 改好后用 AutoJs6 6.8.1 重新打包并覆盖安装.
 
 ### 来自 AutoJs4 与 AutoX 的键
 
@@ -669,11 +682,11 @@ AutoJs4 的 `scripts` (为单个脚本设置的配置) 不受支持, 保存后�
 
 ### hideLogs 等配置每次保存后都会反过来
 
-这是 AutoJs6 6.8.1 之前的问题, 见 [反向别名](#反向别名). 改用 `logsVisible` 等规范键可以避免.
+这是 AutoJs6 6.8.1 之前的问题: 写回反向别名时没有取反, 打包出的应用也与写法相反, 见 [反向别名](#反向别名). 改用 `logsVisible` 等规范键可以避免; 已被翻转的值不会自动改回, 需要核对一次.
 
 ### 打包应用开启 "前台服务" 后崩溃
 
-自定义的 [permissions](#permissions) 中缺少前台服务权限. AutoJs6 6.8.1 起打包时始终保留这 2 项; 使用此前的版本时, 在清单中加入 `android.permission.FOREGROUND_SERVICE` 与 `android.permission.FOREGROUND_SERVICE_SPECIAL_USE` 后重新打包 (见 [始终保留的前台服务权限](#始终保留的前台服务权限)).
+自定义的 [permissions](#permissions) 中缺少前台服务权限. AutoJs6 6.8.1 起打包时始终保留这 2 项, 用它重新打包即可; 使用此前的版本时, 在清单中加入 `android.permission.FOREGROUND_SERVICE` 与 `android.permission.FOREGROUND_SERVICE_SPECIAL_USE` 后重新打包. 打包应用的运行时来自 AutoJs6 6.8.1 或更高版本时, 缺少权限不再崩溃, 开关保持关闭并提示原因 (见 [始终保留的前台服务权限](#始终保留的前台服务权限)).
 
 ### 写进 permissions 的权限在打包页保存后不见了
 

@@ -13,7 +13,7 @@
 - 文件名固定为 `project.json`, 位于项目目录的根目录. 新建项目时 AutoJs6 自动生成该文件.
 - 在文件管理中进入项目目录后, 顶部的项目工具栏提供运行, 打包与编辑按钮. 编辑按钮打开项目配置页, 打包按钮打开打包页; 两个页面都会把修改写回 `project.json` (参阅 [保存时的行为](#保存时的行为)).
 - 运行项目时读取 [main](#main), [type](#type), [useFeatures](#usefeatures), [node](#node) 与 [bun](#bun) 的部分键; [agent](#agent) 段用于把项目登记为 Agent 可调用的脚本.
-- 打包应用时读取 [name](#name), [packageName](#packagename), [versionName](#versionname), [versionCode](#versioncode), [icon](#icon), [abis](#abis), [libs](#libs), [permissions](#permissions), [signatureScheme](#signaturescheme), [excludeDirs](#excludedirs), [launchConfig](#launchconfig) 与 [build](#build). [launchConfig](#launchconfig) 只对打包应用起作用.
+- 打包应用时读取 [name](#name), [packageName](#packagename), [versionName](#versionname), [versionCode](#versioncode), [icon](#icon), [abis](#abis), [libs](#libs), [permissions](#permissions), [signatureScheme](#signaturescheme), [excludeDirs](#excludedirs), [launchConfig](#launchconfig) 与 [build](#build). [launchConfig](#launchconfig) 只对打包应用起作用. 打包应用运行时还读取 [useFeatures](#usefeatures) (AutoJs6 6.8.1 起, 条件见该条).
 - 运行项目只要求 [name](#name) 与 [main](#main) 两项 (AutoJs6 6.8.1 起; 此前通过 VSCode 插件运行缺少 packageName, versionName 或 versionCode 的项目时, 项目会被判定为无效). 读不到有效配置 (例如缺少 name) 时, 普通 JavaScript 项目按默认的 `main.js` 运行, useFeatures 也不生效.
 - 打包还要求 [packageName](#packagename), [versionName](#versionname) 与大于 0 的 [versionCode](#versioncode). 缺少 packageName 或 versionName 时, 项目工具栏不显示打包按钮.
 
@@ -72,7 +72,7 @@
 - 布尔类型的键只接受 JSON 布尔值 `true` / `false`, 不接受字符串 `"true"`. 值为 `null` 的键视为未写.
 - [node](#node) 与 [bun](#bun) 段内的键名区分大小写, 不支持别名与宽松写法.
 - [agent](#agent) 段的键名必须写作小写 `agent`, 段内的键名区分大小写. 含有 agent 段的 `project.json` 必须是严格 JSON (不能有注释或末尾多余的逗号), 否则项目不会被登记.
-- `project.json` 不是合法 JSON 时, AutoJs6 先尝试修复常见的格式错误, 仍然失败时尽可能还原关键信息 (AutoJs6 6.6.1 起), 此时 name 为空则取项目目录名. 这一还原只识别部分键, 不能代替修正文件.
+- `project.json` 不是合法 JSON 时, AutoJs6 先尝试修复常见的格式错误, 仍然失败时尽可能还原关键信息 (AutoJs6 6.6.1 起), 此时 name 为空则取项目目录名. 这一还原只识别部分键, 不能代替修正文件. AutoJs6 6.8.1 起, 这一还原能识别 [launchConfig](#launchconfig) 的全部键与别名 (此前用 showLogs, displayLogs, showSplash, hideSplash, showLauncher, hideLauncher, bootRun, bootAutoStart, autoStartOnBoot 或 splashText 写的值会被忽略, 按默认值处理).
 
 ---
 
@@ -267,7 +267,7 @@ APK 签名方案. 读取时提取其中的 `V1`, `V2`, `V3` 等 (不区分大小
 
 为项目的脚本启用的特性. 目前只有 `"continuation"`, 启用后脚本顶层可以使用 [continuation.await](asyncAwait#与-continuation-的关系) 等待 Promise (参阅 [续体 (Continuation)](continuation)).
 
-在 AutoJs6 中运行项目时生效. 打包应用目前不读取此项 (截至 AutoJs6 6.8.1), 在打包应用中需要 continuation 的脚本暂时无法使用该特性.
+在 AutoJs6 中运行项目时生效. 打包应用也读取此项 (AutoJs6 6.8.1 起): 这项读取属于打包应用的运行时, 随 APK Builder Template 插件内含的 Runtime Kit 进入打包应用, 需要该 Runtime Kit 来自 AutoJs6 6.8.1 或更高版本. 用更早版本的插件打包时, 即使 AutoJs6 已是 6.8.1, 打包应用也不读取此项: 其中的脚本 `continuation.enabled` 为 `false`, 使用 continuation 等待时抛出异常. 已经打包好的应用不会随 AutoJs6 或插件升级而改变, 需要重新打包.
 
 ---
 
@@ -706,7 +706,7 @@ logsVisible 与 runOnBoot 只在打包应用首次启动, 覆盖安装或 build.
 
 ### 打包应用中 continuation 不可用
 
-打包应用目前不读取 [useFeatures](#usefeatures) (截至 AutoJs6 6.8.1). 在打包应用中运行的脚本可以改用 async 函数与 `await` (参阅 [async/await 与 continuation](asyncAwait)).
+AutoJs6 6.8.1 起打包应用也读取 [useFeatures](#usefeatures). 仍不可用时, 检查打包时使用的 APK Builder Template 插件: 它内含的 Runtime Kit 需要来自 AutoJs6 6.8.1 或更高版本, 用更早版本的插件打包出的应用不读取 useFeatures (`continuation.enabled` 为 `false`). 升级插件后重新打包即可, 已经安装的打包应用不会自动改变. 不便重新打包时, 脚本可以改用 async 函数与 `await` (参阅 [async/await 与 continuation](asyncAwait)).
 
 ### assets 中列出的文件没有被打包
 

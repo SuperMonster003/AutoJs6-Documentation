@@ -1575,12 +1575,22 @@
         {
           "textRaw": "截图",
           "name": "截图",
+          "desc": "<p><span id=\"screen-capture-session-sharing\"></span></p>\n",
+          "modules": [
+            {
+              "textRaw": "屏幕捕获会话共享",
+              "name": "屏幕捕获会话共享",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<p>Android 同一时刻只保留一个屏幕投影 (MediaProjection), 新投影启动时系统会停掉旧的. AutoJs6 6.8.1 起, 进程内的全部截图使用者默认共用一个屏幕捕获会话: 脚本, <code>engines.execScript</code> 等启动的子脚本, Node.js 与 Bun 脚本, 经 <code>web.enableDisplayCapture</code> 使用 getDisplayMedia 的网页, MCP Server / 3-Stove Agent 在无障碍截图不可用时的截图回退, 以及录屏.</p>\n<ul>\n<li>第一个申请者弹出系统授权窗口并建立会话; 之后参数兼容的申请直接加入, 不弹窗, 也不再等待首帧延迟.</li>\n<li>兼容判定: 申请者未显式指定的参数一律兼容, 因此无参的 <code>requestScreenCapture()</code> 可以加入任何非独占会话; 显式指定的 <code>orientation</code> (<code>none</code>, <code>portrait</code> 或 <code>landscape</code>; 默认的 <code>auto</code> 视为未指定) 与 <code>width</code> / <code>height</code> 必须与会话相同. Android 14 及以上版本的 &quot;屏幕捕获范围&quot; 设置值也须与建立会话时相同.</li>\n<li>参数不兼容的申请者另建会话并再次弹出授权窗口, 系统随即停止原会话. 新申请者的控制台写明原因 (如 &quot;方向 landscape 与当前会话的 auto 不同&quot;), 原会话的参与者的控制台提示会话已被替换; 其下一次 <code>captureScreen()</code> 以默认参数自动重新申请, 因而通常直接加入新会话. 重新申请的次数不限.</li>\n<li><code>isAsync: true</code> 的申请者独占会话: 已有会话时另建会话, 其他申请者遇到独占会话时同样另建会话. 两者交替申请时后来者胜, 与 6.8.0 相同.</li>\n<li>同一时刻只允许一个录屏 (<a href=\"video#m-record\">video.record</a>, Node.js / Bun 的 <code>screen_recorder.start</code> 等). 第二个录屏立即报错并注明正在录制的一方 (video.record 的错误码为 <code>LIMIT_EXCEEDED</code>), 不排队; 录制期间其他参与者的 <code>captureScreen()</code> 返回录制中的画面.</li>\n<li>参与者退出 (<a href=\"#m-images-stopscreencapture\">stopScreenCapture()</a>, 脚本或执行结束, 网页关闭) 只离开会话, 其他参与者继续使用; 最后一个参与者离开后会话立即释放 (投影, 虚拟显示与前台服务一并停止), 之后的申请会再次弹出授权窗口.</li>\n<li>Node.js 与 Bun 脚本以 <code>requireExistingPermission: true</code> 申请时加入其他脚本已有的兼容会话, 不弹窗; 没有会话, 会话是 isAsync 独占会话, 或共享已关闭时以 permission-denied 失败. 另建会话的原因与会话被替换的提示同样写入 Node.js / Bun 执行的控制台; 网页 (getDisplayMedia) 的原因只写入 logcat (标签 <code>ScreenCaptureSessions</code>).</li>\n<li>MCP Server / 3-Stove Agent 仍优先使用无障碍截图; 回退到屏幕捕获时加入已有会话, 不再弹出第二次授权窗口.</li>\n<li>设置 &gt; 脚本运行 &gt; &quot;屏幕捕获会话共享&quot; (默认开启) 关闭后, 每个申请者各自申请权限并建立会话, 与 6.8.0 及之前版本相同 (多个申请者会相互打断). 更改对下一次申请生效, 不影响已有会话.</li>\n</ul>\n<p><a href=\"#m-images-getscreencaptureoptions\">getScreenCaptureOptions()</a> 返回值的 <code>isShared()</code> 与 <code>participants()</code> 可用于确认本脚本是否与他人共用会话.</p>\n<p>两种减少授权窗口的方式作用不同, 可以同时使用:</p>\n<table>\n<thead>\n<tr>\n<th>方式</th>\n<th>条件</th>\n<th>效果</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>屏幕捕获会话共享</td>\n<td>无需额外权限, 默认开启</td>\n<td>进程内多个使用者共用一次授权; 会话释放 (最后一个使用者退出) 后, 下一次申请仍会弹出授权窗口</td>\n</tr>\n<tr>\n<td>&quot;投影媒体权限&quot;</td>\n<td>由 ADB, Shizuku 或 Root 授予一次, 即 <code>appops set org.autojs.autojs6 PROJECT_MEDIA allow</code></td>\n<td>系统授权窗口不再弹出, 包括会话释放后的再次申请与每次重新运行脚本</td>\n</tr>\n</tbody>\n</table>\n<p>&quot;投影媒体权限&quot; 可在 AutoJs6 主页抽屉中开启 (需要 Shizuku 或 Root), 也可以用 ADB 或 <a href=\"shizuku\">shizuku()</a> 执行上述命令.</p>\n",
+              "type": "module",
+              "displayName": "屏幕捕获会话共享"
+            }
+          ],
           "methods": [
             {
               "textRaw": "[m] images.requestScreenCapture(options?)",
               "type": "method",
               "name": "requestScreenCapture",
-              "desc": "<p><strong><code>Global</code></strong> <strong><code>Non-UI</code></strong> <strong><code>Overload 1/3</code></strong></p>\n<ul>\n<li><strong>[ options ]</strong> {{<ul>\n<li>orientation?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a>;</li>\n<li>width?: <a href=\"dataTypes#number\">number</a>;</li>\n<li>height?: <a href=\"dataTypes#number\">number</a>;</li>\n<li>isAsync?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>async?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n</ul>\n</li>\n<li>}}</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否获得截图权限</li>\n</ul>\n<p>请求屏幕捕获权限并等待用户选择. 默认选项为 <code>orientation = &quot;auto&quot;</code>, <code>width = -1</code>, <code>height = -1</code>, <code>isAsync = false</code>.</p>\n<p><code>orientation</code> 支持 <code>auto</code>, <code>none</code>, <code>portrait</code>, <code>landscape</code> 或对应整数 <code>0</code>, <code>-1</code>, <code>1</code>, <code>2</code>. <code>isAsync</code> 控制截图器是否持续异步产生帧, <code>async</code> 是其兼容别名.</p>\n<p>此同步方法不能在 UI 线程调用. UI 模式应使用 <a href=\"#m-images-requestscreencaptureasync-options\"><code>requestScreenCaptureAsync()</code></a>.</p>\n",
+              "desc": "<p><strong><code>Global</code></strong> <strong><code>Non-UI</code></strong> <strong><code>Overload 1/3</code></strong></p>\n<ul>\n<li><strong>[ options ]</strong> {{<ul>\n<li>orientation?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a>;</li>\n<li>width?: <a href=\"dataTypes#number\">number</a>;</li>\n<li>height?: <a href=\"dataTypes#number\">number</a>;</li>\n<li>isAsync?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>async?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n</ul>\n</li>\n<li>}}</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否获得截图权限</li>\n</ul>\n<p>请求屏幕捕获权限并等待用户选择. 默认选项为 <code>orientation = &quot;auto&quot;</code>, <code>width = -1</code>, <code>height = -1</code>, <code>isAsync = false</code>.</p>\n<p>AutoJs6 6.8.1 起, 已有参数兼容的屏幕捕获会话 (其他脚本, 子脚本, Node.js / Bun 执行或网页建立的) 时直接加入, 立即返回 <code>true</code> 而不弹出授权窗口; 参数不兼容时另建会话, 见 <a href=\"#screen-capture-session-sharing\">屏幕捕获会话共享</a>.</p>\n<p><code>orientation</code> 支持 <code>auto</code>, <code>none</code>, <code>portrait</code>, <code>landscape</code> 或对应整数 <code>0</code>, <code>-1</code>, <code>1</code>, <code>2</code>. <code>isAsync</code> 控制截图器是否持续异步产生帧, <code>async</code> 是其兼容别名.</p>\n<p>此同步方法不能在 UI 线程调用. UI 模式应使用 <a href=\"#m-images-requestscreencaptureasync-options\"><code>requestScreenCaptureAsync()</code></a>.</p>\n",
               "signatures": [
                 {
                   "params": [
@@ -1658,7 +1668,7 @@
               "textRaw": "[m] images.requestScreenCaptureAsync(width, height)",
               "type": "method",
               "name": "requestScreenCaptureAsync",
-              "desc": "<p><strong><code>Global</code></strong> <strong><code>Async</code></strong> <strong><code>6.6.0</code></strong> <strong><code>Overload 3/3</code></strong></p>\n<ul>\n<li><strong>width</strong> { <a href=\"dataTypes#number\">number</a> }</li>\n<li><strong>height</strong> { <a href=\"dataTypes#number\">number</a> }</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"dataTypes#boolean\">boolean</a></li>\n</ul>\n",
+              "desc": "<p><strong><code>Global</code></strong> <strong><code>Async</code></strong> <strong><code>6.6.0</code></strong> <strong><code>Overload 3/3</code></strong></p>\n<ul>\n<li><strong>width</strong> { <a href=\"dataTypes#number\">number</a> }</li>\n<li><strong>height</strong> { <a href=\"dataTypes#number\">number</a> }</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a> } - 兑现值为 <a href=\"dataTypes#boolean\">boolean</a></li>\n</ul>\n<p><span id=\"m-images-stopscreencapture\"></span></p>\n",
               "signatures": [
                 {
                   "params": [
@@ -1676,7 +1686,7 @@
               "textRaw": "[m] images.stopScreenCapture()",
               "type": "method",
               "name": "stopScreenCapture",
-              "desc": "<p><strong><code>6.6.0</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n<p>停止当前截图器, 释放屏幕捕获资源, 并将仍在等待的授权请求以 <code>false</code> 完成. 之后再次截图需要重新请求权限.</p>\n",
+              "desc": "<p><strong><code>6.6.0</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n<p>本脚本退出所在的屏幕捕获会话, 并将仍在等待的授权请求以 <code>false</code> 完成. 之后本脚本再次截图需要重新请求权限.</p>\n<p>AutoJs6 6.8.1 起, 其他脚本或执行仍在使用该会话时会话继续保留, 最后一个参与者退出时才释放屏幕捕获资源, 见 <a href=\"#screen-capture-session-sharing\">屏幕捕获会话共享</a>.</p>\n<p><span id=\"m-images-getscreencaptureoptions\"></span></p>\n",
               "signatures": [
                 {
                   "params": []
@@ -1687,7 +1697,7 @@
               "textRaw": "[m] images.getScreenCaptureOptions()",
               "type": "method",
               "name": "getScreenCaptureOptions",
-              "desc": "<p><strong><code>6.6.0</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"#screencapturer-options\">ScreenCapturer.Options</a> | <a href=\"dataTypes#null\">null</a> } - 当前截图器选项</li>\n</ul>\n<p>尚未获得截图权限或截图器已停止时返回 <code>null</code>.</p>\n<p><span id=\"m-capturescreen\"></span>\n<span id=\"image_m_capturescreen\"></span>\n<span id=\"m-images-capturescreen\"></span></p>\n",
+              "desc": "<p><strong><code>6.6.0</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"#screencapturer-options\">ScreenCapturer.Options</a> | <a href=\"dataTypes#null\">null</a> } - 本脚本所在屏幕捕获会话的选项</li>\n</ul>\n<p>尚未获得截图权限, 已调用 stopScreenCapture, 或会话已被系统停止时返回 <code>null</code>.</p>\n<p>AutoJs6 6.8.1 起, 返回值附带调用时刻的共享状态: <code>isShared()</code> (也可读取属性 <code>shared</code>) 表示是否有其他脚本, 执行或网页与本脚本共用会话, <code>participants()</code> 为会话当前的参与者数 (包括本脚本). 二者是调用时刻的快照, 之后有参与者加入或退出时不会更新. 参阅 <a href=\"#screen-capture-session-sharing\">屏幕捕获会话共享</a>.</p>\n<pre><code class=\"lang-js\">requestScreenCapture();\nlet options = images.getScreenCaptureOptions();\nconsole.log(`shared: ${options.shared}, participants: ${options.participants()}`);\n</code></pre>\n<p>Node.js 与 Bun 中的 getScreenCaptureOptions 返回普通对象 <code>{ width, height, orientation, shared, participants }</code>, 没有会话时返回 <code>null</code>.</p>\n<p><span id=\"m-capturescreen\"></span>\n<span id=\"image_m_capturescreen\"></span>\n<span id=\"m-images-capturescreen\"></span></p>\n",
               "signatures": [
                 {
                   "params": []
@@ -1698,7 +1708,7 @@
               "textRaw": "[m] images.captureScreen()",
               "type": "method",
               "name": "captureScreen",
-              "desc": "<p><strong><code>Global</code></strong> <strong><code>Overload 1/2</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"imageWrapperType\">ImageWrapper</a> } - 当前屏幕图片</li>\n</ul>\n<p>在后台脚本线程中, 若尚未请求权限, 此方法会先同步调用 <code>requestScreenCapture()</code>. UI 线程不会自动请求权限.</p>\n<p>截图模块会管理返回图片的缓存和更新, 通常不需要手动回收该对象. 若截图暂时失败且已有可用的上一帧, 方法会返回上一帧的副本; 无任何有效帧时抛出异常.</p>\n<pre><code class=\"lang-js\">requestScreenCapture();\nlet image = captureScreen();\nconsole.log(`${image.width} x ${image.height}`);\n</code></pre>\n",
+              "desc": "<p><strong><code>Global</code></strong> <strong><code>Overload 1/2</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"imageWrapperType\">ImageWrapper</a> } - 当前屏幕图片</li>\n</ul>\n<p>在后台脚本线程中, 若尚未请求权限, 此方法会先同步调用 <code>requestScreenCapture()</code>. UI 线程不会自动请求权限.</p>\n<p>截图模块会管理返回图片的缓存和更新, 通常不需要手动回收该对象. 若截图暂时失败且已有可用的上一帧, 方法会返回上一帧的副本; 无任何有效帧时抛出异常.</p>\n<p>本脚本的屏幕捕获会话被系统停止 (如通知栏的 &quot;停止&quot;, 其他应用开始投影, 或参数不兼容的申请者另建会话) 后, 下一次调用以默认参数重新申请; 录屏期间返回录制中的画面. 参阅 <a href=\"#screen-capture-session-sharing\">屏幕捕获会话共享</a>.</p>\n<pre><code class=\"lang-js\">requestScreenCapture();\nlet image = captureScreen();\nconsole.log(`${image.width} x ${image.height}`);\n</code></pre>\n",
               "signatures": [
                 {
                   "params": []
@@ -1724,7 +1734,7 @@
               "textRaw": "[m] images.on(\"screen_capture_available\", listener)",
               "type": "method",
               "name": "on",
-              "desc": "<p><strong><code>Async</code></strong></p>\n<ul>\n<li><strong>listener</strong> { <a href=\"dataTypes#function\">Function</a> } - <code>(image: ImageWrapper) =&gt; void</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#object\">object</a> } - 当前 <code>images</code> 对象</li>\n</ul>\n<p>当截图请求使用 <code>isAsync = true</code> 时, 每个可用帧触发一次事件. 监听器收到的图片由调用方负责及时回收.</p>\n<p>同一帧还会依次触发兼容事件 <code>capture_available</code> 和 <code>screen_capture</code>. 三个事件传入同一个 <code>ImageWrapper</code>.</p>\n<pre><code class=\"lang-js\">images.on(&quot;screen_capture_available&quot;, (image) =&gt; {\n    try {\n        console.log(images.pixel(image, 0, 0));\n    } finally {\n        image.recycle();\n    }\n});\n\nrequestScreenCapture({\n    orientation: &quot;auto&quot;,\n    isAsync: true,\n});\n</code></pre>\n",
+              "desc": "<p><strong><code>Async</code></strong></p>\n<ul>\n<li><strong>listener</strong> { <a href=\"dataTypes#function\">Function</a> } - <code>(image: ImageWrapper) =&gt; void</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#object\">object</a> } - 当前 <code>images</code> 对象</li>\n</ul>\n<p>当截图请求使用 <code>isAsync = true</code> 时, 每个可用帧触发一次事件. 监听器收到的图片由调用方负责及时回收.</p>\n<p>异步帧流独占屏幕捕获会话, 不与其他脚本共用; 其他申请者到来时另建会话, 异步会话随即被系统停止, 见 <a href=\"#screen-capture-session-sharing\">屏幕捕获会话共享</a>.</p>\n<p>同一帧还会依次触发兼容事件 <code>capture_available</code> 和 <code>screen_capture</code>. 三个事件传入同一个 <code>ImageWrapper</code>.</p>\n<pre><code class=\"lang-js\">images.on(&quot;screen_capture_available&quot;, (image) =&gt; {\n    try {\n        console.log(images.pixel(image, 0, 0));\n    } finally {\n        image.recycle();\n    }\n});\n\nrequestScreenCapture({\n    orientation: &quot;auto&quot;,\n    isAsync: true,\n});\n</code></pre>\n",
               "signatures": [
                 {
                   "params": [
@@ -3183,9 +3193,23 @@
                 {
                   "textRaw": "[m#] isAsync()",
                   "name": "[m#]_isasync()",
-                  "desc": "<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> }</li>\n</ul>\n<p>返回截图器是否使用异步帧模式.</p>\n<p><span id=\"c-images-objectframe\"></span></p>\n",
+                  "desc": "<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> }</li>\n</ul>\n<p>返回截图器是否使用异步帧模式.</p>\n",
                   "type": "module",
                   "displayName": "[m#] isAsync()"
+                },
+                {
+                  "textRaw": "[m#] isShared()",
+                  "name": "[m#]_isshared()",
+                  "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> }</li>\n</ul>\n<p>返回调用 getScreenCaptureOptions 时是否有其他脚本, 执行或网页与本脚本共用屏幕捕获会话. 也可读取属性 <code>shared</code>.</p>\n",
+                  "type": "module",
+                  "displayName": "[m#] isShared()"
+                },
+                {
+                  "textRaw": "[m#] participants()",
+                  "name": "[m#]_participants()",
+                  "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#number\">number</a> }</li>\n</ul>\n<p>返回调用 getScreenCaptureOptions 时屏幕捕获会话的参与者数, 包括本脚本.</p>\n<p><span id=\"c-images-objectframe\"></span></p>\n",
+                  "type": "module",
+                  "displayName": "[m#] participants()"
                 }
               ]
             },

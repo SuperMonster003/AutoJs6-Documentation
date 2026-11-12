@@ -1,0 +1,519 @@
+{
+  "source": "..\\api\\projectConfig.md",
+  "miscs": [
+    {
+      "textRaw": "项目配置 (project.json)",
+      "name": "项目配置 (project.json)",
+      "type": "misc",
+      "desc": "<p><code>project.json</code> 是 AutoJs6 项目的配置文件, 放在项目目录的根目录. 含有 <code>project.json</code> 的目录即为一个项目, 可以存放多个脚本, 模块与资源文件 (参阅 <a href=\"qa#图片等资源共同打包及多脚本打包\">疑难解答 &gt; 图片等资源共同打包及多脚本打包</a>).</p>\n<p>本页面不是脚本 API. 本页说明 <code>project.json</code> 的全部键: 类型, 默认值, 取值范围, 别名, 保存时的行为, 以及运行项目和打包应用时各自读取哪些键. 字段信息以 AutoJs6 源码为准, 起始版本只在能够确认时注明.</p>\n<hr>\n",
+      "miscs": [
+        {
+          "textRaw": "文件位置与作用",
+          "name": "文件位置与作用",
+          "desc": "<ul>\n<li>文件名固定为 <code>project.json</code>, 位于项目目录的根目录. 新建项目时 AutoJs6 自动生成该文件.</li>\n<li>在文件管理中进入项目目录后, 顶部的项目工具栏提供运行, 打包与编辑按钮. 编辑按钮打开项目配置页, 打包按钮打开打包页; 两个页面都会把修改写回 <code>project.json</code> (参阅 <a href=\"#保存时的行为\">保存时的行为</a>).</li>\n<li>运行项目时读取 <a href=\"#main\">main</a>, <a href=\"#type\">type</a>, <a href=\"#usefeatures\">useFeatures</a>, <a href=\"#node\">node</a> 与 <a href=\"#bun\">bun</a> 的部分键; <a href=\"#agent\">agent</a> 段用于把项目登记为 Agent 可调用的脚本.</li>\n<li>打包应用时读取 <a href=\"#name\">name</a>, <a href=\"#packagename\">packageName</a>, <a href=\"#versionname\">versionName</a>, <a href=\"#versioncode\">versionCode</a>, <a href=\"#icon\">icon</a>, <a href=\"#abis\">abis</a>, <a href=\"#libs\">libs</a>, <a href=\"#permissions\">permissions</a>, <a href=\"#signaturescheme\">signatureScheme</a>, <a href=\"#excludedirs\">excludeDirs</a>, <a href=\"#launchconfig\">launchConfig</a> 与 <a href=\"#build\">build</a>. <a href=\"#launchconfig\">launchConfig</a> 只对打包应用起作用.</li>\n<li>运行项目只要求 <a href=\"#name\">name</a> 与 <a href=\"#main\">main</a> 两项 (AutoJs6 6.8.1 起; 此前通过 VSCode 插件运行缺少 packageName, versionName 或 versionCode 的项目时, 项目会被判定为无效). 读不到有效配置 (例如缺少 name) 时, 普通 JavaScript 项目按默认的 <code>main.js</code> 运行, useFeatures 也不生效.</li>\n<li>打包还要求 <a href=\"#packagename\">packageName</a>, <a href=\"#versionname\">versionName</a> 与大于 0 的 <a href=\"#versioncode\">versionCode</a>. 缺少 packageName 或 versionName 时, 项目工具栏不显示打包按钮.</li>\n</ul>\n<hr>\n",
+          "type": "misc",
+          "displayName": "文件位置与作用"
+        },
+        {
+          "textRaw": "完整示例",
+          "name": "完整示例",
+          "desc": "<p>下例包含打包常用的键. 只在 AutoJs6 中运行的项目, 写 <code>name</code> 与 <code>main</code> 即可.</p>\n<pre><code class=\"lang-json\">{\n    &quot;name&quot;: &quot;示例项目&quot;,\n    &quot;packageName&quot;: &quot;org.example.demo&quot;,\n    &quot;versionName&quot;: &quot;1.0.0&quot;,\n    &quot;versionCode&quot;: 1,\n    &quot;main&quot;: &quot;main.js&quot;,\n    &quot;icon&quot;: &quot;res/logo.png&quot;,\n    &quot;abis&quot;: [&quot;arm64-v8a&quot;, &quot;armeabi-v7a&quot;],\n    &quot;libs&quot;: [&quot;OpenCV&quot;, &quot;Paddle OCR&quot;],\n    &quot;permissions&quot;: [\n        &quot;android.permission.WAKE_LOCK&quot;,\n        &quot;android.permission.INTERNET&quot;,\n        &quot;android.permission.POST_NOTIFICATIONS&quot;,\n        &quot;android.permission.FOREGROUND_SERVICE&quot;,\n        &quot;android.permission.FOREGROUND_SERVICE_SPECIAL_USE&quot;\n    ],\n    &quot;signatureScheme&quot;: &quot;V1 + V2&quot;,\n    &quot;excludeDirs&quot;: [&quot;build&quot;, &quot;tests&quot;],\n    &quot;launchConfig&quot;: {\n        &quot;logsVisible&quot;: true,\n        &quot;splashVisible&quot;: true,\n        &quot;launcherVisible&quot;: true,\n        &quot;logShortcutVisible&quot;: false,\n        &quot;settingsShortcutVisible&quot;: false,\n        &quot;runOnBoot&quot;: false,\n        &quot;requiresSharedStorage&quot;: false,\n        &quot;slug&quot;: &quot;Powered by AutoJs6&quot;\n    },\n    &quot;build&quot;: {\n        &quot;id&quot;: &quot;3C1F0A2B-3&quot;,\n        &quot;number&quot;: 3,\n        &quot;time&quot;: 1762934400000\n    }\n}\n</code></pre>\n<p><code>build</code> 段由打包流程生成, 一般不需要手写. <code>node</code>, <code>bun</code> 与 <code>agent</code> 段的示例见各自的章节.</p>\n<hr>\n",
+          "type": "misc",
+          "displayName": "完整示例"
+        },
+        {
+          "textRaw": "键名与读取规则",
+          "name": "键名与读取规则",
+          "desc": "<ul>\n<li>键名不区分大小写, 并忽略字母与数字以外的字符. 例如 <code>versionCode</code>, <code>version_code</code> 与 <code>VERSION-CODE</code> 等价. 此规则适用于顶层, <a href=\"#launchconfig\">launchConfig</a> 与 <a href=\"#build\">build</a> 段 (AutoJs6 6.6.2 起).</li>\n<li>许多键有别名, 例如 <code>package</code> 等价于 <a href=\"#packagename\">packageName</a>. 各键的别名列在对应条目中, 来自 AutoJs4 与 AutoX 的别名另见 <a href=\"#别名与兼容\">别名与兼容</a>.</li>\n<li>规范键与别名 (或同一键的不同写法) 同时出现时, 读取取 JSON 中最后出现的那个, 不报错; 保存时的处理见 <a href=\"#保存时的行为\">保存时的行为</a>.</li>\n<li>布尔类型的键只接受 JSON 布尔值 <code>true</code> / <code>false</code>, 不接受字符串 <code>&quot;true&quot;</code>. 值为 <code>null</code> 的键视为未写.</li>\n<li><a href=\"#node\">node</a> 与 <a href=\"#bun\">bun</a> 段内的键名区分大小写, 不支持别名与宽松写法.</li>\n<li><a href=\"#agent\">agent</a> 段的键名必须写作小写 <code>agent</code>, 段内的键名区分大小写. 含有 agent 段的 <code>project.json</code> 必须是严格 JSON (不能有注释或末尾多余的逗号), 否则项目不会被登记.</li>\n<li><code>project.json</code> 不是合法 JSON 时, AutoJs6 先尝试修复常见的格式错误, 仍然失败时尽可能还原关键信息 (AutoJs6 6.6.1 起), 此时 name 为空则取项目目录名. 这一还原只识别部分键, 不能代替修正文件.</li>\n</ul>\n<hr>\n",
+          "type": "misc",
+          "displayName": "键名与读取规则"
+        },
+        {
+          "textRaw": "保存时的行为",
+          "name": "保存时的行为",
+          "desc": "<p>项目配置页保存, 打包页保存或打包, 打包完成后写回打包信息, 以及新建项目时, AutoJs6 都会重新生成 <code>project.json</code>:</p>\n<ul>\n<li>保留用户原来的键名 (AutoJs6 6.7.0 起). 例如原文件用 <code>package</code>, 保存后仍是 <code>package</code>, 不会改成 <code>packageName</code>.</li>\n<li>本页没有列出的键 (未知键) 在保存后消失, 例如 AutoJs4 的 <code>scripts</code>. 需要保留的自定义数据请放在其他文件中.</li>\n<li>有默认值的键会被写出. 例如没有写 permissions 的项目, 保存后出现默认的 13 项权限; launchConfig 的 8 个键全部写出; agent 段写出 risk, confirm, timeoutMs 等的默认值.</li>\n<li>值为空 (未设置) 的键不写出.</li>\n<li>在项目配置页或打包页保存时, 同一个键同时以两种写法出现 (例如同时有 <code>packageName</code> 与 <code>package</code>) 会报键名冲突, 需要先删去其中一个 (AutoJs6 6.7.0 起). 打包完成后写回打包信息时不报错, 保留原写法的那个.</li>\n<li>打包页保存时, <a href=\"#excludedirs\">excludeDirs</a> 总会加入 <code>build</code> 目录, <a href=\"#permissions\">permissions</a> 写成完整的权限名.</li>\n<li>反向别名 (例如 <code>hideLogs</code>) 在 AutoJs6 6.8.1 之前每保存一次值就翻转一次, 见 <a href=\"#反向别名\">反向别名</a>.</li>\n</ul>\n<hr>\n",
+          "type": "misc",
+          "displayName": "保存时的行为"
+        },
+        {
+          "textRaw": "顶层字段",
+          "name": "顶层字段",
+          "modules": [
+            {
+              "textRaw": "name",
+              "name": "name",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a></li>\n<li>别名: <code>projectName</code></li>\n<li>运行与打包都必须填写.</li>\n</ul>\n<p>项目名称. 打包时作为打包应用的应用名称, 输出的 APK 文件名为 <code>&lt;name&gt;_v&lt;versionName&gt;.apk</code>.</p>\n",
+              "type": "module",
+              "displayName": "name"
+            },
+            {
+              "textRaw": "versionName",
+              "name": "versionname",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a></li>\n<li>别名: <code>version</code></li>\n<li>打包时必须填写.</li>\n</ul>\n<p>版本名称, 例如 <code>&quot;1.0.0&quot;</code>, 写入打包应用.</p>\n",
+              "type": "module",
+              "displayName": "versionName"
+            },
+            {
+              "textRaw": "versionCode",
+              "name": "versioncode",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#number\">number</a> (整数)</li>\n<li>默认值: <code>1</code></li>\n<li>打包时必须大于 0.</li>\n</ul>\n<p>版本号, 写入打包应用. 项目配置页要求它在 32 位整数范围内. 覆盖安装打包应用时, Android 要求新版本号不小于已安装的版本号.</p>\n",
+              "type": "module",
+              "displayName": "versionCode"
+            },
+            {
+              "textRaw": "packageName",
+              "name": "packagename",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a></li>\n<li>别名: <code>package</code></li>\n<li>打包时必须填写.</li>\n</ul>\n<p>打包应用的包名, 例如 <code>&quot;org.example.demo&quot;</code>. 至少两段, 以 <code>.</code> 分隔, 每段以英文字母开头, 只含英文字母, 数字与下划线.</p>\n",
+              "type": "module",
+              "displayName": "packageName"
+            },
+            {
+              "textRaw": "main",
+              "name": "main",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a></li>\n<li>默认值: <code>&quot;main.js&quot;</code></li>\n<li>别名: <code>mainName</code>, <code>mainScript</code>, <code>mainScriptName</code>, <code>mainScriptFile</code>, <code>mainScriptFileName</code>, <code>mainFile</code>, <code>mainFileName</code></li>\n</ul>\n<p>主脚本路径, 相对于项目目录. 运行项目时以项目目录为工作目录运行主脚本. 打包时主脚本不能位于项目目录之外.</p>\n<ul>\n<li>主脚本不在项目根目录时 (例如 <code>&quot;src/main.js&quot;</code>), 主脚本中以相对路径 <code>require</code> 的模块先在项目根目录下查找, 找不到时再到主脚本所在目录下查找 (AutoJs6 6.8.1 起).</li>\n<li><a href=\"#type\">type</a> 为 <code>&quot;node&quot;</code> 时, 主脚本的扩展名可以是 <code>js</code>, <code>cjs</code>, <code>mjs</code>, <code>ts</code>, <code>cts</code> 或 <code>mts</code>.</li>\n<li>主脚本为 <code>.py</code> 文件时必须同时声明 <a href=\"#type\">type</a> 为 <code>&quot;python&quot;</code>.</li>\n<li>项目登记为 Agent 脚本时, 同时写了多个别名且取值不同的, 执行会被拒绝.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "main"
+            },
+            {
+              "textRaw": "type",
+              "name": "type",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a></li>\n<li>别名: <code>projectType</code></li>\n</ul>\n<p>项目类型. 未写时为普通的 AutoJs6 (Rhino 引擎) 项目.</p>\n<table>\n<thead>\n<tr>\n<th>取值</th>\n<th>作用</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>&quot;node&quot;</code></td>\n<td>Node.js 项目 (不区分大小写). 运行时使用 Node.js 引擎, 打包时自动带入 Node.js Runtime</td>\n</tr>\n<tr>\n<td><code>&quot;python&quot;</code></td>\n<td>Python 项目. 主脚本为 <code>.py</code> 文件时必须声明; Python 项目不能打包</td>\n</tr>\n<tr>\n<td><code>&quot;bun&quot;</code></td>\n<td>打包时带入 Bun 运行时. 运行时是否使用 Bun 引擎由文件名 (如 <code>.bun.js</code>) 或 <code>&quot;bun&quot;</code> 指令决定, 不由此项决定 (参阅 <a href=\"runtimeApis\">运行时 API</a>)</td>\n</tr>\n<tr>\n<td><code>&quot;quickjs&quot;</code></td>\n<td>打包时被拒绝, 打包应用不支持 QuickJS</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "type"
+            },
+            {
+              "textRaw": "assets",
+              "name": "assets",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a></li>\n<li>默认值: <code>[]</code></li>\n<li>别名: <code>asset</code>, <code>assetList</code></li>\n</ul>\n<p>目前没有任何功能读取此项, 只在保存时保留. 打包时整个项目目录 (<a href=\"#excludedirs\">excludeDirs</a> 中的目录除外) 都会进入打包应用, 不需要逐个列出资源文件.</p>\n",
+              "type": "module",
+              "displayName": "assets"
+            },
+            {
+              "textRaw": "excludeDirs",
+              "name": "excludedirs",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a></li>\n<li>默认值: <code>[]</code></li>\n<li>别名: <code>ignoredDirs</code> (AutoJs4, AutoX), <code>ignore</code>, <code>excludedDirs</code></li>\n</ul>\n<p>打包时排除的目录, 相对于项目目录, 末尾的 <code>/</code> 可以省略. 打包页保存时总会加入打包输出目录 <code>build</code>. 使用别名 <code>excludedDirs</code> 时项目配置无法解析的问题已于 AutoJs6 6.7.0 修复 <em><a href=\"http://issues.autojs6.com/428\"><code>issue #428</code></a></em>.</p>\n",
+              "type": "module",
+              "displayName": "excludeDirs"
+            },
+            {
+              "textRaw": "launchConfig",
+              "name": "launchconfig",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#object\">object</a></li>\n<li>别名: <code>launch</code></li>\n</ul>\n<p>打包应用的启动配置, 见 <a href=\"#launchconfig-1\">launchConfig</a> 一节.</p>\n",
+              "type": "module",
+              "displayName": "launchConfig"
+            },
+            {
+              "textRaw": "build",
+              "name": "build",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#object\">object</a></li>\n<li>别名: <code>buildInfo</code></li>\n</ul>\n<p>打包信息, 见 <a href=\"#build-1\">build</a> 一节.</p>\n",
+              "type": "module",
+              "displayName": "build"
+            },
+            {
+              "textRaw": "icon",
+              "name": "icon",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a></li>\n<li>别名: <code>iconPath</code></li>\n</ul>\n<p>图标图片的路径, 相对于项目目录. 打包时用它替换打包应用的启动器图标. 新建项目时为 <code>&quot;res/logo.png&quot;</code>.</p>\n",
+              "type": "module",
+              "displayName": "icon"
+            },
+            {
+              "textRaw": "abis",
+              "name": "abis",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a></li>\n<li>默认值: <code>[]</code></li>\n<li>别名: <code>abi</code>, <code>abiList</code></li>\n</ul>\n<p>打包应用包含的 ABI 架构, 可选 <code>arm64-v8a</code>, <code>armeabi-v7a</code>, <code>x86_64</code>, <code>x86</code> 与 <code>armeabi</code>, 打包页也接受常见简写 (如 <code>arm64</code>). 未写或为空时, 打包页预选本机支持的 ABI. 无效的名称在打包页显示为不可用, 打包至少需要一个 ABI (AutoJs6 6.6.0 起).</p>\n",
+              "type": "module",
+              "displayName": "abis"
+            },
+            {
+              "textRaw": "libs",
+              "name": "libs",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a></li>\n<li>默认值: <code>[]</code></li>\n<li>别名: <code>lib</code>, <code>libList</code></li>\n</ul>\n<p>打包应用带入的扩展库, 写名称或简写均可, 不区分大小写 (AutoJs6 6.6.0 起). 可用名称与简写:</p>\n<table>\n<thead>\n<tr>\n<th>名称</th>\n<th>简写</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>OpenCV</code></td>\n<td><code>cv</code></td>\n</tr>\n<tr>\n<td><code>MLKit OCR</code></td>\n<td><code>mlkit</code>, <code>mlkitocr</code>, <code>mlkit-ocr</code>, <code>mlkit_ocr</code></td>\n</tr>\n<tr>\n<td><code>Paddle OCR</code></td>\n<td><code>paddle</code>, <code>paddleocr</code>, <code>paddle-ocr</code>, <code>paddle_ocr</code></td>\n</tr>\n<tr>\n<td><code>Rapid OCR</code></td>\n<td><code>rapid</code>, <code>rapidocr</code>, <code>rapid-ocr</code>, <code>rapid_ocr</code></td>\n</tr>\n<tr>\n<td><code>OpenCC</code></td>\n<td><code>cc</code></td>\n</tr>\n<tr>\n<td><code>Pinyin</code></td>\n<td><code>pin</code></td>\n</tr>\n<tr>\n<td><code>Pinyin4j</code></td>\n<td><code>pinyin4j</code>, <code>pinyin-4j</code>, <code>pinyin_4j</code></td>\n</tr>\n<tr>\n<td><code>MLKit Barcode</code></td>\n<td><code>barcode</code>, <code>mlkit-barcode</code>, <code>mlkit_barcode</code></td>\n</tr>\n<tr>\n<td><code>MediaInfo</code></td>\n<td><code>mediainfo</code>, <code>media-info</code>, <code>media_info</code></td>\n</tr>\n<tr>\n<td><code>Image Quantization</code></td>\n<td><code>imagequant</code>, <code>image-quant</code>, <code>image-quantization</code>, <code>image_quant</code>, <code>image_quantization</code></td>\n</tr>\n<tr>\n<td><code>Bundled Libraries</code></td>\n<td><code>bundled-libraries</code>, <code>bundled_libraries</code>, <code>bundledlibraries</code></td>\n</tr>\n<tr>\n<td><code>Java Libraries</code></td>\n<td><code>java-libraries</code>, <code>java_libraries</code>, <code>javalibraries</code></td>\n</tr>\n<tr>\n<td><code>Node.js Runtime</code></td>\n<td><code>node</code>, <code>nodejs</code>, <code>node.js</code>, <code>node-runtime</code>, <code>nodejs-runtime</code></td>\n</tr>\n<tr>\n<td><code>Embedded Node.js</code></td>\n<td><code>embedded-node</code>, <code>embedded-nodejs</code>, <code>embedded_nodejs</code></td>\n</tr>\n</tbody>\n</table>\n<p>终端模拟器 (Terminal Emulator) 总是带入, 不需要声明. <a href=\"#type\">type</a> 为 <code>&quot;node&quot;</code> 的项目总是带入 <code>Node.js Runtime</code>. 打包应用使用 images 等依赖 OpenCV 的功能时需要声明 <code>OpenCV</code>.</p>\n",
+              "type": "module",
+              "displayName": "libs"
+            },
+            {
+              "textRaw": "node",
+              "name": "node",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#object\">object</a></li>\n</ul>\n<p>Node.js 项目的运行配置, 见 <a href=\"#node-1\">node</a> 一节 (AutoJs6 6.8.0 起).</p>\n",
+              "type": "module",
+              "displayName": "node"
+            },
+            {
+              "textRaw": "bun",
+              "name": "bun",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#object\">object</a></li>\n</ul>\n<p>Bun 项目的运行配置, 见 <a href=\"#bun-1\">bun</a> 一节 (AutoJs6 6.8.0 起).</p>\n",
+              "type": "module",
+              "displayName": "bun"
+            },
+            {
+              "textRaw": "agent",
+              "name": "agent",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#object\">object</a></li>\n</ul>\n<p>把项目登记为 Agent 可调用的脚本, 见 <a href=\"#agent-1\">agent</a> 一节 (AutoJs6 6.8.0 起).</p>\n",
+              "type": "module",
+              "displayName": "agent"
+            },
+            {
+              "textRaw": "permissions",
+              "name": "permissions",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a></li>\n<li>默认值: 13 项, 见 <a href=\"#权限清单\">权限清单</a></li>\n<li>别名: <code>permission</code>, <code>permissionList</code></li>\n</ul>\n<p>打包应用声明的 Android 权限 (AutoJs6 6.6.3 起) <em><a href=\"http://pr.autojs6.com/391\"><code>pr #391</code></a></em> <em><a href=\"http://issues.autojs6.com/362\"><code>issue #362</code></a></em>. 写了此项即替换默认清单, 详见 <a href=\"#权限清单\">权限清单</a>.</p>\n",
+              "type": "module",
+              "displayName": "permissions"
+            },
+            {
+              "textRaw": "signatureScheme",
+              "name": "signaturescheme",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a></li>\n<li>默认值: <code>&quot;V1 + V2&quot;</code></li>\n<li>别名: <code>signatureSchemes</code>, <code>signature</code></li>\n</ul>\n<p>APK 签名方案. 读取时提取其中的 <code>V1</code>, <code>V2</code>, <code>V3</code> 等 (不区分大小写), 去重并排序后以 <code>&quot; + &quot;</code> 连接, 例如 <code>&quot;v2,v1&quot;</code> 读作 <code>&quot;V1 + V2&quot;</code>; 没有可提取的内容时保留原值.</p>\n<p>打包页可选 <code>&quot;V1 + V2&quot;</code>, <code>&quot;V1 + V3&quot;</code>, <code>&quot;V1 + V2 + V3&quot;</code>, <code>&quot;V1&quot;</code>, <code>&quot;V2 + V3&quot;</code> (Android 7.0 及以上), <code>&quot;V2&quot;</code> (Android 7.0 及以上) 与 <code>&quot;V3&quot;</code> (Android 9.0 及以上). 不在这些选项中的值, 打包页显示并保存为 <code>&quot;V1 + V2&quot;</code>.</p>\n",
+              "type": "module",
+              "displayName": "signatureScheme"
+            },
+            {
+              "textRaw": "useFeatures",
+              "name": "usefeatures",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a></li>\n<li>默认值: <code>[]</code></li>\n<li>别名: <code>useFeature</code>, <code>useFeatureList</code>, <code>features</code>, <code>feature</code>, <code>featureList</code></li>\n</ul>\n<p>为项目的脚本启用的特性. 目前只有 <code>&quot;continuation&quot;</code>, 启用后脚本顶层可以使用 <a href=\"asyncAwait#与-continuation-的关系\">continuation.await</a> 等待 Promise (参阅 <a href=\"continuation\">续体 (Continuation)</a>).</p>\n<p>在 AutoJs6 中运行项目时生效. 打包应用目前不读取此项 (截至 AutoJs6 6.8.1), 在打包应用中需要 continuation 的脚本暂时无法使用该特性.</p>\n<hr>\n",
+              "type": "module",
+              "displayName": "useFeatures"
+            }
+          ],
+          "type": "misc",
+          "displayName": "顶层字段"
+        },
+        {
+          "textRaw": "launchConfig",
+          "name": "launchconfig",
+          "desc": "<p>打包应用的启动配置. 只对打包应用起作用, 在 AutoJs6 中运行项目时不读取. 打包页 &quot;运行配置&quot; 一节可以编辑全部 8 项.</p>\n<p>logsVisible 与 runOnBoot 在打包应用首次启动, 覆盖安装或 <a href=\"#buildid\">build.id</a> 变化时复制到打包应用自己的设置中 (分别对应打包应用设置页的 &quot;不显示主界面&quot; 与 &quot;开机时&quot;). 此后以打包应用设置页的开关为准, 直到下一次覆盖安装.</p>\n",
+          "properties": [
+            {
+              "textRaw": "`logsVisible` 类型: [boolean](dataTypes#boolean) ",
+              "name": "logsVisible",
+              "desc": "<p>启动时是否显示日志页面. 为 <code>true</code> 时打开日志页面并在其中运行主脚本; 为 <code>false</code> 时不显示任何界面 (启动页也不显示), 直接运行主脚本 (参阅 <a href=\"qa#打包应用不显示主界面\">疑难解答 &gt; 打包应用不显示主界面</a>).</p>\n",
+              "shortDesc": "类型: [boolean](dataTypes#boolean)"
+            },
+            {
+              "textRaw": "`splashVisible` 类型: [boolean](dataTypes#boolean) ",
+              "name": "splashVisible",
+              "desc": "<p>启动时是否显示启动页. <a href=\"#launchconfiglogsvisible\">logsVisible</a> 为 <code>false</code> 时启动页也不显示.</p>\n",
+              "shortDesc": "类型: [boolean](dataTypes#boolean)"
+            },
+            {
+              "textRaw": "`launcherVisible` 类型: [boolean](dataTypes#boolean) ",
+              "name": "launcherVisible",
+              "desc": "<p>是否在启动器中显示应用图标. 为 <code>false</code> 时, 图标在打包应用首次启动后隐藏, 此后可以通过 <a href=\"#launchconfigrunonboot\">runOnBoot</a> 等方式运行脚本. <a href=\"#launchconfigrequiressharedstorage\">requiresSharedStorage</a> 为 <code>true</code> 且尚未获得共享存储访问时, 图标保持显示.</p>\n",
+              "shortDesc": "类型: [boolean](dataTypes#boolean)"
+            },
+            {
+              "textRaw": "`logShortcutVisible` 类型: [boolean](dataTypes#boolean) ",
+              "name": "logShortcutVisible",
+              "desc": "<p>长按启动器图标时是否显示 &quot;日志&quot; 快捷方式, 需要 Android 7.1 及以上 (AutoJs6 6.8.0 起) <em><a href=\"http://issues.autojs6.com/550\"><code>issue #550</code></a></em>.</p>\n",
+              "shortDesc": "类型: [boolean](dataTypes#boolean)"
+            },
+            {
+              "textRaw": "`settingsShortcutVisible` 类型: [boolean](dataTypes#boolean) ",
+              "name": "settingsShortcutVisible",
+              "desc": "<p>长按启动器图标时是否显示 &quot;设置&quot; 快捷方式, 需要 Android 7.1 及以上 (AutoJs6 6.8.0 起) <em><a href=\"http://issues.autojs6.com/550\"><code>issue #550</code></a></em>.</p>\n",
+              "shortDesc": "类型: [boolean](dataTypes#boolean)"
+            },
+            {
+              "textRaw": "`runOnBoot` 类型: [boolean](dataTypes#boolean) ",
+              "name": "runOnBoot",
+              "desc": "<p>开机后是否自动运行主脚本 (不显示界面) (AutoJs6 6.7.0 起). 需要 <a href=\"#permissions\">permissions</a> 含有 <code>android.permission.RECEIVE_BOOT_COMPLETED</code> (默认清单已含). 部分系统还需要在系统设置中允许打包应用自启动.</p>\n",
+              "shortDesc": "类型: [boolean](dataTypes#boolean)"
+            },
+            {
+              "textRaw": "`requiresSharedStorage` 类型: [boolean](dataTypes#boolean) ",
+              "name": "requiresSharedStorage",
+              "desc": "<p>启动前是否要求共享存储访问 (AutoJs6 6.8.0 起). 为 <code>true</code> 时, 未获得访问权限的打包应用在运行脚本前弹出说明对话框: Android 11 及以上前往 &quot;所有文件访问权限&quot; 设置, 以下版本申请读写外部存储权限; 取消则不运行脚本. 开机运行时未获得权限会记录错误并放弃运行.</p>\n<p><a href=\"#permissions\">permissions</a> 中需要含有 <code>android.permission.MANAGE_EXTERNAL_STORAGE</code> (Android 11 及以上) 或读写外部存储权限, 否则对话框不显示前往设置的按钮 (参阅 <a href=\"qa#打包应用的共享存储权限\">疑难解答 &gt; 打包应用的共享存储权限</a>).</p>\n",
+              "shortDesc": "类型: [boolean](dataTypes#boolean)"
+            },
+            {
+              "textRaw": "`slug` 类型: [string](dataTypes#string) ",
+              "name": "slug",
+              "desc": "<p>启动页上的标语文本, 为空字符串时不显示.</p>\n<hr>\n",
+              "shortDesc": "类型: [string](dataTypes#string)"
+            }
+          ],
+          "type": "misc",
+          "displayName": "launchConfig"
+        },
+        {
+          "textRaw": "build",
+          "name": "build",
+          "desc": "<p>打包信息, 由打包流程在每次打包完成后写回, 一般不需要手写. 打包应用据此判断项目是否更新: <a href=\"#buildid\">build.id</a> 变化时重新解压项目文件, 并重新复制 <a href=\"#launchconfig-1\">launchConfig</a> 中的部分设置.</p>\n",
+          "properties": [
+            {
+              "textRaw": "`id` 类型: [string](dataTypes#string) ",
+              "name": "id",
+              "desc": "<p>构建 ID, 格式为 <code>&lt;8 位十六进制&gt;-&lt;number&gt;</code>, 由打包时间与打包序号计算.</p>\n",
+              "shortDesc": "类型: [string](dataTypes#string)"
+            },
+            {
+              "textRaw": "`number` 类型: [number](dataTypes#number) (整数) ",
+              "name": "number",
+              "desc": "<p>打包序号, 项目每打包一次加 1.</p>\n",
+              "shortDesc": "类型: [number](dataTypes#number) (整数)"
+            },
+            {
+              "textRaw": "`time` 类型: [number](dataTypes#number) (整数) ",
+              "name": "time",
+              "desc": "<p>打包时间, Unix 毫秒.</p>\n<hr>\n",
+              "shortDesc": "类型: [number](dataTypes#number) (整数)"
+            }
+          ],
+          "type": "misc",
+          "displayName": "build"
+        },
+        {
+          "textRaw": "node",
+          "name": "node",
+          "desc": "<p>Node.js 项目 (<a href=\"#type\">type</a> 为 <code>&quot;node&quot;</code>) 的运行配置 (AutoJs6 6.8.0 起). 段内的键名区分大小写. Node.js 运行时还会读取本段的其他键 (如 featureFlags, bridgeLimits), 这些键由 Node.js 运行时插件定义, 不在本页范围.</p>\n<pre><code class=\"lang-json\">{\n    &quot;name&quot;: &quot;node-demo&quot;,\n    &quot;type&quot;: &quot;node&quot;,\n    &quot;main&quot;: &quot;main.mjs&quot;,\n    &quot;node&quot;: {\n        &quot;timeoutMs&quot;: 120000,\n        &quot;executionMode&quot;: &quot;one_shot&quot;,\n        &quot;entryDirective&quot;: &quot;nodejs ui&quot;,\n        &quot;permissions&quot;: [&quot;ui&quot;, &quot;toast&quot;, &quot;files&quot;]\n    }\n}\n</code></pre>\n",
+          "properties": [
+            {
+              "textRaw": "`backend` 类型: [string](dataTypes#string) ",
+              "name": "backend",
+              "desc": "<p>保留字段, 目前没有作用.</p>\n",
+              "shortDesc": "类型: [string](dataTypes#string)"
+            },
+            {
+              "textRaw": "`timeoutMs` 类型: [number](dataTypes#number) ",
+              "name": "timeoutMs",
+              "desc": "<p>整次执行的期限, 单位为毫秒. 未写, 为 0 或负数时不限时. TypeScript 项目写正数时至少按 30000 计. 项目的启动描述文件写有期限时以启动描述文件为准. 打包应用同样读取此项 (参阅 <a href=\"runtimeApis\">运行时 API</a>).</p>\n",
+              "shortDesc": "类型: [number](dataTypes#number)"
+            },
+            {
+              "textRaw": "`executionMode` 类型: [string](dataTypes#string) ",
+              "name": "executionMode",
+              "desc": "<p>执行模式: <code>&quot;one_shot&quot;</code> (单次执行), <code>&quot;interactive_long_running&quot;</code> (交互式常驻) 或 <code>&quot;scheduled&quot;</code> (定时任务). 也接受 <code>oneshot</code>, <code>long_running</code>, <code>longrunning</code>, <code>service</code>, <code>schedule</code>, <code>workmanager</code>, <code>work_manager</code> 等写法, 大小写与 <code>-</code> 不影响识别.</p>\n<p>打包应用按此项运行, 与打包时生成的启动描述不一致时报错. 在 AutoJs6 中运行项目时以启动描述为准, 此项只作为诊断信息.</p>\n",
+              "shortDesc": "类型: [string](dataTypes#string)"
+            },
+            {
+              "textRaw": "`entryDirective` 类型: [string](dataTypes#string) ",
+              "name": "entryDirective",
+              "desc": "<p>入口指令, 由 <code>nodejs</code>, <code>ui</code> 与 <code>ui-thread</code> 组成, 例如 <code>&quot;nodejs ui&quot;</code> 或 <code>&quot;nodejs ui ui-thread&quot;</code>; 词之间可用空格, <code>,</code>, <code>;</code> 或 <code>|</code> 分隔, 不区分大小写. 含有其他词时报错. 打包应用使用此项, 与打包时生成的启动描述不一致时报错; 在 AutoJs6 中运行时使用主脚本文件自身的指令.</p>\n",
+              "shortDesc": "类型: [string](dataTypes#string)"
+            },
+            {
+              "textRaw": "`permissions` 类型: [string](dataTypes#string)[[]](dataTypes#array) ",
+              "name": "permissions",
+              "desc": "<p>项目使用的 Node.js 桥接能力, 例如 <code>&quot;ui&quot;</code>, <code>&quot;engines&quot;</code>, <code>&quot;files.write&quot;</code>. 声明此项 (即使是空数组) 后, 脚本只能使用其中列出的能力; 未声明时不做这一检查. 能力名称不区分大小写, <code>:</code> 视同 <code>.</code>; 父能力包含其子能力 (<code>shell.root</code>, <code>files.write</code> 等少数敏感能力除外, 需要单独声明); 未知的名称只产生警告. 打包时按声明的能力为打包应用补充所需的 Android 权限.</p>\n<p>同样的清单也可以写在 <code>node.bridgePermissions</code>, 或 <code>package.json</code> 的 <code>autojs6.permissions</code> 与 <code>autojs6.node.permissions</code> 中 (参阅 <a href=\"runtimeApis\">运行时 API</a>, <a href=\"imgui\">ImGui</a>).</p>\n<hr>\n",
+              "shortDesc": "类型: [string](dataTypes#string)[[]](dataTypes#array)"
+            }
+          ],
+          "type": "misc",
+          "displayName": "node"
+        },
+        {
+          "textRaw": "bun",
+          "name": "bun",
+          "desc": "<p>Bun 项目的运行配置 (AutoJs6 6.8.0 起). 段内的键名区分大小写.</p>\n<pre><code class=\"lang-json\">{\n    &quot;name&quot;: &quot;bun-demo&quot;,\n    &quot;type&quot;: &quot;bun&quot;,\n    &quot;main&quot;: &quot;main.bun.js&quot;,\n    &quot;bun&quot;: {\n        &quot;timeoutMs&quot;: 180000,\n        &quot;hostCapabilities&quot;: [&quot;ui.layout&quot;, &quot;ui.compose&quot;]\n    }\n}\n</code></pre>\n",
+          "properties": [
+            {
+              "textRaw": "`timeoutMs` 类型: [number](dataTypes#number) ",
+              "name": "timeoutMs",
+              "desc": "<p>整次执行的期限, 单位为毫秒, 范围 1-600000, 超出范围时按边界值计. 执行参数 <code>bun.timeoutMillis</code> 优先于此项 (参阅 <a href=\"runtimeApis#打包项目\">运行时 API &gt; 打包项目</a>).</p>\n",
+              "shortDesc": "类型: [number](dataTypes#number)"
+            },
+            {
+              "textRaw": "`hostCapabilities` 类型: [string](dataTypes#string)[[]](dataTypes#array) ",
+              "name": "hostCapabilities",
+              "desc": "<p>打包应用授予 Bun 脚本的宿主能力, 例如 <code>&quot;ui.layout&quot;</code>, <code>&quot;files.control&quot;</code>, <code>&quot;agent.control&quot;</code>. 打包与运行时都会校验, 未知或重复的名称报错. <code>execution.control</code> 自动授予, 不能写在此处. 声明 <code>notifications.post</code> 或 <code>shell.shizuku</code> 时, 打包会补充对应的 Android 权限.</p>\n<p>在 AutoJs6 中运行时不读取此项, 以插件中心的授权开关为准.</p>\n<hr>\n",
+              "shortDesc": "类型: [string](dataTypes#string)[[]](dataTypes#array)"
+            }
+          ],
+          "type": "misc",
+          "displayName": "bun"
+        },
+        {
+          "textRaw": "agent",
+          "name": "agent",
+          "desc": "<p>把项目登记为 3-Stove Agent 可以调用的脚本 (AutoJs6 6.8.0 起). 登记后的脚本出现在 <a href=\"ai#aiagentcatalogquery\">ai.agent.catalog</a> 的结果中 (参阅 <a href=\"agentScriptEntryType\">AgentScriptEntry</a>). 单个脚本文件也可以用文件头的 <code>@agent</code> 注释登记.</p>\n<pre><code class=\"lang-json\">{\n    &quot;name&quot;: &quot;清理下载目录旧安装包&quot;,\n    &quot;main&quot;: &quot;main.js&quot;,\n    &quot;agent&quot;: {\n        &quot;id&quot;: &quot;clean-download-installers&quot;,\n        &quot;description&quot;: &quot;列出或删除下载目录中超过指定天数的安装包.&quot;,\n        &quot;parameters&quot;: {\n            &quot;type&quot;: &quot;object&quot;,\n            &quot;properties&quot;: {\n                &quot;days&quot;: { &quot;type&quot;: &quot;integer&quot;, &quot;description&quot;: &quot;保留最近几天的文件&quot;, &quot;minimum&quot;: 1, &quot;default&quot;: 30 },\n                &quot;dryRun&quot;: { &quot;type&quot;: &quot;boolean&quot;, &quot;description&quot;: &quot;只列出, 不删除&quot;, &quot;default&quot;: true }\n            },\n            &quot;required&quot;: []\n        },\n        &quot;risk&quot;: &quot;sensitive&quot;,\n        &quot;confirm&quot;: &quot;before-run&quot;,\n        &quot;timeoutMs&quot;: 60000,\n        &quot;examples&quot;: [&quot;清理下载目录里一个月前的安装包&quot;],\n        &quot;tags&quot;: [&quot;files&quot;, &quot;cleanup&quot;]\n    }\n}\n</code></pre>\n<p>agent 段只允许下列 9 个键. 出现其他键或任何一项校验失败时, 项目不会被登记 (目录查询时忽略, 执行时报未登记). 读取登记信息时 <code>project.json</code> 不能超过 256 KiB.</p>\n",
+          "properties": [
+            {
+              "textRaw": "`id` 类型: [string](dataTypes#string) ",
+              "name": "id",
+              "desc": "<p>登记 ID, 只能由小写英文字母与数字组成, 以单个 <code>-</code> 连接, 例如 <code>&quot;clean-download-installers&quot;</code>. 未写时由项目目录名转换而来, 无法转换时为 <code>script-</code> 加一段十六进制摘要.</p>\n",
+              "shortDesc": "类型: [string](dataTypes#string)"
+            },
+            {
+              "textRaw": "`description` 类型: [string](dataTypes#string) ",
+              "name": "description",
+              "desc": "<p>用途说明, 供 Agent 选择脚本.</p>\n",
+              "shortDesc": "类型: [string](dataTypes#string)"
+            },
+            {
+              "textRaw": "`parameters` 类型: [object](dataTypes#object) ",
+              "name": "parameters",
+              "desc": "<p>参数的 JSON Schema 子集:</p>\n<ul>\n<li>根对象的 <code>type</code> 必须为 <code>&quot;object&quot;</code>, 只允许 <code>type</code>, <code>properties</code>, <code>required</code> 与 <code>additionalProperties</code> 四个键; <code>additionalProperties</code> 只能为 <code>false</code>.</li>\n<li><code>required</code> 中的名称不能重复, 且必须在 <code>properties</code> 中定义.</li>\n<li>参数名须符合 JavaScript 标识符的写法 (英文字母, 数字, <code>_</code> 与 <code>$</code>, 不以数字开头).</li>\n<li>每个参数只允许 <code>type</code>, <code>description</code>, <code>enum</code>, <code>default</code>, <code>minimum</code>, <code>maximum</code>, <code>minLength</code>, <code>maxLength</code>. <code>type</code> 为 <code>&quot;string&quot;</code>, <code>&quot;number&quot;</code>, <code>&quot;integer&quot;</code> 或 <code>&quot;boolean&quot;</code>; <code>minimum</code> / <code>maximum</code> 只用于数值, <code>minLength</code> / <code>maxLength</code> 只用于字符串; <code>enum</code> 不能为空且不能有重复值; <code>default</code> 必须符合上述约束.</li>\n</ul>\n",
+              "shortDesc": "类型: [object](dataTypes#object)"
+            },
+            {
+              "textRaw": "`result` 类型: [object](dataTypes#object) ",
+              "name": "result",
+              "desc": "<p>结果说明, 任意 JSON 对象, 供 Agent 理解脚本回传的结果 (参阅 <a href=\"ai#aiagentresultvalue\">ai.agent.result</a>).</p>\n",
+              "shortDesc": "类型: [object](dataTypes#object)"
+            },
+            {
+              "textRaw": "`risk` 类型: [string](dataTypes#string) ",
+              "name": "risk",
+              "desc": "<p>风险等级: <code>&quot;readonly&quot;</code>, <code>&quot;normal&quot;</code> 或 <code>&quot;sensitive&quot;</code>.</p>\n",
+              "shortDesc": "类型: [string](dataTypes#string)"
+            },
+            {
+              "textRaw": "`confirm` 类型: [string](dataTypes#string) ",
+              "name": "confirm",
+              "desc": "<p>运行前是否需要用户确认: <code>&quot;never&quot;</code> 或 <code>&quot;before-run&quot;</code>. <a href=\"#agentrisk\">risk</a> 为 <code>&quot;sensitive&quot;</code> 时总是 <code>&quot;before-run&quot;</code>.</p>\n",
+              "shortDesc": "类型: [string](dataTypes#string)"
+            },
+            {
+              "textRaw": "`timeoutMs` 类型: [number](dataTypes#number) (整数) ",
+              "name": "timeoutMs",
+              "desc": "<p>执行超时, 单位为毫秒, 范围 1-300000.</p>\n",
+              "shortDesc": "类型: [number](dataTypes#number) (整数)"
+            },
+            {
+              "textRaw": "`examples` 类型: [string](dataTypes#string)[[]](dataTypes#array) ",
+              "name": "examples",
+              "desc": "<p>示例目标, 每项为非空字符串, 供检索使用.</p>\n",
+              "shortDesc": "类型: [string](dataTypes#string)[[]](dataTypes#array)"
+            },
+            {
+              "textRaw": "`tags` 类型: [string](dataTypes#string)[[]](dataTypes#array) ",
+              "name": "tags",
+              "desc": "<p>检索标签, 每项为非空字符串.</p>\n<hr>\n",
+              "shortDesc": "类型: [string](dataTypes#string)[[]](dataTypes#array)"
+            }
+          ],
+          "type": "misc",
+          "displayName": "agent"
+        },
+        {
+          "textRaw": "权限清单",
+          "name": "权限清单",
+          "desc": "<p><a href=\"#permissions\">permissions</a> 决定打包应用声明哪些 Android 权限.</p>\n",
+          "modules": [
+            {
+              "textRaw": "默认清单",
+              "name": "默认清单",
+              "desc": "<p>未写 permissions 时, 打包应用声明以下 13 项. 保存一次 <code>project.json</code> 后, 这 13 项会被写入文件.</p>\n<pre><code class=\"lang-text\">android.permission.WAKE_LOCK\nandroid.permission.INTERNET\nandroid.permission.READ_EXTERNAL_STORAGE\nandroid.permission.WRITE_EXTERNAL_STORAGE\nandroid.permission.MANAGE_EXTERNAL_STORAGE\nandroid.permission.POST_NOTIFICATIONS\nandroid.permission.FOREGROUND_SERVICE\nandroid.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK\nandroid.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION\nandroid.permission.FOREGROUND_SERVICE_SPECIAL_USE\nandroid.permission.RECEIVE_BOOT_COMPLETED\nandroid.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS\nandroid.permission.SYSTEM_ALERT_WINDOW\n</code></pre>\n",
+              "type": "module",
+              "displayName": "默认清单"
+            },
+            {
+              "textRaw": "自定义清单是替换",
+              "name": "自定义清单是替换",
+              "desc": "<p>写了 permissions 时, 清单整体替换默认清单, 不是在默认清单上追加: 打包应用只保留清单中列出的权限, 默认清单中没有列出的项会被去掉. 清单用于从打包模板已声明的权限中选择保留哪些, 不会为打包应用新增模板中没有的权限.</p>\n<ul>\n<li><a href=\"#nodepermissions\">node.permissions</a> 与 <a href=\"#bunhostcapabilities\">bun.hostCapabilities</a> 声明的能力需要的 Android 权限, 打包时另行补充, 不必写进 permissions.</li>\n<li>去掉某项权限后, 依赖它的功能在打包应用中无法使用. 例如 <a href=\"#launchconfigrunonboot\">runOnBoot</a> 需要 <code>RECEIVE_BOOT_COMPLETED</code>, <a href=\"#launchconfigrequiressharedstorage\">requiresSharedStorage</a> 需要共享存储相关权限.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "自定义清单是替换"
+            },
+            {
+              "textRaw": "始终保留的前台服务权限",
+              "name": "始终保留的前台服务权限",
+              "desc": "<p>AutoJs6 6.8.1 起, 无论 permissions 如何填写, 打包应用始终保留以下 2 项:</p>\n<pre><code class=\"lang-text\">android.permission.FOREGROUND_SERVICE\nandroid.permission.FOREGROUND_SERVICE_SPECIAL_USE\n</code></pre>\n<p>原因: 打包应用的设置页有 &quot;前台服务&quot; 开关, 开启后运行前台服务需要这 2 项权限 (Android 14 及以上的前台服务类型为 specialUse, 需要后一项). 此前, 自定义清单中没有这 2 项时, 在打包应用中开启 &quot;前台服务&quot; 会导致打包应用崩溃 <em><a href=\"http://issues.autojs6.com/594\"><code>issue #594</code></a></em>.</p>\n<ul>\n<li>打包页中这 2 项的复选框总是选中且不能取消, 旁边注明原因. 载入的 <code>project.json</code> 中没有这 2 项时, 复选框同样显示为选中, 保存后清单中包含它们.</li>\n<li>默认清单中的其余 11 项仍可去掉.</li>\n<li>使用 AutoJs6 6.8.1 之前的版本打包时, 请在自定义清单中手动加入这 2 项.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "始终保留的前台服务权限"
+            },
+            {
+              "textRaw": "打包页的权限列表",
+              "name": "打包页的权限列表",
+              "desc": "<p>打包页的 &quot;需要的权限&quot; 列出 72 项常用权限, 载入 <code>project.json</code> 时按以下规则匹配清单中的项:</p>\n<ul>\n<li>不区分大小写.</li>\n<li><code>android.permission.*</code> 可以只写最后一段, 且 <code>-</code> 与 <code>_</code> 等价, 例如 <code>&quot;wake-lock&quot;</code> 匹配 <code>android.permission.WAKE_LOCK</code>.</li>\n<li><code>&quot;shizuku&quot;</code> 匹配 <code>moe.shizuku.manager.permission.API_V23</code>, <code>&quot;termux&quot;</code> 匹配 <code>com.termux.permission.RUN_COMMAND</code>.</li>\n</ul>\n<p>在打包页保存后, 清单只含列表中勾选的项, 并写成完整的权限名. 列表之外的权限会被去掉, 需要它们时直接编辑 <code>project.json</code> 并且不在打包页中保存. 简写只在打包页中识别, 建议直接写完整的权限名.</p>\n<hr>\n",
+              "type": "module",
+              "displayName": "打包页的权限列表"
+            }
+          ],
+          "type": "misc",
+          "displayName": "权限清单"
+        },
+        {
+          "textRaw": "别名与兼容",
+          "name": "别名与兼容",
+          "modules": [
+            {
+              "textRaw": "反向别名",
+              "name": "反向别名",
+              "desc": "<p>以下 5 个别名与规范键含义相反, 读取时把值取反. 例如 <code>&quot;hideLogs&quot;: true</code> 等同于 <code>&quot;logsVisible&quot;: false</code>.</p>\n<table>\n<thead>\n<tr>\n<th>反向别名</th>\n<th>规范键</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>hideLogs</code></td>\n<td><a href=\"#launchconfiglogsvisible\">logsVisible</a></td>\n</tr>\n<tr>\n<td><code>hideSplash</code></td>\n<td><a href=\"#launchconfigsplashvisible\">splashVisible</a></td>\n</tr>\n<tr>\n<td><code>hideLauncher</code></td>\n<td><a href=\"#launchconfiglaunchervisible\">launcherVisible</a></td>\n</tr>\n<tr>\n<td><code>hideLogShortcut</code></td>\n<td><a href=\"#launchconfiglogshortcutvisible\">logShortcutVisible</a></td>\n</tr>\n<tr>\n<td><code>hideSettingsShortcut</code></td>\n<td><a href=\"#launchconfigsettingsshortcutvisible\">settingsShortcutVisible</a></td>\n</tr>\n</tbody>\n</table>\n<p>保存 <code>project.json</code> 时保留原来的键名 (见 <a href=\"#保存时的行为\">保存时的行为</a>). AutoJs6 6.8.1 起, 写回反向别名时同样把值取反, 保存前后含义不变.</p>\n<p>AutoJs6 6.8.1 之前的版本写回反向别名时没有取反, 每保存一次 (项目配置页保存, 打包页保存或打包, 打包完成后写回打包信息), 值就翻转一次 <em><a href=\"http://issues.autojs6.com/596\"><code>issue #596</code></a></em>. 例如 <code>&quot;hideLogs&quot;: true</code> 保存后变成 <code>&quot;hideLogs&quot;: false</code>, 打包应用因此可能不再显示日志页面.</p>\n<p>规避方式: 改用规范键 (如 <code>&quot;logsVisible&quot;: false</code>), 并核对一次当前的值. 已被旧版本翻转过的值无法判断哪一次才是本意, AutoJs6 6.8.1 不会自动更正, 请按需要的效果重新填写.</p>\n",
+              "type": "module",
+              "displayName": "反向别名"
+            },
+            {
+              "textRaw": "来自 AutoJs4 与 AutoX 的键",
+              "name": "来自_autojs4_与_autox_的键",
+              "desc": "<p>以下别名来自 AutoJs4 或 AutoX 的 <code>project.json</code>, AutoJs6 可以直接读取, 保存时保留原键名:</p>\n<table>\n<thead>\n<tr>\n<th>键</th>\n<th>来源</th>\n<th>对应的规范键</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>ignoredDirs</code></td>\n<td>AutoJs4, AutoX</td>\n<td><a href=\"#excludedirs\">excludeDirs</a></td>\n</tr>\n<tr>\n<td><code>hideLogs</code> (反向)</td>\n<td>AutoJs4, AutoX</td>\n<td><a href=\"#launchconfiglogsvisible\">launchConfig.logsVisible</a></td>\n</tr>\n<tr>\n<td><code>displaySplash</code></td>\n<td>AutoX</td>\n<td><a href=\"#launchconfigsplashvisible\">launchConfig.splashVisible</a></td>\n</tr>\n<tr>\n<td><code>hideLauncher</code> (反向)</td>\n<td>AutoX</td>\n<td><a href=\"#launchconfiglaunchervisible\">launchConfig.launcherVisible</a></td>\n</tr>\n<tr>\n<td><code>splashText</code></td>\n<td>AutoX</td>\n<td><a href=\"#launchconfigslug\">launchConfig.slug</a></td>\n</tr>\n<tr>\n<td><code>build_id</code></td>\n<td>AutoJs4, AutoX</td>\n<td><a href=\"#buildid\">build.id</a></td>\n</tr>\n<tr>\n<td><code>build_number</code></td>\n<td>AutoJs4, AutoX</td>\n<td><a href=\"#buildnumber\">build.number</a></td>\n</tr>\n<tr>\n<td><code>build_time</code></td>\n<td>AutoJs4, AutoX</td>\n<td><a href=\"#buildtime\">build.time</a></td>\n</tr>\n</tbody>\n</table>\n<p>AutoJs4 的 <code>scripts</code> (为单个脚本设置的配置) 不受支持, 保存后会被删除.</p>\n<hr>\n",
+              "type": "module",
+              "displayName": "来自 AutoJs4 与 AutoX 的键"
+            }
+          ],
+          "type": "misc",
+          "displayName": "别名与兼容"
+        },
+        {
+          "textRaw": "常见问题",
+          "name": "常见问题",
+          "modules": [
+            {
+              "textRaw": "保存后 project.json 的内容变了",
+              "name": "保存后_project.json_的内容变了",
+              "desc": "<p>保存时 AutoJs6 重新生成文件: 有默认值的键被写出, 未知键被删除, 打包页还会加入 <code>build</code> 排除目录与完整的权限名 (见 <a href=\"#保存时的行为\">保存时的行为</a>). 需要保留的自定义数据请放在其他文件中.</p>\n",
+              "type": "module",
+              "displayName": "保存后 project.json 的内容变了"
+            },
+            {
+              "textRaw": "hideLogs 等配置每次保存后都会反过来",
+              "name": "hidelogs_等配置每次保存后都会反过来",
+              "desc": "<p>这是 AutoJs6 6.8.1 之前的问题, 见 <a href=\"#反向别名\">反向别名</a>. 改用 <code>logsVisible</code> 等规范键可以避免.</p>\n",
+              "type": "module",
+              "displayName": "hideLogs 等配置每次保存后都会反过来"
+            },
+            {
+              "textRaw": "打包应用开启 \"前台服务\" 后崩溃",
+              "name": "打包应用开启_\"前台服务\"_后崩溃",
+              "desc": "<p>自定义的 <a href=\"#permissions\">permissions</a> 中缺少前台服务权限. AutoJs6 6.8.1 起打包时始终保留这 2 项; 使用此前的版本时, 在清单中加入 <code>android.permission.FOREGROUND_SERVICE</code> 与 <code>android.permission.FOREGROUND_SERVICE_SPECIAL_USE</code> 后重新打包 (见 <a href=\"#始终保留的前台服务权限\">始终保留的前台服务权限</a>).</p>\n",
+              "type": "module",
+              "displayName": "打包应用开启 \"前台服务\" 后崩溃"
+            },
+            {
+              "textRaw": "写进 permissions 的权限在打包页保存后不见了",
+              "name": "写进_permissions_的权限在打包页保存后不见了",
+              "desc": "<p>打包页只保留其列表中勾选的权限, 见 <a href=\"#打包页的权限列表\">打包页的权限列表</a>.</p>\n",
+              "type": "module",
+              "displayName": "写进 permissions 的权限在打包页保存后不见了"
+            },
+            {
+              "textRaw": "修改 launchConfig 后, 已安装的打包应用没有变化",
+              "name": "修改_launchconfig_后,_已安装的打包应用没有变化",
+              "desc": "<p>logsVisible 与 runOnBoot 只在打包应用首次启动, 覆盖安装或 build.id 变化时复制到打包应用的设置, 之后以打包应用设置页的开关为准. 重新打包并覆盖安装, 或在打包应用的设置页中修改.</p>\n",
+              "type": "module",
+              "displayName": "修改 launchConfig 后, 已安装的打包应用没有变化"
+            },
+            {
+              "textRaw": "保存时提示键名冲突",
+              "name": "保存时提示键名冲突",
+              "desc": "<p>同一个键以两种写法同时出现, 例如同时有 <code>packageName</code> 与 <code>package</code>, 或同时有 <code>logsVisible</code> 与 <code>hideLogs</code>. 删去其中一个后再保存.</p>\n",
+              "type": "module",
+              "displayName": "保存时提示键名冲突"
+            },
+            {
+              "textRaw": "agent 段写了, 但项目没有出现在 Agent 脚本目录中",
+              "name": "agent_段写了,_但项目没有出现在_agent_脚本目录中",
+              "desc": "<p>逐项检查: 键名是否为小写 <code>agent</code>; 文件是否为严格 JSON (没有注释和多余的逗号); agent 段是否只含 9 个允许的键; description 是否非空; id, risk, confirm, timeoutMs 与 parameters 是否符合 <a href=\"#agent-1\">agent</a> 一节的约束.</p>\n",
+              "type": "module",
+              "displayName": "agent 段写了, 但项目没有出现在 Agent 脚本目录中"
+            },
+            {
+              "textRaw": "打包应用中 continuation 不可用",
+              "name": "打包应用中_continuation_不可用",
+              "desc": "<p>打包应用目前不读取 <a href=\"#usefeatures\">useFeatures</a> (截至 AutoJs6 6.8.1). 在打包应用中运行的脚本可以改用 async 函数与 <code>await</code> (参阅 <a href=\"asyncAwait\">async/await 与 continuation</a>).</p>\n",
+              "type": "module",
+              "displayName": "打包应用中 continuation 不可用"
+            },
+            {
+              "textRaw": "assets 中列出的文件没有被打包",
+              "name": "assets_中列出的文件没有被打包",
+              "desc": "<p><a href=\"#assets\">assets</a> 不起作用, 打包时整个项目目录都会进入打包应用. 文件没有出现在打包应用中时, 检查它是否位于 <a href=\"#excludedirs\">excludeDirs</a> 列出的目录中.</p>\n",
+              "type": "module",
+              "displayName": "assets 中列出的文件没有被打包"
+            }
+          ],
+          "type": "misc",
+          "displayName": "常见问题"
+        }
+      ]
+    }
+  ]
+}

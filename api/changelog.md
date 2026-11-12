@@ -26,7 +26,7 @@
 
 - `更新` [Shizuku](shizuku#p-state): 补充 state 各字段的含义 (isRunning 即已收到 Shizuku 服务端的 Binder, 收到之前 hasPermission 总为 false), 读取 state 时在后台绑定用户服务, "等待 Shizuku 可用" 一节 (轮询 state 或直接执行一次命令, 无需 auto.restart) 以及 Shizuku 不可用时执行命令的报错顺序 (AutoJs6 6.8.1)
 
-- `更新` [图像 (Image)](image#screen-capture-session-sharing): 补充 "屏幕捕获会话共享" 一节 (脚本, 子脚本, Node.js / Bun 执行, 网页与 MCP Server / 3-Stove Agent 的截图回退默认共用一个会话; 兼容判定, 参数不兼容时另建会话并说明原因, 被替换的参与者自动重新申请, isAsync 独占, 同一时刻只允许一个录屏, 最后一个参与者退出后释放, 设置项, 以及与 "投影媒体权限" 的区别), getScreenCaptureOptions 返回值的 isShared 与 participants, 并相应修改 requestScreenCapture, stopScreenCapture 与 captureScreen 的说明; [运行时 API (Runtime APIs)](runtimeApis) 与 [视频 (Video)](video#m-record) 同步说明 requireExistingPermission 与录屏数量限制 (AutoJs6 6.8.1)
+- `更新` [图像 (Image)](image#screen-capture-session-sharing): 补充 "屏幕捕获会话共享" 一节 (脚本, 子脚本, Node.js / Bun 执行, 网页与 MCP Server / 3-Stove Agent 的截图回退默认共用一个会话; 兼容判定, 参数不兼容时另建会话并说明原因, 被替换的参与者自动重新申请, isAsync 独占, 同一时刻只允许一个录屏, 最后一个参与者退出后释放, "屏幕捕获器前台服务" 通知的 "停止" 按钮, 设置项, 以及与 "投影媒体权限" 的区别), getScreenCaptureOptions 返回值的 isShared 与 participants, 并相应修改 requestScreenCapture, stopScreenCapture 与 captureScreen 的说明; [运行时 API (Runtime APIs)](runtimeApis) 与 [视频 (Video)](video#m-record) 同步说明 requireExistingPermission 与录屏数量限制 (AutoJs6 6.8.1)
 
 - `更新` [疑难解答 (Q & A)](qa#无响应与自动重启): 补充 "无响应与自动重启" 一节, 说明主线程无响应时写入的无响应报告与自动重启 (默认 60 秒, 10 分钟内最多 2 次, 可关闭; 重启后重新运行由 "AutoJs6 启动时" 触发的任务), 以及 AutoJs6 被系统冻结时的冻结记录与保持后台运行的系统设置 (AutoJs6 6.8.1)
 

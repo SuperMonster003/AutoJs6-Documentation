@@ -5,8 +5,8 @@
 
 | 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
 | --- | --- | --- | --- | --- |
-| 入口 | `alarms`, `alarms.ringtones`, `alarms.system` | - | - | - |
-| 状态 | 已支持 35 项 | 不适用 35 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` | 不适用 35 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` | 不适用 35 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` |
+| 入口 | `alarms`, `alarms.ringtones`, `alarms.stopwatch`, `alarms.system`, `alarms.timers` | - | - | - |
+| 状态 | 已支持 49 项 | 不适用 49 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` | 不适用 49 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` | 不适用 49 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` |
 
 各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.
 
@@ -14,11 +14,11 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 <!-- runtime-support:end -->
 
-`alarms` 模块用于在脚本中管理 3-Chime Alarm 插件的闹钟: 新建, 查询, 修改与删除闹钟, 推算重复规则的响铃时刻, 处理正在响的闹钟, 监听响铃等事件, 以及把脚本登记到闹钟事件上, 由事件启动脚本. 子模块 [alarms.system](#p-system) 不需要插件, 它通过 Android 的 `AlarmClock` Intent 使用系统的时钟应用.
+`alarms` 模块用于在脚本中管理 3-Chime Alarm 插件的闹钟: 新建, 查询, 修改与删除闹钟, 推算重复规则的响铃时刻, 处理正在响的闹钟, 监听响铃等事件, 以及把脚本登记到闹钟事件上, 由事件启动脚本. 子模块 [alarms.timers](#p-timers) 与 [alarms.stopwatch](#p-stopwatch) 使用插件的计时器与秒表. 子模块 [alarms.system](#p-system) 不需要插件, 它通过 Android 的 `AlarmClock` Intent 使用系统的时钟应用.
 
 脚本可以读写用户在插件界面里建的闹钟, 用户也能在插件界面看到并修改脚本建的闹钟. 插件界面为每个闹钟标出创建来源与最后修改来源 (用户, 脚本, 插件工具或系统时钟 Intent), 对应 [Alarm](#alarm) 的 `source` 与 `updatedBy`.
 
-从 AutoJs6 6.8.1 起, 本模块由外置 3-Chime Alarm 插件 (AutoJs6-Plugin-Three-Chime-Alarm) 1.0.0 及以上版本提供. 闹钟的存储, 排程与响铃都在插件中完成: AutoJs6 没有运行, 被强行停止甚至被卸载时, 闹钟照常响铃. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失时方法抛出 `code` 为 `PLUGIN_UNAVAILABLE` 的 [AlarmError](#c-alarmerror); 插件被禁用或未授权时为 `PLUGIN_DISABLED`; 插件版本或契约不兼容, 或插件未声明调用所需的功能时为 `PLUGIN_INCOMPATIBLE`. [alarms.isAvailable](#m-isavailable) 可预先探测. 插件本身可以作为独立的闹钟应用使用: 在不满足版本要求的 AutoJs6 上, 插件中心不能启用它, 本模块与它的 [插件工具](plugins#插件工具) 不可用, 但插件界面与系统时钟 Intent 的接收照常可用.
+从 AutoJs6 6.8.1 起, 本模块由外置 3-Chime Alarm 插件 (AutoJs6-Plugin-Three-Chime-Alarm) 1.0.0 及以上版本提供. 闹钟的存储, 排程与响铃都在插件中完成: AutoJs6 没有运行, 被强行停止甚至被卸载时, 闹钟照常响铃. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失时方法抛出 `code` 为 `PLUGIN_UNAVAILABLE` 的 [AlarmError](#c-alarmerror); 插件被禁用或未授权时为 `PLUGIN_DISABLED`; 插件版本或契约不兼容, 或插件未声明调用所需的功能时为 `PLUGIN_INCOMPATIBLE`. 计时器与秒表需要插件 1.1.0 及以上版本, 在插件 1.0.x 上调用抛出 `PLUGIN_INCOMPATIBLE`, 消息提示把 3-Chime Alarm 升级到 1.1.0 或更高版本. [alarms.isAvailable](#m-isavailable) 可预先探测. 插件本身可以作为独立的闹钟应用使用: 在不满足版本要求的 AutoJs6 上, 插件中心不能启用它, 本模块与它的 [插件工具](plugins#插件工具) 不可用, 但插件界面与系统时钟 Intent 的接收照常可用.
 
 本模块在 Rhino 中注册为全局名称 `alarms`, 并提供 `$alarms` 别名, 二者指向同一对象. Node.js, Bun 与 Node.js Worker 不提供本模块; 这些运行时可以用 [engines.execScript](engines#m-execscript) 运行一个调用 `alarms` 的 Rhino 脚本.
 
@@ -39,7 +39,7 @@ console.log(a.id, a.repeat, a.repeatText, new Date(a.nextTrigger));
 
 1. 在插件中心安装并启用 3-Chime Alarm (安装向导的 "工具" 分类).
 2. 打开插件 (或调用 `alarms.openPlugin('permissions')`), 在权限页逐项处理:
-   - 精确闹钟: Android 12 与 12L 需要用户在系统设置中允许 "闹钟和提醒", Android 13 起安装即授予. 缺少时, 会留下启用闹钟的 [add](#m-add), [update](#m-update) 与 [setEnabled](#m-setenabled) 抛出 `PERMISSION_REQUIRED`.
+   - 精确闹钟: Android 12 与 12L 需要用户在系统设置中允许 "闹钟和提醒", Android 13 起安装即授予. 缺少时, 会留下启用闹钟的 [add](#m-add), [update](#m-update) 与 [setEnabled](#m-setenabled) 抛出 `PERMISSION_REQUIRED`; 启动或继续计时器 ([timers.start](#m-timersstart), [timers.resume](#m-timersresume)) 与让计时器贪睡同样需要它.
    - 通知 (Android 13 起需要授权): 缺少时闹钟照常发声与振动, 但没有通知与响铃界面, 只能由脚本, 自动停止或删除闹钟结束这一轮响铃.
    - 全屏通知 (Android 14 起可能未授予): 缺少时以悬浮通知响铃, 点按通知打开响铃界面.
    - 电池优化, 后台限制与厂商自启动: 按页面说明设置, 避免系统清理插件后闹钟无法按时响铃. ColorOS 另有 "自动启动列表" 一行, 见 [ColorOS 的自动启动](#coloros-的自动启动).
@@ -82,14 +82,15 @@ ColorOS (OPPO, 一加, realme) 有两套互相独立的开关:
 | `miss` | 错过触发时刻且超过 5 分钟的补响窗口 | `reason` |
 | `skip` | 这一次不响 | `reason`, `detail` |
 | `change` | 闹钟被新建, 修改或删除 (任何来源) | `action`, `source` |
-| `beforeRing` | 响铃之前 (需要插件的 `beforeRing` 功能, 插件 1.0.0 不提供) | `deadline` |
+| `beforeRing` | 响铃之前 (需要插件的 `beforeRing` 功能, 插件 1.1.0 及更早版本不提供) | `deadline` |
 
 各字段见 [AlarmEvent](#alarmevent). 补充说明:
 
 - `dismiss` 的 `by` 为 `'user'` (插件界面, 通知或系统时钟 Intent), `'script'`, `'tool'` (插件工具) 或 `'challenge'` (关闭挑战).
-- `skip` 的 `reason` 在插件 1.0.0 中只有 `'skipNext'` (见 [alarms.skipNext](#m-skipnext)); `'holiday'` 与 `'script'` 属于插件将来的节假日与 `beforeRing` 功能.
+- `skip` 的 `reason` 在插件 1.1.0 及更早版本中只有 `'skipNext'` (见 [alarms.skipNext](#m-skipnext)); `'holiday'` 与 `'script'` 属于插件将来的节假日与 `beforeRing` 功能.
 - `change` 由任何来源的新建, 修改与删除触发 (脚本, 插件界面, 插件工具, 系统时钟 Intent). 没有实际改变的调用不发 `change`; 一次性闹钟响过后被插件自动禁用时也不发. `action` 为 `'remove'` 的事件带闹钟被删除前的 `label`.
-- 插件 1.0.0 不提供 `beforeRing`: 监听或登记该事件抛出 `PLUGIN_INCOMPATIBLE`.
+- 插件 1.1.0 及更早版本不提供 `beforeRing`: 监听或登记该事件抛出 `PLUGIN_INCOMPATIBLE`.
+- 计时器 (插件 1.1.0 起) 与闹钟走同一条响铃路径, 也会排队, 但只发出 `ring`, `snooze`, `dismiss` 与 `silence`: 事件的 `kind` 为 `'timer'`, `alarmId` 为计时器 ID, `scheduledAt` 为到点的时刻. 计时器没有 `change`, `miss`, `skip` 与 `beforeRing` 事件, 见 [计时器](#p-timers).
 
 `occurrence` 标识 "一轮响铃", 是插件生成的不透明字符串:
 
@@ -126,6 +127,12 @@ if (e !== null && e.type === 'dismiss') {
 
 - 无论由谁删除 (包括本脚本调用 [alarms.remove](#m-remove)), 登记在该闹钟 `change` 事件上的脚本都会以 `action` 为 `'remove'` 的事件启动一次, 然后 AutoJs6 删除该闹钟的全部绑定.
 - [alarms.remove](#m-remove) 返回 `true` 后, [alarms.bindings](#m-bindings) 不再列出该闹钟的绑定. 插件的删除广播 10 秒内没有到达时 (例如插件进程被结束), AutoJs6 自行删除这些绑定, 此时 `change` 脚本不会启动.
+
+计时器的绑定 (插件 1.1.0 起):
+
+- [alarms.bind](#m-bind) 与 [Timer](#timer) 的 `bind` 接受计时器 ID, 事件只能是 `ring`, `snooze`, `dismiss` 与 `silence`, 写其他事件或 `leadSeconds` 抛出 `INVALID_OPTIONS`.
+- 计时器被关闭 (`dismiss`) 或自动停止 (`silence`) 后即被删除: 登记在该事件上的脚本先启动, 然后 AutoJs6 删除该计时器的全部绑定.
+- [timers.cancel](#m-timerscancel) 返回 `true` 后, [alarms.bindings](#m-bindings) 不再列出该计时器的绑定; 正在响或贪睡中的计时器先以 `dismiss` 结束, 登记在 `dismiss` 上的脚本照常启动. 插件的结束广播 10 秒内没有到达时, AutoJs6 自行删除这些绑定.
 
 ## [m] isAvailable
 
@@ -164,7 +171,7 @@ if (!caps.permissions.exactAlarm) {
 - **[ page = `'alarms'` ]** { `'alarms'` | `'timers'` | `'stopwatch'` | `'permissions'` | `'settings'` } - 要打开的页面
 - <ins>**returns**</ins> { [void](dataTypes#void) }
 
-打开插件界面: `'alarms'` 为闹钟列表, `'permissions'` 为权限页, `'settings'` 为设置页. 插件 1.0.0 没有计时器与秒表页面, `'timers'` 与 `'stopwatch'` 打开闹钟列表. 其他值抛出 `INVALID_OPTIONS`; 插件没有可打开的界面时抛出 `UNSUPPORTED`. 方法返回时界面不一定已经显示.
+打开插件界面: `'alarms'` 为闹钟列表, `'timers'` 为计时器页, `'stopwatch'` 为秒表页, `'permissions'` 为权限页, `'settings'` 为设置页. 插件 1.0.x 没有计时器与秒表页面, `'timers'` 与 `'stopwatch'` 打开闹钟列表. 其他值抛出 `INVALID_OPTIONS`; 插件没有可打开的界面时抛出 `UNSUPPORTED`. 方法返回时界面不一定已经显示.
 
 ## [m] add
 
@@ -338,9 +345,9 @@ alarms.preview({ time: '18:00', repeat: 'FREQ=MONTHLY;BYDAY=-1FR' }, 3).forEach(
 
 **`6.8.1`**
 
-- <ins>**returns**</ins> { [Ringing](#ringing)[[]](dataTypes#array) } - 正在响铃的闹钟
+- <ins>**returns**</ins> { [Ringing](#ringing)[[]](dataTypes#array) } - 正在响铃的闹钟与计时器
 
-依次列出正在发声的, 排队等待的与贪睡中的闹钟. 没有时返回空数组.
+依次列出正在发声的, 排队等待的与贪睡中的闹钟, 计时器 (插件 1.1.0 起) 也在其中, `kind` 为 `'timer'`. 没有时返回空数组.
 
 ## [m] dismiss
 
@@ -348,10 +355,10 @@ alarms.preview({ time: '18:00', repeat: 'FREQ=MONTHLY;BYDAY=-1FR' }, 3).forEach(
 
 **`6.8.1`**
 
-- **[ id ]** { [string](dataTypes#string) } - 闹钟 ID, 省略时处理全部
-- <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 是否关闭了至少一个闹钟
+- **[ id ]** { [string](dataTypes#string) } - 闹钟或计时器 ID, 省略时处理全部
+- <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 是否关闭了至少一个闹钟或计时器
 
-关闭响铃, 发出 `dismiss` 事件 (`by` 为 `'script'`). 指定 `id` 时结束该闹钟这一轮 (发声, 排队或贪睡中); 省略时关闭全部正在发声与排队的闹钟, 并结束全部贪睡. 没有匹配的闹钟时返回 `false`. 一次性闹钟这一轮结束后自动禁用.
+关闭响铃, 发出 `dismiss` 事件 (`by` 为 `'script'`). 指定 `id` 时结束该闹钟这一轮 (发声, 排队或贪睡中); 省略时关闭全部正在发声与排队的闹钟, 并结束全部贪睡. 没有匹配的闹钟时返回 `false`. 一次性闹钟这一轮结束后自动禁用. 计时器 (插件 1.1.0 起) 同样处理, 关闭后即被删除.
 
 ## [m] snooze
 
@@ -363,7 +370,7 @@ alarms.preview({ time: '18:00', repeat: 'FREQ=MONTHLY;BYDAY=-1FR' }, 3).forEach(
 - **[ minutes ]** { [number](dataTypes#number) } - 贪睡分钟数, 范围 `1..60`, 默认为闹钟的 `snooze.minutes`, 闹钟未设置时为插件设置中的默认值
 - <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 是否让至少一个闹钟进入贪睡
 
-停止发声, `minutes` 分钟后再响 (新的一轮), 发出 `snooze` 事件 (`by` 为 `'script'`). 以下情形不贪睡: 闹钟关闭了贪睡 (`snooze: false`), 贪睡次数已达 `max`, 已在贪睡中, 或插件没有精确闹钟权限而无法排程. 没有闹钟进入贪睡时返回 `false`.
+停止发声, `minutes` 分钟后再响 (新的一轮), 发出 `snooze` 事件 (`by` 为 `'script'`). 以下情形不贪睡: 闹钟关闭了贪睡 (`snooze: false`), 贪睡次数已达 `max`, 已在贪睡中, 或插件没有精确闹钟权限而无法排程. 没有闹钟进入贪睡时返回 `false`. 计时器 (插件 1.1.0 起) 同样可以贪睡, 它没有自己的贪睡选项, `minutes` 的默认值与每轮的次数上限取插件设置页的默认值.
 
 ```js
 /* 让全部正在响的闹钟 5 分钟后再响. */
@@ -385,7 +392,7 @@ alarms.snooze(null, 5);
 - 第一个监听器在插件处登记完成后才返回, 因此插件不可用时立即抛出 `PLUGIN_UNAVAILABLE`, `PLUGIN_DISABLED` 或 `PLUGIN_INCOMPATIBLE`.
 - 回调在脚本线程上依次执行. 有监听器期间脚本保持运行; 用句柄的 `off()`, [alarms.off](#m-off) 注销, 或在脚本结束时自动注销.
 - 插件进程退出后, AutoJs6 在 1, 5 与 30 秒后, 以及下一次成功调用插件之后重新登记.
-- 未知事件名抛出 `INVALID_OPTIONS`; 插件 1.0.0 上监听 `beforeRing` 抛出 `PLUGIN_INCOMPATIBLE`.
+- 未知事件名抛出 `INVALID_OPTIONS`; 插件 1.1.0 及更早版本上监听 `beforeRing` 抛出 `PLUGIN_INCOMPATIBLE`.
 
 ```js
 alarms.on('ring', (e) => {
@@ -465,7 +472,7 @@ alarms.once('dismiss', (e) => toastLog(`${e.label} 已关闭`));
 
 **`6.8.1`**
 
-- **id** { [string](dataTypes#string) } - 闹钟 ID
+- **id** { [string](dataTypes#string) } - 闹钟或计时器 ID
 - **script** { [string](dataTypes#string) } - 脚本路径, 相对路径按当前脚本的工作目录解析
 - **[ options ]** { [BindOptions](#bindoptions) } - 登记选项
 - <ins>**returns**</ins> { [Binding](#binding) } - 保存的绑定
@@ -475,6 +482,7 @@ alarms.once('dismiss', (e) => toastLog(`${e.label} 已关闭`));
 - 事件默认为 `['ring']`.
 - 同一闹钟可以登记至多 5 个脚本, 第 6 个抛出 `LIMIT_EXCEEDED`. 再次登记同一脚本时替换它的事件与选项.
 - 插件不认识该闹钟时抛出 `NOT_FOUND`, 不保存绑定.
+- 计时器 ID (以 `t_` 开头) 需要插件 1.1.0 及以上版本, 事件只能是 `ring`, `snooze`, `dismiss` 与 `silence`, 见 [脚本联动](#脚本联动).
 - 不检查脚本文件是否存在 (文件可以稍后再写入); 事件发生时文件不存在则跳过.
 - 登记之后, 闹钟快照的 `hasBindings` 为 `true`.
 
@@ -505,6 +513,220 @@ a.bind('./after-wake.js', { events: ['dismiss'] });
 - <ins>**returns**</ins> { [Binding](#binding)[[]](dataTypes#array) } - 绑定
 
 列出 AutoJs6 保存的绑定. 不需要插件.
+
+## [p+] timers
+
+插件的计时器 (倒计时), 需要插件 1.1.0 及以上版本 (功能 `timers`), 插件 1.0.x 上调用抛出 `PLUGIN_INCOMPATIBLE`. 脚本操作的计时器就是插件计时器页中的那些: 脚本可以操作用户建的计时器, 用户也能在插件中暂停, 加时或取消脚本建的计时器.
+
+- 至多同时存在 20 个计时器, 每个处于 `'running'` (运行中), `'paused'` (已暂停) 或 `'ringing'` (响铃中, 包括贪睡中) 状态. 运行中的计时器有一条常驻的倒计时通知, 可以在通知上暂停, 加 1 分钟或取消.
+- 到点时计时器与闹钟走同一条响铃路径 (排队, 贪睡, 自动停止, 响铃界面), 发出 `kind` 为 `'timer'` 的 `ring` 事件, 见 [事件](#事件). 计时器被关闭 (`dismiss`) 或自动停止 (`silence`) 后即被删除.
+- 响铃中 (包括贪睡中) 的计时器只能关闭, 贪睡或取消: 对它调用 [pause](#m-timerspause), [resume](#m-timersresume), [addTime](#m-timersaddtime) 或 [reset](#m-timersreset) 抛出 `INVALID_OPTIONS`.
+- ID 不存在时, [get](#m-timersget) 返回 `null`, [cancel](#m-timerscancel) 返回 `false`, 其他方法抛出 `NOT_FOUND`.
+
+时长 (`duration` 与 `millis`) 接受两种写法:
+
+- 整数毫秒, 如 `90000`.
+- 由整数小时 (`h`), 分钟 (`m`) 与秒 (`s`) 组成的字符串, 每个单位至多出现一次且按此顺序, 不分大小写, 可以有空格, 如 `'25m'`, `'1h30m'`, `'90s'`, `'1h 30m 15s'`. 小数 (`'1.5h'`), 不带单位的数字串 (`'90'`) 与其他单位 (`'1d'`) 抛出 `INVALID_OPTIONS`.
+
+计时器的时长与剩余时间都必须在 1 秒至 100 小时 (`1000..360000000` 毫秒) 之内.
+
+计时与重启:
+
+- 计时器按开机时长时钟计时, 同一次开机内改动系统时间或时区不影响剩余时间.
+- 设备重启后, 运行中的计时器按关机前记录的到点时刻 (墙上时间) 恢复, 关机期间计入. 开机时的系统时钟与关机前不完全一致, 跨重启的计时器因此会早响或晚响这一误差 (通常几秒), 开机后的网络校时不会纠正它. 没有经过重启的计时器不受影响.
+- 恢复时 (重启后, 或插件进程不在而错过了到点) 已过到点不超过 5 分钟的计时器补响, `ring` 事件的 `scheduledAt` 为原来的到点时刻; 超过 5 分钟的不响, 插件留一条错过计时器的通知后删除它, 不发出事件, 它的绑定随之删除.
+- 已暂停的计时器剩余时间不变.
+
+```js
+let t = alarms.timers.start('25m', { label: '番茄钟' });
+alarms.once('ring', (e) => {
+    if (e.kind === 'timer' && e.alarmId === t.id) toastLog(`${e.label} 时间到`);
+});
+```
+
+## [m] timers.start
+
+### alarms.timers.start(duration, options?)
+
+**`6.8.1`**
+
+- **duration** { [number](dataTypes#number) | [string](dataTypes#string) } - 时长, 整数毫秒或 `'25m'` 这样的字符串, 范围 1 秒至 100 小时, 见 [计时器](#p-timers)
+- **[ options ]** { [TimerOptions](#timeroptions) } - 计时器选项
+- <ins>**returns**</ins> { [Timer](#timer) } - 新计时器的快照
+
+新建计时器并立即开始计时.
+
+- 已有 20 个计时器时抛出 `LIMIT_EXCEEDED`.
+- 插件没有精确闹钟权限 (Android 12 - 12L) 时抛出 `PERMISSION_REQUIRED`.
+- `sound.source` 为本地文件路径时, AutoJs6 先确认插件提供计时器功能, 再把文件导入插件 (见 [SoundOptions](#soundoptions)), 然后新建计时器.
+
+```js
+let t = alarms.timers.start('1h 30m', { label: '烤箱', autoSilenceMinutes: 3 });
+console.log(t.id, t.state, new Date(t.endsAt).toLocaleTimeString());
+```
+
+## [m] timers.get
+
+### alarms.timers.get(id)
+
+**`6.8.1`**
+
+- **id** { [string](dataTypes#string) } - 计时器 ID
+- <ins>**returns**</ins> { [Timer](#timer) | [null](dataTypes#null) } - 计时器快照, ID 不存在时为 `null`
+
+## [m] timers.list
+
+### alarms.timers.list()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [Timer](#timer)[[]](dataTypes#array) } - 全部计时器的快照, 按开始的先后排列
+
+```js
+alarms.timers.list().forEach((t) => {
+    console.log(t.label, t.state, Math.round(t.remainingMillis / 1000));
+});
+```
+
+## [m] timers.pause
+
+### alarms.timers.pause(id)
+
+**`6.8.1`**
+
+- **id** { [string](dataTypes#string) } - 计时器 ID
+- <ins>**returns**</ins> { [Timer](#timer) } - 修改后的快照
+
+暂停运行中的计时器, 保留剩余时间. 已暂停的计时器原样返回.
+
+## [m] timers.resume
+
+### alarms.timers.resume(id)
+
+**`6.8.1`**
+
+- **id** { [string](dataTypes#string) } - 计时器 ID
+- <ins>**returns**</ins> { [Timer](#timer) } - 修改后的快照
+
+从剩余时间继续计时. 运行中的计时器原样返回. 插件没有精确闹钟权限 (Android 12 - 12L) 时抛出 `PERMISSION_REQUIRED`.
+
+## [m] timers.addTime
+
+### alarms.timers.addTime(id, millis)
+
+**`6.8.1`**
+
+- **id** { [string](dataTypes#string) } - 计时器 ID
+- **millis** { [number](dataTypes#number) | [string](dataTypes#string) } - 增加的时间, 写法同时长; 可以为负 (如 `-60000` 或 `'-1m'`), 即减少
+- <ins>**returns**</ins> { [Timer](#timer) } - 修改后的快照
+
+增减计时器的剩余时间, 运行中与已暂停的计时器都可以. `durationMillis` (开始时长) 不变, [reset](#m-timersreset) 仍回到它. 增减后的剩余时间必须在 1 秒至 100 小时之内, 否则抛出 `INVALID_OPTIONS`, 计时器不变 (不会截到范围的边界).
+
+```js
+let t = alarms.timers.list().find((x) => x.label === '烤箱');
+if (t !== undefined && t.state !== 'ringing') {
+    t = t.addTime('5m');
+    console.log(Math.round(t.remainingMillis / 1000));
+}
+```
+
+## [m] timers.reset
+
+### alarms.timers.reset(id)
+
+**`6.8.1`**
+
+- **id** { [string](dataTypes#string) } - 计时器 ID
+- <ins>**returns**</ins> { [Timer](#timer) } - 修改后的快照
+
+把剩余时间恢复为开始时长 (`durationMillis`) 并暂停, 不会自动重新开始; 需要时再调用 [resume](#m-timersresume).
+
+## [m] timers.cancel
+
+### alarms.timers.cancel(id)
+
+**`6.8.1`**
+
+- **id** { [string](dataTypes#string) } - 计时器 ID
+- <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 是否删除了计时器, ID 不存在时为 `false`
+
+删除计时器. 正在响或贪睡中的计时器先以 `dismiss` 事件 (`by` 为 `'script'`) 结束这一轮, 再被删除. 计时器的绑定随后被删除, 见 [脚本联动](#脚本联动).
+
+## [p+] stopwatch
+
+插件唯一的秒表, 需要插件 1.1.0 及以上版本 (功能 `stopwatch`), 插件 1.0.x 上调用抛出 `PLUGIN_INCOMPATIBLE`. 脚本操作的秒表就是插件秒表页中的那一个, 脚本与用户的操作互相可见.
+
+- 秒表处于 `'idle'` (未开始或已重置), `'running'` (运行中) 或 `'paused'` (已暂停) 状态. 除 [lap](#m-stopwatchlap) 外的方法都返回 [StopwatchState](#stopwatchstate), 即调用时刻的状态, 不会自动更新.
+- 秒表按开机时长时钟计时, 改动系统时间不影响已计时间.
+- 设备重启后, 运行中的秒表转为暂停, 已计时间算到本次开机为止. 插件得不到关机的确切时刻, 关机期间因此会多计一些 (通常不到 1 分钟); 重启前改动过系统时间也不会让已计时间倒退. 已暂停与 `'idle'` 的秒表不受重启影响.
+- 运行中的秒表有一条常驻通知, 可以在插件设置页关闭 (默认打开).
+
+```js
+alarms.stopwatch.start();
+sleep(1500);
+let lap = alarms.stopwatch.lap();
+console.log(lap.index, lap.lapMillis, lap.totalMillis);
+let s = alarms.stopwatch.pause();
+console.log(s.state, s.elapsedMillis, s.laps.length);
+```
+
+## [m] stopwatch.state
+
+### alarms.stopwatch.state()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [StopwatchState](#stopwatchstate) } - 秒表当前的状态
+
+## [m] stopwatch.start
+
+### alarms.stopwatch.start()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [StopwatchState](#stopwatchstate) } - 修改后的状态
+
+开始计时: `'idle'` 的秒表从 0 开始, 已暂停的从暂停处继续 (同 [resume](#m-stopwatchresume)). 运行中时原样返回.
+
+## [m] stopwatch.pause
+
+### alarms.stopwatch.pause()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [StopwatchState](#stopwatchstate) } - 修改后的状态
+
+暂停计时. 不在运行中时原样返回.
+
+## [m] stopwatch.resume
+
+### alarms.stopwatch.resume()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [StopwatchState](#stopwatchstate) } - 修改后的状态
+
+从暂停处继续计时, 与 [start](#m-stopwatchstart) 相同. 运行中时原样返回.
+
+## [m] stopwatch.lap
+
+### alarms.stopwatch.lap()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [Lap](#lap) } - 新记的一圈
+
+为运行中的秒表记一圈. 秒表不在运行中时抛出 `INVALID_OPTIONS`; 已记 100 圈时抛出 `LIMIT_EXCEEDED`.
+
+## [m] stopwatch.reset
+
+### alarms.stopwatch.reset()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [StopwatchState](#stopwatchstate) } - 修改后的状态
+
+停止计时, 已计时间归零并清除全部计圈, 秒表回到 `'idle'`.
 
 ## [p+] ringtones
 
@@ -576,7 +798,7 @@ try {
 - 方法返回 `true` 只表示有应用接收了 Intent, 不保证时钟应用已建好闹钟或已执行操作.
 - 不写 `package` 时把 Intent 交给系统解析: 有默认时钟应用时直接交给它, 有多个候选时由用户在选择器中选择. 写 `package` 时交给该应用中处理此动作的界面, 该应用不处理时抛出 `NO_HANDLER`.
 - 没有任何应用能处理时抛出 `NO_HANDLER`; 设备的 Android 版本低于该动作所需时抛出 `UNSUPPORTED`; 选项错误为 `INVALID_OPTIONS`.
-- 3-Chime Alarm 也接收这些 Intent. 用户把它设为默认时钟应用, 或在选择器中选了它时, `alarms.system` 建的闹钟进入 3-Chime Alarm, 来源记为 `'intent'`; 也可以写 `package: 'io.github.supermonster003.autojs6.plugin.three.chime.alarm'` 直接指定它. 插件 1.0.0 处理 `setAlarm`, `showAlarms`, `dismissAlarm` 与 `snoozeAlarm`, 不处理计时器的三个动作.
+- 3-Chime Alarm 也接收这些 Intent. 用户把它设为默认时钟应用, 或在选择器中选了它时, `alarms.system` 建的闹钟进入 3-Chime Alarm, 来源记为 `'intent'`; 也可以写 `package: 'io.github.supermonster003.autojs6.plugin.three.chime.alarm'` 直接指定它. 插件 1.0.x 处理 `setAlarm`, `showAlarms`, `dismissAlarm` 与 `snoozeAlarm`, 不处理计时器的三个动作; 插件 1.1.0 起也处理 `setTimer`, `showTimers` 与 `dismissTimer`, 建的计时器出现在 [alarms.timers](#p-timers) 中.
 
 各时钟应用对这些 Intent 的支持不一, AutoJs6 不做兼容处理. 已知差异 (2026-11-05 实测, 未列出的项目未实测):
 
@@ -585,7 +807,8 @@ try {
 | Sony XQ-AT72, Android 12, `com.android.deskclock` | 不显示界面直接保存 | 关闭匹配的闹钟 (`'label'` 模式实测) | 未实测 | 另装第三方时钟应用后, 不写 `package` 的请求会弹出选择器 |
 | 一加 OPD2413, ColorOS 15, `com.coloros.alarmclock` | 不显示界面直接保存 | 接收, 但只打开闹钟列表, 不关闭闹钟 (尚未到点的与正在响的都一样) | 没有应用处理 (`NO_HANDLER`) | 打开的时钟界面会把 AutoJs6 送到后台 |
 | 小米 Pad 23046RP50C, Android 15, `com.android.deskclock` | 不显示界面直接保存 | 接收, 但闹钟未被删除 (`'label'` 模式实测) | 没有应用处理 (`NO_HANDLER`) | [next](#m-systemnext) 可能返回其他应用早于当前时刻的陈旧闹钟信息 (实测为 `com.android.providers.calendar`) |
-| 3-Chime Alarm 1.0.0 | 支持全部字段, 不显示界面直接保存; `skipUi: false` 或不带时刻时打开预填的编辑页 | 支持四种模式, 多个闹钟匹配时让用户选择 | 不处理 (1.0.0 没有计时器) | 建的闹钟来源为 `'intent'` |
+| 3-Chime Alarm 1.0.0 | 支持全部字段, 不显示界面直接保存; `skipUi: false` 或不带时刻时打开预填的编辑页 | 支持四种模式, 多个闹钟匹配时让用户选择 | 不处理 (1.0.x 没有计时器) | 建的闹钟来源为 `'intent'` |
+| 3-Chime Alarm 1.1.0 | 同 1.0.0 | 同 1.0.0 | 关闭全部正在响与贪睡中的计时器, 不影响运行中的 | `setTimer` 立即开始计时 (插件接受 1 - 360000 秒); 已重置的计时器与请求的时长和标签都相同时重新开始它, 不另建; `skipUi` 为 `false` 时打开计时器页. `showTimers` 打开计时器页 |
 
 `days` 与 `ringtone` 在上述系统时钟应用中未实测. 部分时钟应用忽略 `skipUi` 而显示确认界面, 或不支持 `days` 与 `ringtone`; 需要确定的行为时, 用 [handlers](#m-systemhandlers) 查出候选应用并以 `package` 指定.
 
@@ -628,7 +851,7 @@ alarms.system.setAlarm({ hour: 6, minute: 50, label: '赶飞机', days: [1, 2, 3
 - **options** {{ seconds: [number](dataTypes#number); label?: [string](dataTypes#string); skipUi?: [boolean](dataTypes#boolean); package?: [string](dataTypes#string) }} - 计时器选项
 - <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 是否有应用接收了 Intent
 
-发送 `ACTION_SET_TIMER`. `seconds` 为 `1..86400`, `skipUi` 默认为 `true`.
+发送 `ACTION_SET_TIMER`. `seconds` 为 `1..86400`, `skipUi` 默认为 `true`. 需要更长的计时器或要读回计时器状态时, 用 3-Chime Alarm 的 [alarms.timers](#p-timers).
 
 ## [m] system.showAlarms
 
@@ -776,8 +999,8 @@ console.log(alarms.system.handlers('dismissAlarm'));
 - **[ speak ]** { [SpeakOptions](#speakoptions) } - 朗读
 - **[ snooze ]** { [boolean](dataTypes#boolean) | {{ minutes?: [number](dataTypes#number); max?: [number](dataTypes#number) }} } - 贪睡: `false` 不允许贪睡; `true` 或对象允许贪睡, `minutes` 为每次贪睡的分钟数 (`1..60`), `max` 为一轮至多贪睡的次数 (`1..10`)
 - **[ autoSilenceMinutes ]** { [number](dataTypes#number) } - 无人处理时响多久自动停止 (分钟), 范围 `1..60`; 停止时发出 `silence` 事件
-- **[ holidays ]** { [HolidayFilter](#holidayfilter) | [null](dataTypes#null) } - 节假日过滤, 需要插件的 `holidays` 功能 (插件 1.0.0 不提供, 给出非 `null` 值时抛出 `PLUGIN_INCOMPATIBLE`)
-- **[ dismiss ]** { [DismissOptions](#dismissoptions) | [null](dataTypes#null) } - 关闭方式, 需要插件的 `challenges` 功能 (插件 1.0.0 不提供, 给出非 `null` 值时抛出 `PLUGIN_INCOMPATIBLE`)
+- **[ holidays ]** { [HolidayFilter](#holidayfilter) | [null](dataTypes#null) } - 节假日过滤, 需要插件的 `holidays` 功能 (插件 1.1.0 及更早版本不提供, 给出非 `null` 值时抛出 `PLUGIN_INCOMPATIBLE`)
+- **[ dismiss ]** { [DismissOptions](#dismissoptions) | [null](dataTypes#null) } - 关闭方式, 需要插件的 `challenges` 功能 (插件 1.1.0 及更早版本不提供, 给出非 `null` 值时抛出 `PLUGIN_INCOMPATIBLE`)
 
 ### RepeatRule
 
@@ -827,14 +1050,14 @@ console.log(alarms.system.handlers('dismissAlarm'));
 
 ### HolidayFilter
 
-节假日过滤, 需要插件的 `holidays` 功能 (插件 1.0.0 不提供).
+节假日过滤, 需要插件的 `holidays` 功能 (插件 1.1.0 及更早版本不提供).
 
 - **[ region ]** { [string](dataTypes#string) } - 地区, ISO 3166-1 两位代码, 可带下级地区, 如 `'CN'`, `'US-CA'`
 - **mode** { `'skip'` | `'only'` | `'workdays'` } - `'skip'` 去掉节假日; `'only'` 只在节假日响; `'workdays'` 在每个工作日响 (此时 `repeat` 只能省略或为间隔 1 的 `daily`)
 
 ### DismissOptions
 
-关闭挑战, 需要插件的 `challenges` 功能 (插件 1.0.0 不提供).
+关闭挑战, 需要插件的 `challenges` 功能 (插件 1.1.0 及更早版本不提供).
 
 - **[ challenge = `'none'` ]** { `'none'` | `'math'` | `'shake'` | `'type'` | `'script'` } - 关闭方式
 - **[ math ]** {{ difficulty?: [number](dataTypes#number); count?: [number](dataTypes#number) }} - 算术题的难度 (`1..3`) 与题数 (`1..20`)
@@ -856,8 +1079,18 @@ console.log(alarms.system.handlers('dismissAlarm'));
 
 [alarms.bind](#m-bind) 的选项.
 
-- **[ events = `['ring']` ]** { [AlarmEventName](#alarmevent) | [AlarmEventName](#alarmevent)[[]](dataTypes#array) } - 启动脚本的事件, 不能为空数组
+- **[ events = `['ring']` ]** { [AlarmEventName](#alarmevent) | [AlarmEventName](#alarmevent)[[]](dataTypes#array) } - 启动脚本的事件, 不能为空数组; 计时器只能是 `ring`, `snooze`, `dismiss` 与 `silence`
 - **[ leadSeconds = `60` ]** { [number](dataTypes#number) } - `beforeRing` 的提前量 (秒), `15..300`; 只在 `events` 含 `beforeRing` 时允许写, 否则抛出 `INVALID_OPTIONS`
+
+### TimerOptions
+
+[alarms.timers.start](#m-timersstart) 的选项, 需要插件 1.1.0 及以上版本. 各选项与 [AlarmOptions](#alarmoptions) 的同名选项写法与范围相同, 其他键抛出 `INVALID_OPTIONS`. 计时器没有贪睡选项: 贪睡的分钟数与每轮的次数上限取插件设置页的默认值. 省略的 `sound.source`, `vibrate` 与 `autoSilenceMinutes` 同样在响铃时取插件设置页的默认值.
+
+- **[ label ]** { [string](dataTypes#string) } - 标签, 至多 100 个字符
+- **[ sound ]** { [SoundOptions](#soundoptions) } - 铃声, 可以是本地音频文件
+- **[ vibrate ]** { [boolean](dataTypes#boolean) | [number](dataTypes#number)[[]](dataTypes#array) } - 振动, 不能为 `null`
+- **[ speak ]** { [SpeakOptions](#speakoptions) } - 朗读, 必须有 `text`
+- **[ autoSilenceMinutes ]** { [number](dataTypes#number) } - 无人处理时响多久自动停止 (分钟), 范围 `1..60`
 
 ## 返回对象
 
@@ -922,13 +1155,13 @@ a.disable();
 
 [alarms.ringing](#m-ringing) 的元素.
 
-- **id** { [string](dataTypes#string) } - 闹钟 ID
-- **kind** { `'alarm'` | `'timer'` } - 类别, 插件 1.0.0 只有 `'alarm'`
+- **id** { [string](dataTypes#string) } - 闹钟或计时器 ID
+- **kind** { `'alarm'` | `'timer'` } - 类别, `'timer'` 为计时器 (插件 1.1.0 起)
 - **label** { [string](dataTypes#string) | [null](dataTypes#null) } - 标签
 - **since** { [number](dataTypes#number) } - 这一轮开始的时刻
 - **snoozed** { [boolean](dataTypes#boolean) } - 是否在贪睡中
 - **snoozeCount** { [number](dataTypes#number) } - 本次计划响铃已贪睡的次数
-- **challenge** { [string](dataTypes#string) | [null](dataTypes#null) } - 关闭挑战, 插件 1.0.0 为 `null`
+- **challenge** { [string](dataTypes#string) | [null](dataTypes#null) } - 关闭挑战, 插件 1.1.0 及更早版本为 `null`
 
 ### Ringtone
 
@@ -953,8 +1186,8 @@ a.disable();
 闹钟事件, 即 [alarms.on](#m-on) 回调的参数, `engines.myEngine().execArgv.alarm` 与 [alarms.currentEvent](#m-currentevent) 的值. 事件名 (`AlarmEventName`) 为 `'beforeRing'`, `'ring'`, `'snooze'`, `'dismiss'`, `'silence'`, `'miss'`, `'skip'` 与 `'change'`, 见 [事件](#事件).
 
 - **type** { [string](dataTypes#string) } - 事件名
-- **kind** { `'alarm'` | `'timer'` } - 类别, 插件 1.0.0 只有 `'alarm'`
-- **alarmId** { [string](dataTypes#string) } - 闹钟 ID
+- **kind** { `'alarm'` | `'timer'` } - 类别, `'timer'` 为计时器 (插件 1.1.0 起), 只有 `ring`, `snooze`, `dismiss` 与 `silence`
+- **alarmId** { [string](dataTypes#string) } - 闹钟 ID; 计时器的事件为计时器 ID
 - **label** { [string](dataTypes#string) | [null](dataTypes#null) } - 标签; `change` 的 `remove` 为删除前的标签
 - **scheduledAt** { [number](dataTypes#number) | [undefined](dataTypes#undefined) } - 这一轮应响的时刻, 贪睡后再响为贪睡结束的时刻; `change` 没有此字段
 - **firedAt** { [number](dataTypes#number) } - 事件发生的时刻
@@ -983,6 +1216,56 @@ alarms.on('miss', (e) => {
 - **event** { [AlarmEventName](#alarmevent) } - 监听的事件名
 - **off** { () => [void](dataTypes#void) } - 注销这个监听器; 重复调用无效果
 
+### Timer
+
+计时器快照, 即调用时刻插件保存的状态, 不会自动更新; 需要插件 1.1.0 及以上版本. 以下键总是存在, 未设置的选项为 `null`; 插件将来增加的键原样出现.
+
+- **id** { [string](dataTypes#string) } - 计时器 ID, 以 `t_` 开头, 由插件生成
+- **label** { [string](dataTypes#string) | [null](dataTypes#null) } - 标签
+- **durationMillis** { [number](dataTypes#number) } - 开始时长 (毫秒), [addTime](#m-timersaddtime) 不改变它
+- **remainingMillis** { [number](dataTypes#number) } - 调用时刻的剩余时间 (毫秒), 响铃中为 `0`
+- **state** { `'running'` | `'paused'` | `'ringing'` } - 状态, `'ringing'` 包括贪睡中
+- **endsAt** { [number](dataTypes#number) | [null](dataTypes#null) } - 到点的时刻, 只在运行中有值
+- **sound** { [SoundOptions](#soundoptions) | [null](dataTypes#null) } - 铃声
+- **vibrate** { [boolean](dataTypes#boolean) | [number](dataTypes#number)[[]](dataTypes#array) | [null](dataTypes#null) } - 振动, 有自定义节奏时为节奏数组
+- **speak** { [SpeakOptions](#speakoptions) | [null](dataTypes#null) } - 朗读
+- **autoSilenceMinutes** { [number](dataTypes#number) | [null](dataTypes#null) } - 自动停止的分钟数
+
+快照带以下方法 (不可枚举), 各自以快照的 `id` 调用同名函数并返回其结果:
+
+| 方法 | 等同于 |
+| --- | --- |
+| `pause()` | [alarms.timers.pause(id)](#m-timerspause) |
+| `resume()` | [alarms.timers.resume(id)](#m-timersresume) |
+| `addTime(millis)` | [alarms.timers.addTime(id, millis)](#m-timersaddtime) |
+| `reset()` | [alarms.timers.reset(id)](#m-timersreset) |
+| `cancel()` | [alarms.timers.cancel(id)](#m-timerscancel) |
+| `bind(script, options?)` | [alarms.bind(id, script, options)](#m-bind) |
+
+```js
+let t = alarms.timers.start('10m', { label: '泡茶' });
+t = t.pause();
+t = t.addTime(-30000);
+t.bind('./tea-ready.js', { events: ['dismiss'] });
+t.resume();
+```
+
+### StopwatchState
+
+[alarms.stopwatch](#p-stopwatch) 除 `lap` 外各方法的返回值, 是普通对象; 需要插件 1.1.0 及以上版本.
+
+- **state** { `'idle'` | `'running'` | `'paused'` } - 状态
+- **elapsedMillis** { [number](dataTypes#number) } - 调用时刻的已计时间 (毫秒)
+- **laps** { [Lap](#lap)[[]](dataTypes#array) } - 已记的圈, 按记圈的顺序
+
+### Lap
+
+[alarms.stopwatch.lap](#m-stopwatchlap) 的返回值与 [StopwatchState](#stopwatchstate) 的 `laps` 的元素.
+
+- **index** { [number](dataTypes#number) } - 第几圈, 从 `1` 开始
+- **lapMillis** { [number](dataTypes#number) } - 本圈用时 (毫秒), 即与上一圈的间隔
+- **totalMillis** { [number](dataTypes#number) } - 记圈时的已计时间 (毫秒)
+
 ### AlarmCapabilities
 
 [alarms.capabilities](#m-capabilities) 的返回值.
@@ -991,11 +1274,11 @@ alarms.on('miss', (e) => {
 - **pluginVersionCode** { [number](dataTypes#number) } - 插件版本号
 - **packageName** { [string](dataTypes#string) } - 插件包名
 - **contractVersion** { [number](dataTypes#number) } - 闹钟插件契约版本, 现为 `1`
-- **features** { [string](dataTypes#string)[[]](dataTypes#array) } - 插件实现的功能: `alarms` (闹钟, 插件 1.0.0 只有它), 以及计划中的 `timers`, `stopwatch`, `holidays`, `beforeRing` 与 `challenges`; 应按它判断能力, 不要假定所有功能都存在
+- **features** { [string](dataTypes#string)[[]](dataTypes#array) } - 插件实现的功能: `alarms` (闹钟, 插件 1.0.x 只有它), `timers` (计时器) 与 `stopwatch` (秒表) (插件 1.1.0 起), 以及计划中的 `holidays`, `beforeRing` 与 `challenges`; 应按它判断能力, 不要假定所有功能都存在
 - **permissions** {{ exactAlarm: [boolean](dataTypes#boolean); notifications: [boolean](dataTypes#boolean); fullScreen: [boolean](dataTypes#boolean) }} - 插件当前持有的精确闹钟, 通知与全屏通知权限
 - **holidayDataVersion** { [string](dataTypes#string) | [null](dataTypes#null) } - 节假日数据版本, 没有 `holidays` 功能时为 `null`
 - **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 需要用户注意的情况, 没有时为空数组
-- **limits** { [object](dataTypes#object) } - 契约限制值: `maxAlarms`, `maxEnabledAlarms`, `maxTimers`, `maxBindingsPerAlarm`, `maxLabelChars`, `maxTagChars`, `maxSpeakTextChars`, `maxRingtoneBytes`, `maxPreviewCount`, `maxUpcomingCount`, `maxExcludeDates`, `maxVibratePattern`, `minAutoSilenceMinutes`, `maxAutoSilenceMinutes`, `minSnoozeMinutes`, `maxSnoozeMinutes`, `maxSnoozeCount`, `maxRampSeconds`, `minLeadSeconds`, `maxLeadSeconds`, 数值见 [限制](#限制)
+- **limits** { [object](dataTypes#object) } - 契约限制值: `maxAlarms`, `maxEnabledAlarms`, `maxTimers`, `minTimerMillis`, `maxTimerMillis`, `maxStopwatchLaps`, `maxBindingsPerAlarm`, `maxLabelChars`, `maxTagChars`, `maxSpeakTextChars`, `maxRingtoneBytes`, `maxPreviewCount`, `maxUpcomingCount`, `maxExcludeDates`, `maxVibratePattern`, `minAutoSilenceMinutes`, `maxAutoSilenceMinutes`, `minSnoozeMinutes`, `maxSnoozeMinutes`, `maxSnoozeCount`, `maxRampSeconds`, `minLeadSeconds`, `maxLeadSeconds`, 数值见 [限制](#限制)
 
 ## 错误代码
 
@@ -1003,11 +1286,11 @@ alarms.on('miss', (e) => {
 | --- | --- |
 | `PLUGIN_UNAVAILABLE` | 未安装 3-Chime Alarm, 或插件不应答 |
 | `PLUGIN_DISABLED` | 插件已在插件中心停用或未授权 |
-| `PLUGIN_INCOMPATIBLE` | 插件版本或契约版本不兼容, 或插件未声明该调用所需的功能 (例如插件 1.0.0 上的 `holidays` 与 `dismiss` 选项, `beforeRing` 事件) |
-| `PERMISSION_REQUIRED` | 调用会留下启用的闹钟, 而插件没有精确闹钟权限 (Android 12 - 12L); `hint` 为 `alarms.openPlugin('permissions')`. 缺少通知或全屏通知权限不会让调用失败 |
-| `INVALID_OPTIONS` | 选项未知, 类型错误, 缺少必填项或超出取值范围; 消息写明选项名 |
+| `PLUGIN_INCOMPATIBLE` | 插件版本或契约版本不兼容, 或插件未声明该调用所需的功能 (例如插件 1.0.x 上的 [alarms.timers](#p-timers) 与 [alarms.stopwatch](#p-stopwatch), 插件 1.1.0 上的 `holidays` 与 `dismiss` 选项, `beforeRing` 事件) |
+| `PERMISSION_REQUIRED` | 调用会留下启用的闹钟或运行中的计时器, 或要让计时器贪睡, 而插件没有精确闹钟权限 (Android 12 - 12L); `hint` 为 `alarms.openPlugin('permissions')`. 缺少通知或全屏通知权限不会让调用失败 |
+| `INVALID_OPTIONS` | 选项未知, 类型错误, 缺少必填项或超出取值范围 (包括计时器的时长); 对响铃中的计时器暂停, 继续, 加时或重置; 秒表不在运行中时记圈. 消息写明原因 |
 | `INVALID_RULE` | 重复规则格式错误或使用了不支持的部分 |
-| `NOT_FOUND` | 闹钟 ID 不存在 ([update](#m-update), [setEnabled](#m-setenabled), [skipNext](#m-skipnext), [cancelSkip](#m-cancelskip), [bind](#m-bind)) |
+| `NOT_FOUND` | 闹钟或计时器 ID 不存在 ([update](#m-update), [setEnabled](#m-setenabled), [skipNext](#m-skipnext), [cancelSkip](#m-cancelskip), [bind](#m-bind), [timers.pause](#m-timerspause), [timers.resume](#m-timersresume), [timers.addTime](#m-timersaddtime), [timers.reset](#m-timersreset)) |
 | `LIMIT_EXCEEDED` | 超出 [限制](#限制) 中的长度, 大小或数量上限 |
 | `NO_HANDLER` | 没有应用能处理该系统时钟 Intent (仅 [alarms.system](#p-system)) |
 | `UNSUPPORTED` | 插件没有可打开的界面 ([openPlugin](#m-openplugin)), 插件未实现该功能, 或 Android 版本低于系统时钟动作所需 |
@@ -1022,7 +1305,9 @@ alarms.on('miss', (e) => {
 | 项目 | 上限 |
 | --- | --- |
 | 闹钟 | 300 个, 其中启用的 200 个 |
-| 每个闹钟登记的脚本 | 5 个 |
+| 计时器 | 20 个, 时长与剩余时间 1 秒 - 100 小时 |
+| 秒表的计圈 | 100 圈 |
+| 每个闹钟或计时器登记的脚本 | 5 个 |
 | `label` / `tag` / `speak.text` | 100 / 100 / 500 个字符 |
 | `exclude` 日期 / `vibrate` 节奏 | 366 个 / 64 项 |
 | [preview](#m-preview) / [upcoming](#m-upcoming) 条数 | 366 / 100 (默认 10 / 1) |
@@ -1108,6 +1393,26 @@ try {
     } else {
         throw e;
     }
+}
+```
+
+### 番茄钟: 计时器到点后运行另一个脚本
+
+```js
+let caps = alarms.capabilities();
+if (caps.features.indexOf('timers') < 0) {
+    toastLog('请把 3-Chime Alarm 升级到 1.1.0 或更高版本');
+    exit();
+}
+let t = alarms.timers.start('25m', { label: '番茄钟', speak: { text: '休息一下', mode: 'after' } });
+t.bind('./take-a-break.js', { events: ['dismiss', 'silence'] });
+```
+
+```js
+/* take-a-break.js */
+let e = alarms.currentEvent();
+if (e !== null && e.kind === 'timer') {
+    alarms.timers.start('5m', { label: '休息' });
 }
 ```
 

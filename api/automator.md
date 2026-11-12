@@ -1173,6 +1173,26 @@ auto.registerEvent('view_scrolled', e => console.log('滚动结束'), { debounce
 
 应在工作线程调用; UI 模式中使用非阻塞入口或将等待放到工作线程.
 
+打包应用使用它自己的无障碍服务, 在系统 "无障碍" 设置里显示为打包应用的名称, 与 AutoJs6 的服务分别开启. **`6.8.1`** 起, 引导进入设置页时的提示也使用当前应用的名称.
+
+"ui" 脚本不要在首行调用 [auto()](#automode) 或此方法: 服务未开启时 `auto()` 会停止脚本, 界面不会显示, 此方法则会阻塞界面线程. 先显示界面, 再在线程中等待:
+
+```js
+"ui";
+
+ui.layout(
+    <vertical padding="16">
+        <text id="status" text="正在等待无障碍服务..."/>
+    </vertical>
+);
+
+threads.start(function () {
+    auto.waitFor();
+    ui.run(() => ui.status.setText("无障碍服务已开启"));
+    app.launch("com.android.settings");
+});
+```
+
 ## auto.setMode(mode)
 
 - **mode** { [string](dataTypes#string) } 模式

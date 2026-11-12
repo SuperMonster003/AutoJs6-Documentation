@@ -28,6 +28,8 @@
 
 - `更新` [自动化 (Automator)](automator#受限设置-restricted-settings): "受限设置" 一节补充 AutoJs6 已获得 Shizuku 或 Root 权限时经其 Shell 核实实际受限状态, 以及说明对话框中的 "用 Shizuku 解除" / "用 Root 解除" 按钮 (解除后直接启用无障碍服务) (AutoJs6 6.8.1)
 
+- `更新` [通用应用 (App)](app#启动失败或界面未打开-launch-failures): launch / launchPackage / launchApp 补充参数类型与返回值的含义, 并补充 "启动失败或界面未打开" 一节 (包可见性与 QUERY_ALL_PACKAGES 权限, 后台启动限制, 首行 auto() 停止脚本); [自动化 (Automator)](automator#auto-waitfor): auto.waitFor 补充打包应用使用自己的无障碍服务, 以及 "ui" 脚本先显示界面再在线程中等待服务的写法 (AutoJs6 6.8.1)
+
 - `更新` [AI](ai#aiagent): 说明 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而请求因 AutoJs6 未在运行没有送达时会打开 AutoJs6 完成连接, 自动连接不切换 (AutoJs6 6.8.1)
 
 - `更新` [模块 (Modules)](modules#p-root): 没有父模块的相对路径在 require.root 下解析不到时, 再从主脚本所在目录解析 (AutoJs6 6.8.1), require.resolve 与找不到模块时的错误消息同步说明

@@ -63,34 +63,51 @@ AutoJs6 版本名称, 例如 "3.0.0 Beta".
 
 ## app.launchApp(appName)
 
-- **appName** { [string](dataTypes#string) } 应用名称
+**`Global`**
 
-通过应用名称启动应用. 如果该名称对应的应用不存在, 则返回 false; 否则返回 true. 如果该名称对应多个应用, 则只启动其中某一个.
+- **appName** { [string](dataTypes#string) | [App](appType) } - 应用显示名, 预设别名或应用枚举
+- <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 是否已找到应用并提交启动请求
 
-该函数也可以作为全局函数使用.
+按应用显示名启动应用. 预设别名和应用枚举先对应到其应用. 找不到该名称的应用, 或找到的应用没有启动入口时返回 `false`; 名称对应多个应用时只启动其中一个.
 
-```
+返回 `true` 只表示启动请求已提交, 界面是否打开见 [启动失败或界面未打开](#启动失败或界面未打开-launch-failures).
+
+```js
 launchApp("AutoJs6");
 ```
 
 ## app.launch(packageName)
 
-- **packageName** { [string](dataTypes#string) } 应用包名
+**`Global`**
 
-通过应用包名启动应用. 如果该包名对应的应用不存在, 则返回 false; 否则返回 true.
+- **packageName** { [string](dataTypes#string) | [App](appType) } - 应用包名, 预设别名或应用枚举
+- <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 是否已找到启动入口并提交启动请求
 
-该函数也可以作为全局函数使用.
+按应用包名启动应用. 预设别名和应用枚举先转换为对应包名. 应用未安装, 当前应用看不到它, 或它没有启动入口 (没有桌面图标或已停用) 时返回 `false`.
 
-```
-// 启动微信.
+返回 `true` 只表示启动请求已提交, 界面是否打开见 [启动失败或界面未打开](#启动失败或界面未打开-launch-failures).
+
+```js
+/* 启动微信. */
 launch("com.tencent.mm");
 ```
 
 ## app.launchPackage(packageName)
 
-- **packageName** { [string](dataTypes#string) } 应用包名
+**`Global`**
 
-相当于 `app.launch(packageName)`.
+- **packageName** { [string](dataTypes#string) | [App](appType) } - 应用包名, 预设别名或应用枚举
+- <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 是否已找到启动入口并提交启动请求
+
+等同于 [app.launch(packageName)](#app-launch-packagename).
+
+## 启动失败或界面未打开 (Launch failures)
+
+[app.launch](#app-launch-packagename), [app.launchPackage](#app-launchpackage-packagename) 与 [app.launchApp](#app-launchapp-appname) 在以下情况下返回 `false`, 或返回 `true` 但界面没有打开. **`6.8.1`** 起, 这些情况会在控制台输出警告, 说明原因与处理办法, 返回值不变.
+
+- 包可见性 (Android 11 及以上): 应用只能看到声明过的应用. AutoJs6 声明了 QUERY_ALL_PACKAGES, 能看到所有应用; 打包应用只有在打包页勾选 QUERY_ALL_PACKAGES 时才能看到所有应用, **`6.8.1`** 起不勾选也能看到有桌面图标的应用. 看不到的应用如同未安装: 启动返回 `false`, [app.isInstalled](#m-isinstalled) 返回 `false`, [app.getPackageName](#app-getpackagename-name) 返回 `null`. 需要操作没有桌面图标的应用, 或使用 6.8.0 及之前版本打包时, 在打包页勾选 QUERY_ALL_PACKAGES 后重新打包.
+- 后台启动限制 (Android 10 及以上): 应用在后台时, 系统可能拦截它打开界面的请求, 此时返回 `true` 但界面不打开. 授予 "显示在其他应用的上层" 权限或开启该应用的无障碍服务后可从后台启动; MIUI / HyperOS 还需要允许 "后台弹出界面".
+- 脚本已停止: 首行调用的 [auto()](automator#automode) 在无障碍服务未开启时会停止脚本, 之后的启动语句不会执行. 打包应用使用它自己的无障碍服务, 参阅 [auto.waitFor](automator#auto-waitfor).
 
 ## [m] launchDual
 

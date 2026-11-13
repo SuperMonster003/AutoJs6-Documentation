@@ -87,7 +87,7 @@ ColorOS (OPPO, 一加, realme) 有两套互相独立的开关:
 各字段见 [AlarmEvent](#alarmevent). 补充说明:
 
 - `dismiss` 的 `by` 为 `'user'` (插件界面, 通知或系统时钟 Intent), `'script'`, `'tool'` (插件工具) 或 `'challenge'` (关闭挑战).
-- `skip` 的 `reason` 为 `'skipNext'` (见 [alarms.skipNext](#m-skipnext)), `'holiday'` (被闹钟的节假日过滤去掉, 见 [HolidayFilter](#holidayfilter)) 或 `'script'` (`beforeRing` 中有脚本决定跳过, `detail` 为它给出的原因); 后两者需要插件 1.2.0 及以上版本. 被节假日过滤去掉的那一次不发 `beforeRing`.
+- `skip` 的 `reason` 为 `'skipNext'` (见 [alarms.skipNext](#m-skipnext)), `'holiday'` (被闹钟的节假日过滤去掉, 见 [HolidayFilter](#holidayfilter)) 或 `'script'` (`beforeRing` 中有脚本决定跳过, `detail` 为它给出的原因); 后两者需要插件 1.2.0 及以上版本. 被节假日过滤去掉的那一次不发 `beforeRing`; 本来就不响的日子 (`'only'` 模式的非节假日, `'workdays'` 模式的周末) 不发 `skip`.
 - `change` 由任何来源的新建, 修改与删除触发 (脚本, 插件界面, 插件工具, 系统时钟 Intent). 没有实际改变的调用不发 `change`; 一次性闹钟响过后被插件自动禁用时也不发. `action` 为 `'remove'` 的事件带闹钟被删除前的 `label`.
 - 插件 1.1.0 及更早版本不提供 `beforeRing`: 监听或登记该事件抛出 `PLUGIN_INCOMPATIBLE`, 消息提示把 3-Chime Alarm 升级到 1.2.0 或更高版本.
 - 计时器 (插件 1.1.0 起) 与闹钟走同一条响铃路径, 也会排队, 但只发出 `ring`, `snooze`, `dismiss` 与 `silence`: 事件的 `kind` 为 `'timer'`, `alarmId` 为计时器 ID, `scheduledAt` 为到点的时刻. 计时器没有 `change`, `miss`, `skip` 与 `beforeRing` 事件, 见 [计时器](#p-timers).
@@ -1229,7 +1229,7 @@ console.log(alarms.system.handlers('dismissAlarm'));
     - `'only'`: 只保留重复规则产生的日子里的节假日;
     - `'workdays'`: 不看星期规则, 每个工作日都响 (工作日的定义同 [holidays.isWorkday](#m-holidaysisworkday), 含补班日). 此时 `repeat` 只能省略 (即每个工作日) 或为间隔 1 的 `daily`, 否则抛出 `INVALID_OPTIONS`.
 
-被过滤去掉的那一次不响, 插件发出 `reason` 为 `'holiday'` 的 `skip` 事件, 不发 `beforeRing`. [alarms.upcoming](#m-upcoming) 与 [alarms.preview](#m-preview) 的结果已计入过滤. 补班日是否准确完全取决于上游数据; 某年完全没有数据时, 该年只按星期规则响铃, 不会因为缺少数据而不响.
+原本会响而被过滤去掉的那一次 (`'skip'` 模式下重复规则日子里的节假日, `'workdays'` 模式下不在周末的节假日) 不响, 插件发出 `reason` 为 `'holiday'` 的 `skip` 事件, 不发 `beforeRing`; 本来就不响的日子 (`'only'` 模式的非节假日, `'workdays'` 模式的周末) 不发 `skip`. [alarms.upcoming](#m-upcoming) 与 [alarms.preview](#m-preview) 的结果已计入过滤. 补班日是否准确完全取决于上游数据; 某年完全没有数据时, 该年只按星期规则响铃, 不会因为缺少数据而不响.
 
 ```js
 /* 中国大陆的工作日 07:30 响, 节假日不响, 补班日照常响. */

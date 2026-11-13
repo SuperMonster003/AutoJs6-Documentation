@@ -17,7 +17,7 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 `xlsx` 模块用于在脚本中读写电子表格: 读取工作簿信息与单元格数据, 整体写出或在末尾追加行, 打开工作簿后编辑工作表, 行列, 单元格, 样式, 合并单元格, 超链接, 批注, 图片, 条件格式与数据有效性, 用流式写出器生成大表, 以及在格式之间转换, 合并, 拆分, 去重, 重算公式, 加密与解密, 探测 csv 的编码与分隔符, 打开插件的表格查看器并接收选中事件. 支持的格式为 xlsx, xlsm, xls, csv 与 tsv.
 
-从 AutoJs6 6.8.1 起, 本模块由外置 3-Tally Sheet 插件 (AutoJs6-Plugin-Three-Tally-Sheet) 1.0.0 及以上版本提供. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失, 被禁用或版本不兼容时, 方法抛出 (或以 Promise 拒绝) `code` 为 `PLUGIN_UNAVAILABLE`, `PLUGIN_DISABLED` 或 `PLUGIN_INCOMPATIBLE` 的 [XlsxError](#c-xlsxerror), 消息以 "3-Tally Sheet 插件不可用. 请在插件中心安装, 启用或更新后重试." 开头. [xlsx.isAvailable](#m-isavailable) 可预先探测. 由 AutoJs6 打包的应用同样可以使用本模块, 前提是运行它的设备已安装 3-Tally Sheet 1.0.0 及以上版本, 应用由 AutoJs6 6.8.1 及以上版本打包, 且带有 `org.autojs.plugin.xlsx.permission.RUNTIME` 权限 (由打包流程自动加入, 不需要修改 `project.json`). 打包应用经插件单独的服务与查看器入口调用, 打开的工作簿, 写出器与查看器会话只允许创建它们的应用调用.
+从 AutoJs6 6.8.1 起, 本模块由外置 3-Tally Sheet 插件 (AutoJs6-Plugin-Three-Tally-Sheet) 1.0.0 及以上版本提供. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失, 被禁用或版本不兼容时, 方法抛出 (或以 Promise 拒绝) `code` 为 `PLUGIN_UNAVAILABLE`, `PLUGIN_DISABLED` 或 `PLUGIN_INCOMPATIBLE` 的 [XlsxError](#c-xlsxerror), 消息以 "3-Tally Sheet 插件不可用. 请在插件中心安装, 启用或更新后重试." 开头. [xlsx.isAvailable](#m-isavailable) 可预先探测. 由 AutoJs6 打包的应用同样可以使用本模块, 前提是运行它的设备已安装 3-Tally Sheet 1.0.0 及以上版本, 应用由 AutoJs6 6.8.1 及以上版本打包, 且带有 `org.autojs.plugin.xlsx.permission.RUNTIME` 权限. 打包流程为 Node.js 项目 (声明了 `files` 能力或未强制能力) 与 Bun 项目 (授予了 `xlsx.control`) 自动加入该权限; Rhino 项目需要在 `project.json` 的 [permissions](projectConfig#permissions) 中加入它. 打包应用经插件单独的服务与查看器入口调用, 打开的工作簿, 写出器与查看器会话只允许创建它们的应用调用.
 
 本模块在 Rhino 中注册为全局名称 `xlsx`, 并提供 `$xlsx` 别名, 二者指向同一对象. 本页的签名与同步返回值描述 Rhino. Node.js, Bun 与 Node.js Worker 提供显式导入的异步接口, 参阅 [Runtime APIs 的 xlsx](runtimeApis#nodejs-bun-worker-的-xlsx).
 

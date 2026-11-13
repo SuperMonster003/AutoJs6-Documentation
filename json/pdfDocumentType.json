@@ -1,0 +1,560 @@
+{
+  "source": "..\\api\\pdfDocumentType.md",
+  "modules": [
+    {
+      "textRaw": "PDF 文档对象 (PdfDocument)",
+      "name": "pdf_文档对象_(pdfdocument)",
+      "desc": "<!-- runtime-support:begin PdfDocument# -->\n<!-- runtime-support:end -->\n<p>PdfDocument 是 <a href=\"pdf#m-open\">pdf.open</a> 返回的文档对象, 对应插件进程中一份已打开的 PDF. 对同一文档多次读取信息, 文本, 搜索或渲染时, 用它可以省去每次调用重新打开与解析文件的开销, 也只需在打开时给一次密码.</p>\n<p>每个方法都有同步形态与 <code>Async</code> 形态, 参数与结果完全一致, 规则同 <a href=\"pdf#同步-异步与进度\">pdf 模块</a>: 同步形态阻塞当前脚本线程且不能在 UI 线程调用, <code>Async</code> 形态返回带 <code>cancel()</code> 的 <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>. 失败时抛出 (或拒绝为) <a href=\"pdf#c-pdferror\">PdfError</a>.</p>\n<p>文档已经打开, 因此方法不接受 <code>password</code> 选项 (给出时失败于 <code>INVALID_ARGUMENT</code>, 消息为 &quot;PdfDocument.x takes no password; the document is already open&quot;). 页码均按这份文档计, 从 1 起. 关闭后的调用失败于 <code>SESSION_CLOSED</code> (消息为 &quot;the document is closed&quot;); 文档关闭时仍在进行的调用同样以 <code>SESSION_CLOSED</code> 结束. 插件内同一文档的调用依次执行, 不同文档的调用可以并行.</p>\n<pre><code class=\"lang-js\">let doc = pdf.open(&#39;./manual.pdf&#39;);\nconsole.log(doc.toString()); // PdfDocument { path: /storage/emulated/0/.../manual.pdf }\nconsole.log(doc.pageCount, doc.pageSize(1));\nconsole.log(doc.search(&#39;battery&#39;).length);\ndoc.close();\n</code></pre>\n<hr>\n<p style=\"font: bold 2em sans-serif; color: #FF7043\">PdfDocument</p>\n\n<hr>\n",
+      "modules": [
+        {
+          "textRaw": "[@] PdfDocument",
+          "name": "[@]_pdfdocument",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<p>文档对象. 不能用 <code>new</code> 构造, 只由 <a href=\"pdf#m-open\">pdf.open</a> 与 <a href=\"pdf#m-openasync\">pdf.openAsync</a> 产生. 每个脚本最多同时打开 8 个文档, AutoJs6 的全部脚本合计最多 32 个. 脚本退出时未关闭的文档自动关闭.</p>\n",
+          "type": "module",
+          "displayName": "[@] PdfDocument"
+        },
+        {
+          "textRaw": "[p#] path",
+          "name": "[p#]_path",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> }</li>\n</ul>\n<p>打开时解析得到的绝对路径.</p>\n",
+          "type": "module",
+          "displayName": "[p#] path"
+        },
+        {
+          "textRaw": "[p#] pageCount",
+          "name": "[p#]_pagecount",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#number\">number</a> }</li>\n</ul>\n<p>页数, 在打开时读取.</p>\n",
+          "type": "module",
+          "displayName": "[p#] pageCount"
+        },
+        {
+          "textRaw": "[p#] isClosed",
+          "name": "[p#]_isclosed",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#boolean\">boolean</a> }</li>\n</ul>\n<p>是否已关闭.</p>\n",
+          "type": "module",
+          "displayName": "[p#] isClosed"
+        },
+        {
+          "textRaw": "[m#] info",
+          "name": "[m#]_info",
+          "methods": [
+            {
+              "textRaw": "doc.info()",
+              "type": "method",
+              "name": "info",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"pdf#pdfinfo\">PdfInfo</a> }</li>\n</ul>\n<p>读取文档信息, 字段同 <a href=\"pdf#m-info\">pdf.info</a>. 结果在首次读取后缓存, 之后的调用不再访问插件.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] info"
+        },
+        {
+          "textRaw": "[m#] infoAsync",
+          "name": "[m#]_infoasync",
+          "methods": [
+            {
+              "textRaw": "doc.infoAsync()",
+              "type": "method",
+              "name": "infoAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"pdf#pdfinfo\">PdfInfo</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] infoAsync"
+        },
+        {
+          "textRaw": "[m#] pageSize",
+          "name": "[m#]_pagesize",
+          "methods": [
+            {
+              "textRaw": "doc.pageSize(page)",
+              "type": "method",
+              "name": "pageSize",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>page</strong> { <a href=\"dataTypes#number\">number</a> } - 页码</li>\n<li><ins><strong>returns</strong></ins> {{ width: <a href=\"dataTypes#number\">number</a>; height: <a href=\"dataTypes#number\">number</a>; rotation: <a href=\"dataTypes#number\">number</a> }} - 页面的宽与高 (磅) 及旋转角度</li>\n</ul>\n<p>取 <a href=\"#m-info\">info</a> 中该页的尺寸, 即 <code>doc.info().pages[page - 1]</code>. 页码超出范围时失败于 <code>PAGE_OUT_OF_RANGE</code>.</p>\n<pre><code class=\"lang-js\">let doc = pdf.open(&#39;./slides.pdf&#39;);\nlet size = doc.pageSize(1);\nconsole.log(size.width + &#39;x&#39; + size.height + &#39; pt&#39;, size.rotation);\ndoc.close();\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "page"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] pageSize"
+        },
+        {
+          "textRaw": "[m#] pageSizeAsync",
+          "name": "[m#]_pagesizeasync",
+          "methods": [
+            {
+              "textRaw": "doc.pageSizeAsync(page)",
+              "type": "method",
+              "name": "pageSizeAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>page</strong> { <a href=\"dataTypes#number\">number</a> } - 页码</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;{{ width: <a href=\"dataTypes#number\">number</a>; height: <a href=\"dataTypes#number\">number</a>; rotation: <a href=\"dataTypes#number\">number</a> }}&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "page"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] pageSizeAsync"
+        },
+        {
+          "textRaw": "[m#] text",
+          "name": "[m#]_text",
+          "methods": [
+            {
+              "textRaw": "doc.text(pagesOrOptions?)",
+              "type": "method",
+              "name": "text",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ pagesOrOptions ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a> | {{<ul>\n<li>pages?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a>;</li>\n<li>layout?: <code>&#39;reading&#39;</code> | <code>&#39;raw&#39;</code>;</li>\n<li>ocr?: <a href=\"dataTypes#boolean\">boolean</a> | <code>&#39;always&#39;</code>;</li>\n<li>ocrDpi?: <a href=\"dataTypes#number\">number</a>;</li>\n<li>ocrOptions?: <a href=\"dataTypes#object\">Object</a>;</li>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} } - <a href=\"pdf#页码与页码范围\">页码范围</a>, 或提取选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a> } - 每页一项的文本数组, 带 <code>pages</code> 与 <code>sources</code></li>\n</ul>\n<p>与 <a href=\"pdf#m-text\">pdf.text</a> 相同, 参数可以直接是页码范围. <code>doc.text(3)</code> 只提取第 3 页, <code>doc.text()[0]</code> 是第 1 页的文本.</p>\n<pre><code class=\"lang-js\">let doc = pdf.open(&#39;./scanned.pdf&#39;);\nlet texts = doc.text({ pages: &#39;1-3&#39;, ocr: true });\ntexts.forEach((text, i) =&gt; console.log(texts.pages[i], texts.sources[i], text.length));\ndoc.close();\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "pagesOrOptions?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] text"
+        },
+        {
+          "textRaw": "[m#] textAsync",
+          "name": "[m#]_textasync",
+          "methods": [
+            {
+              "textRaw": "doc.textAsync(pagesOrOptions?)",
+              "type": "method",
+              "name": "textAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>[ pagesOrOptions ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a> | <a href=\"dataTypes#object\">Object</a> } - 页码范围, 或提取选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "pagesOrOptions?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] textAsync"
+        },
+        {
+          "textRaw": "[m#] outline",
+          "name": "[m#]_outline",
+          "methods": [
+            {
+              "textRaw": "doc.outline()",
+              "type": "method",
+              "name": "outline",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"pdf#pdfoutlineitem\">PdfOutlineItem</a><a href=\"dataTypes#array\">[]</a> }</li>\n</ul>\n<p>读取目录 (书签) 树, 同 <a href=\"pdf#m-outline\">pdf.outline</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] outline"
+        },
+        {
+          "textRaw": "[m#] outlineAsync",
+          "name": "[m#]_outlineasync",
+          "methods": [
+            {
+              "textRaw": "doc.outlineAsync()",
+              "type": "method",
+              "name": "outlineAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"pdf#pdfoutlineitem\">PdfOutlineItem</a><a href=\"dataTypes#array\">[]</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] outlineAsync"
+        },
+        {
+          "textRaw": "[m#] search",
+          "name": "[m#]_search",
+          "methods": [
+            {
+              "textRaw": "doc.search(keyword, options?)",
+              "type": "method",
+              "name": "search",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>keyword</strong> { <a href=\"dataTypes#string\">string</a> } - 关键词, 1 至 256 个字符</li>\n<li><strong>[ options ]</strong> {{ pages?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a>; caseSensitive?: <a href=\"dataTypes#boolean\">boolean</a>; wholeWord?: <a href=\"dataTypes#boolean\">boolean</a>; limit?: <a href=\"dataTypes#number\">number</a> }} - 搜索选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"pdf#pdfsearchhit\">PdfSearchHit</a><a href=\"dataTypes#array\">[]</a> }</li>\n</ul>\n<p>在文本层中搜索, 同 <a href=\"pdf#m-search\">pdf.search</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "keyword"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] search"
+        },
+        {
+          "textRaw": "[m#] searchAsync",
+          "name": "[m#]_searchasync",
+          "methods": [
+            {
+              "textRaw": "doc.searchAsync(keyword, options?)",
+              "type": "method",
+              "name": "searchAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>keyword</strong> { <a href=\"dataTypes#string\">string</a> } - 关键词</li>\n<li><strong>[ options ]</strong> {{ pages?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a>; caseSensitive?: <a href=\"dataTypes#boolean\">boolean</a>; wholeWord?: <a href=\"dataTypes#boolean\">boolean</a>; limit?: <a href=\"dataTypes#number\">number</a> }} - 搜索选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"pdf#pdfsearchhit\">PdfSearchHit</a><a href=\"dataTypes#array\">[]</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "keyword"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] searchAsync"
+        },
+        {
+          "textRaw": "[m#] render",
+          "name": "[m#]_render",
+          "methods": [
+            {
+              "textRaw": "doc.render(page, options?)",
+              "type": "method",
+              "name": "render",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>page</strong> { <a href=\"dataTypes#number\">number</a> } - 页码</li>\n<li><strong>[ options ]</strong> {{ dpi?: <a href=\"dataTypes#number\">number</a>; scale?: <a href=\"dataTypes#number\">number</a>; width?: <a href=\"dataTypes#number\">number</a>; height?: <a href=\"dataTypes#number\">number</a>; transparent?: <a href=\"dataTypes#boolean\">boolean</a> }} - 渲染选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"imageWrapperType\">ImageWrapper</a> }</li>\n</ul>\n<p>把一页渲染为图像, 同 <a href=\"pdf#m-render\">pdf.render</a>. 返回的图像使用完毕后应调用其 <code>recycle()</code>.</p>\n<pre><code class=\"lang-js\">let doc = pdf.open(&#39;./slides.pdf&#39;);\nfor (let page = 1; page &lt;= doc.pageCount; page++) {\n    let img = doc.render(page, { width: 720 });\n    images.save(img, &#39;./thumbs/&#39; + page + &#39;.png&#39;);\n    img.recycle();\n}\ndoc.close();\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "page"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] render"
+        },
+        {
+          "textRaw": "[m#] renderAsync",
+          "name": "[m#]_renderasync",
+          "methods": [
+            {
+              "textRaw": "doc.renderAsync(page, options?)",
+              "type": "method",
+              "name": "renderAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>page</strong> { <a href=\"dataTypes#number\">number</a> } - 页码</li>\n<li><strong>[ options ]</strong> {{ dpi?: <a href=\"dataTypes#number\">number</a>; scale?: <a href=\"dataTypes#number\">number</a>; width?: <a href=\"dataTypes#number\">number</a>; height?: <a href=\"dataTypes#number\">number</a>; transparent?: <a href=\"dataTypes#boolean\">boolean</a> }} - 渲染选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"imageWrapperType\">ImageWrapper</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "page"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] renderAsync"
+        },
+        {
+          "textRaw": "[m#] renderToFile",
+          "name": "[m#]_rendertofile",
+          "methods": [
+            {
+              "textRaw": "doc.renderToFile(page, output?, options?)",
+              "type": "method",
+              "name": "renderToFile",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>page</strong> { <a href=\"dataTypes#number\">number</a> } - 页码</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> } - 输出图片路径, 省略时使用 <a href=\"pdf#路径与输出\">默认输出</a></li>\n<li><strong>[ options ]</strong> {{ format?: <code>&#39;png&#39;</code> | <code>&#39;jpeg&#39;</code> | <code>&#39;jpg&#39;</code> | <code>&#39;webp&#39;</code>; quality?: <a href=\"dataTypes#number\">number</a>; dpi?: <a href=\"dataTypes#number\">number</a>; scale?: <a href=\"dataTypes#number\">number</a>; width?: <a href=\"dataTypes#number\">number</a>; height?: <a href=\"dataTypes#number\">number</a>; transparent?: <a href=\"dataTypes#boolean\">boolean</a> }} - 渲染选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"pdf#pdfrenderresult\">PdfRenderResult</a> }</li>\n</ul>\n<p>把一页渲染为图片文件, 同 <a href=\"pdf#m-rendertofile\">pdf.renderToFile</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "page"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] renderToFile"
+        },
+        {
+          "textRaw": "[m#] renderToFileAsync",
+          "name": "[m#]_rendertofileasync",
+          "methods": [
+            {
+              "textRaw": "doc.renderToFileAsync(page, output?, options?)",
+              "type": "method",
+              "name": "renderToFileAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>page</strong> { <a href=\"dataTypes#number\">number</a> } - 页码</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> } - 输出图片路径</li>\n<li><strong>[ options ]</strong> {{ format?: <code>&#39;png&#39;</code> | <code>&#39;jpeg&#39;</code> | <code>&#39;jpg&#39;</code> | <code>&#39;webp&#39;</code>; quality?: <a href=\"dataTypes#number\">number</a>; dpi?: <a href=\"dataTypes#number\">number</a>; scale?: <a href=\"dataTypes#number\">number</a>; width?: <a href=\"dataTypes#number\">number</a>; height?: <a href=\"dataTypes#number\">number</a>; transparent?: <a href=\"dataTypes#boolean\">boolean</a> }} - 渲染选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"pdf#pdfrenderresult\">PdfRenderResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "page"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] renderToFileAsync"
+        },
+        {
+          "textRaw": "[m#] images",
+          "name": "[m#]_images",
+          "methods": [
+            {
+              "textRaw": "doc.images(pagesOrOptions?)",
+              "type": "method",
+              "name": "images",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ pagesOrOptions ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a> | {{ pages?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a> }} } - 页码范围, 或带 <code>pages</code> 的选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"pdf#pdfimageinfo\">PdfImageInfo</a><a href=\"dataTypes#array\">[]</a> }</li>\n</ul>\n<p>列出页面中的图片, 同 <a href=\"pdf#m-images\">pdf.images</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "pagesOrOptions?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] images"
+        },
+        {
+          "textRaw": "[m#] imagesAsync",
+          "name": "[m#]_imagesasync",
+          "methods": [
+            {
+              "textRaw": "doc.imagesAsync(pagesOrOptions?)",
+              "type": "method",
+              "name": "imagesAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>[ pagesOrOptions ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a> | <a href=\"dataTypes#object\">Object</a> } - 页码范围, 或带 <code>pages</code> 的选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"pdf#pdfimageinfo\">PdfImageInfo</a><a href=\"dataTypes#array\">[]</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "pagesOrOptions?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] imagesAsync"
+        },
+        {
+          "textRaw": "[m#] extractImages",
+          "name": "[m#]_extractimages",
+          "methods": [
+            {
+              "textRaw": "doc.extractImages(outputDir?, options?)",
+              "type": "method",
+              "name": "extractImages",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ outputDir ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> } - 输出目录, 省略时使用 <a href=\"pdf#路径与输出\">默认输出</a></li>\n<li><strong>[ options ]</strong> {{ pages?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a>; namePattern?: <a href=\"dataTypes#string\">string</a>; onProgress?: <a href=\"dataTypes#function\">Function</a> }} - 导出选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"pdf#pdfpaths\">PdfPaths</a> }</li>\n</ul>\n<p>把图片写入输出目录, 同 <a href=\"pdf#m-extractimages\">pdf.extractImages</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "outputDir?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] extractImages"
+        },
+        {
+          "textRaw": "[m#] extractImagesAsync",
+          "name": "[m#]_extractimagesasync",
+          "methods": [
+            {
+              "textRaw": "doc.extractImagesAsync(outputDir?, options?)",
+              "type": "method",
+              "name": "extractImagesAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>[ outputDir ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> } - 输出目录</li>\n<li><strong>[ options ]</strong> {{ pages?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a>; namePattern?: <a href=\"dataTypes#string\">string</a>; onProgress?: <a href=\"dataTypes#function\">Function</a> }} - 导出选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"pdf#pdfpaths\">PdfPaths</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "outputDir?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] extractImagesAsync"
+        },
+        {
+          "textRaw": "[m#] save",
+          "name": "[m#]_save",
+          "methods": [
+            {
+              "textRaw": "doc.save(output?, options?)",
+              "type": "method",
+              "name": "save",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> } - 输出路径, 省略时使用 <a href=\"pdf#路径与输出\">默认输出</a> (操作名为 <code>save</code>)</li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>delete?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a>;</li>\n<li>pages?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a>;</li>\n<li>order?: <a href=\"dataTypes#number\">number</a><a href=\"dataTypes#array\">[]</a>;</li>\n<li>rotate?: <a href=\"dataTypes#number\">number</a> | {{ degrees: <a href=\"dataTypes#number\">number</a>; pages?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a> }};</li>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} - 页面操作</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"pdf#pdfresult\">PdfResult</a> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>\n</ul>\n<p>在一次写出中组合多种页面操作. 所有页码都按这份文档原来的页码计, 依次执行:</p>\n<ol>\n<li><code>delete</code>: 删除这些页.</li>\n<li><code>pages</code>: 只保留这些页.</li>\n<li><code>order</code>: 按给出的顺序排列保留下来的页. 它必须是保留页原页码的一个排列, 否则失败于 <code>INVALID_ARGUMENT</code>.</li>\n<li><code>rotate</code>: 顺时针旋转 (90 的倍数). 为数字时作用于全部保留页; 为 <code>{ degrees, pages }</code> 时只作用于 <code>pages</code> 中的页.</li>\n</ol>\n<p>不带任何选项时写出文档的副本. 删除了全部页时失败于 <code>INVALID_ARGUMENT</code>. 写出的文档不加密, 加密的文档须以所有者密码打开 (见 <a href=\"pdf#加密文档与密码\">加密文档与密码</a>).</p>\n<pre><code class=\"lang-js\">let doc = pdf.open(&#39;./scan.pdf&#39;);\nlet r = doc.save(&#39;./scan-clean.pdf&#39;, {\n    delete: &#39;1&#39;,\n    order: [3, 2, 4],\n    rotate: { degrees: 90, pages: 3 },\n});\nconsole.log(r.pageCount); // 3 (原文档 4 页), 依次为原第 3, 2, 4 页.\ndoc.close();\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] save"
+        },
+        {
+          "textRaw": "[m#] saveAsync",
+          "name": "[m#]_saveasync",
+          "methods": [
+            {
+              "textRaw": "doc.saveAsync(output?, options?)",
+              "type": "method",
+              "name": "saveAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> } - 输出路径</li>\n<li><strong>[ options ]</strong> {{ delete?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a>; pages?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#array\">Array</a>; order?: <a href=\"dataTypes#number\">number</a><a href=\"dataTypes#array\">[]</a>; rotate?: <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#object\">Object</a>; onProgress?: <a href=\"dataTypes#function\">Function</a> }} - 页面操作</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"pdf#pdfresult\">PdfResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] saveAsync"
+        },
+        {
+          "textRaw": "[m#] close",
+          "name": "[m#]_close",
+          "methods": [
+            {
+              "textRaw": "doc.close()",
+              "type": "method",
+              "name": "close",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n<p>关闭文档并释放插件侧的资源, 腾出一个打开名额. 重复调用无副作用, 之后的方法调用失败于 <code>SESSION_CLOSED</code>.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] close"
+        },
+        {
+          "textRaw": "[m#] toString",
+          "name": "[m#]_tostring",
+          "methods": [
+            {
+              "textRaw": "doc.toString()",
+              "type": "method",
+              "name": "toString",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#string\">string</a> } - 形如 <code>PdfDocument { path: /sdcard/Documents/manual.pdf }</code>, 关闭后附加 <code>, closed</code></li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] toString"
+        }
+      ],
+      "type": "module",
+      "displayName": "PDF 文档对象 (PdfDocument)"
+    }
+  ]
+}

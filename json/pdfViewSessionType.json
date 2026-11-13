@@ -1,0 +1,173 @@
+{
+  "source": "..\\api\\pdfViewSessionType.md",
+  "modules": [
+    {
+      "textRaw": "PDF 查看器会话 (PdfViewSession)",
+      "name": "pdf_查看器会话_(pdfviewsession)",
+      "desc": "<!-- runtime-support:begin PdfViewSession# -->\n<!-- runtime-support:end -->\n<p>PdfViewSession 是 <a href=\"pdf#m-view\">pdf.view</a> 返回的会话对象, 是 <a href=\"eventEmitterType\">EventEmitter</a> 的实例, 连接脚本与 3-Paper PDF 插件中正在显示文档的查看器: 翻页以 <code>page</code> 事件在脚本线程到达, 脚本可以让查看器跳到某页, 读取当前状态并结束会话.</p>\n<p>会话打开期间脚本保持运行, 不需要也不应使用 <code>sleep</code> 循环等待; <code>close</code> 是最后一个事件, 之后不再有事件, 脚本没有其他工作时随即结束. 脚本退出时未关闭的会话静默结束 (<a href=\"#p-reason\">reason</a> 为 <code>&#39;script-exit&#39;</code>, 不触发 <code>close</code> 事件), 查看器留给用户继续阅读. 查看器同时只显示一个会话, 之后的 <a href=\"pdf#m-view\">pdf.view</a> (无论来自哪个脚本) 使之前的会话以 <code>&#39;replaced&#39;</code> 结束.</p>\n<p>控制方法同步执行, 失败时抛出 <a href=\"pdf#c-pdferror\">PdfError</a>; 会话结束后 <a href=\"#m-goto\">goTo</a> 与 <a href=\"#m-state\">state</a> 失败于 <code>SESSION_CLOSED</code> (消息为 &quot;the viewer session is closed&quot;). <code>on</code> / <code>once</code> 返回自身以便链式调用.</p>\n<pre><code class=\"lang-js\">let session = pdf.view(&#39;./manual.pdf&#39;, { page: 5 });\nsession.on(&#39;page&#39;, e =&gt; console.log(&#39;page&#39;, e.page, &#39;/&#39;, e.pageCount))\n    .on(&#39;close&#39;, e =&gt; console.log(&#39;closed:&#39;, e.reason));\nsetTimeout(() =&gt; session.goTo(1), 3000);\n</code></pre>\n<hr>\n<p style=\"font: bold 2em sans-serif; color: #FF7043\">PdfViewSession</p>\n\n<hr>\n",
+      "modules": [
+        {
+          "textRaw": "[@] PdfViewSession",
+          "name": "[@]_pdfviewsession",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<p>会话对象. 不能用 <code>new</code> 构造, 只由 <a href=\"pdf#m-view\">pdf.view</a> 与 <a href=\"pdf#m-viewasync\">pdf.viewAsync</a> 产生.</p>\n",
+          "type": "module",
+          "displayName": "[@] PdfViewSession"
+        },
+        {
+          "textRaw": "[p#] path",
+          "name": "[p#]_path",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> }</li>\n</ul>\n<p>查看器显示的文档的绝对路径.</p>\n",
+          "type": "module",
+          "displayName": "[p#] path"
+        },
+        {
+          "textRaw": "[p#] page",
+          "name": "[p#]_page",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#number\">number</a> }</li>\n</ul>\n<p>查看器最近一次报告的页码, 从 1 计; 第一个 <code>page</code> 事件到达之前为 <code>0</code>.</p>\n",
+          "type": "module",
+          "displayName": "[p#] page"
+        },
+        {
+          "textRaw": "[p#] pageCount",
+          "name": "[p#]_pagecount",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#number\">number</a> }</li>\n</ul>\n<p>文档的页数, 随 <code>page</code> 事件更新; 第一个 <code>page</code> 事件到达之前为 <code>0</code>.</p>\n",
+          "type": "module",
+          "displayName": "[p#] pageCount"
+        },
+        {
+          "textRaw": "[p#] isClosed",
+          "name": "[p#]_isclosed",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#boolean\">boolean</a> }</li>\n</ul>\n<p>会话是否已结束.</p>\n",
+          "type": "module",
+          "displayName": "[p#] isClosed"
+        },
+        {
+          "textRaw": "[p#] reason",
+          "name": "[p#]_reason",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> }</li>\n</ul>\n<p>会话结束的原因, 会话打开期间为 <code>null</code>. 取值见 <a href=\"#事件-events\">事件</a> 中的 <code>close</code>, 另有 <code>&#39;script-exit&#39;</code> (脚本退出, 不触发事件).</p>\n",
+          "type": "module",
+          "displayName": "[p#] reason"
+        },
+        {
+          "textRaw": "[m#] goTo",
+          "name": "[m#]_goto",
+          "methods": [
+            {
+              "textRaw": "session.goTo(page)",
+              "type": "method",
+              "name": "goTo",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>page</strong> { <a href=\"dataTypes#number\">number</a> } - 页码, 从 1 计</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#pdfviewsession\">PdfViewSession</a> } - 自身</li>\n</ul>\n<p>让查看器翻到 <code>page</code>. 页码超出文档时失败于 <code>PAGE_OUT_OF_RANGE</code>. 翻页完成后照常触发 <code>page</code> 事件.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "page"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] goTo"
+        },
+        {
+          "textRaw": "[m#] state",
+          "name": "[m#]_state",
+          "methods": [
+            {
+              "textRaw": "session.state()",
+              "type": "method",
+              "name": "state",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> {{<ul>\n<li>page: <a href=\"dataTypes#number\">number</a>;</li>\n<li>pageCount: <a href=\"dataTypes#number\">number</a>;</li>\n<li>zoom: <a href=\"dataTypes#number\">number</a>;</li>\n<li>token: <a href=\"dataTypes#string\">string</a>;</li>\n<li>visible: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n</ul>\n</li>\n<li>}}</li>\n</ul>\n<p>向查看器查询当前状态: 页码, 页数, 缩放倍数 (<code>1</code> 为初始大小), 会话令牌以及查看器当前是否在前台可见. 查看器载入文档之前, <code>page</code> 为起始页, <code>pageCount</code> 为 <code>0</code>.</p>\n<pre><code class=\"lang-js\">let s = session.state();\nconsole.log(s.page + &#39;/&#39; + s.pageCount, &#39;zoom &#39; + s.zoom, s.visible ? &#39;可见&#39; : &#39;在后台&#39;);\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] state"
+        },
+        {
+          "textRaw": "[m#] close",
+          "name": "[m#]_close",
+          "methods": [
+            {
+              "textRaw": "session.close(options?)",
+              "type": "method",
+              "name": "close",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ options ]</strong> {{ finish?: <a href=\"dataTypes#boolean\">boolean</a> }} - <code>finish</code> 默认 <code>false</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#pdfviewsession\">PdfViewSession</a> } - 自身</li>\n</ul>\n<p>结束会话, 随后触发 <code>close</code> 事件. 默认只断开事件, 查看器留给用户继续阅读 (原因 <code>&#39;host&#39;</code>); <code>finish</code> 为 <code>true</code> 时同时关闭查看器 (原因 <code>&#39;finished&#39;</code>). 重复调用无副作用.</p>\n<pre><code class=\"lang-js\">session.close(); // 查看器留给用户.\nsession.close({ finish: true }); // 同时关闭查看器.\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] close"
+        },
+        {
+          "textRaw": "[m#] on",
+          "name": "[m#]_on",
+          "methods": [
+            {
+              "textRaw": "session.on(event, listener)",
+              "type": "method",
+              "name": "on",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>event</strong> { <a href=\"dataTypes#string\">string</a> } - 事件名</li>\n<li><strong>listener</strong> { <a href=\"dataTypes#function\">Function</a> } - 监听器</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#pdfviewsession\">PdfViewSession</a> } - 自身</li>\n</ul>\n<p>注册监听器. <code>once</code> 形态相同, 只触发一次. 其余成员见 <a href=\"eventEmitterType\">EventEmitter</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "event"
+                    },
+                    {
+                      "name": "listener"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] on"
+        },
+        {
+          "textRaw": "[m#] toString",
+          "name": "[m#]_tostring",
+          "methods": [
+            {
+              "textRaw": "session.toString()",
+              "type": "method",
+              "name": "toString",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#string\">string</a> } - 形如 <code>PdfViewSession { path: /sdcard/Documents/manual.pdf, page: 3, pageCount: 42 }</code>, 结束后附加 <code>, reason: closed</code></li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] toString"
+        },
+        {
+          "textRaw": "事件 (Events)",
+          "name": "事件_(events)",
+          "desc": "<table>\n<thead>\n<tr>\n<th>事件</th>\n<th>回调参数</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>page</code></td>\n<td><code>({ page, pageCount })</code></td>\n<td>查看器显示的页变化, 包括打开后显示起始页, 用户翻页与 <a href=\"#m-goto\">goTo</a></td>\n</tr>\n<tr>\n<td><code>close</code></td>\n<td><code>({ reason })</code></td>\n<td>会话已结束, 不再有事件. 原因: <code>&#39;closed&#39;</code> (用户或系统关闭了查看器), <code>&#39;replaced&#39;</code> (之后的 <a href=\"pdf#m-view\">pdf.view</a> 替换了本会话), <code>&#39;timeout&#39;</code> (查看器 60 秒内未能显示), <code>&#39;finished&#39;</code> (脚本调用 <code>close({ finish: true })</code>), <code>&#39;host&#39;</code> (脚本调用 <code>close()</code>), <code>&#39;error&#39;</code> (插件进程退出)</td>\n</tr>\n</tbody>\n</table>\n<p>事件对象都是普通 JavaScript 对象. 建议始终注册 <code>close</code> 监听器, 以便得知用户离开了查看器.</p>\n",
+          "type": "module",
+          "displayName": "事件 (Events)"
+        }
+      ],
+      "type": "module",
+      "displayName": "PDF 查看器会话 (PdfViewSession)"
+    }
+  ]
+}

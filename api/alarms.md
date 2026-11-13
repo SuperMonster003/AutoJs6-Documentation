@@ -5,8 +5,8 @@
 
 | 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
 | --- | --- | --- | --- | --- |
-| 入口 | `alarms`, `alarms.ringtones`, `alarms.stopwatch`, `alarms.system`, `alarms.timers` | - | - | - |
-| 状态 | 已支持 49 项 | 不适用 49 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` | 不适用 49 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` | 不适用 49 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` |
+| 入口 | `alarms`, `alarms.holidays`, `alarms.ringtones`, `alarms.stopwatch`, `alarms.system`, `alarms.timers` | - | - | - |
+| 状态 | 已支持 56 项 | 不适用 56 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` | 不适用 56 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` | 不适用 56 项 (仅限 Rhino 引擎), 等价写法: `engines.execScript of a Rhino script that calls alarms, events.broadcast between the scripts` |
 
 各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.
 
@@ -14,17 +14,17 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 <!-- runtime-support:end -->
 
-`alarms` 模块用于在脚本中管理 3-Chime Alarm 插件的闹钟: 新建, 查询, 修改与删除闹钟, 推算重复规则的响铃时刻, 处理正在响的闹钟, 监听响铃等事件, 以及把脚本登记到闹钟事件上, 由事件启动脚本. 子模块 [alarms.timers](#p-timers) 与 [alarms.stopwatch](#p-stopwatch) 使用插件的计时器与秒表. 子模块 [alarms.system](#p-system) 不需要插件, 它通过 Android 的 `AlarmClock` Intent 使用系统的时钟应用.
+`alarms` 模块用于在脚本中管理 3-Chime Alarm 插件的闹钟: 新建, 查询, 修改与删除闹钟, 推算重复规则的响铃时刻, 处理正在响的闹钟, 监听响铃等事件, 以及把脚本登记到闹钟事件上, 由事件启动脚本. 子模块 [alarms.timers](#p-timers) 与 [alarms.stopwatch](#p-stopwatch) 使用插件的计时器与秒表. 子模块 [alarms.holidays](#p-holidays) 查询插件内置的节假日数据; 闹钟可以按节假日跳过, 只在节假日响或在每个工作日响 ([HolidayFilter](#holidayfilter)), 也可以在响铃之前由脚本决定这一次响不响以及怎么响 (`beforeRing` 事件, 见 [响铃前决定](#响铃前决定)). 子模块 [alarms.system](#p-system) 不需要插件, 它通过 Android 的 `AlarmClock` Intent 使用系统的时钟应用.
 
 脚本可以读写用户在插件界面里建的闹钟, 用户也能在插件界面看到并修改脚本建的闹钟. 插件界面为每个闹钟标出创建来源与最后修改来源 (用户, 脚本, 插件工具或系统时钟 Intent), 对应 [Alarm](#alarm) 的 `source` 与 `updatedBy`.
 
-从 AutoJs6 6.8.1 起, 本模块由外置 3-Chime Alarm 插件 (AutoJs6-Plugin-Three-Chime-Alarm) 1.0.0 及以上版本提供. 闹钟的存储, 排程与响铃都在插件中完成: AutoJs6 没有运行, 被强行停止甚至被卸载时, 闹钟照常响铃. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失时方法抛出 `code` 为 `PLUGIN_UNAVAILABLE` 的 [AlarmError](#c-alarmerror); 插件被禁用或未授权时为 `PLUGIN_DISABLED`; 插件版本或契约不兼容, 或插件未声明调用所需的功能时为 `PLUGIN_INCOMPATIBLE`. 计时器与秒表需要插件 1.1.0 及以上版本, 在插件 1.0.x 上调用抛出 `PLUGIN_INCOMPATIBLE`, 消息提示把 3-Chime Alarm 升级到 1.1.0 或更高版本. [alarms.isAvailable](#m-isavailable) 可预先探测. 插件本身可以作为独立的闹钟应用使用: 在不满足版本要求的 AutoJs6 上, 插件中心不能启用它, 本模块与它的 [插件工具](plugins#插件工具) 不可用, 但插件界面与系统时钟 Intent 的接收照常可用.
+从 AutoJs6 6.8.1 起, 本模块由外置 3-Chime Alarm 插件 (AutoJs6-Plugin-Three-Chime-Alarm) 1.0.0 及以上版本提供. 闹钟的存储, 排程与响铃都在插件中完成: AutoJs6 没有运行, 被强行停止甚至被卸载时, 闹钟照常响铃. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失时方法抛出 `code` 为 `PLUGIN_UNAVAILABLE` 的 [AlarmError](#c-alarmerror); 插件被禁用或未授权时为 `PLUGIN_DISABLED`; 插件版本或契约不兼容, 或插件未声明调用所需的功能时为 `PLUGIN_INCOMPATIBLE`. 计时器与秒表需要插件 1.1.0 及以上版本, 在插件 1.0.x 上调用抛出 `PLUGIN_INCOMPATIBLE`, 消息提示把 3-Chime Alarm 升级到 1.1.0 或更高版本. 节假日 ([alarms.holidays](#p-holidays) 与 [AlarmOptions](#alarmoptions) 的 `holidays`) 与 `beforeRing` 事件需要插件 1.2.0 及以上版本, 在更早的插件上调用抛出 `PLUGIN_INCOMPATIBLE`, 消息提示升级到 1.2.0 或更高版本. [alarms.isAvailable](#m-isavailable) 可预先探测. 插件本身可以作为独立的闹钟应用使用: 在不满足版本要求的 AutoJs6 上, 插件中心不能启用它, 本模块与它的 [插件工具](plugins#插件工具) 不可用, 但插件界面与系统时钟 Intent 的接收照常可用.
 
 本模块在 Rhino 中注册为全局名称 `alarms`, 并提供 `$alarms` 别名, 二者指向同一对象. Node.js, Bun 与 Node.js Worker 不提供本模块; 这些运行时可以用 [engines.execScript](engines#m-execscript) 运行一个调用 `alarms` 的 Rhino 脚本.
 
 约定:
 
-- 方法都是同步的: 每次调用经 Binder 到达插件并等待应答. 一般调用至多等待 15 秒, 导入铃声文件至多等待 60 秒, 超时抛出 `TIMEOUT`.
+- 除 [holidays.refreshAsync](#m-holidaysrefreshasync) 返回 Promise 外, 方法都是同步的: 每次调用经 Binder 到达插件并等待应答. 一般调用至多等待 15 秒, 导入铃声文件至多等待 60 秒, 刷新节假日数据至多等待 120 秒, 超时抛出 `TIMEOUT`.
 - 选项先由 AutoJs6 检查, 再由插件检查一次, 以插件的结论为准. 未知的选项键按名称以 `INVALID_OPTIONS` 拒绝, 不会被静默忽略; 类型或取值范围错误同样为 `INVALID_OPTIONS`; 超出长度, 条数或大小上限为 `LIMIT_EXCEEDED`; 重复规则不合法为 `INVALID_RULE`. 值为 `undefined` 的属性视为省略.
 - 星期编号 `0` 至 `6` 依次为星期日到星期六, 与 `Date#getDay` 一致.
 - 相对路径 (本地铃声文件, 登记的脚本) 按当前脚本的工作目录解析.
@@ -82,14 +82,14 @@ ColorOS (OPPO, 一加, realme) 有两套互相独立的开关:
 | `miss` | 错过触发时刻且超过 5 分钟的补响窗口 | `reason` |
 | `skip` | 这一次不响 | `reason`, `detail` |
 | `change` | 闹钟被新建, 修改或删除 (任何来源) | `action`, `source` |
-| `beforeRing` | 响铃之前 (需要插件的 `beforeRing` 功能, 插件 1.1.0 及更早版本不提供) | `deadline` |
+| `beforeRing` | 响铃之前 (默认提前 60 秒), 由脚本决定这一次响不响以及怎么响, 见 [响铃前决定](#响铃前决定); 需要插件 1.2.0 及以上版本 | `deadline`, 方法 `skip` 与 `ring` |
 
 各字段见 [AlarmEvent](#alarmevent). 补充说明:
 
 - `dismiss` 的 `by` 为 `'user'` (插件界面, 通知或系统时钟 Intent), `'script'`, `'tool'` (插件工具) 或 `'challenge'` (关闭挑战).
-- `skip` 的 `reason` 在插件 1.1.0 及更早版本中只有 `'skipNext'` (见 [alarms.skipNext](#m-skipnext)); `'holiday'` 与 `'script'` 属于插件将来的节假日与 `beforeRing` 功能.
+- `skip` 的 `reason` 为 `'skipNext'` (见 [alarms.skipNext](#m-skipnext)), `'holiday'` (被闹钟的节假日过滤去掉, 见 [HolidayFilter](#holidayfilter)) 或 `'script'` (`beforeRing` 中有脚本决定跳过, `detail` 为它给出的原因); 后两者需要插件 1.2.0 及以上版本. 被节假日过滤去掉的那一次不发 `beforeRing`.
 - `change` 由任何来源的新建, 修改与删除触发 (脚本, 插件界面, 插件工具, 系统时钟 Intent). 没有实际改变的调用不发 `change`; 一次性闹钟响过后被插件自动禁用时也不发. `action` 为 `'remove'` 的事件带闹钟被删除前的 `label`.
-- 插件 1.1.0 及更早版本不提供 `beforeRing`: 监听或登记该事件抛出 `PLUGIN_INCOMPATIBLE`.
+- 插件 1.1.0 及更早版本不提供 `beforeRing`: 监听或登记该事件抛出 `PLUGIN_INCOMPATIBLE`, 消息提示把 3-Chime Alarm 升级到 1.2.0 或更高版本.
 - 计时器 (插件 1.1.0 起) 与闹钟走同一条响铃路径, 也会排队, 但只发出 `ring`, `snooze`, `dismiss` 与 `silence`: 事件的 `kind` 为 `'timer'`, `alarmId` 为计时器 ID, `scheduledAt` 为到点的时刻. 计时器没有 `change`, `miss`, `skip` 与 `beforeRing` 事件, 见 [计时器](#p-timers).
 
 `occurrence` 标识 "一轮响铃", 是插件生成的不透明字符串:
@@ -105,7 +105,7 @@ ColorOS (OPPO, 一加, realme) 有两套互相独立的开关:
 - 实时监听: [alarms.on](#m-on) 与 [alarms.once](#m-once). 监听期间脚本保持运行, 事件在脚本线程上回调, 适合常驻脚本.
 - 登记脚本: [alarms.bind](#m-bind) 把脚本文件登记到某个闹钟的事件上. 事件发生时 AutoJs6 启动该脚本, 即使它当时没有运行; AutoJs6 进程被系统回收后也会被插件的广播拉起. 绑定保存在 AutoJs6 中, 插件只知道哪些闹钟的哪些事件有绑定, 不知道脚本路径; 插件界面标出有绑定的闹钟, 用户可以在那里解除绑定.
 
-被启动的脚本中, `engines.myEngine().execArgv.alarm` 是该事件的普通 JSON 对象 (形态见 [AlarmEvent](#alarmevent)), [alarms.currentEvent](#m-currentevent) 返回同一个对象.
+被启动的脚本中, `engines.myEngine().execArgv.alarm` 是该事件的普通 JSON 对象 (形态见 [AlarmEvent](#alarmevent)), [alarms.currentEvent](#m-currentevent) 返回内容相同的对象; 事件为 `beforeRing` 时, `currentEvent()` 返回的对象另带 `skip` 与 `ring` 方法, 见 [响铃前决定](#响铃前决定).
 
 ```js
 /* after-wake.js, 登记在闹钟的 dismiss 事件上. */
@@ -133,6 +133,48 @@ if (e !== null && e.type === 'dismiss') {
 - [alarms.bind](#m-bind) 与 [Timer](#timer) 的 `bind` 接受计时器 ID, 事件只能是 `ring`, `snooze`, `dismiss` 与 `silence`, 写其他事件或 `leadSeconds` 抛出 `INVALID_OPTIONS`.
 - 计时器被关闭 (`dismiss`) 或自动停止 (`silence`) 后即被删除: 登记在该事件上的脚本先启动, 然后 AutoJs6 删除该计时器的全部绑定.
 - [timers.cancel](#m-timerscancel) 返回 `true` 后, [alarms.bindings](#m-bindings) 不再列出该计时器的绑定; 正在响或贪睡中的计时器先以 `dismiss` 结束, 登记在 `dismiss` 上的脚本照常启动. 插件的结束广播 10 秒内没有到达时, AutoJs6 自行删除这些绑定.
+
+## 响铃前决定
+
+插件 1.2.0 起, 闹钟可以在响铃之前先问脚本: 插件在应响时刻 (`scheduledAt`) 之前发出 `beforeRing` 事件, 提前量由 [BindOptions](#bindoptions) 的 `leadSeconds` 指定 (15 - 300 秒, 默认 60 秒); 脚本在截止时刻 (`deadline`, 默认为 `scheduledAt` 之前 5 秒) 之前调用事件的 `skip` 或 `ring` 作出决定. 计时器没有 `beforeRing`.
+
+- 实时监听 `beforeRing` 的回调参数, 以及由 `beforeRing` 绑定启动的脚本中 [alarms.currentEvent](#m-currentevent) 的返回值, 带有 `skip(reason?)` 与 `ring(overrides?)` 两个方法. 它们不可枚举, 不出现在 `Object.keys` 与 `JSON.stringify` 的结果中. `execArgv.alarm` 是普通 JSON 对象, 没有这两个方法; 其他事件的对象也没有.
+- `e.skip(reason?)`: 这一次不响. 插件发出 `skip` 事件, `reason` 为 `'script'`, `detail` 为给出的原因. `reason` 为字符串, 去掉首尾空白后至多 100 个字符, 超出抛出 `LIMIT_EXCEEDED`; 省略或为空字符串时不带原因.
+- `e.ring(overrides?)`: 这一次照常响, 可以只为这一次改动 `label`, `sound`, `speak` 与 `vibrate`, 写法与范围同 [TimerOptions](#timeroptions) 的同名选项, 其他键抛出 `INVALID_OPTIONS`. 本地铃声文件先导入插件, 导入的时间计入截止时间. 省略 `overrides` 即明确表示照常响.
+- 参数先检查, 错误时抛出 [AlarmError](#c-alarmerror), 不发出决定, 之后仍可再调用.
+- 每个脚本对同一轮响铃 (`occurrence`) 只发出第一个决定: 发出时返回 `true`; 之后再调用 `skip` 或 `ring` 返回 `false`, 不再发出. 同一脚本中实时监听的回调参数与 `currentEvent()` 共用这条规则.
+- 截止时刻及之后的调用返回 `false`, 不发出. 等待插件应答的时间 (至多 15 秒) 截到截止时刻为止, 到截止时刻仍未发出时同样返回 `false`. 其他失败 (例如插件进程退出) 抛出 `AlarmError`, 可以再试一次.
+- 调用返回的 `true` 只表示插件已收到决定. 多个脚本作出决定时, 任何一个 `skip` 都让这一次不响; 没有 `skip` 时, 各个 `ring` 的改动按到达插件的顺序合并.
+
+以下情形一律按闹钟原来的设置照常响铃:
+
+- 到截止时刻仍没有脚本作出决定, 包括闹钟没有 `beforeRing` 的监听与绑定.
+- AutoJs6 未安装, 被强行停止或被禁用, 或设备开机后尚未解锁, 登记的脚本无法启动.
+- 脚本出错 (抛出异常) 或运行太久. AutoJs6 不在截止时刻停止脚本, 脚本出错时也不代为作出决定.
+- 决定在截止时刻之后才到达插件.
+
+```js
+/* weather-brief.js, 登记在闹钟的 beforeRing 事件上: */
+/* alarms.bind(id, './weather-brief.js', { events: ['beforeRing'], leadSeconds: 120 }). */
+let e = alarms.currentEvent();
+if (e !== null && e.type === 'beforeRing') {
+    /* weather.json 由其他脚本定时写入, 例如 { "dayOff": false, "text": "小雨", "high": 18 }. */
+    let w = JSON.parse(files.read('./weather.json'));
+    if (w.dayOff) {
+        e.skip('今天休息');
+    } else {
+        e.ring({ speak: { text: `早上好, 今天${w.text}, 最高 ${w.high} 度`, mode: 'after' } });
+    }
+}
+```
+
+```js
+alarms.on('beforeRing', (e) => {
+    if (e.label === '起床' && files.exists('./rest-today.flag')) {
+        console.log(e.skip('休息日') ? '已决定跳过' : '未发出');
+    }
+});
+```
 
 ## [m] isAvailable
 
@@ -392,7 +434,8 @@ alarms.snooze(null, 5);
 - 第一个监听器在插件处登记完成后才返回, 因此插件不可用时立即抛出 `PLUGIN_UNAVAILABLE`, `PLUGIN_DISABLED` 或 `PLUGIN_INCOMPATIBLE`.
 - 回调在脚本线程上依次执行. 有监听器期间脚本保持运行; 用句柄的 `off()`, [alarms.off](#m-off) 注销, 或在脚本结束时自动注销.
 - 插件进程退出后, AutoJs6 在 1, 5 与 30 秒后, 以及下一次成功调用插件之后重新登记.
-- 未知事件名抛出 `INVALID_OPTIONS`; 插件 1.1.0 及更早版本上监听 `beforeRing` 抛出 `PLUGIN_INCOMPATIBLE`.
+- 未知事件名抛出 `INVALID_OPTIONS`; 插件 1.1.0 及更早版本上监听 `beforeRing` 抛出 `PLUGIN_INCOMPATIBLE`, 消息提示升级到 1.2.0 或更高版本.
+- `beforeRing` 回调的参数带 `skip` 与 `ring` 方法, 见 [响铃前决定](#响铃前决定).
 
 ```js
 alarms.on('ring', (e) => {
@@ -464,7 +507,7 @@ alarms.once('dismiss', (e) => toastLog(`${e.label} 已关闭`));
 
 - <ins>**returns**</ins> { [AlarmEvent](#alarmevent) | [null](dataTypes#null) } - 启动本脚本的闹钟事件, 不是由闹钟事件启动时为 `null`
 
-返回本脚本被 [alarms.bind](#m-bind) 的绑定启动时携带的事件, 与 `engines.myEngine().execArgv.alarm` 相同, 是普通对象. 不需要插件, 不调用插件.
+返回本脚本被 [alarms.bind](#m-bind) 的绑定启动时携带的事件, 内容与 `engines.myEngine().execArgv.alarm` 相同. 事件为 `beforeRing` 时, 返回的对象另带不可枚举的 `skip` 与 `ring` 方法 (见 [响铃前决定](#响铃前决定)), 其他事件为普通对象. 本方法不需要插件, 不调用插件.
 
 ## [m] bind
 
@@ -483,6 +526,7 @@ alarms.once('dismiss', (e) => toastLog(`${e.label} 已关闭`));
 - 同一闹钟可以登记至多 5 个脚本, 第 6 个抛出 `LIMIT_EXCEEDED`. 再次登记同一脚本时替换它的事件与选项.
 - 插件不认识该闹钟时抛出 `NOT_FOUND`, 不保存绑定.
 - 计时器 ID (以 `t_` 开头) 需要插件 1.1.0 及以上版本, 事件只能是 `ring`, `snooze`, `dismiss` 与 `silence`, 见 [脚本联动](#脚本联动).
+- 事件含 `beforeRing` 时需要插件 1.2.0 及以上版本, 更早的插件抛出 `PLUGIN_INCOMPATIBLE`; 提前量用 `leadSeconds` 指定, 被启动的脚本用 [alarms.currentEvent](#m-currentevent) 取得事件并作出决定, 见 [响铃前决定](#响铃前决定).
 - 不检查脚本文件是否存在 (文件可以稍后再写入); 事件发生时文件不存在则跳过.
 - 登记之后, 闹钟快照的 `hasBindings` 为 `true`.
 
@@ -727,6 +771,131 @@ console.log(s.state, s.elapsedMillis, s.laps.length);
 - <ins>**returns**</ins> { [StopwatchState](#stopwatchstate) } - 修改后的状态
 
 停止计时, 已计时间归零并清除全部计圈, 秒表回到 `'idle'`.
+
+## [p+] holidays
+
+插件内置的节假日数据, 需要插件 1.2.0 及以上版本 (功能 `holidays`), 在更早的插件上调用抛出 `PLUGIN_INCOMPATIBLE`, 消息提示把 3-Chime Alarm 升级到 1.2.0 或更高版本. 闹钟的节假日过滤 ([HolidayFilter](#holidayfilter)) 使用同一份数据.
+
+- 数据由开源节假日数据集生成, 覆盖二百多个国家与地区及部分下级地区 (省, 州等). 插件内置发布时的数据快照并定期检查更新, 也可以用 [refresh](#m-holidaysrefresh) 立即检查; 来源, 版本与生成时间见 [info](#m-holidaysinfo), 各地区的数据年份见 [regions](#m-holidaysregions). 数据更新后, 插件按新数据重新排程闹钟.
+- 节假日与补班日 (调休上班的日子) 是否准确, 完全取决于上游数据: 插件与 AutoJs6 不核对, 也不修正这些数据. 对准确性要求高时, 可以用 [list](#m-holidayslist) 检查当年的安排.
+- 推算年份: 对有补班日的地区, 官方尚未公布安排的年份 (例如中国大陆通常在前一年年底公布次年的放假安排) 由数据集按规则推算. 推算年份照常用于判定与闹钟过滤, 但可能缺少调休与补班, 节日名称也可能带 "(estimated)" 后缀; 插件在 [capabilities](#m-capabilities) 的 `warnings` 中提示哪些地区从哪一年起是推算的.
+- 闹钟的节假日过滤遇到完全没有数据的年份时, 该年只按星期规则响铃, 不会因为缺少数据而不响, `warnings` 中同样给出提示.
+
+地区与日期参数的写法:
+
+- 地区 (`region`) 为 ISO 3166-1 两位字母代码, 不分大小写, 如 `'CN'`, `'JP'`; 可以用 `-` 接节假日数据中的下级地区代码, 如 `'US-CA'`. 下级地区代码沿用数据的写法, 有些不是 ISO 代码, 可能含空格或非 ASCII 字符 (如 `'AU-NSW Western'`). AutoJs6 去掉首尾空白并把国家代码转为大写, 下级地区代码保持原样. 省略或为 `null` 时使用插件设置中的默认地区 (首次按系统区域推断). 格式错误抛出 `INVALID_OPTIONS`, 没有数据的地区抛出 `HOLIDAY_DATA_MISSING`.
+- 日期 (`date`) 为 `'YYYY-MM-DD'` 字符串, [Date](dataTypes#date) 或时间戳, Date 与时间戳按设备时区取日期; 省略或为 `null` 时为设备时区的今天. 不存在的日期 (如 `'2026-02-30'`) 抛出 `INVALID_OPTIONS`.
+
+```js
+let region = 'CN';
+if (alarms.holidays.isWorkday(new Date(), region)) {
+    toastLog('今天上班');
+}
+```
+
+## [m] holidays.regions
+
+### alarms.holidays.regions()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [HolidayRegion](#holidayregion)[[]](dataTypes#array) } - 有节假日数据的国家与地区
+
+列出节假日数据覆盖的国家与地区, 以及各自的数据年份与是否含补班日. 插件给出的其他字段原样保留.
+
+```js
+alarms.holidays.regions()
+    .filter((r) => r.hasMakeupWorkdays)
+    .forEach((r) => console.log(r.code, r.name, r.years.join(' - ')));
+```
+
+## [m] holidays.isHoliday
+
+### alarms.holidays.isHoliday(date?, region?)
+
+**`6.8.1`**
+
+- **[ date ]** { [string](dataTypes#string) | [Date](dataTypes#date) | [number](dataTypes#number) | [null](dataTypes#null) } - 日期, 省略或为 `null` 时为今天
+- **[ region ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 地区, 省略或为 `null` 时用插件的默认地区
+- <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 该日是否为该地区的节假日
+
+判断某天是否为节假日数据中的节假日. 普通的周末本身不算节假日, 补班日也不是节假日.
+
+```js
+console.log(alarms.holidays.isHoliday('2026-10-01', 'CN'));
+```
+
+## [m] holidays.isWorkday
+
+### alarms.holidays.isWorkday(date?, region?)
+
+**`6.8.1`**
+
+- **[ date ]** { [string](dataTypes#string) | [Date](dataTypes#date) | [number](dataTypes#number) | [null](dataTypes#null) } - 日期, 省略或为 `null` 时为今天
+- **[ region ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 地区, 省略或为 `null` 时用插件的默认地区
+- <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 该日是否为该地区的工作日
+
+判断某天是否为工作日. 工作日指不在该地区的周末且不是节假日的日子, 加上补班日. 周末按数据确定: 部分地区的周末不是星期六与星期日, 也可能随年份或下级地区变化. 与 [HolidayFilter](#holidayfilter) 的 `'workdays'` 使用同一规则.
+
+```js
+if (!alarms.holidays.isWorkday()) {
+    console.log('今天在默认地区不用上班');
+}
+```
+
+## [m] holidays.list
+
+### alarms.holidays.list(region, year)
+
+**`6.8.1`**
+
+- **region** { [string](dataTypes#string) | [null](dataTypes#null) } - 地区, 为 `null` 时用插件的默认地区
+- **year** { [number](dataTypes#number) } - 年份, 整数 `1..9999`
+- <ins>**returns**</ins> { [HolidayEntry](#holidayentry)[[]](dataTypes#array) } - 该年的节假日与补班日
+
+列出某地区一年中的节假日 (`type` 为 `'holiday'`) 与补班日 (`type` 为 `'workday'`). 两个参数都必须写, 要用默认地区时把 `region` 写为 `null`.
+
+```js
+alarms.holidays.list('CN', 2026).forEach((x) => {
+    console.log(x.date, x.type === 'workday' ? '补班' : '放假', x.name);
+});
+```
+
+## [m] holidays.info
+
+### alarms.holidays.info()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [HolidayInfo](#holidayinfo) | [null](dataTypes#null) } - 插件当前使用的节假日数据, 插件还没有数据时为 `null`
+
+返回插件当前使用的节假日数据的版本, 来源与生成时间. 不访问网络.
+
+## [m] holidays.refresh
+
+### alarms.holidays.refresh()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [HolidayInfo](#holidayinfo) | [null](dataTypes#null) } - 刷新后插件使用的节假日数据
+
+立即让插件检查并下载节假日数据的更新, 阻塞到完成为止, 至多 120 秒, 超时抛出 `TIMEOUT`. 失败时抛出 [AlarmError](#c-alarmerror); 刷新中插件进程退出时抛出 `SESSION_CLOSED`. 不想阻塞脚本线程时用 [refreshAsync](#m-holidaysrefreshasync).
+
+## [m] holidays.refreshAsync
+
+### alarms.holidays.refreshAsync()
+
+**`6.8.1`** **`Async`**
+
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise) } - 兑现值为刷新后的 [HolidayInfo](#holidayinfo) 或 `null`
+
+[refresh](#m-holidaysrefresh) 的 Promise 形式, 不阻塞脚本线程. 失败与参数错误都以 [AlarmError](#c-alarmerror) 拒绝. 脚本结束时取消尚未完成的刷新.
+
+```js
+alarms.holidays.refreshAsync()
+    .then((info) => console.log('节假日数据', info === null ? '无' : info.version))
+    .catch((e) => console.warn(e.code, e.message));
+```
 
 ## [p+] ringtones
 
@@ -999,7 +1168,7 @@ console.log(alarms.system.handlers('dismissAlarm'));
 - **[ speak ]** { [SpeakOptions](#speakoptions) } - 朗读
 - **[ snooze ]** { [boolean](dataTypes#boolean) | {{ minutes?: [number](dataTypes#number); max?: [number](dataTypes#number) }} } - 贪睡: `false` 不允许贪睡; `true` 或对象允许贪睡, `minutes` 为每次贪睡的分钟数 (`1..60`), `max` 为一轮至多贪睡的次数 (`1..10`)
 - **[ autoSilenceMinutes ]** { [number](dataTypes#number) } - 无人处理时响多久自动停止 (分钟), 范围 `1..60`; 停止时发出 `silence` 事件
-- **[ holidays ]** { [HolidayFilter](#holidayfilter) | [null](dataTypes#null) } - 节假日过滤, 需要插件的 `holidays` 功能 (插件 1.1.0 及更早版本不提供, 给出非 `null` 值时抛出 `PLUGIN_INCOMPATIBLE`)
+- **[ holidays ]** { [HolidayFilter](#holidayfilter) | [null](dataTypes#null) } - 节假日过滤, `null` 为不过滤; 需要插件 1.2.0 及以上版本 (功能 `holidays`), 更早的插件上给出非 `null` 值时抛出 `PLUGIN_INCOMPATIBLE`
 - **[ dismiss ]** { [DismissOptions](#dismissoptions) | [null](dataTypes#null) } - 关闭方式, 需要插件的 `challenges` 功能 (插件 1.1.0 及更早版本不提供, 给出非 `null` 值时抛出 `PLUGIN_INCOMPATIBLE`)
 
 ### RepeatRule
@@ -1050,10 +1219,20 @@ console.log(alarms.system.handlers('dismissAlarm'));
 
 ### HolidayFilter
 
-节假日过滤, 需要插件的 `holidays` 功能 (插件 1.1.0 及更早版本不提供).
+节假日过滤, 需要插件 1.2.0 及以上版本 (功能 `holidays`). 数据与地区写法见 [alarms.holidays](#p-holidays).
 
-- **[ region ]** { [string](dataTypes#string) } - 地区, ISO 3166-1 两位代码, 可带下级地区, 如 `'CN'`, `'US-CA'`
-- **mode** { `'skip'` | `'only'` | `'workdays'` } - `'skip'` 去掉节假日; `'only'` 只在节假日响; `'workdays'` 在每个工作日响 (此时 `repeat` 只能省略或为间隔 1 的 `daily`)
+- **[ region ]** { [string](dataTypes#string) } - 地区, ISO 3166-1 两位字母代码, 可带下级地区, 如 `'CN'`, `'US-CA'`; 省略时用插件设置中的默认地区 (首次按系统区域推断)
+- **mode** { `'skip'` | `'only'` | `'workdays'` } - 过滤方式:
+    - `'skip'`: 从重复规则产生的日子里去掉节假日;
+    - `'only'`: 只保留重复规则产生的日子里的节假日;
+    - `'workdays'`: 不看星期规则, 每个工作日都响 (工作日的定义同 [holidays.isWorkday](#m-holidaysisworkday), 含补班日). 此时 `repeat` 只能省略 (即每个工作日) 或为间隔 1 的 `daily`, 否则抛出 `INVALID_OPTIONS`.
+
+被过滤去掉的那一次不响, 插件发出 `reason` 为 `'holiday'` 的 `skip` 事件, 不发 `beforeRing`. [alarms.upcoming](#m-upcoming) 与 [alarms.preview](#m-preview) 的结果已计入过滤. 补班日是否准确完全取决于上游数据; 某年完全没有数据时, 该年只按星期规则响铃, 不会因为缺少数据而不响.
+
+```js
+/* 中国大陆的工作日 07:30 响, 节假日不响, 补班日照常响. */
+alarms.add({ time: '07:30', label: '上班', holidays: { region: 'CN', mode: 'workdays' } });
+```
 
 ### DismissOptions
 
@@ -1080,7 +1259,7 @@ console.log(alarms.system.handlers('dismissAlarm'));
 [alarms.bind](#m-bind) 的选项.
 
 - **[ events = `['ring']` ]** { [AlarmEventName](#alarmevent) | [AlarmEventName](#alarmevent)[[]](dataTypes#array) } - 启动脚本的事件, 不能为空数组; 计时器只能是 `ring`, `snooze`, `dismiss` 与 `silence`
-- **[ leadSeconds = `60` ]** { [number](dataTypes#number) } - `beforeRing` 的提前量 (秒), `15..300`; 只在 `events` 含 `beforeRing` 时允许写, 否则抛出 `INVALID_OPTIONS`
+- **[ leadSeconds = `60` ]** { [number](dataTypes#number) } - `beforeRing` 的提前量 (秒), `15..300`, 即插件在应响时刻之前多久发出 `beforeRing`; 只在 `events` 含 `beforeRing` 时允许写, 否则抛出 `INVALID_OPTIONS`. `beforeRing` 需要插件 1.2.0 及以上版本, 见 [响铃前决定](#响铃前决定)
 
 ### TimerOptions
 
@@ -1197,11 +1376,18 @@ a.disable();
 - **[ minutes ]** { [number](dataTypes#number) } - `snooze`: 贪睡分钟数
 - **[ challenge ]** { [string](dataTypes#string) | [null](dataTypes#null) } - `dismiss`: 关闭挑战
 - **[ ringMillis ]** { [number](dataTypes#number) } - `silence`: 响了多久 (毫秒)
-- **[ reason ]** { [string](dataTypes#string) } - `miss`: `'off'` 或 `'late'`; `skip`: `'skipNext'`, `'holiday'` 或 `'script'`
-- **[ detail ]** { [string](dataTypes#string) } - `skip` 且 `reason` 为 `'script'` 时的原因
+- **[ reason ]** { [string](dataTypes#string) } - `miss`: `'off'` 或 `'late'`; `skip`: `'skipNext'` (跳过下一次), `'holiday'` (被 [节假日过滤](#holidayfilter) 跳过) 或 `'script'` (脚本在 `beforeRing` 时调用了 `skip`), 后两者需要插件 1.2.0 及以上版本
+- **[ detail ]** { [string](dataTypes#string) } - `skip` 且 `reason` 为 `'script'` 时, 脚本传给 `skip` 的原因; 脚本没有给出原因时不存在
 - **[ action ]** { `'add'` | `'update'` | `'remove'` } - `change`: 变更类别
 - **[ source ]** { `'user'` | `'script'` | `'tool'` | `'intent'` } - `change`: 变更来源
-- **[ deadline ]** { [number](dataTypes#number) } - `beforeRing`: 作出决定的截止时刻
+- **[ deadline ]** { [number](dataTypes#number) } - `beforeRing`: 作出决定的截止时刻; 插件没有给出时, 宿主按 `scheduledAt` 之前 5 秒处理, 见 [响铃前决定](#响铃前决定)
+
+`beforeRing` 事件 (来自 [alarms.on](#m-on) 的回调或 [alarms.currentEvent](#m-currentevent)) 另带以下方法 (不可枚举, 不出现在 `Object.keys` 与 `JSON.stringify` 的结果中); 其他事件与 `engines.myEngine().execArgv.alarm` 是普通对象, 没有这些方法. 规则见 [响铃前决定](#响铃前决定).
+
+| 方法 | 作用 |
+| --- | --- |
+| `skip(reason?)` | 这一次不响; `reason` 为字符串, 去掉首尾空白后至多 100 个字符, 写进随后 `skip` 事件的 `detail`. 决定已发出时返回 `true`, 不再发出时返回 `false` |
+| `ring(overrides?)` | 这一次照常响, 可用 `overrides` 临时覆盖 `label`, `sound`, `speak` 与 `vibrate`, 写法同 [TimerOptions](#timeroptions). 返回值同 `skip` |
 
 ```js
 alarms.on('miss', (e) => {
@@ -1266,6 +1452,42 @@ t.resume();
 - **lapMillis** { [number](dataTypes#number) } - 本圈用时 (毫秒), 即与上一圈的间隔
 - **totalMillis** { [number](dataTypes#number) } - 记圈时的已计时间 (毫秒)
 
+### HolidayRegion
+
+[alarms.holidays.regions](#m-holidaysregions) 返回的数组元素, 是普通对象; 需要插件 1.2.0 及以上版本. 插件给出的其他字段原样出现.
+
+- **code** { [string](dataTypes#string) } - ISO 3166-1 两位字母代码
+- **name** { [string](dataTypes#string) } - 国家或地区的名称
+- **years** { [number](dataTypes#number)[[]](dataTypes#array) } - 数据覆盖的年份 `[第一年, 最后一年]`, 含推算年份
+- **hasMakeupWorkdays** { [boolean](dataTypes#boolean) } - 该地区的数据是否含补班日
+- **[ estimatedFrom ]** { [number](dataTypes#number) } - 从这一年起的数据是推算的, 只有有补班日的地区可能带此字段, 见 [holidays](#p-holidays)
+- **[ subdivisions ]** { [object](dataTypes#object)[[]](dataTypes#array) } - 有单独数据的下级地区, 每项为 `{ code, name }`; 把 `code` 接在国家代码与 `-` 之后作为 `region`, 如 `'US-CA'`
+
+### HolidayEntry
+
+[alarms.holidays.list](#m-holidayslist) 返回的数组元素, 是普通对象; 需要插件 1.2.0 及以上版本.
+
+- **date** { [string](dataTypes#string) } - 日期, `'YYYY-MM-DD'`
+- **name** { [string](dataTypes#string) } - 节日名称, 按设备语言选择, 没有该语言时用数据中的其他语言; 推算年份的名称可能带 "(estimated)" 后缀; 补班日在数据中没有名称, 为空字符串
+- **type** { `'holiday'` | `'workday'` } - `'holiday'` 为节假日, `'workday'` 为补班日
+
+### HolidayInfo
+
+[alarms.holidays.info](#m-holidaysinfo), [alarms.holidays.refresh](#m-holidaysrefresh) 与 [alarms.holidays.refreshAsync](#m-holidaysrefreshasync) 的结果, 是普通对象; 需要插件 1.2.0 及以上版本. 插件给出的其他字段原样出现.
+
+- **version** { [string](dataTypes#string) } - 数据版本
+- **source** { [string](dataTypes#string) } - 数据来源
+- **updatedAt** { [number](dataTypes#number) } - 数据的生成时刻
+- **[ estimated ]** { [object](dataTypes#object)[[]](dataTypes#array) } - 含推算年份的地区, 每项为 `{ region, years }`, `years` 为推算的年份范围 `[第一年, 最后一年]`
+
+```js
+let info = alarms.holidays.info();
+if (info !== null) {
+    console.log(`节假日数据 ${info.version}, 生成于 ${new Date(info.updatedAt).toLocaleString()}`);
+    (info.estimated || []).forEach((x) => console.log(`${x.region}: ${x.years.join(' - ')} 年为推算`));
+}
+```
+
 ### AlarmCapabilities
 
 [alarms.capabilities](#m-capabilities) 的返回值.
@@ -1274,10 +1496,10 @@ t.resume();
 - **pluginVersionCode** { [number](dataTypes#number) } - 插件版本号
 - **packageName** { [string](dataTypes#string) } - 插件包名
 - **contractVersion** { [number](dataTypes#number) } - 闹钟插件契约版本, 现为 `1`
-- **features** { [string](dataTypes#string)[[]](dataTypes#array) } - 插件实现的功能: `alarms` (闹钟, 插件 1.0.x 只有它), `timers` (计时器) 与 `stopwatch` (秒表) (插件 1.1.0 起), 以及计划中的 `holidays`, `beforeRing` 与 `challenges`; 应按它判断能力, 不要假定所有功能都存在
+- **features** { [string](dataTypes#string)[[]](dataTypes#array) } - 插件实现的功能: `alarms` (闹钟, 插件 1.0.x 只有它), `timers` (计时器) 与 `stopwatch` (秒表) (插件 1.1.0 起), `holidays` (节假日) 与 `beforeRing` (响铃前决定) (插件 1.2.0 起), 以及计划中的 `challenges`; 应按它判断能力, 不要假定所有功能都存在
 - **permissions** {{ exactAlarm: [boolean](dataTypes#boolean); notifications: [boolean](dataTypes#boolean); fullScreen: [boolean](dataTypes#boolean) }} - 插件当前持有的精确闹钟, 通知与全屏通知权限
 - **holidayDataVersion** { [string](dataTypes#string) | [null](dataTypes#null) } - 节假日数据版本, 没有 `holidays` 功能时为 `null`
-- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 需要用户注意的情况, 没有时为空数组
+- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 需要用户注意的情况, 例如默认地区或闹钟所用地区的节假日数据缺少当年, 或从某年起是推算的; 没有时为空数组
 - **limits** { [object](dataTypes#object) } - 契约限制值: `maxAlarms`, `maxEnabledAlarms`, `maxTimers`, `minTimerMillis`, `maxTimerMillis`, `maxStopwatchLaps`, `maxBindingsPerAlarm`, `maxLabelChars`, `maxTagChars`, `maxSpeakTextChars`, `maxRingtoneBytes`, `maxPreviewCount`, `maxUpcomingCount`, `maxExcludeDates`, `maxVibratePattern`, `minAutoSilenceMinutes`, `maxAutoSilenceMinutes`, `minSnoozeMinutes`, `maxSnoozeMinutes`, `maxSnoozeCount`, `maxRampSeconds`, `minLeadSeconds`, `maxLeadSeconds`, 数值见 [限制](#限制)
 
 ## 错误代码
@@ -1286,7 +1508,7 @@ t.resume();
 | --- | --- |
 | `PLUGIN_UNAVAILABLE` | 未安装 3-Chime Alarm, 或插件不应答 |
 | `PLUGIN_DISABLED` | 插件已在插件中心停用或未授权 |
-| `PLUGIN_INCOMPATIBLE` | 插件版本或契约版本不兼容, 或插件未声明该调用所需的功能 (例如插件 1.0.x 上的 [alarms.timers](#p-timers) 与 [alarms.stopwatch](#p-stopwatch), 插件 1.1.0 上的 `holidays` 与 `dismiss` 选项, `beforeRing` 事件) |
+| `PLUGIN_INCOMPATIBLE` | 插件版本或契约版本不兼容, 或插件未声明该调用所需的功能 (例如插件 1.0.x 上的 [alarms.timers](#p-timers) 与 [alarms.stopwatch](#p-stopwatch), 插件 1.1.0 上的 [alarms.holidays](#p-holidays), `holidays` 选项与 `beforeRing` 事件, 消息提示升级到 1.2.0; 插件 1.2.0 上的 `dismiss` 选项) |
 | `PERMISSION_REQUIRED` | 调用会留下启用的闹钟或运行中的计时器, 或要让计时器贪睡, 而插件没有精确闹钟权限 (Android 12 - 12L); `hint` 为 `alarms.openPlugin('permissions')`. 缺少通知或全屏通知权限不会让调用失败 |
 | `INVALID_OPTIONS` | 选项未知, 类型错误, 缺少必填项或超出取值范围 (包括计时器的时长); 对响铃中的计时器暂停, 继续, 加时或重置; 秒表不在运行中时记圈. 消息写明原因 |
 | `INVALID_RULE` | 重复规则格式错误或使用了不支持的部分 |
@@ -1295,8 +1517,8 @@ t.resume();
 | `NO_HANDLER` | 没有应用能处理该系统时钟 Intent (仅 [alarms.system](#p-system)) |
 | `UNSUPPORTED` | 插件没有可打开的界面 ([openPlugin](#m-openplugin)), 插件未实现该功能, 或 Android 版本低于系统时钟动作所需 |
 | `IO_FAILED` | 铃声文件不存在, 无法读取, 为空或没有可解码的音轨, 或插件无法保存数据 |
-| `HOLIDAY_DATA_MISSING` | 请求的地区没有节假日数据 (需要 `holidays` 功能) |
-| `TIMEOUT` | 插件未在时限内应答 |
+| `HOLIDAY_DATA_MISSING` | 请求的地区或年份没有节假日数据, 或省略地区而插件没有默认地区 ([alarms.holidays](#p-holidays) 的方法与 `holidays` 选项) |
+| `TIMEOUT` | 插件未在时限内应答 (一般调用 15 秒, 导入铃声文件 60 秒, 刷新节假日数据 120 秒); `beforeRing` 的决定撞上截止时刻时返回 `false`, 不抛出 |
 | `SESSION_CLOSED` | 调用期间插件进程退出, 或操作被取消 |
 | `INTERNAL` | 其他内部错误 |
 
@@ -1317,6 +1539,7 @@ t.resume();
 | `sound.rampSeconds` / `sound.volume` | 0 - 300 秒 / 0 - 1 |
 | `speak.repeatInterval` | 0 - 3600 秒 |
 | `beforeRing` 提前量 | 15 - 300 秒 (默认 60) |
+| `beforeRing` 的决定 | 截止时刻默认为应响时刻之前 5 秒, `skip` 的原因至多 100 个字符 |
 | 错过后的补响窗口 | 5 分钟 |
 | [alarms.system.setTimer](#m-systemsettimer) 的 `seconds` | 1 - 86400 |
 

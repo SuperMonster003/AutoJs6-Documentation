@@ -900,6 +900,43 @@
           "displayName": "Node.js / Bun / Worker 的 Mail"
         },
         {
+          "textRaw": "Node.js / Bun / Worker 的 xlsx",
+          "name": "node.js_/_bun_/_worker_的_xlsx",
+          "desc": "<p>Node.js Runtime 2.2.0 与 Bun Runtime 0.23.0 的本地开发版本提供与 AutoJs6 脚本相同的 xlsx 模块, 读写 xlsx, xlsm, xls, csv 与 tsv 表格, 需要 AutoJs6 6.8.1 与 3-Tally Sheet 1.0.0 或以上. 此处描述开发版本, 不表示已公开发布. 表格的读写, 公式计算与查看器由 3-Tally Sheet 插件提供; 插件缺失, 停用或不兼容时 isAvailable 返回 false, 其他调用以 XlsxError <code>PLUGIN_UNAVAILABLE</code> 拒绝.</p>\n<p>Node.js 主线程与 CommonJS/ESM/嵌套 Worker 使用 <code>require(&#39;xlsx&#39;)</code>, <code>require(&#39;autojs6:xlsx&#39;)</code> 或对应的 ESM import, 主线程也可使用显式 <code>$autojs.xlsx</code> 与 <code>autojs6:compat</code> 的同名成员. Bun 通过 <code>createHostClient()</code> 返回的 <code>host.xlsx</code> 使用同一接口. 路径由宿主解析并打开, 规则同 <a href=\"#相对路径\">相对路径</a>.</p>\n<pre><code class=\"lang-js\">&quot;nodejs&quot;;\nlet xlsx = require(&#39;autojs6:xlsx&#39;);\nlet rows = await xlsx.read(&#39;/sdcard/Documents/sales.xlsx&#39;, { sheet: 1 });\nconsole.log(rows.length, rows[0]);\nawait xlsx.write(&#39;/sdcard/Documents/copy.xlsx&#39;, rows, {\n    onProgress: p =&gt; console.log(p.percent, p.stage),\n});\n</code></pre>\n<p>Bun 中对应入口为:</p>\n<pre><code class=\"lang-js\">&quot;bun&quot;;\nlet { createHostClient } = await import(process.env.AUTOJS6_HOST_CLIENT_MODULE);\nlet host = await createHostClient();\nconsole.log(await host.xlsx.sheetNames(&#39;/sdcard/Documents/sales.xlsx&#39;));\n</code></pre>\n",
+          "modules": [
+            {
+              "textRaw": "成员, 能力与授权",
+              "name": "成员,_能力与授权",
+              "desc": "<p>成员与 AutoJs6 脚本的 xlsx 模块相同, 共 42 个: isAvailable, info, sheetNames, read, readAll, write, writeAll, append, convert, toCsv, merge, split, dedupe, recalc, encrypt, decrypt, sniff, open, create, createWriter, view, 除 isAvailable 外各带 Async 形态, 以及 XlsxError. 参数, 选项, 结果与错误码同 AutoJs6 脚本, 差别只有:</p>\n<ul>\n<li>全部成员返回 Promise. 不带后缀的名称与 Async 形态是同一个调用, 两者都接受选项中的 <code>onProgress</code>; 不提供阻塞式调用.</li>\n<li>参数个数或类型不符时 Promise 以 <code>INVALID_ARGUMENT</code> 拒绝, 不同步抛出. 参数须能表示为 JSON, NaN 与 Infinity 也是 <code>INVALID_ARGUMENT</code>; 日期以 Date 读写.</li>\n<li>返回的 Promise 带不可枚举的 <code>cancel()</code>: 调用进行中返回 true, 宿主取消任务, Promise 以 <code>CANCELLED</code> 拒绝.</li>\n<li><code>onProgress</code> 在调用方的 JS 线程运行, 收到 <code>{ opId, percent, stage, current, total }</code>, 只有报告进度的方法 (写文件的模块方法, sniff, Workbook.save 与 Writer.close) 调用它. 它抛出错误或返回被拒绝的 Promise 时, 任务被取消, 调用以该错误拒绝.</li>\n</ul>\n<p>能力按每次调用声明, 与 AutoJs6 脚本相同:</p>\n<table>\n<thead>\n<tr>\n<th>调用</th>\n<th>Node 能力</th>\n<th>Bun 授权</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>全部调用 (含 isAvailable)</td>\n<td>files</td>\n<td>xlsx.control</td>\n</tr>\n<tr>\n<td>write, writeAll, append, convert, toCsv, merge, split, dedupe, recalc, encrypt, decrypt, createWriter 及其 Async 形态, Workbook.save, Writer 的全部方法</td>\n<td>另需 files.write</td>\n<td>xlsx.control</td>\n</tr>\n<tr>\n<td>view 与查看器会话</td>\n<td>files 与 ui</td>\n<td>xlsx.control</td>\n</tr>\n</tbody>\n</table>\n<p>编辑打开的工作簿只改内存中的副本, 调用 save 之前只需 files. Node 项目在 nodeConfig.permissions 中声明能力, 缺少时调用被拒绝, 错误码为 <code>ERR_AUTOJS6_CAPABILITY_NOT_DECLARED</code>, 并带有 capability 与 missingCapabilities. Bun 的 xlsx.control 独立且默认关闭, 在插件中心的 Bun 运行时设置页开启, 打包应用在 bunConfig.hostCapabilities 中声明; 一项授权覆盖读取, 写文件与查看器, 未授权时以 XlsxError <code>NOT_GRANTED</code> 拒绝, 并带有 capability.</p>\n",
+              "type": "module",
+              "displayName": "成员, 能力与授权"
+            },
+            {
+              "textRaw": "Workbook, Sheet 与逐行读取",
+              "name": "workbook,_sheet_与逐行读取",
+              "desc": "<p>open 与 create 返回冻结的 Workbook (format, mode, isClosed, 与 AutoJs6 脚本相同的 12 个方法及其 Async 形态, properties, close); sheet, addSheet 与 copySheet 返回冻结的 Sheet (name, 与 AutoJs6 脚本相同的 28 个方法, eachRow 及其 Async 形态, properties). 行数, 列数与维度等随编辑变化的值由 <code>properties()</code> 读取; name 随 renameSheet 更新, 被 removeSheet 删除的工作表之后的调用以 <code>SHEET_NOT_FOUND</code> 拒绝.</p>\n<p>同一工作簿 (含其工作表), 同一 Writer, 同一查看器会话上的调用按脚本发起的顺序执行, 前一个结束后才开始下一个. eachRow 开始读取后即放行后续调用, 所以回调里可以读写同一工作表; 在等待中被取消的调用只撤下它自己. close 重复调用安全, 排在之前的调用之后执行, 之后的调用以 <code>SESSION_CLOSED</code> 拒绝. 脚本或 Worker 结束时, 宿主关闭它未关闭的工作簿; 打开的工作簿不会让脚本保持运行.</p>\n<p><code>sheet.eachRow(callback, options?)</code> 逐块读取大表, Promise 的结果为已交付的行数. 回调收到 <code>(rows, startRow)</code>, 返回 <code>false</code> 时停止 (该块的行已计入), 返回 Promise 时等它完成再交付下一块. 不传回调时 <code>sheet.eachRow(options?)</code> 返回异步迭代器, 每块为 <code>{ rows, startRow }</code>, 第一次取值时才开始读取, <code>for await</code> 中 break 或调用 <code>cancel()</code> 停止读取. 脚本落后两块时宿主暂停读取, 不会把整张表堆积在内存中.</p>\n<pre><code class=\"lang-js\">&quot;nodejs&quot;;\nlet xlsx = require(&#39;xlsx&#39;);\nlet book = await xlsx.open(&#39;/sdcard/Documents/big.xlsx&#39;);\ntry {\n    let sheet = await book.sheet(1);\n    let total = 0;\n    for await (let { rows, startRow } of sheet.eachRow({ batch: 500 })) {\n        total += rows.length;\n        if (startRow &gt; 100000) break;\n    }\n    console.log(total, (await sheet.properties()).rows);\n} finally {\n    await book.close();\n}\n</code></pre>\n",
+              "type": "module",
+              "displayName": "Workbook, Sheet 与逐行读取"
+            },
+            {
+              "textRaw": "Writer 与查看器",
+              "name": "writer_与查看器",
+              "desc": "<p>createWriter 返回冻结的 Writer (format, rowCount, addSheet, addRow, addRows, close, abort 及其 Async 形态). 不带选项的 addRow 先缓存在当前 JS 线程, 每 1000 行作为一次 addRows 发给宿主; 其他调用会先发出缓存的行. rowCount 包括已发出, 正在发送与缓存中的行, 发送失败的行退回缓存. <code>close({ onProgress })</code> 发出余下的行并完成文件, 这些行写入失败时 Writer 中止, 与 AutoJs6 脚本相同; abort 重复调用安全. 脚本结束时宿主丢弃未完成的文件.</p>\n<p>view 返回冻结的 SheetViewSession, 有 isClosed, reason, on/addListener, once, off/removeListener, removeAllListeners, listenerCount, update, select, state 和 close. select 事件的数据为 <code>{ sheet, row, col, values }</code>, close 事件为 <code>{ reason }</code>. 尚无监听器时每个事件名最多保留 32 条, 添加监听器后补发. update 与 select 的结果为会话本身, state 返回 <code>{ sheet, row, col, rows, cols, token }</code>. <code>close()</code> 结束脚本会话并把查看器留给用户, <code>close({ finish: true })</code> 同时关闭查看器, 随后收到 reason 为 <code>finished</code> 的 close 事件; 其他 reason 为 <code>closed</code>, <code>replaced</code>, <code>timeout</code>, <code>overflow</code> (脚本不处理的事件积压过多) 与 <code>error</code>. 查看器打开期间脚本保持运行.</p>\n",
+              "type": "module",
+              "displayName": "Writer 与查看器"
+            },
+            {
+              "textRaw": "打包应用与额度",
+              "name": "打包应用与额度",
+              "desc": "<p>独立签名的打包应用需要匹配的 Runtime Kit, 插件通过单独的服务与查看器入口接受调用. Builder 为声明了 files 能力的 Node 项目和声明了 xlsx.control 的 Bun 项目添加 <code>org.autojs.plugin.xlsx.permission.RUNTIME</code>, 返回的工作簿, Writer 与查看器会话只允许创建它们的应用调用.</p>\n<p>Bun 的 xlsx.control 在操作进行, 逐行读取或查看器打开期间轮询宿主, 这些请求不计入普通能力的单次执行 1024 次调用额度; 授权, 请求与响应大小, 并发数和单次请求期限的检查仍然保留.</p>\n",
+              "type": "module",
+              "displayName": "打包应用与额度"
+            }
+          ],
+          "type": "misc",
+          "displayName": "Node.js / Bun / Worker 的 xlsx"
+        },
+        {
           "textRaw": "Flow 异步链与等待核心",
           "name": "flow_异步链与等待核心",
           "desc": "<p>Node.js 1.30.0 与 Bun Runtime 0.19.0 提供显式的 flow 模块. Node 主线程与 CJS/ESM/嵌套 Worker 使用 <code>require(&#39;flow&#39;)</code>, <code>require(&#39;autojs6:flow&#39;)</code> 或对应 ESM 导入; <code>$autojs.flow</code> 也指向当前线程的 facade. Bun 使用 <code>host.flow</code>.</p>\n<pre><code class=\"lang-js\">&quot;nodejs&quot;;\nlet flow = require(&#39;autojs6:flow&#39;);\nlet result = await flow.of(3)\n    .map(async value =&gt; value + 2)\n    .sleep(100)\n    .filter(value =&gt; value &gt; 0);\nconsole.log(result); // 5.\n\nlet node = await flow.waitForVisible({ text: &#39;登录&#39; }, {\n    timeout: 5000,\n    interval: 100,\n    stableFor: 200,\n});\nconsole.log(node.text, node.bounds);\n</code></pre>\n",

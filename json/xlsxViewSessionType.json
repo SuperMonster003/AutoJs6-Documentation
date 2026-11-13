@@ -1,0 +1,176 @@
+{
+  "source": "..\\api\\xlsxViewSessionType.md",
+  "modules": [
+    {
+      "textRaw": "表格查看器会话 (SheetViewSession)",
+      "name": "表格查看器会话_(sheetviewsession)",
+      "desc": "<p>SheetViewSession 是 <a href=\"xlsx#m-view\">xlsx.view</a> 返回的会话对象, 是 <a href=\"eventEmitterType\">EventEmitter</a> 的实例, 连接脚本与 3-Tally Sheet 插件中正在显示表格的查看器: 用户的选择以 <code>select</code> 事件在脚本线程到达, 脚本可以更新显示的内容, 移动选区, 读取查看器的状态并结束会话.</p>\n<p>会话打开期间脚本保持运行, 不需要也不应使用 <code>sleep</code> 循环等待; <code>close</code> 事件是最后一个事件, 之后不再有事件, 脚本没有其他工作时随即结束. 脚本退出时未关闭的会话静默断开 (不触发 <code>close</code> 事件), 查看器留在前台由用户继续查看.</p>\n<p>控制方法只有同步形态, 失败时抛出 <a href=\"xlsx#c-xlsxerror\">XlsxError</a>; 会话结束后 <a href=\"#m-update\">update</a>, <a href=\"#m-select\">select</a> 与 <a href=\"#m-state\">state</a> 失败于 <code>SESSION_CLOSED</code> (消息为 &quot;the viewer session is closed&quot;). <code>on</code>, <code>once</code> 与除 <a href=\"#m-state\">state</a> 外的控制方法返回自身以便链式调用.</p>\n<p>查看器同时只显示一个会话, 之后的 <a href=\"xlsx#m-view\">xlsx.view</a> (无论来自哪个脚本) 使之前的会话以 <code>&#39;replaced&#39;</code> 结束. 本脚本上一个会话仍在显示时, 新会话直接接手已显示的查看器 (就地替换), 查看器按新会话的选项重新显示, AutoJs6 在后台也可以; 其他情况下打开查看器要求 AutoJs6 在前台. 被替换的会话收到原因为 <code>&#39;replaced&#39;</code> 的 <code>close</code> 事件, 它与新的 <code>xlsx.view</code> 返回的先后不确定.</p>\n<pre><code class=\"lang-js\">let session = xlsx.view(&#39;./orders.xlsx&#39;, { title: &#39;订单&#39;, selectable: &#39;row&#39;, columns: [&#39;A&#39;, &#39;C&#39;, &#39;E&#39;] });\nsession.on(&#39;select&#39;, e =&gt; {\n    console.log(e.sheet, e.row, e.col, JSON.stringify(e.values));\n}).on(&#39;close&#39;, e =&gt; console.log(&#39;closed:&#39;, e.reason));\n</code></pre>\n<hr>\n<p style=\"font: bold 2em sans-serif; color: #FF7043\">SheetViewSession</p>\n\n<hr>\n",
+      "modules": [
+        {
+          "textRaw": "[@] SheetViewSession",
+          "name": "[@]_sheetviewsession",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<p>会话对象. 不能用 <code>new</code> 构造, 只由 <a href=\"xlsx#m-view\">xlsx.view</a> 与 <a href=\"xlsx#m-viewasync\">xlsx.viewAsync</a> 产生.</p>\n<p>会话按 <code>xlsx.view</code> 的第一个参数分为两种: 给出路径时显示文件 (文件会话), 给出行时显示内存表 (行会话). 行号与列号的含义见 <a href=\"#事件-events\">事件</a>.</p>\n",
+          "type": "module",
+          "displayName": "[@] SheetViewSession"
+        },
+        {
+          "textRaw": "[m#] update",
+          "name": "[m#]_update",
+          "methods": [
+            {
+              "textRaw": "session.update(rows)",
+              "type": "method",
+              "name": "update",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 1/2</code></strong></p>\n<ul>\n<li><strong>rows</strong> { <a href=\"dataTypes#any\">any</a><a href=\"dataTypes#array\">[]</a><a href=\"dataTypes#array\">[]</a> | <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a> } - 新的行</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetviewsession\">SheetViewSession</a> } - 自身</li>\n</ul>\n<p>用 <code>rows</code> 替换行会话显示的内存表, 列标题与列的规则沿用 <a href=\"xlsx#m-view\">xlsx.view</a> 的 <code>header</code> 与 <code>columns</code>. 行数至多 1,048,576 (不含 <code>header: true</code> 时的表头行), 超出时失败于 <code>LIMIT_EXCEEDED</code>. 文件会话调用时失败于 <code>INVALID_ARGUMENT</code>.</p>\n<p>调用返回后, <a href=\"#m-state\">state</a> 立即反映新的行数与列数, 查看器随后重绘.</p>\n<pre><code class=\"lang-js\">let rows = [[&#39;姓名&#39;, &#39;分数&#39;], [&#39;甲&#39;, 92]];\nlet session = xlsx.view(rows, { header: true });\nrows.push([&#39;乙&#39;, 78]);\nsession.update(rows);\nconsole.log(session.state().rows); // 2\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "rows"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "textRaw": "session.update(path)",
+              "type": "method",
+              "name": "update",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 2/2</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 文件路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetviewsession\">SheetViewSession</a> } - 自身</li>\n</ul>\n<p>让文件会话改为显示 <code>path</code>, 以 <a href=\"xlsx#m-view\">xlsx.view</a> 时的选项 (<code>password</code>, <code>format</code>, <code>encoding</code> 等) 打开. 行会话调用时失败于 <code>INVALID_ARGUMENT</code>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] update"
+        },
+        {
+          "textRaw": "[m#] select",
+          "name": "[m#]_select",
+          "methods": [
+            {
+              "textRaw": "session.select(row)",
+              "type": "method",
+              "name": "select",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>row</strong> { <a href=\"dataTypes#number\">number</a> } - 源行号, 从 1 计</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetviewsession\">SheetViewSession</a> } - 自身</li>\n</ul>\n<p>把查看器的选区移到第 <code>row</code> 行, 列保持当前选中的列 (没有选区时为第一个显示的列), 必要时滚动到该行. 行号的含义同 <code>select</code> 事件的 <code>row</code>; 排序后仍指向原来的行.</p>\n<ul>\n<li>只移动选区, 不触发 <code>select</code> 事件 (<code>select</code> 事件只来自用户点按).</li>\n<li><code>row</code> 超出内容的行数时不移动选区. <code>row</code> 不是 1 至 1,048,576 的整数时失败于 <code>INVALID_ARGUMENT</code>.</li>\n<li>调用返回后, <a href=\"#m-state\">state</a> 的 <code>row</code> 立即为请求的行. 紧跟 <code>update(rows)</code> 的 <code>select</code> 等新的行载入后才落到该行.</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "row"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] select"
+        },
+        {
+          "textRaw": "[m#] state",
+          "name": "[m#]_state",
+          "methods": [
+            {
+              "textRaw": "session.state()",
+              "type": "method",
+              "name": "state",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> {{<ul>\n<li>sheet: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a>;</li>\n<li>row: <a href=\"dataTypes#number\">number</a>;</li>\n<li>col: <a href=\"dataTypes#number\">number</a>;</li>\n<li>rows: <a href=\"dataTypes#number\">number</a>;</li>\n<li>cols: <a href=\"dataTypes#number\">number</a>;</li>\n<li>token: <a href=\"dataTypes#string\">string</a>;</li>\n<li>visible: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n</ul>\n</li>\n<li>}}</li>\n</ul>\n<p>向查看器查询当前状态:</p>\n<ul>\n<li><code>sheet</code> 为显示的工作表名称, 行会话为 <code>&#39;Sheet1&#39;</code>; 内容载入之前为 <code>null</code>.</li>\n<li><code>row</code> 与 <code>col</code> 为选中的源行号与列号 (含义同 <code>select</code> 事件), 没有选区时为 <code>0</code>.</li>\n<li><code>rows</code> 与 <code>cols</code> 为显示内容的行数与列数 (行会话不含表头行), 内容载入之前为 <code>0</code>.</li>\n<li><code>token</code> 为会话令牌.</li>\n<li><code>visible</code> 表示查看器当前是否在屏幕上可见.</li>\n</ul>\n<pre><code class=\"lang-js\">let s = session.state();\nconsole.log(s.sheet, s.rows + &#39; x &#39; + s.cols, s.row &gt; 0 ? &#39;选中第 &#39; + s.row + &#39; 行&#39; : &#39;没有选区&#39;, s.visible ? &#39;可见&#39; : &#39;在后台&#39;);\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] state"
+        },
+        {
+          "textRaw": "[m#] close",
+          "name": "[m#]_close",
+          "methods": [
+            {
+              "textRaw": "session.close(options?)",
+              "type": "method",
+              "name": "close",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ options ]</strong> {{ finish?: <a href=\"dataTypes#boolean\">boolean</a> }} - <code>finish</code> 默认 <code>false</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetviewsession\">SheetViewSession</a> } - 自身</li>\n</ul>\n<p>结束会话. 默认只断开: 查看器留给用户继续查看, 会话立即结束, 不触发 <code>close</code> 事件. <code>finish</code> 为 <code>true</code> 时同时关闭查看器, 随后触发原因为 <code>&#39;finished&#39;</code> 的 <code>close</code> 事件. 重复调用, 或会话已结束 (含被替换) 时调用, 不做任何事.</p>\n<pre><code class=\"lang-js\">session.close(); // 查看器留给用户.\nsession.close({ finish: true }); // 同时关闭查看器.\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] close"
+        },
+        {
+          "textRaw": "[m#] on",
+          "name": "[m#]_on",
+          "methods": [
+            {
+              "textRaw": "session.on(event, listener)",
+              "type": "method",
+              "name": "on",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>event</strong> { <a href=\"dataTypes#string\">string</a> } - 事件名</li>\n<li><strong>listener</strong> { <a href=\"dataTypes#function\">Function</a> } - 监听器</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetviewsession\">SheetViewSession</a> } - 自身</li>\n</ul>\n<p>注册监听器. <code>once</code> 形态相同, 只触发一次. 其余成员见 <a href=\"eventEmitterType\">EventEmitter</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "event"
+                    },
+                    {
+                      "name": "listener"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] on"
+        },
+        {
+          "textRaw": "[m#] toString",
+          "name": "[m#]_tostring",
+          "methods": [
+            {
+              "textRaw": "session.toString()",
+              "type": "method",
+              "name": "toString",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#string\">string</a> } - <code>SheetViewSession { open }</code>, 结束后为 <code>SheetViewSession { closed }</code></li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] toString"
+        },
+        {
+          "textRaw": "事件 (Events)",
+          "name": "事件_(events)",
+          "desc": "<table>\n<thead>\n<tr>\n<th>事件</th>\n<th>回调参数</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>select</code></td>\n<td><code>({ sheet, row, col, values })</code></td>\n<td>用户点按了单元格或行号. 只在 <a href=\"xlsx#m-view\">xlsx.view</a> 的 <code>selectable</code> 不为 <code>false</code> 或 <code>&#39;none&#39;</code> 时触发</td>\n</tr>\n<tr>\n<td><code>close</code></td>\n<td><code>({ reason })</code></td>\n<td>会话已结束, 不再有事件. 原因: <code>&#39;closed&#39;</code> (用户或系统关闭了查看器, 或插件进程退出), <code>&#39;replaced&#39;</code> (之后的 <a href=\"xlsx#m-view\">xlsx.view</a> 替换了本会话), <code>&#39;timeout&#39;</code> (查看器 60 秒内未能显示), <code>&#39;finished&#39;</code> (脚本调用 <code>close({ finish: true })</code>)</td>\n</tr>\n</tbody>\n</table>\n<p><code>select</code> 事件的各项:</p>\n<ul>\n<li><strong>sheet</strong> { <a href=\"dataTypes#string\">string</a> } - 工作表名称, 行会话为 <code>&#39;Sheet1&#39;</code>.</li>\n<li><strong>row</strong> { <a href=\"dataTypes#number\">number</a> } - 源行号, 从 1 计. 文件会话为工作表的行号; 行会话为数据行的序号, <code>header: true</code> 时的表头行不计. 用户排序后仍指向原来的行.</li>\n<li><strong>col</strong> { <a href=\"dataTypes#number\">number</a> } - 列号, 从 1 计. 文件会话为工作表的列号; 行会话为该列在显示的列中的序号 (给了 <code>columns</code> 时按其顺序). 点按行号时为第一个显示的列.</li>\n<li><strong>values</strong> { <a href=\"dataTypes#any\">any</a><a href=\"dataTypes#array\">[]</a> } - 该行在查看器中显示的各列的值, 按显示的顺序, 日期为 <a href=\"dataTypes#date\">Date</a>. 编码后超过 256 KiB 时每个文本截到 1000 个字符, 仍超过时为 <code>[]</code>.</li>\n</ul>\n<p>事件对象都是普通 JavaScript 对象. 建议始终注册 <code>close</code> 监听器, 以便得知用户离开了查看器.</p>\n",
+          "type": "module",
+          "displayName": "事件 (Events)"
+        }
+      ],
+      "type": "module",
+      "displayName": "表格查看器会话 (SheetViewSession)"
+    }
+  ]
+}

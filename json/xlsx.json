@@ -1,0 +1,1455 @@
+{
+  "source": "..\\api\\xlsx.md",
+  "modules": [
+    {
+      "textRaw": "表格 (Xlsx)",
+      "name": "表格_(xlsx)",
+      "desc": "<!-- runtime-support:begin xlsx -->\n<!-- 本段由 generator/runtime-support.js 根据 AutoJs6 运行时覆盖矩阵生成, 不要手动修改; 数据源 ksp -->\n<table>\n<thead>\n<tr>\n<th>运行时支持</th>\n<th>Rhino</th>\n<th>Node.js 主线程</th>\n<th>Node.js Worker</th>\n<th>Bun</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>入口</td>\n<td><code>xlsx</code></td>\n<td><code>autojs6:xlsx</code>, <code>$autojs.xlsx</code></td>\n<td><code>autojs6:xlsx</code>, <code>$autojs.xlsx</code></td>\n<td><code>host.xlsx</code></td>\n</tr>\n<tr>\n<td>状态</td>\n<td>已支持 42 项</td>\n<td>已支持 42 项</td>\n<td>已支持 42 项</td>\n<td>需授权 42 项</td>\n</tr>\n<tr>\n<td>授权</td>\n<td>-</td>\n<td>-</td>\n<td>-</td>\n<td><code>xlsx.control</code> 42 项</td>\n</tr>\n</tbody>\n</table>\n<p>各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.</p>\n<p>Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 <a href=\"runtimeApis#执行方式\">运行时 API</a>.</p>\n<!-- runtime-support:end -->\n<p><code>xlsx</code> 模块用于在脚本中读写电子表格: 读取工作簿信息与单元格数据, 整体写出或在末尾追加行, 打开工作簿后编辑工作表, 行列, 单元格, 样式, 合并单元格, 超链接, 批注, 图片, 条件格式与数据有效性, 用流式写出器生成大表, 以及在格式之间转换, 合并, 拆分, 去重, 重算公式, 加密与解密, 探测 csv 的编码与分隔符, 打开插件的表格查看器并接收选中事件. 支持的格式为 xlsx, xlsm, xls, csv 与 tsv.</p>\n<p>从 AutoJs6 6.8.1 起, 本模块由外置 3-Tally Sheet 插件 (AutoJs6-Plugin-Three-Tally-Sheet) 1.0.0 及以上版本提供. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失, 被禁用或版本不兼容时, 方法抛出 (或以 Promise 拒绝) <code>code</code> 为 <code>PLUGIN_UNAVAILABLE</code>, <code>PLUGIN_DISABLED</code> 或 <code>PLUGIN_INCOMPATIBLE</code> 的 <a href=\"#c-xlsxerror\">XlsxError</a>, 消息以 &quot;3-Tally Sheet 插件不可用. 请在插件中心安装, 启用或更新后重试.&quot; 开头. <a href=\"#m-isavailable\">xlsx.isAvailable</a> 可预先探测. 由 AutoJs6 打包的应用同样可以使用本模块, 前提是运行它的设备已安装 3-Tally Sheet 1.0.0 及以上版本, 应用由 AutoJs6 6.8.1 及以上版本打包, 且带有 <code>org.autojs.plugin.xlsx.permission.RUNTIME</code> 权限 (由打包流程自动加入, 不需要修改 <code>project.json</code>). 打包应用经插件单独的服务与查看器入口调用, 打开的工作簿, 写出器与查看器会话只允许创建它们的应用调用.</p>\n<p>本模块在 Rhino 中注册为全局名称 <code>xlsx</code>, 并提供 <code>$xlsx</code> 别名, 二者指向同一对象. 本页的签名与同步返回值描述 Rhino. Node.js, Bun 与 Node.js Worker 提供显式导入的异步接口, 参阅 <a href=\"runtimeApis#nodejs-bun-worker-的-xlsx\">Runtime APIs 的 xlsx</a>.</p>\n<pre><code class=\"lang-js\">let path = &#39;/sdcard/Documents/sales.xlsx&#39;;\nlet info = xlsx.info(path);\ninfo.sheets.forEach(s =&gt; console.log(s.name, s.rows + &#39; 行&#39;, s.cols + &#39; 列&#39;));\nlet items = xlsx.read(path, { header: true, limit: 3 });\nitems.forEach(item =&gt; console.log(JSON.stringify(item)));\nlet result = xlsx.write(&#39;./summary.xlsx&#39;, [[&#39;城市&#39;, &#39;销量&#39;], [&#39;杭州&#39;, 120], [&#39;苏州&#39;, 95]], {\n    header: true, columnWidths: &#39;auto&#39;, freeze: 1,\n});\nconsole.log(result.path, result.sheets[0].rows); // ./summary.xlsx 的绝对路径, 3\n</code></pre>\n",
+      "modules": [
+        {
+          "textRaw": "准备工作",
+          "name": "准备工作",
+          "desc": "<ol>\n<li>在插件中心安装并启用 3-Tally Sheet. 1.0.0 要求 AutoJs6 6.8.1 (版本号 6641) 及以上版本, 版本不满足时调用失败于 <code>PLUGIN_INCOMPATIBLE</code>.</li>\n<li>授予 AutoJs6 存储权限. 输入与输出文件都由 AutoJs6 打开, 再以文件描述符交给插件, 插件不会得到任何路径, 也不需要自己的存储权限. AutoJs6 没有权限读写某个文件时调用失败于 <code>STORAGE_PERMISSION_DENIED</code>, 其他读写失败为 <code>IO_ERROR</code>.</li>\n<li>使用 <a href=\"#m-view\">view</a> 时, AutoJs6 需要处于前台 (有可见的界面, 系统为 Android 10 以下, 或 AutoJs6 有悬浮窗权限).</li>\n</ol>\n",
+          "type": "module",
+          "displayName": "准备工作"
+        },
+        {
+          "textRaw": "路径与输出",
+          "name": "路径与输出",
+          "desc": "<p>输入文件以路径指定, 相对路径按脚本工作目录解析 (与 <a href=\"files#m-path\">files.path</a> 相同), 也可使用绝对路径. 不接受 <code>content://</code> URI (失败于 <code>INVALID_ARGUMENT</code>, 消息形如 &quot;&#39;read path&#39; must be a file path; content:// URIs are not accepted&quot;). 路径不是已存在的普通文件时失败于 <code>FILE_NOT_FOUND</code>.</p>\n<p>文件格式由扩展名与文件头共同判断: <code>.xlsx</code>, <code>.xlsm</code>, <code>.xls</code>, <code>.csv</code> 与 <code>.tsv</code> 按扩展名识别, 内容与扩展名不符或无法识别时失败于 <code>INVALID_FILE</code>; 扩展名不常见时可用选项 <code>format</code> 指定 (<code>&#39;xlsx&#39;</code>, <code>&#39;xlsm&#39;</code>, <code>&#39;xls&#39;</code>, <code>&#39;csv&#39;</code> 或 <code>&#39;tsv&#39;</code>, 不区分大小写, 其他值失败于 <code>UNSUPPORTED_FORMAT</code>). tsv 是以制表符分隔的 csv.</p>\n<p><a href=\"#m-write\">write</a>, <a href=\"#m-writeall\">writeAll</a>, <a href=\"#m-append\">append</a>, <a href=\"#m-createwriter\">createWriter</a> 与 <a href=\"xlsxWorkbookType#m-save\">Workbook#save</a> 的目标路径必须给出, 格式取选项 <code>format</code>, 其次取目标的扩展名, 都没有时失败于 <code>UNSUPPORTED_FORMAT</code>.</p>\n<p><a href=\"#m-convert\">convert</a>, <a href=\"#m-tocsv\">toCsv</a>, <a href=\"#m-merge\">merge</a>, <a href=\"#m-split\">split</a>, <a href=\"#m-dedupe\">dedupe</a>, <a href=\"#m-encrypt\">encrypt</a> 与 <a href=\"#m-decrypt\">decrypt</a> 的第二个参数是可选的输出路径 (split 为输出目录):</p>\n<ul>\n<li>字符串: 输出路径, 相对路径同样按脚本工作目录解析.</li>\n<li><code>null</code> 或 <code>undefined</code>: 使用默认输出, 但占用这个参数位置, 后面可以继续传选项.</li>\n<li>对象且后面没有第三个参数: 视为省略输出, 该对象是选项. 例如 <code>xlsx.dedupe(path, { columns: [1] })</code> 与 <code>xlsx.dedupe(path, null, { columns: [1] })</code> 相同.</li>\n</ul>\n<p><a href=\"#m-recalc\">recalc</a> 的输出由选项 <code>output</code> 给出. 默认输出位于 <code>/sdcard/Documents/3-Tally Sheet/</code> (外部存储的 Documents 目录), 文件名为 <code>&lt;源名&gt;-&lt;操作&gt;-&lt;yyyyMMdd-HHmmss&gt;.&lt;扩展名&gt;</code>, 重名时依次追加 <code>-2</code>, <code>-3</code> 等; split 的默认输出目录同样命名, 不带扩展名. 源名为输入文件名去掉扩展名 (<a href=\"#m-merge\">merge</a> 取第一个输入), 为空时为 <code>sheet</code>. 操作名为方法名 (<code>convert</code>, <code>toCsv</code>, <code>merge</code>, <code>split</code>, <code>dedupe</code>, <code>recalc</code>, <code>encrypt</code>, <code>decrypt</code>), 扩展名为输出格式.</p>\n<p>输出的写入方式:</p>\n<ul>\n<li>显式给出的输出文件已存在时被覆盖, 输出也可以是输入文件本身. <a href=\"#m-write\">write</a> 与 <a href=\"#m-writeall\">writeAll</a> 总是写出一个新文件, 替换目标路径上已有的文件.</li>\n<li>结果先写入同目录的隐藏文件 <code>.&lt;文件名&gt;.&lt;时间戳&gt;.tmp</code>, 完成后改名为目标文件; 调用失败或被取消时删除该文件, 目标路径下不会留下不完整的文件.</li>\n<li>输出路径是已存在的目录时失败于 <code>INVALID_ARGUMENT</code>. 父目录不存在时自动创建, 无法创建时失败于 <code>IO_ERROR</code>.</li>\n<li>split 的输出目录不存在时自动创建. 目录中已有同名文件时, 新文件依次追加 <code>-2</code>, <code>-3</code> 等, 不覆盖已有文件.</li>\n</ul>\n",
+          "type": "module",
+          "displayName": "路径与输出"
+        },
+        {
+          "textRaw": "行列编号与数据模型",
+          "name": "行列编号与数据模型",
+          "desc": "<p>行号与列号都从 1 计 (第 1 行, 第 1 列即 <code>A1</code>).</p>\n<ul>\n<li>列可以写作字母 (<code>&#39;A&#39;</code>, <code>&#39;AA&#39;</code>, 不区分大小写, 1 至 3 个字母) 或数字 (1 至 16384).</li>\n<li>单元格引用为 A1 形式, 如 <code>&#39;B4&#39;</code>.</li>\n<li>范围为 A1 形式的单个单元格, 矩形 (<code>&#39;A1:D20&#39;</code>), 整列 (<code>&#39;B:B&#39;</code>, <code>&#39;B:D&#39;</code>) 或整行 (<code>&#39;3:3&#39;</code>, <code>&#39;3:5&#39;</code>). 两个角可以任意顺序书写, 会被规范为左上与右下. 格式不对或超出格式上限 (xlsx 为 1,048,576 行, 16,384 列; xls 为 65,536 行, 256 列) 时失败于 <code>RANGE_INVALID</code>.</li>\n<li>工作表以名称或从 1 计的序号指定 (选项 <code>sheet</code>), 省略时为第一个可见的工作表. 工作表不存在时失败于 <code>SHEET_NOT_FOUND</code>. 名称至多 31 个字符.</li>\n</ul>\n<p>读取得到的行默认为数组的数组, 每行是一个数组, 行内缺失的列补 <code>null</code>. 选项 <code>header: true</code> 把范围的第一行作为表头, 其余各行返回以表头文字为键的对象; 表头重复的键依次加后缀 <code>_2</code>, <code>_3</code> 等, 第 n 个空表头的键为 <code>__EMPTY_n</code> (从 1 计).</p>\n<p>单元格的值 (CellValue):</p>\n<table>\n<thead>\n<tr>\n<th>单元格</th>\n<th>读到的值</th>\n<th>写入时</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>数字</td>\n<td><a href=\"dataTypes#number\">number</a></td>\n<td>数字写为数字单元格. <code>NaN</code> 与无穷大失败于 <code>INVALID_ARGUMENT</code></td>\n</tr>\n<tr>\n<td>文本</td>\n<td><a href=\"dataTypes#string\">string</a></td>\n<td>字符串写为文本. 以 <code>=</code> 开头的字符串只有在选项 <code>formulas: true</code> 时才作为公式</td>\n</tr>\n<tr>\n<td>布尔</td>\n<td><a href=\"dataTypes#boolean\">boolean</a></td>\n<td>布尔值写为布尔单元格</td>\n</tr>\n<tr>\n<td>日期与时间</td>\n<td><a href=\"dataTypes#date\">Date</a></td>\n<td><a href=\"dataTypes#date\">Date</a> 写为日期单元格, 数字格式默认 <code>yyyy-mm-dd hh:mm:ss</code>, 可用选项 <code>dateFormat</code> 改变</td>\n</tr>\n<tr>\n<td>空单元格</td>\n<td><a href=\"dataTypes#null\">null</a></td>\n<td><code>null</code> 或 <code>undefined</code> 清除值, 保留已有样式</td>\n</tr>\n<tr>\n<td>错误</td>\n<td>错误文本, 如 <code>&#39;#DIV/0!&#39;</code></td>\n<td>-</td>\n</tr>\n<tr>\n<td>公式</td>\n<td>缓存的计算结果</td>\n<td><code>{ f: &#39;SUM(A1:A3)&#39; }</code> 写入公式 (<code>=</code> 可省略)</td>\n</tr>\n</tbody>\n</table>\n<p>日期按设备当前时区解释: 读取时把单元格的日期与时间视为设备本地时间, 写入时存入 <code>Date</code> 在设备时区下的本地日期与时间, 二者在同一设备上往返不变. 工作簿使用 1904 日期系统时同样按其标志换算, <a href=\"#m-info\">info</a> 的 <code>dateSystem</code> 报告它.</p>\n<p>选项 <code>formatted: true</code> 让各单元格返回显示文本 (按数字格式与公式结果格式化的字符串). 选项 <code>cells: true</code> 让各单元格返回 <a href=\"#celldetail\">CellDetail</a> 对象, 其中带有值, 公式, 类型, 显示文本与样式 id.</p>\n",
+          "type": "module",
+          "displayName": "行列编号与数据模型"
+        },
+        {
+          "textRaw": "读取模式与大表",
+          "name": "读取模式与大表",
+          "desc": "<p><a href=\"#m-open\">open</a> 与读取类方法的选项 <code>mode</code> 决定插件如何载入工作簿:</p>\n<ul>\n<li><code>&#39;auto&#39;</code> (默认): 单元格总数不超过整载上限时整体载入, 否则以流式读取.</li>\n<li><code>&#39;full&#39;</code>: 整体载入. 超过整载上限时失败于 <code>LIMIT_EXCEEDED</code>.</li>\n<li><code>&#39;stream&#39;</code>: 流式读取, 内存占用与表的大小无关.</li>\n</ul>\n<p>整载上限取以下两者的较小值:</p>\n<ul>\n<li>1,000,000 个单元格.</li>\n<li>插件进程剩余 Java 堆的 90% 能容纳的单元格数 (按每个单元格约 750 字节估算). 剩余内存不足时, 较小的表也会改为流式读取; <code>mode: &#39;full&#39;</code> 则失败于 <code>LIMIT_EXCEEDED</code>, 消息提到剩余的 Java 堆. 流式读取不受这一限制.</li>\n</ul>\n<p>csv 与 tsv 按开头 64 KB 的样本估算单元格数, 再按同样的规则选择模式.</p>\n<p>流式打开的工作簿只能按行顺序读取:</p>\n<ul>\n<li><a href=\"xlsxSheetType#m-read\">Sheet#read</a>, <a href=\"xlsxSheetType#m-eachrow\">Sheet#eachRow</a>, <a href=\"xlsxSheetType#m-cell\">Sheet#cell</a>, <a href=\"xlsxSheetType#m-find\">Sheet#find</a> 与信息查询可用.</li>\n<li>所有修改, <a href=\"xlsxWorkbookType#m-save\">Workbook#save</a> 与 <a href=\"xlsxWorkbookType#m-recalc\">Workbook#recalc</a> 失败于 <code>READ_ONLY</code>; 读取条件格式与数据有效性失败于 <code>UNSUPPORTED</code>.</li>\n<li>共享公式的单元格在 <code>cells: true</code> 时不带 <code>f</code>.</li>\n</ul>\n<p>读取大表时, 使用 <a href=\"xlsxSheetType#m-eachrow\">Sheet#eachRow</a> 分批处理 (每批至多 1000 行), 或用 <code>range</code>, <code>from</code> / <code>to</code> 与 <code>limit</code> 只取需要的行; 生成大表时, 使用 <a href=\"#m-createwriter\">createWriter</a> 逐行写出 (插件只在内存中保留最近 100 行). 行数据在 AutoJs6 与插件之间分块传递, 每块至多 1000 行或 512 KiB, 单行超过 32 MiB 时失败于 <code>LIMIT_EXCEEDED</code>.</p>\n",
+          "type": "module",
+          "displayName": "读取模式与大表"
+        },
+        {
+          "textRaw": "同步, 异步与进度",
+          "name": "同步,_异步与进度",
+          "desc": "<p>除 <a href=\"#m-isavailable\">isAvailable</a> 外, 每个方法都有同步形态 <code>x(...)</code> 与异步形态 <code>xAsync(...)</code>, 二者参数与结果一致. 默认没有超时, 调用一直等待到插件返回结果, 失败或被取消.</p>\n<ul>\n<li>同步形态阻塞当前脚本线程直至插件返回结果或调用失败. 在 UI 线程调用会阻塞界面, UI 模式中请使用 <code>Async</code> 形态. 停止脚本会取消尚未完成的调用.</li>\n<li>异步形态立即返回 <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>, 回调在脚本线程执行. 参数错误同样以 Promise 拒绝体现, 不同步抛出. 返回的 Promise 带有不可枚举, 只读的 <code>cancel()</code> 方法: 调用仍在进行时返回 <code>true</code> 并取消任务, 之后 Promise 以 <code>CANCELLED</code> 拒绝; 调用已结束时返回 <code>false</code>.</li>\n<li><code>options</code> 必须是对象, 未知的选项键失败于 <code>INVALID_ARGUMENT</code> (消息形如 &quot;read does not know the option &#39;x&#39;; known: ...&quot;). 参数个数不在签名范围内时同样失败于 <code>INVALID_ARGUMENT</code> (消息形如 &quot;... takes at most 3 argument(s), got 4&quot;).</li>\n</ul>\n<p>报告进度的调用接受选项 <code>onProgress</code>, 它在脚本线程收到 <a href=\"#progress\">Progress</a> 对象, 至多每 100 毫秒一次. 报告进度的有 <a href=\"#m-write\">write</a>, <a href=\"#m-writeall\">writeAll</a>, <a href=\"#m-append\">append</a>, <a href=\"#m-convert\">convert</a>, <a href=\"#m-tocsv\">toCsv</a>, <a href=\"#m-merge\">merge</a>, <a href=\"#m-split\">split</a>, <a href=\"#m-dedupe\">dedupe</a>, <a href=\"#m-recalc\">recalc</a>, <a href=\"#m-encrypt\">encrypt</a>, <a href=\"#m-decrypt\">decrypt</a>, <a href=\"#m-sniff\">sniff</a>, <a href=\"xlsxWorkbookType#m-saveasync\">Workbook#saveAsync</a> 与 <a href=\"xlsxWriterType#m-closeasync\">Writer#closeAsync</a> 的 <code>Async</code> 形态; 其他 <code>Async</code> 方法接受但不使用 <code>onProgress</code>. 同步形态不接受 <code>onProgress</code> (失败于 <code>INVALID_ARGUMENT</code>, 消息形如 &quot;&#39;write&#39; does not take &#39;onProgress&#39;; writeAsync reports progress&quot;).</p>\n<pre><code class=\"lang-js\">let job = xlsx.mergeAsync([&#39;./a.xlsx&#39;, &#39;./b.xlsx&#39;], &#39;./ab.xlsx&#39;, {\n    mode: &#39;rows&#39;,\n    onProgress: p =&gt; console.log(p.stage, p.percent &lt; 0 ? &#39;?&#39; : p.percent + &#39;%&#39;),\n});\njob.then(r =&gt; console.log(r.path, r.sheets[0].rows)).catch(e =&gt; console.error(e.toString()));\nsetTimeout(() =&gt; job.cancel(), 5000);\n</code></pre>\n<p>每个脚本同时至多持有 16 个打开的工作簿与写出器 (合计, 超出时失败于 <code>TOO_MANY_HANDLES</code>), 插件同时至多执行 2 个耗时操作 (写出, 转换, 合并等), 其余排队等待.</p>\n",
+          "type": "module",
+          "displayName": "同步, 异步与进度"
+        },
+        {
+          "textRaw": "csv 与编码",
+          "name": "csv_与编码",
+          "desc": "<p>csv 与 tsv 按 RFC 4180 读写: 字段可用双引号包围, 引号内可以有分隔符与换行, 引号本身写作两个双引号. 读取时的工作表名称为文件名去掉扩展名 (截断到 31 个字符), 为空时为 <code>Sheet1</code>.</p>\n<p>读取时的编码:</p>\n<ul>\n<li>给出选项 <code>encoding</code> (Java 字符集名称, 如 <code>&#39;UTF-8&#39;</code>, <code>&#39;GBK&#39;</code>, <code>&#39;GB18030&#39;</code>, <code>&#39;Big5&#39;</code>, <code>&#39;Shift_JIS&#39;</code>, <code>&#39;UTF-16LE&#39;</code>) 时直接使用, 不做探测; 未知的名称失败于 <code>INVALID_ARGUMENT</code>. <code>&#39;UTF-16&#39;</code> 读取时按 BOM 的字节序.</li>\n<li>否则依次判断: 文件开头的 BOM (UTF-8, UTF-16LE, UTF-16BE); 按零字节的比例识别不带 BOM 的 UTF-16; 样本是否为严格合法的 UTF-8 (纯 ASCII 视为 UTF-8); 统计探测 (GBK 文本得到 GB18030, 以及 Big5, Shift_JIS, windows-125x 等).</li>\n<li>以上都没有结论时 (例如很短的 GBK 文件), 使用插件设置页 &quot;CSV&quot; 分组中的 &quot;读取默认编码&quot; (默认 GB18030; 读取设置失败时同样为 GB18030). 很短但合法的 UTF-8 文件仍按 UTF-8 读取.</li>\n</ul>\n<p>分隔符: 给出选项 <code>delimiter</code> (单个字符) 时直接使用; 否则在开头 64 KB 中对 <code>,</code>, <code>;</code>, 制表符与 <code>|</code> 按各行列数的一致性评分选出 (考虑引号). tsv 默认使用制表符. <a href=\"#m-sniff\">sniff</a> 返回探测得到的编码, 分隔符与有无 BOM, 不读取全部内容.</p>\n<p>读取时的值:</p>\n<ul>\n<li><code>parseNumbers</code> (默认 <code>true</code>): 能解析为数字的字段转为数字. 带多余前导零的 (如 <code>&#39;007&#39;</code>, 但 <code>&#39;0&#39;</code> 与 <code>&#39;0.5&#39;</code> 可以) 或有效数字超过 15 位的 (如身份证号与长订单号) 保持字符串, 以免丢失精度.</li>\n<li><code>parseBooleans</code> (默认 <code>false</code>): 为 <code>true</code> 时把 <code>TRUE</code> 与 <code>FALSE</code> 转为布尔值.</li>\n<li>日期不做转换, 保持字符串.</li>\n</ul>\n<p>写出时默认使用 UTF-8 并带 BOM (Excel 据此识别 UTF-8), 分隔符为 <code>,</code> (tsv 为制表符). 选项 <code>encoding</code>, <code>bom: false</code> 与 <code>delimiter</code> 可以改变; <code>&#39;UTF-16&#39;</code> 写出为带 BOM 的 UTF-16LE. 插件设置页的 &quot;写出默认编码&quot; 与 &quot;写出时带 BOM&quot; 只决定插件工具箱的初始选项, 不影响脚本. csv 与 tsv 只能保存一个工作表 (写入多个时失败于 <code>UNSUPPORTED</code>), 不保存样式, 公式与版式: <a href=\"#m-write\">write</a> 与 <a href=\"#m-writeall\">writeAll</a> 给出版式选项或 <code>password</code> 时, 以及 <a href=\"#m-append\">append</a> 给出版式选项时, 失败于 <code>INVALID_ARGUMENT</code>; <a href=\"#m-createwriter\">createWriter</a> 写入的样式与公式只在结果的 <code>warnings</code> 中说明.</p>\n<pre><code class=\"lang-js\">let probe = xlsx.sniff(&#39;./legacy.csv&#39;);\nconsole.log(probe.encoding, JSON.stringify(probe.delimiter), probe.hasBom); // GB18030 &quot;,&quot; false\nlet rows = xlsx.read(&#39;./legacy.csv&#39;, { header: true, encoding: probe.encoding });\nxlsx.convert(&#39;./legacy.csv&#39;, &#39;./legacy-utf8.csv&#39;, { encoding: &#39;UTF-8&#39;, bom: true });\n</code></pre>\n",
+          "type": "module",
+          "displayName": "csv 与编码"
+        },
+        {
+          "textRaw": "公式",
+          "name": "公式",
+          "desc": "<p>读取时公式单元格返回其缓存的计算结果; <code>cells: true</code> 时 <a href=\"#celldetail\">CellDetail</a> 的 <code>f</code> 为公式文本 (不带 <code>=</code>), <code>formatted: true</code> 时为显示文本. 流式读取的共享公式单元格不带 <code>f</code>.</p>\n<p>写入公式有两种方式: 值为 <code>{ f: &#39;SUM(B2:B9)&#39; }</code> 对象 (<code>=</code> 可省略), 或者以 <code>=</code> 开头的字符串并给出选项 <code>formulas: true</code>. 公式有语法错误时失败于 <code>FORMULA_ERROR</code>, 错误的 <code>sheet</code> 与 <code>ref</code> 指出位置.</p>\n<p>保存时的计算:</p>\n<ul>\n<li>有值的改动 (写入行, 设置单元格, 行列或工作表操作) 后保存时, 插件计算公式并写入缓存值, 使其他程序不必重算即可读到结果. 只改样式, 工作表属性, 规则或版式时不计算. 选项 <code>evaluate: false</code> 跳过计算, 并让 Excel 打开文件时重算.</li>\n<li>插件不能计算的函数 (例如 <code>INFO</code>, <code>CELL</code>, <code>N</code>, <code>DATEDIF</code>) 与无法解析的公式: 保留公式, 清空缓存值, 设置打开时重算, 并在 <code>warnings</code> 中说明.</li>\n<li>引用其他工作簿的公式不计算, 保留原缓存值并给出警告.</li>\n<li>循环引用 (及依赖它的公式) 的缓存值为 <code>#VALUE!</code>, 并给出警告; 其他 Excel 错误 (<code>#REF!</code>, <code>#DIV/0!</code>, <code>#N/A</code> 等) 照常作为结果.</li>\n<li>引用链过深导致计算失败时失败于 <code>FORMULA_ERROR</code>, 消息建议使用 <code>evaluate: false</code>.</li>\n</ul>\n<p><a href=\"#m-recalc\">xlsx.recalc</a> 与 <a href=\"xlsxWorkbookType#m-recalc\">Workbook#recalc</a> 不论有无改动都重算全部公式. <a href=\"#m-createwriter\">createWriter</a> 写出的公式不计算, 文件被设置为打开时重算. 警告文本由计算引擎生成, 为英文.</p>\n",
+          "type": "module",
+          "displayName": "公式"
+        },
+        {
+          "textRaw": "加密与密码",
+          "name": "加密与密码",
+          "desc": "<p>xlsx, xlsm 与 xls 可以加密, csv 与 tsv 不能.</p>\n<ul>\n<li>打开加密文件时用选项 <code>password</code> 传入密码. 未给密码时失败于 <code>PASSWORD_REQUIRED</code>, 密码错误时失败于 <code>WRONG_PASSWORD</code>. 对未加密的文件给出的密码被忽略.</li>\n<li><a href=\"#m-info\">info</a> 与 <a href=\"xlsxWorkbookType#m-info\">Workbook#info</a> 的 <code>encrypted</code> 只在以密码打开了加密文件时为 <code>true</code>.</li>\n<li>保存 (<a href=\"xlsxWorkbookType#m-save\">Workbook#save</a>, <a href=\"#m-append\">append</a>, <a href=\"#m-recalc\">recalc</a>, <a href=\"#m-convert\">convert</a>, <a href=\"#m-dedupe\">dedupe</a>, <a href=\"#m-split\">split</a> 等) 时沿用打开时的密码. xlsx 与 xlsm 总是以 Agile 加密 (AES-256, SHA-512) 保存; xls 沿用原加密方式, 新加密的 xls 使用 RC4 CryptoAPI.</li>\n<li><a href=\"xlsxWorkbookType#m-save\">Workbook#save</a> 的 <code>password</code> 为非空字符串时以它重新加密, 为 <code>&#39;&#39;</code> 或 <code>null</code> 时去掉加密.</li>\n<li>输出为 csv 或 tsv 时总是明文, 结果的 <code>warnings</code> 说明去掉了加密; 此时显式给出非空的输出密码失败于 <code>UNSUPPORTED</code> (save) 或 <code>INVALID_ARGUMENT</code> (<a href=\"#m-merge\">merge</a> 的 <code>outputPassword</code>).</li>\n<li><a href=\"#m-write\">write</a>, <a href=\"#m-writeall\">writeAll</a> 与 <a href=\"#m-createwriter\">createWriter</a> 的 <code>password</code> 加密新文件. 写出器只能加密 xlsx.</li>\n<li><a href=\"#m-merge\">merge</a> 以 <code>passwords</code> 为各输入分别给出密码, 以 <code>outputPassword</code> 决定输出的密码, 见该方法.</li>\n<li><a href=\"#m-encrypt\">encrypt</a> 与 <a href=\"#m-decrypt\">decrypt</a> 为已有文件加上或去掉密码.</li>\n</ul>\n",
+          "type": "module",
+          "displayName": "加密与密码"
+        },
+        {
+          "textRaw": "样式与版式",
+          "name": "样式与版式",
+          "modules": [
+            {
+              "textRaw": "StyleSpec",
+              "name": "stylespec",
+              "desc": "<p>样式规格对象, 用于 <a href=\"xlsxSheetType#m-setstyle\">Sheet#setStyle</a>, <a href=\"xlsxWorkbookType#m-createstyle\">Workbook#createStyle</a>, <a href=\"xlsxSheetType#m-set\">Sheet#set</a> 与 <a href=\"xlsxSheetType#m-setrows\">Sheet#setRows</a> 的 <code>style</code>, <a href=\"xlsxWriterType#m-addrow\">Writer#addRow</a> 的 <code>style</code>, 以及 <a href=\"#layoutoptions\">LayoutOptions</a> 的 <code>styles</code>. 各键都可省略, 设置到已有样式上时只改给出的键, 未知的键失败于 <code>INVALID_ARGUMENT</code>.</p>\n<ul>\n<li><strong>font</strong> {{<ul>\n<li>name?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>size?: <a href=\"dataTypes#number\">number</a>;</li>\n<li>bold?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>italic?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>underline?: <a href=\"dataTypes#boolean\">boolean</a> | <code>&#39;none&#39;</code> | <code>&#39;single&#39;</code> | <code>&#39;double&#39;</code> | <code>&#39;singleAccounting&#39;</code> | <code>&#39;doubleAccounting&#39;</code>;</li>\n<li>strike?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>color?: <a href=\"dataTypes#string\">string</a>;</li>\n</ul>\n</li>\n<li>}} - 字体. <code>size</code> 为磅值 (大于 0, 至多 409), <code>underline: true</code> 等同 <code>&#39;single&#39;</code></li>\n<li><strong>fill</strong> { <a href=\"dataTypes#string\">string</a> } - 填充颜色 <code>&#39;#RRGGBB&#39;</code>, <code>&#39;none&#39;</code> 去掉填充</li>\n<li><strong>border</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#object\">Object</a> } - 四边相同的线型名称, 或 <code>{ top, bottom, left, right }</code>, 每边为线型名称或 <code>{ style, color }</code>. 线型为 <code>none</code>, <code>thin</code>, <code>medium</code>, <code>thick</code>, <code>dashed</code>, <code>dotted</code>, <code>double</code>, <code>hair</code>, <code>mediumDashed</code>, <code>dashDot</code>, <code>mediumDashDot</code>, <code>dashDotDot</code>, <code>mediumDashDotDot</code>, <code>slantedDashDot</code></li>\n<li><strong>align</strong> { <code>&#39;general&#39;</code> | <code>&#39;left&#39;</code> | <code>&#39;center&#39;</code> | <code>&#39;right&#39;</code> | <code>&#39;fill&#39;</code> | <code>&#39;justify&#39;</code> | <code>&#39;centerAcross&#39;</code> | <code>&#39;distributed&#39;</code> } - 水平对齐</li>\n<li><strong>valign</strong> { <code>&#39;top&#39;</code> | <code>&#39;middle&#39;</code> | <code>&#39;bottom&#39;</code> | <code>&#39;justify&#39;</code> | <code>&#39;distributed&#39;</code> } - 垂直对齐</li>\n<li><strong>wrap</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 自动换行</li>\n<li><strong>numFmt</strong> { <a href=\"dataTypes#string\">string</a> } - 数字格式, 如 <code>&#39;0.00&#39;</code>, <code>&#39;#,##0&#39;</code>, <code>&#39;0%&#39;</code>, <code>&#39;yyyy-mm-dd&#39;</code></li>\n<li><strong>indent</strong> { <a href=\"dataTypes#number\">number</a> } - 缩进, 0 至 250 (xls 为 0 至 15)</li>\n<li><strong>rotation</strong> { <a href=\"dataTypes#number\">number</a> } - 文字角度, -90 至 90, 或 255 (竖排)</li>\n</ul>\n<p>颜色写作 <code>&#39;#RRGGBB&#39;</code>. xls 只有调色板颜色, 写入时换为调色板中最接近的颜色. 一个工作簿中不同样式的数目有上限 (xlsx 64,000 个, xls 4,000 个), 超出时失败于 <code>LIMIT_EXCEEDED</code>. 同一样式反复使用时, 先用 <a href=\"xlsxWorkbookType#m-createstyle\">Workbook#createStyle</a> 得到样式 id 再传入, 比每次传规格对象更快.</p>\n",
+              "type": "module",
+              "displayName": "StyleSpec"
+            },
+            {
+              "textRaw": "LayoutOptions",
+              "name": "layoutoptions",
+              "desc": "<p><a href=\"#m-write\">write</a>, <a href=\"#m-writeall\">writeAll</a> 与 <a href=\"#m-append\">append</a> 接受的版式选项. 版式作用于本次写入的行 (追加时为追加的行) 与工作表已用的列, 按以下顺序应用:</p>\n<ul>\n<li><strong>styles</strong> {{<ul>\n<li>body?: <a href=\"#stylespec\">StyleSpec</a>;</li>\n<li>columns?: <a href=\"dataTypes#object\">Object</a>;</li>\n<li>header?: <a href=\"#stylespec\">StyleSpec</a>;</li>\n</ul>\n</li>\n<li>}} - 样式. 先把 <code>body</code> 应用到表头行以外的各行, 再把 <code>columns</code> (键为列字母或列号, 值为样式规格) 应用到各列 (含表头行), 最后把 <code>header</code> 应用到表头行 (只在写入了表头行时). 样式叠加在单元格已有的样式上, 以 <code>dateFormat</code> 写入的日期在 <code>body</code> 下保留其数字格式</li>\n<li><strong>columnWidths</strong> { <code>&#39;auto&#39;</code> | <a href=\"dataTypes#array\">Array</a> | <a href=\"dataTypes#object\">Object</a> } - 列宽 (字符数, 至多 255). <code>&#39;auto&#39;</code> 按内容调整写入的各列; 数组按第 1 列起的顺序给出, <code>null</code> 跳过该列; 对象的键为列字母或列号. 单列的宽度为数字或 <code>&#39;auto&#39;</code></li>\n<li><strong>rowHeights</strong> { <a href=\"dataTypes#object\">Object</a> } - 行高 (磅, 至多 409), 键为工作表行号, 如 <code>{ 1: 24 }</code></li>\n<li><strong>merges</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a> } - 要合并的 A1 范围</li>\n<li><strong>freeze</strong> { <a href=\"dataTypes#number\">number</a> | {{ rows?: <a href=\"dataTypes#number\">number</a>; cols?: <a href=\"dataTypes#number\">number</a> }} } - 冻结窗格, 数字表示冻结的行数</li>\n<li><strong>autoFilter</strong> { <a href=\"dataTypes#boolean\">boolean</a> | <a href=\"dataTypes#string\">string</a> } - 自动筛选. <code>true</code> 作用于本次写入的区域, 字符串为 A1 范围</li>\n</ul>\n<p><code>rowHeights</code>, <code>merges</code>, <code>freeze</code> 与字符串形式的 <code>autoFilter</code> 使用工作表坐标. csv 与 tsv 目标不接受版式选项 (<code>INVALID_ARGUMENT</code>). 打开的工作簿以 <a href=\"xlsxSheetType\">Sheet</a> 的 <a href=\"xlsxSheetType#m-setstyle\">setStyle</a>, <a href=\"xlsxSheetType#m-setcolumnwidth\">setColumnWidth</a>, <a href=\"xlsxSheetType#m-merge\">merge</a>, <a href=\"xlsxSheetType#m-freeze\">freeze</a> 等方法设置同样的内容.</p>\n<pre><code class=\"lang-js\">xlsx.write(&#39;./report.xlsx&#39;, [\n    [&#39;商品&#39;, &#39;数量&#39;, &#39;单价&#39;, &#39;金额&#39;],\n    [&#39;钢笔&#39;, 3, 1.5, { f: &#39;B2*C2&#39; }],\n    [&#39;笔记本&#39;, 2, 12, { f: &#39;B3*C3&#39; }],\n], {\n    header: true,\n    styles: {\n        header: { font: { bold: true }, fill: &#39;#DDEBF7&#39;, align: &#39;center&#39; },\n        columns: { C: { numFmt: &#39;0.00&#39; }, D: { numFmt: &#39;0.00&#39; } },\n    },\n    columnWidths: &#39;auto&#39;, freeze: { rows: 1 }, autoFilter: true,\n});\n</code></pre>\n",
+              "type": "module",
+              "displayName": "LayoutOptions"
+            }
+          ],
+          "type": "module",
+          "displayName": "样式与版式"
+        },
+        {
+          "textRaw": "条件格式与数据有效性",
+          "name": "条件格式与数据有效性",
+          "desc": "<p>xlsx 与 xlsm 支持全部规则; xls 的条件格式只支持 <code>cellIs</code> 与 <code>expression</code> (其他类型与带 <code>numFmt</code> 的样式失败于 <code>UNSUPPORTED</code>), 规则读回时 <code>stopIfTrue</code> 总为 <code>true</code>, 数据有效性支持全部类型. csv 与 tsv 不含规则: 添加失败于 <code>UNSUPPORTED</code>, 读取返回空数组, 清除返回 0. 以 <code>stream</code> 模式打开的工作簿添加或清除规则失败于 <code>READ_ONLY</code>, 读取失败于 <code>UNSUPPORTED</code>.</p>\n<p><a href=\"xlsxSheetType#m-addconditionalformat\">Sheet#addConditionalFormat</a> 与 <a href=\"xlsxSheetType#m-addvalidation\">Sheet#addValidation</a> 的范围为一个 A1 范围. 读回的规则 (<a href=\"xlsxSheetType#m-conditionalformats\">Sheet#conditionalFormats</a>, <a href=\"xlsxSheetType#m-validations\">Sheet#validations</a>) 形如 <code>{ range, rule }</code>, 其中 <code>range</code> 可以是以空格分隔的多个矩形 (例如经 <a href=\"xlsxSheetType#m-clearrules\">Sheet#clearRules</a> 拆分后, 或文件本来如此). 无法映射的规则读回为 <code>{ type: &#39;unknown&#39;, description }</code>.</p>\n<p>一个单元格至多有一条数据有效性, 添加时先把其单元格从已有的数据有效性中去掉 (与 Excel 相同); 条件格式可以重叠, 按 <code>priority</code> 排序.</p>\n",
+          "modules": [
+            {
+              "textRaw": "ConditionalFormatRule",
+              "name": "conditionalformatrule",
+              "desc": "<p>条件格式规则. 公共键:</p>\n<ul>\n<li><strong>type</strong> { <a href=\"dataTypes#string\">string</a> } - 规则类型, 见下</li>\n<li><strong>[ priority ]</strong> { <a href=\"dataTypes#number\">number</a> } - 优先级, 正整数, 小者优先. 省略时排在最后; 给出时该优先级及之后的规则依次顺延</li>\n<li><strong>[ stopIfTrue = false ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 成立时不再应用后面的规则</li>\n<li><strong>style</strong> { <a href=\"dataTypes#object\">Object</a> } - 差异样式, 用于 <code>cellIs</code>, <code>expression</code>, <code>top10</code>, <code>duplicateValues</code> 与 <code>uniqueValues</code>. 只接受 <code>font.color</code>, <code>font.bold</code>, <code>font.italic</code>, <code>fill</code>, <code>border</code> 与 <code>numFmt</code>, 写法同 <a href=\"#stylespec\">StyleSpec</a></li>\n</ul>\n<p>各类型:</p>\n<ul>\n<li><code>cellIs</code>: 单元格值比较. <code>operator</code> 为 <code>&#39;between&#39;</code> (默认), <code>&#39;notBetween&#39;</code>, <code>&#39;eq&#39;</code>, <code>&#39;ne&#39;</code>, <code>&#39;gt&#39;</code>, <code>&#39;lt&#39;</code>, <code>&#39;ge&#39;</code>, <code>&#39;le&#39;</code> (也接受 <code>&#39;greaterThan&#39;</code> 等 OOXML 名称, 读回为短名); <code>value</code> 必填, <code>value2</code> 用于 <code>between</code> 与 <code>notBetween</code>. 操作数可为数字, 布尔值, 日期, 以 <code>=</code> 开头的公式或文本.</li>\n<li><code>expression</code>: <code>formula</code> 为条件公式 (<code>=</code> 可省略, 读回不带 <code>=</code>).</li>\n<li><code>top10</code>: <code>rank</code> 默认 10 (<code>percent</code> 为 <code>true</code> 时 1 至 100, 否则 1 至 1000), <code>bottom</code> 取最小的若干项, <code>percent</code> 按百分比.</li>\n<li><code>duplicateValues</code> 与 <code>uniqueValues</code>: 重复值与唯一值.</li>\n<li><code>colorScale</code>: <code>colors</code> 为 2 或 3 个颜色, <code>points</code> 为对应的阈值 (默认最小值与最大值, 三色时中间为第 50 百分位).</li>\n<li><code>dataBar</code>: <code>color</code> 默认 <code>&#39;#638EC6&#39;</code>, <code>showValue</code> (默认 <code>true</code>) 是否显示数值, <code>points</code> 为两个阈值 (默认最小值与最大值).</li>\n<li><code>iconSet</code>: <code>set</code> 为图标集名称 (默认 <code>&#39;3TrafficLights1&#39;</code>), 可选 <code>3Arrows</code>, <code>3ArrowsGray</code>, <code>3Flags</code>, <code>3TrafficLights1</code>, <code>3TrafficLights2</code>, <code>3Signs</code>, <code>3Symbols</code>, <code>3Symbols2</code>, <code>4Arrows</code>, <code>4ArrowsGray</code>, <code>4RedToBlack</code>, <code>4Rating</code>, <code>4TrafficLights</code>, <code>5Arrows</code>, <code>5ArrowsGray</code>, <code>5Rating</code>, <code>5Quarters</code>; <code>reverse</code> 反转图标顺序, <code>showValue</code> 是否显示数值, <code>points</code> 的个数等于图标数 (默认按百分比均分, 三个图标为 0, 33, 67). 阈值的 <code>gte</code> (默认 <code>true</code>) 表示图标从该值本身 (<code>&gt;=</code>) 开始, 为 <code>false</code> 时从大于它 (<code>&gt;</code>) 开始.</li>\n</ul>\n<p>阈值写作 <code>&#39;min&#39;</code>, <code>&#39;max&#39;</code> 或 <code>{ type, value }</code>, <code>type</code> 为 <code>&#39;num&#39;</code>, <code>&#39;percent&#39;</code>, <code>&#39;percentile&#39;</code> 或 <code>&#39;formula&#39;</code>.</p>\n",
+              "type": "module",
+              "displayName": "ConditionalFormatRule"
+            },
+            {
+              "textRaw": "ValidationRule",
+              "name": "validationrule",
+              "desc": "<p>数据有效性规则. 各类型:</p>\n<ul>\n<li><code>list</code>: 下拉列表. <code>values</code> 为字符串数组 (合计至多 255 个字符), 或 <code>formula</code> 为来源范围 (如 <code>&#39;Sheet2!$A$1:$A$9&#39;</code>); <code>showDropdown</code> (默认 <code>true</code>) 是否显示下拉箭头.</li>\n<li><code>whole</code>, <code>decimal</code>, <code>date</code>, <code>time</code>, <code>textLength</code>: 整数, 小数, 日期, 时间与文本长度. <code>operator</code> 同 <code>cellIs</code> (默认 <code>&#39;between&#39;</code>); <code>between</code> 与 <code>notBetween</code> 用 <code>min</code> 与 <code>max</code>, <code>eq</code> 与 <code>ne</code> 用 <code>value</code>, <code>gt</code> 与 <code>ge</code> 用 <code>min</code>, <code>lt</code> 与 <code>le</code> 用 <code>max</code> (单个操作数时也可写 <code>value</code>). <code>date</code> 接受 <code>&#39;yyyy-mm-dd&#39;</code> 与序列号, 读回为 <code>&#39;yyyy-mm-dd&#39;</code>; <code>time</code> 接受 <code>&#39;HH:mm&#39;</code>, <code>&#39;HH:mm:ss&#39;</code> 与一天中的小数, 读回为 <code>&#39;HH:mm:ss&#39;</code>.</li>\n<li><code>custom</code>: <code>formula</code> 为自定义公式.</li>\n<li><code>any</code>: 任何值, 只用于显示输入提示.</li>\n</ul>\n<p>公共键:</p>\n<ul>\n<li><strong>[ allowBlank = true ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否允许空值</li>\n<li><strong>[ prompt ]</strong> {{ title?: <a href=\"dataTypes#string\">string</a>; text?: <a href=\"dataTypes#string\">string</a> }} - 选中单元格时的输入提示, 默认关闭</li>\n<li><strong>[ error ]</strong> {{ title?: <a href=\"dataTypes#string\">string</a>; text?: <a href=\"dataTypes#string\">string</a>; style?: <a href=\"dataTypes#string\">string</a> }} - 输入无效时的提示, 默认开启. <code>style</code> 为 <code>&#39;stop&#39;</code> (默认), <code>&#39;warning&#39;</code> 或 <code>&#39;info&#39;</code></li>\n</ul>\n<p><code>prompt</code> 与 <code>error</code> 给 <code>false</code> 表示关闭, 读回时关闭的一项为 <code>false</code>. 标题至多 32 个字符, 输入提示至多 255 个字符, 错误提示至多 225 个字符. 公式在改动前先解析, 文件格式存不下的公式失败于 <code>INVALID_ARGUMENT</code>.</p>\n<pre><code class=\"lang-js\">let wb = xlsx.open(&#39;./report.xlsx&#39;);\ntry {\n    let sheet = wb.sheet(1);\n    sheet.addConditionalFormat(&#39;D2:D100&#39;, { type: &#39;cellIs&#39;, operator: &#39;gt&#39;, value: 20, style: { font: { color: &#39;#C00000&#39;, bold: true } } });\n    sheet.addConditionalFormat(&#39;B2:B100&#39;, { type: &#39;dataBar&#39;, color: &#39;#5B9BD5&#39; });\n    sheet.addValidation(&#39;B2:B100&#39;, { type: &#39;whole&#39;, operator: &#39;between&#39;, min: 0, max: 999, error: { title: &#39;数量&#39;, text: &#39;请输入 0 至 999 的整数&#39; } });\n    sheet.addValidation(&#39;E2:E100&#39;, { type: &#39;list&#39;, values: [&#39;待发货&#39;, &#39;已发货&#39;, &#39;已签收&#39;] });\n    sheet.validations().forEach(v =&gt; console.log(v.range, v.rule.type));\n    wb.save();\n} finally {\n    wb.close();\n}\n</code></pre>\n",
+              "type": "module",
+              "displayName": "ValidationRule"
+            }
+          ],
+          "type": "module",
+          "displayName": "条件格式与数据有效性"
+        },
+        {
+          "textRaw": "选项",
+          "name": "选项",
+          "modules": [
+            {
+              "textRaw": "OpenOptions",
+              "name": "openoptions",
+              "desc": "<p>打开表格文件的选项, 用于 <a href=\"#m-info\">info</a>, <a href=\"#m-sheetnames\">sheetNames</a>, <a href=\"#m-read\">read</a>, <a href=\"#m-readall\">readAll</a> 与 <a href=\"#m-open\">open</a>.</p>\n<ul>\n<li><strong>[ password ]</strong> { <a href=\"dataTypes#string\">string</a> } - 加密文件的密码, 见 <a href=\"#加密与密码\">加密与密码</a></li>\n<li><strong>[ format ]</strong> { <code>&#39;xlsx&#39;</code> | <code>&#39;xlsm&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code> } - 扩展名无法判断格式时指定</li>\n<li><strong>[ mode = <code>&#39;auto&#39;</code> ]</strong> { <code>&#39;auto&#39;</code> | <code>&#39;full&#39;</code> | <code>&#39;stream&#39;</code> } - 载入方式, 见 <a href=\"#读取模式与大表\">读取模式与大表</a>. <a href=\"#m-info\">info</a> 与 <a href=\"#m-sheetnames\">sheetNames</a> 不接受此键</li>\n<li><strong>[ encoding ]</strong> { <a href=\"dataTypes#string\">string</a> } - csv 的编码, 默认自动探测, 见 <a href=\"#csv-与编码\">csv 与编码</a></li>\n<li><strong>[ delimiter ]</strong> { <a href=\"dataTypes#string\">string</a> } - csv 的分隔符 (一个字符), 默认自动探测</li>\n<li><strong>[ parseNumbers = true ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - csv 中形如数字的字段转为数字</li>\n<li><strong>[ parseBooleans = false ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - csv 中的 <code>true</code> / <code>false</code> 转为布尔值</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "OpenOptions"
+            },
+            {
+              "textRaw": "ReadOptions",
+              "name": "readoptions",
+              "desc": "<p>读取行的选项, 用于 <a href=\"#m-read\">read</a>, <a href=\"#m-readall\">readAll</a> 与 <a href=\"xlsxSheetType#m-read\">Sheet#read</a>. <a href=\"#m-read\">read</a> 与 <a href=\"#m-readall\">readAll</a> 同时接受 <a href=\"#openoptions\">OpenOptions</a> 的键.</p>\n<ul>\n<li><strong>[ sheet ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> } - 工作表名称或从 1 计的序号, 默认第一个可见的工作表. 只用于 <a href=\"#m-read\">read</a></li>\n<li><strong>[ range ]</strong> { <a href=\"dataTypes#string\">string</a> } - 读取的 A1 范围, 默认为工作表的已用范围</li>\n<li><strong>[ from ]</strong> { <a href=\"dataTypes#number\">number</a> } - 第一个数据行的工作表行号</li>\n<li><strong>[ to ]</strong> { <a href=\"dataTypes#number\">number</a> } - 最后一个数据行的工作表行号</li>\n<li><strong>[ header = false ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 范围的第一行作为表头, 其余各行返回对象</li>\n<li><strong>[ cells = false ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 各单元格返回 <a href=\"#celldetail\">CellDetail</a></li>\n<li><strong>[ formatted = false ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 各单元格返回显示文本</li>\n<li><strong>[ blankRows ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否返回空行, 数组行默认 <code>true</code>, 对象行默认 <code>false</code></li>\n<li><strong>[ trim = false ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 去掉字符串值与表头名的首尾空白</li>\n<li><strong>[ limit ]</strong> { <a href=\"dataTypes#number\">number</a> } - 至多返回的行数, <code>0</code> 返回空数组</li>\n</ul>\n<p>说明:</p>\n<ul>\n<li><code>header: true</code> 时表头总是范围的第一行, <code>from</code> 与 <code>to</code> 只限制其后的数据行.</li>\n<li>空行指没有任何值的行. 返回的空行止于最后一个有数据的行; 给出 <code>range</code> 时, 范围开头的空行同样返回.</li>\n<li><code>cells</code> 与 <code>formatted</code> 不能同时为 <code>true</code>, 否则失败于 <code>INVALID_ARGUMENT</code>.</li>\n<li>流式读取且文件没有记录已用范围时 (部分程序生成的 xlsx, 以及流式读取的 csv), 每行按自身的宽度从 A 列返回, 各行长度可能不同.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "ReadOptions"
+            },
+            {
+              "textRaw": "WriteOptions",
+              "name": "writeoptions",
+              "desc": "<p>写入的选项, 用于 <a href=\"#m-write\">write</a> 与 <a href=\"#m-writeall\">writeAll</a>. 带 <code>*</code> 的键也用于 <a href=\"#m-append\">append</a>.</p>\n<ul>\n<li><strong>[ sheet ]</strong> { <a href=\"dataTypes#string\">string</a> } - 工作表名称, 默认 <code>&#39;Sheet1&#39;</code>. 只用于 <a href=\"#m-write\">write</a> *</li>\n<li><strong>[ header ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> | <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a> } - 表头, 见下文 *</li>\n<li><strong>[ format ]</strong> { <code>&#39;xlsx&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code> } - 目标格式, 默认按目标的扩展名. 不能新建 xlsm (失败于 <code>UNSUPPORTED</code>)</li>\n<li><strong>[ dateFormat = <code>&#39;yyyy-mm-dd hh:mm:ss&#39;</code> ]</strong> { <a href=\"dataTypes#string\">string</a> } - 写入日期使用的数字格式 *</li>\n<li><strong>[ formulas = false ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 以 <code>=</code> 开头的字符串按公式写入 *</li>\n<li><strong>[ evaluate ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 保存前是否计算公式, 见 <a href=\"#公式\">公式</a></li>\n<li><strong>[ password ]</strong> { <a href=\"dataTypes#string\">string</a> } - 加密输出 (只用于 xlsx, xlsm 与 xls) *</li>\n<li><strong>[ encoding = <code>&#39;UTF-8&#39;</code> ]</strong> { <a href=\"dataTypes#string\">string</a> } - csv 输出的编码 *</li>\n<li><strong>[ delimiter ]</strong> { <a href=\"dataTypes#string\">string</a> } - csv 输出的分隔符, csv 默认 <code>,</code>, tsv 为制表符 *</li>\n<li><strong>[ bom = true ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - csv 输出是否写入 BOM</li>\n<li><strong>[ styles ]</strong> { <a href=\"dataTypes#object\">Object</a> } - 样式, 见 <a href=\"#layoutoptions\">LayoutOptions</a> *</li>\n<li><strong>[ columnWidths ]</strong> { <code>&#39;auto&#39;</code> | <a href=\"dataTypes#array\">Array</a> | <a href=\"dataTypes#object\">Object</a> } - 列宽, 见 <a href=\"#layoutoptions\">LayoutOptions</a> *</li>\n<li><strong>[ rowHeights ]</strong> { <a href=\"dataTypes#object\">Object</a> } - 行高, 见 <a href=\"#layoutoptions\">LayoutOptions</a> *</li>\n<li><strong>[ merges ]</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a> } - 要合并的范围, 见 <a href=\"#layoutoptions\">LayoutOptions</a> *</li>\n<li><strong>[ freeze ]</strong> { <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#object\">Object</a> } - 冻结窗格, 见 <a href=\"#layoutoptions\">LayoutOptions</a> *</li>\n<li><strong>[ autoFilter ]</strong> { <a href=\"dataTypes#boolean\">boolean</a> | <a href=\"dataTypes#string\">string</a> } - 自动筛选, 见 <a href=\"#layoutoptions\">LayoutOptions</a> *</li>\n<li><strong>[ onProgress ]</strong> { <a href=\"dataTypes#function\">Function</a> } - 进度回调, 只用于 <code>Async</code> 形态, 见 <a href=\"#同步-异步与进度\">同步, 异步与进度</a> *</li>\n</ul>\n<p><code>header</code> 的取值:</p>\n<ul>\n<li>字符串数组: 作为第一行写入; 对象行按这些名称依次取值, 没有对应键的名称留空, 不在其中的键被忽略.</li>\n<li>省略: 行是对象时, 以第一个对象行的键作为表头写入第一行, 之后的对象行按这些键取值; 行是数组时不写表头.</li>\n<li><code>true</code>: 同省略. 行是数组时没有可写的表头, 不写.</li>\n<li><code>false</code>: 不写表头行, 对象行仍按第一个对象行的键的顺序取值.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "WriteOptions"
+            }
+          ],
+          "type": "module",
+          "displayName": "选项"
+        },
+        {
+          "textRaw": "[m] info",
+          "name": "[m]_info",
+          "methods": [
+            {
+              "textRaw": "xlsx.info(path, options?)",
+              "type": "method",
+              "name": "info",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 表格文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#openoptions\">OpenOptions</a> } - 打开选项, 不接受 <code>mode</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetfileinfo\">SheetFileInfo</a> } - 文件信息</li>\n</ul>\n<p>读取格式, 工作表清单 (名称, 序号, 末行与末列, 已用范围, 是否隐藏), 文件大小, 是否加密与日期系统; csv 还给出探测到的编码, 分隔符与是否带 BOM. 字段见 <a href=\"#sheetfileinfo\">SheetFileInfo</a>.</p>\n<pre><code class=\"lang-js\">let info = xlsx.info(&#39;./sales.xlsx&#39;);\nconsole.log(info.format, info.mode, info.encrypted, info.dateSystem);\ninfo.sheets.forEach(s =&gt; console.log(s.index, s.name, s.rows + &#39; x &#39; + s.cols, s.dimension, s.hidden));\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] info"
+        },
+        {
+          "textRaw": "[m] infoAsync",
+          "name": "[m]_infoasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.infoAsync(path, options?)",
+              "type": "method",
+              "name": "infoAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 表格文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#openoptions\">OpenOptions</a> } - 打开选项, 不接受 <code>mode</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sheetfileinfo\">SheetFileInfo</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] infoAsync"
+        },
+        {
+          "textRaw": "[m] sheetNames",
+          "name": "[m]_sheetnames",
+          "methods": [
+            {
+              "textRaw": "xlsx.sheetNames(path, options?)",
+              "type": "method",
+              "name": "sheetNames",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 表格文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#openoptions\">OpenOptions</a> } - 打开选项, 不接受 <code>mode</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a> } - 工作表名称</li>\n</ul>\n<p>按工作簿中的顺序返回全部工作表的名称, 包括隐藏的工作表. csv 与 tsv 只有一个工作表.</p>\n<pre><code class=\"lang-js\">console.log(xlsx.sheetNames(&#39;./sales.xlsx&#39;)); // [&#39;一月&#39;, &#39;二月&#39;, &#39;三月&#39;]\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] sheetNames"
+        },
+        {
+          "textRaw": "[m] sheetNamesAsync",
+          "name": "[m]_sheetnamesasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.sheetNamesAsync(path, options?)",
+              "type": "method",
+              "name": "sheetNamesAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 表格文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#openoptions\">OpenOptions</a> } - 打开选项, 不接受 <code>mode</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] sheetNamesAsync"
+        },
+        {
+          "textRaw": "[m] read",
+          "name": "[m]_read",
+          "methods": [
+            {
+              "textRaw": "xlsx.read(path, options?)",
+              "type": "method",
+              "name": "read",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 表格文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#openoptions\">OpenOptions</a> &amp; <a href=\"#readoptions\">ReadOptions</a> } - 打开与读取选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#any\">any</a><a href=\"dataTypes#array\">[]</a><a href=\"dataTypes#array\">[]</a> | <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a> } - 行</li>\n</ul>\n<p>读取一个工作表 (默认第一个可见的工作表) 的行. 默认返回数组的数组, <code>header: true</code> 时返回对象数组, 值的类型见 <a href=\"#行列编号与数据模型\">行列编号与数据模型</a>.</p>\n<p>结果一次性放入脚本内存. 大表请用 <code>range</code>, <code>from</code> / <code>to</code> 与 <code>limit</code> 只取需要的行, 或用 <a href=\"#m-open\">open</a> 打开后以 <a href=\"xlsxSheetType#m-eachrow\">Sheet#eachRow</a> 分批读取.</p>\n<pre><code class=\"lang-js\">let rows = xlsx.read(&#39;./sales.xlsx&#39;, { sheet: &#39;一月&#39;, header: true, range: &#39;A1:D200&#39; });\nrows.forEach(r =&gt; console.log(r[&#39;产品&#39;], r[&#39;数量&#39;]));\n\nlet head = xlsx.read(&#39;./data.csv&#39;, { limit: 10 }); // 前 10 行, 数组的数组.\nlet text = xlsx.read(&#39;./sales.xlsx&#39;, { formatted: true, from: 2, to: 5 }); // 显示文本.\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] read"
+        },
+        {
+          "textRaw": "[m] readAsync",
+          "name": "[m]_readasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.readAsync(path, options?)",
+              "type": "method",
+              "name": "readAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 表格文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#openoptions\">OpenOptions</a> &amp; <a href=\"#readoptions\">ReadOptions</a> } - 打开与读取选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"dataTypes#any\">any</a><a href=\"dataTypes#array\">[]</a><a href=\"dataTypes#array\">[]</a> | <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] readAsync"
+        },
+        {
+          "textRaw": "[m] readAll",
+          "name": "[m]_readall",
+          "methods": [
+            {
+              "textRaw": "xlsx.readAll(path, options?)",
+              "type": "method",
+              "name": "readAll",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 表格文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#openoptions\">OpenOptions</a> &amp; <a href=\"#readoptions\">ReadOptions</a> } - 打开与读取选项, 不接受 <code>sheet</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#object\">object</a> } - 以工作表名称为键, 各工作表的行为值</li>\n</ul>\n<p>按工作簿中的顺序读取每个工作表 (包括隐藏的工作表), 读取选项作用于每个工作表.</p>\n<pre><code class=\"lang-js\">let all = xlsx.readAll(&#39;./sales.xlsx&#39;, { header: true });\nObject.keys(all).forEach(name =&gt; console.log(name, all[name].length));\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] readAll"
+        },
+        {
+          "textRaw": "[m] readAllAsync",
+          "name": "[m]_readallasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.readAllAsync(path, options?)",
+              "type": "method",
+              "name": "readAllAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 表格文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#openoptions\">OpenOptions</a> &amp; <a href=\"#readoptions\">ReadOptions</a> } - 打开与读取选项, 不接受 <code>sheet</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"dataTypes#object\">object</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] readAllAsync"
+        },
+        {
+          "textRaw": "[m] write",
+          "name": "[m]_write",
+          "methods": [
+            {
+              "textRaw": "xlsx.write(path, rows, options?)",
+              "type": "method",
+              "name": "write",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 目标文件路径</li>\n<li><strong>rows</strong> { <a href=\"dataTypes#any\">any</a><a href=\"dataTypes#array\">[]</a><a href=\"dataTypes#array\">[]</a> | <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a> } - 行, 每行是数组 (从 A 列起) 或对象</li>\n<li><strong>[ options ]</strong> { <a href=\"#writeoptions\">WriteOptions</a> } - 写入选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetresult\">SheetResult</a> } - <code>{ path, format, sheets, sizeBytes, warnings }</code></li>\n</ul>\n<p>新建一个只含一个工作表的文件, 目标路径上已有的文件被替换. 格式取 <code>format</code>, 其次取目标的扩展名. 新文件没有可保留的宏, 目标为 xlsm 时失败于 <code>UNSUPPORTED</code>; xlsm 只能由 <a href=\"#m-open\">open</a> 打开后保存为 xlsm. 单元格对象 (<code>{ v, f, style }</code>), 日期与公式的写法见 <a href=\"#行列编号与数据模型\">行列编号与数据模型</a> 与 <a href=\"#公式\">公式</a>, 样式与版式见 <a href=\"#样式与版式\">样式与版式</a>.</p>\n<p>目标为 csv 或 tsv 时只能写入值: 带版式键或 <code>password</code> 时失败于 <code>INVALID_ARGUMENT</code>, 见 <a href=\"#csv-与编码\">csv 与编码</a>. 行先在脚本中转换再分块发给插件, 生成很大的表时请用 <a href=\"#m-createwriter\">createWriter</a> 逐行写出.</p>\n<pre><code class=\"lang-js\">let rows = [\n    { 产品: &#39;苹果&#39;, 数量: 12, 单价: 3.5, 日期: new Date(2026, 10, 1) },\n    { 产品: &#39;香蕉&#39;, 数量: 30, 单价: 2.8, 日期: new Date(2026, 10, 2) },\n];\nlet r = xlsx.write(&#39;./fruit.xlsx&#39;, rows, {\n    sheet: &#39;入库&#39;,\n    dateFormat: &#39;yyyy-mm-dd&#39;,\n    columnWidths: &#39;auto&#39;,\n    freeze: { rows: 1 },\n    styles: { header: { font: { bold: true }, fill: &#39;#DDEBF7&#39; } },\n});\nconsole.log(r.path, r.sheets[0].rows); // ... 3\n\nxlsx.write(&#39;./fruit.csv&#39;, rows); // csv: 表头取对象的键, UTF-8 带 BOM.\nxlsx.write(&#39;./plain.xlsx&#39;, [[&#39;a&#39;, 1], [&#39;b&#39;, 2]], { header: [&#39;名称&#39;, &#39;值&#39;] });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "rows"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] write"
+        },
+        {
+          "textRaw": "[m] writeAsync",
+          "name": "[m]_writeasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.writeAsync(path, rows, options?)",
+              "type": "method",
+              "name": "writeAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 目标文件路径</li>\n<li><strong>rows</strong> { <a href=\"dataTypes#any\">any</a><a href=\"dataTypes#array\">[]</a><a href=\"dataTypes#array\">[]</a> | <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a> } - 行</li>\n<li><strong>[ options ]</strong> { <a href=\"#writeoptions\">WriteOptions</a> } - 写入选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sheetresult\">SheetResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "rows"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] writeAsync"
+        },
+        {
+          "textRaw": "[m] writeAll",
+          "name": "[m]_writeall",
+          "methods": [
+            {
+              "textRaw": "xlsx.writeAll(path, sheets, options?)",
+              "type": "method",
+              "name": "writeAll",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 目标文件路径</li>\n<li><strong>sheets</strong> { <a href=\"dataTypes#object\">object</a> } - 以工作表名称为键, 各工作表的行为值, 至少一项</li>\n<li><strong>[ options ]</strong> { <a href=\"#writeoptions\">WriteOptions</a> } - 写入选项, 不接受 <code>sheet</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetresult\">SheetResult</a> }</li>\n</ul>\n<p>新建一个含多个工作表的文件, 工作表按对象键的顺序排列, 选项作用于每个工作表. csv 与 tsv 只能容纳一个工作表, 给出多个时失败于 <code>UNSUPPORTED</code>.</p>\n<pre><code class=\"lang-js\">xlsx.writeAll(&#39;./summary.xlsx&#39;, {\n    &#39;一月&#39;: [[&#39;产品&#39;, &#39;数量&#39;], [&#39;苹果&#39;, 12]],\n    &#39;二月&#39;: [[&#39;产品&#39;, &#39;数量&#39;], [&#39;苹果&#39;, 20]],\n}, { freeze: { rows: 1 } });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "sheets"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] writeAll"
+        },
+        {
+          "textRaw": "[m] writeAllAsync",
+          "name": "[m]_writeallasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.writeAllAsync(path, sheets, options?)",
+              "type": "method",
+              "name": "writeAllAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 目标文件路径</li>\n<li><strong>sheets</strong> { <a href=\"dataTypes#object\">object</a> } - 以工作表名称为键, 各工作表的行为值</li>\n<li><strong>[ options ]</strong> { <a href=\"#writeoptions\">WriteOptions</a> } - 写入选项, 不接受 <code>sheet</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sheetresult\">SheetResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "sheets"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] writeAllAsync"
+        },
+        {
+          "textRaw": "[m] append",
+          "name": "[m]_append",
+          "methods": [
+            {
+              "textRaw": "xlsx.append(path, rows, options?)",
+              "type": "method",
+              "name": "append",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 目标文件路径</li>\n<li><strong>rows</strong> { <a href=\"dataTypes#any\">any</a><a href=\"dataTypes#array\">[]</a><a href=\"dataTypes#array\">[]</a> | <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a> } - 追加的行</li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>sheet?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a>;</li>\n<li>header?: <a href=\"dataTypes#boolean\">boolean</a> | <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a>;</li>\n<li>createIfMissing?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>password?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>dateFormat?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>formulas?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>encoding?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>delimiter?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>styles?, columnWidths?, rowHeights?, merges?, freeze?, autoFilter?: 见 <a href=\"#layoutoptions\">LayoutOptions</a>;</li>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} - 追加选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetresult\">SheetResult</a> }</li>\n</ul>\n<p>把行追加到工作表 (默认第一个可见的工作表) 已用范围的末行之后, 保存回原文件.</p>\n<ul>\n<li>工作表为空时, 与 <a href=\"#m-write\">write</a> 一样按 <code>header</code> 写入表头行. 工作表已有内容时, 对象行按工作表第一行的文字对应各列, 第一行没有的键被忽略, <code>header</code> 不再起作用.</li>\n<li>目标文件以 <code>full</code> 模式载入, 超出整载上限时失败于 <code>LIMIT_EXCEEDED</code>, 此时请用 <a href=\"#m-createwriter\">createWriter</a> 重新生成.</li>\n<li><code>createIfMissing</code> 为 <code>true</code> 时, 文件不存在则按 <a href=\"#m-write\">write</a> 新建, <code>sheet</code> 为名称且工作表不存在则新建该工作表; 为 <code>false</code> (默认) 时这两种情况分别失败于 <code>FILE_NOT_FOUND</code> 与 <code>SHEET_NOT_FOUND</code>.</li>\n<li><code>password</code> 为加密目标的密码, 保存时沿用. <code>encoding</code> 与 <code>delimiter</code> 用于读取 csv 目标, 追加的行沿用文件原有的编码与分隔符.</li>\n<li>版式键只作用于本次追加的行: 列宽, 行高, 合并与筛选按追加区块的位置计算, 工作表原本为空时区块的第一行算作表头行. 目标为 csv 或 tsv 时不接受版式键 (失败于 <code>INVALID_ARGUMENT</code>).</li>\n</ul>\n<pre><code class=\"lang-js\">xlsx.append(&#39;./log.xlsx&#39;, [[new Date(), &#39;start&#39;, 1]], { sheet: &#39;日志&#39;, createIfMissing: true, dateFormat: &#39;yyyy-mm-dd hh:mm&#39; });\nxlsx.append(&#39;./fruit.xlsx&#39;, [{ 产品: &#39;橙子&#39;, 数量: 8, 单价: 4.2 }], { sheet: &#39;入库&#39; });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "rows"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] append"
+        },
+        {
+          "textRaw": "[m] appendAsync",
+          "name": "[m]_appendasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.appendAsync(path, rows, options?)",
+              "type": "method",
+              "name": "appendAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 目标文件路径</li>\n<li><strong>rows</strong> { <a href=\"dataTypes#any\">any</a><a href=\"dataTypes#array\">[]</a><a href=\"dataTypes#array\">[]</a> | <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a> } - 追加的行</li>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">object</a> } - 追加选项, 同 <a href=\"#m-append\">append</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sheetresult\">SheetResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "rows"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] appendAsync"
+        },
+        {
+          "textRaw": "[m] open",
+          "name": "[m]_open",
+          "methods": [
+            {
+              "textRaw": "xlsx.open(path, options?)",
+              "type": "method",
+              "name": "open",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#openoptions\">OpenOptions</a> } - 打开选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"xlsxWorkbookType\">Workbook</a> }</li>\n</ul>\n<p>打开工作簿, 返回 <a href=\"xlsxWorkbookType\">Workbook</a> 对象, 用于按工作表读取, 修改单元格, 样式与规则, 管理工作表并保存. 工作簿在插件中保持打开, 直到调用 <a href=\"xlsxWorkbookType#m-close\">Workbook#close</a> 或脚本结束, 期间占用一个句柄 (每个脚本至多 16 个, 见 <a href=\"#同步-异步与进度\">同步, 异步与进度</a>).</p>\n<p><code>mode</code> 的含义见 <a href=\"#读取模式与大表\">读取模式与大表</a>. csv 与 tsv 整载后同样可以修改并保存.</p>\n<pre><code class=\"lang-js\">let wb = xlsx.open(&#39;./fruit.xlsx&#39;);\ntry {\n    let sheet = wb.sheet(&#39;入库&#39;);\n    sheet.set(&#39;E1&#39;, &#39;金额&#39;);\n    for (let r = 2; r &lt;= sheet.rows; r++) {\n        sheet.set(&#39;E&#39; + r, { f: &#39;B&#39; + r + &#39;*C&#39; + r });\n    }\n    wb.save();\n} finally {\n    wb.close();\n}\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] open"
+        },
+        {
+          "textRaw": "[m] openAsync",
+          "name": "[m]_openasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.openAsync(path, options?)",
+              "type": "method",
+              "name": "openAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"#openoptions\">OpenOptions</a> } - 打开选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"xlsxWorkbookType\">Workbook</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] openAsync"
+        },
+        {
+          "textRaw": "[m] create",
+          "name": "[m]_create",
+          "methods": [
+            {
+              "textRaw": "xlsx.create(options?)",
+              "type": "method",
+              "name": "create",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ options ]</strong> {{<ul>\n<li>format?: <code>&#39;xlsx&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code>;</li>\n<li>sheet?: <a href=\"dataTypes#string\">string</a>;</li>\n</ul>\n</li>\n<li>}} - <code>format</code> 为新工作簿的格式, 默认 <code>&#39;xlsx&#39;</code>; <code>sheet</code> 为第一个工作表的名称, 默认 <code>&#39;Sheet1&#39;</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"xlsxWorkbookType\">Workbook</a> }</li>\n</ul>\n<p>在内存中新建一个只含一个工作表的工作簿 (<code>mode</code> 为 <code>&#39;full&#39;</code>), 占用一个句柄. 新工作簿没有路径, 调用 <a href=\"xlsxWorkbookType#m-save\">Workbook#save</a> 时必须给出输出路径. 新文件没有可保留的宏, <code>format: &#39;xlsm&#39;</code> 失败于 <code>UNSUPPORTED</code>. csv 与 tsv 文件只容纳一个工作表, 以它们保存多工作表的工作簿时只写出一个工作表并给出警告.</p>\n<pre><code class=\"lang-js\">let wb = xlsx.create({ sheet: &#39;成绩&#39; });\nlet sheet = wb.sheet(1);\nsheet.setRows(1, [[&#39;姓名&#39;, &#39;分数&#39;], [&#39;甲&#39;, 92], [&#39;乙&#39;, 78]]);\nsheet.setStyle(&#39;A1:B1&#39;, { font: { bold: true }, fill: &#39;#FFF2CC&#39; });\nsheet.addConditionalFormat(&#39;B2:B3&#39;, { type: &#39;cellIs&#39;, operator: &#39;lt&#39;, value: 80, style: { font: { color: &#39;#C00000&#39; } } });\nwb.save(&#39;./score.xlsx&#39;);\nwb.close();\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] create"
+        },
+        {
+          "textRaw": "[m] createAsync",
+          "name": "[m]_createasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.createAsync(options?)",
+              "type": "method",
+              "name": "createAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">object</a> } - 同 <a href=\"#m-create\">create</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"xlsxWorkbookType\">Workbook</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] createAsync"
+        },
+        {
+          "textRaw": "[m] createWriter",
+          "name": "[m]_createwriter",
+          "methods": [
+            {
+              "textRaw": "xlsx.createWriter(path, options?)",
+              "type": "method",
+              "name": "createWriter",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 目标文件路径</li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>sheet?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>header?: <a href=\"dataTypes#boolean\">boolean</a> | <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a>;</li>\n<li>format?: <code>&#39;xlsx&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code>;</li>\n<li>encoding?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>delimiter?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>bom?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>password?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>columnWidths?, freeze?, autoFilter?: 见 <a href=\"#layoutoptions\">LayoutOptions</a>;</li>\n</ul>\n</li>\n<li>}} - 写出选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"xlsxWriterType\">Writer</a> }</li>\n</ul>\n<p>创建逐行写出的写出器 <a href=\"xlsxWriterType\">Writer</a>, 用于生成很大的表. 插件只在内存中保留最近写出的 100 行, 内存占用与行数无关. 写出器占用一个句柄; 调用 <a href=\"xlsxWriterType#m-close\">Writer#close</a> 后文件才出现在目标路径, 调用 <a href=\"xlsxWriterType#m-abort\">Writer#abort</a> 或脚本结束时丢弃已写的内容.</p>\n<ul>\n<li><code>sheet</code> 为第一个工作表的名称, 默认 <code>&#39;Sheet1&#39;</code>. 之后可用 <a href=\"xlsxWriterType#m-addsheet\">Writer#addSheet</a> 开始新的工作表 (只限 xlsx).</li>\n<li><code>header</code>, <code>encoding</code>, <code>delimiter</code> 与 <code>bom</code> 的含义同 <a href=\"#writeoptions\">WriteOptions</a>. <code>header</code> 为 <code>false</code> 时不写表头行, 对象行仍按第一个对象行的键的顺序取值.</li>\n<li><code>password</code> 加密输出, 只用于 xlsx.</li>\n<li><code>columnWidths</code>, <code>freeze</code> 与 <code>autoFilter</code> 的写法同 <a href=\"#layoutoptions\">LayoutOptions</a>, 作用于第一个工作表. <code>columnWidths: &#39;auto&#39;</code> 按写出的前 100,000 行的内容调整列宽, 需要 <code>header</code> 为字符串数组以确定列数, 否则失败于 <code>INVALID_ARGUMENT</code>.</li>\n<li>写出器只写 xlsx, csv 与 tsv: xls 失败于 <code>UNSUPPORTED_FORMAT</code> (请用 <a href=\"#m-create\">create</a> 新建后保存为 xls), xlsm 失败于 <code>UNSUPPORTED</code>.</li>\n<li>写出的公式不计算, 文件被设置为打开时重算.</li>\n</ul>\n<pre><code class=\"lang-js\">let w = xlsx.createWriter(&#39;./big.xlsx&#39;, { header: [&#39;序号&#39;, &#39;值&#39;], freeze: { rows: 1 }, columnWidths: &#39;auto&#39; });\ntry {\n    for (let i = 1; i &lt;= 200000; i++) {\n        w.addRow([i, Math.random()]);\n    }\n    let r = w.close();\n    console.log(r.path, r.sheets[0].rows); // ... 200001\n} catch (e) {\n    w.abort();\n    throw e;\n}\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] createWriter"
+        },
+        {
+          "textRaw": "[m] createWriterAsync",
+          "name": "[m]_createwriterasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.createWriterAsync(path, options?)",
+              "type": "method",
+              "name": "createWriterAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 目标文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">object</a> } - 同 <a href=\"#m-createwriter\">createWriter</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"xlsxWriterType\">Writer</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] createWriterAsync"
+        },
+        {
+          "textRaw": "[m] convert",
+          "name": "[m]_convert",
+          "methods": [
+            {
+              "textRaw": "xlsx.convert(input, output?, options?)",
+              "type": "method",
+              "name": "convert",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>input</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径, 省略时使用默认输出, 见 <a href=\"#路径与输出\">路径与输出</a></li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>format?: <code>&#39;xlsx&#39;</code> | <code>&#39;xlsm&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code>;</li>\n<li>sourceFormat?: <code>&#39;xlsx&#39;</code> | <code>&#39;xlsm&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code>;</li>\n<li>sheet?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a>;</li>\n<li>password?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>encoding?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>sourceEncoding?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>delimiter?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>bom?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>parseNumbers?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>formatted?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} - 转换选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetresult\">SheetResult</a> }</li>\n</ul>\n<p>在 xlsx, xlsm, xls, csv 与 tsv 之间转换. 输出格式取 <code>format</code>, 其次取输出路径的扩展名, 都没有时失败于 <code>UNSUPPORTED_FORMAT</code> (省略输出时必须给出 <code>format</code>). <code>sourceFormat</code> 用于源文件扩展名无法判断格式的情形.</p>\n<ul>\n<li>工作簿之间: 能整载的工作簿连同样式, 合并, 公式与工作表设置一起转换; 超出整载上限时只复制值, 并给出警告. 只有 xlsm 能转为 xlsm (否则失败于 <code>UNSUPPORTED</code>), xlsm 转为其他格式时去掉宏.</li>\n<li>工作簿转 csv 或 tsv: 只写出 <code>sheet</code> 指定的工作表 (默认第一个可见的), 还有其他工作表时给出警告 (每个工作表一个文件请用 <a href=\"#m-split\">split</a>). 输出默认为带 BOM 的 UTF-8, <code>encoding</code>, <code>delimiter</code> 与 <code>bom</code> 可改变它; <code>formatted: true</code> 时写入显示文本而不是原始值.</li>\n<li>csv 或 tsv 转工作簿: <code>encoding</code> 与 <code>delimiter</code> 描述源文件, 省略时自动探测 (见 <a href=\"#csv-与编码\">csv 与编码</a>); <code>parseNumbers</code> (默认 <code>true</code>) 把形如数字的字段写为数字; 列宽按内容自动设置.</li>\n<li>csv 与 tsv 之间: <code>encoding</code>, <code>delimiter</code> 与 <code>bom</code> 描述输出, 源文件的编码与分隔符自动探测. 源与输出格式相同 (例如 csv 转 csv) 时为转码, <code>sourceEncoding</code> 指定源文件的编码, 省略时自动探测.</li>\n<li>加密的源文件需要 <code>password</code>. 输出为工作簿时沿用该密码, 为 csv 或 tsv 时输出明文并给出警告.</li>\n</ul>\n<pre><code class=\"lang-js\">xlsx.convert(&#39;./report.xls&#39;, &#39;./report.xlsx&#39;);\nxlsx.convert(&#39;./report.xlsx&#39;, &#39;./report.csv&#39;, { sheet: &#39;汇总&#39;, formatted: true });\nxlsx.convert(&#39;./gbk.csv&#39;, &#39;./utf8.csv&#39;, { sourceEncoding: &#39;GBK&#39;, encoding: &#39;UTF-8&#39; });\nlet r = xlsx.convert(&#39;./data.tsv&#39;, { format: &#39;xlsx&#39; }); // 默认输出\nconsole.log(r.path);\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "input"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] convert"
+        },
+        {
+          "textRaw": "[m] convertAsync",
+          "name": "[m]_convertasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.convertAsync(input, output?, options?)",
+              "type": "method",
+              "name": "convertAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>input</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径</li>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">object</a> } - 同 <a href=\"#m-convert\">convert</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sheetresult\">SheetResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "input"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] convertAsync"
+        },
+        {
+          "textRaw": "[m] toCsv",
+          "name": "[m]_tocsv",
+          "methods": [
+            {
+              "textRaw": "xlsx.toCsv(input, output?, options?)",
+              "type": "method",
+              "name": "toCsv",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>input</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径, 省略时使用默认输出</li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>sheet?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a>;</li>\n<li>password?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>encoding?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>sourceEncoding?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>delimiter?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>bom?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>formatted?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} - 选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetresult\">SheetResult</a> }</li>\n</ul>\n<p>转换为 csv, 相当于输出格式固定为 csv 的 <a href=\"#m-convert\">convert</a>, 不看输出路径的扩展名. 选项的含义同 <a href=\"#m-convert\">convert</a>; 源文件是 csv 时为转码, <code>sourceEncoding</code> 指定源文件的编码.</p>\n<pre><code class=\"lang-js\">xlsx.toCsv(&#39;./report.xlsx&#39;, &#39;./report-gbk.csv&#39;, { encoding: &#39;GBK&#39;, bom: false });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "input"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] toCsv"
+        },
+        {
+          "textRaw": "[m] toCsvAsync",
+          "name": "[m]_tocsvasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.toCsvAsync(input, output?, options?)",
+              "type": "method",
+              "name": "toCsvAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>input</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径</li>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">object</a> } - 同 <a href=\"#m-tocsv\">toCsv</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sheetresult\">SheetResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "input"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] toCsvAsync"
+        },
+        {
+          "textRaw": "[m] merge",
+          "name": "[m]_merge",
+          "methods": [
+            {
+              "textRaw": "xlsx.merge(inputs, output?, options?)",
+              "type": "method",
+              "name": "merge",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>inputs</strong> { <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a> } - 2 至 64 个源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径, 省略时使用默认输出</li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>mode?: <code>&#39;sheets&#39;</code> | <code>&#39;rows&#39;</code>;</li>\n<li>header?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>sheetNames?: <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a>;</li>\n<li>passwords?: (<a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a>)<a href=\"dataTypes#array\">[]</a>;</li>\n<li>outputPassword?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a>;</li>\n<li>format?: <code>&#39;xlsx&#39;</code> | <code>&#39;xlsm&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code>;</li>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} - 合并选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetresult\">SheetResult</a> }</li>\n</ul>\n<p>把多个文件合并为一个. 输入少于 2 个时失败于 <code>INVALID_ARGUMENT</code>, 多于 64 个时失败于 <code>LIMIT_EXCEEDED</code>. 插件先校验全部输入与密码, 然后才开始写出. 输出格式取 <code>format</code>, 其次取输出路径的扩展名, 再次取第一个输入的格式.</p>\n<p><code>mode: &#39;sheets&#39;</code> (默认) 按工作表合并:</p>\n<ul>\n<li>各输入的每个工作表按输入顺序复制到输出, 连同样式, 合并, 公式与工作表设置; csv 与 tsv 输入成为一个工作表.</li>\n<li>工作表名称重复时, 后来的工作表改名 (追加 <code>(2)</code>, <code>(3)</code> 等), 同一输入中引用它的公式随之改写, 并给出警告.</li>\n<li><code>sheetNames</code> 为每个输入的工作表命名, 项数必须等于输入个数; 含多个工作表的输入依次使用该名称, 该名称加 <code>(2)</code> 等.</li>\n<li>单元格合计超过整载上限时只复制值, 并给出警告.</li>\n<li>输出为 xlsm 时保留第一个 xlsm 输入的宏, 没有 xlsm 输入时失败于 <code>UNSUPPORTED</code>. 输出为 csv 或 tsv 时失败于 <code>UNSUPPORTED</code> (请改用 <code>mode: &#39;rows&#39;</code>).</li>\n</ul>\n<p><code>mode: &#39;rows&#39;</code> 按行合并:</p>\n<ul>\n<li>各输入第一个可见的工作表按值依次追加: 值保留类型, 公式只保留缓存的结果, 不带样式. 输入内部的空行保留.</li>\n<li><code>header</code> (默认 <code>true</code>): 各输入的第 1 行是表头, 输出只保留一行表头, 列按表头文字 (去掉首尾空白) 对应; 之前没有的表头文字在末尾新增一列, 并给出警告; 没有表头文字的列保持原位置. <code>header: false</code> 时每一行都追加, 列保持原位置.</li>\n<li>输出为 csv 或 tsv 时为带 BOM 的 UTF-8. 输出为 xlsm 时失败于 <code>UNSUPPORTED</code> (值中没有宏).</li>\n</ul>\n<p>密码:</p>\n<ul>\n<li><code>passwords</code> 按输入顺序给出各输入的密码, 项数必须等于输入个数, <code>&#39;&#39;</code> 或 <code>null</code> 表示该输入没有密码.</li>\n<li><code>outputPassword</code> 为非空字符串时以它加密工作簿输出 (输出为 csv 或 tsv 时失败于 <code>INVALID_ARGUMENT</code>); 为 <code>null</code> 或 <code>&#39;&#39;</code> 时输出不加密. 省略时, 工作簿输出以第一个带密码打开的输入的密码加密, csv 与 tsv 输出为明文, 两种情况都给出警告.</li>\n</ul>\n<pre><code class=\"lang-js\">xlsx.merge([&#39;./1月.xlsx&#39;, &#39;./2月.xlsx&#39;, &#39;./3月.xlsx&#39;], &#39;./一季度.xlsx&#39;, { sheetNames: [&#39;1月&#39;, &#39;2月&#39;, &#39;3月&#39;] });\nxlsx.merge([&#39;./a.csv&#39;, &#39;./b.csv&#39;], &#39;./ab.xlsx&#39;, { mode: &#39;rows&#39; });\nxlsx.merge([&#39;./secret.xlsx&#39;, &#39;./plain.xlsx&#39;], &#39;./all.xlsx&#39;, { passwords: [&#39;p@ss&#39;, null], outputPassword: null });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "inputs"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] merge"
+        },
+        {
+          "textRaw": "[m] mergeAsync",
+          "name": "[m]_mergeasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.mergeAsync(inputs, output?, options?)",
+              "type": "method",
+              "name": "mergeAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>inputs</strong> { <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a> } - 2 至 64 个源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径</li>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">object</a> } - 同 <a href=\"#m-merge\">merge</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sheetresult\">SheetResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "inputs"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] mergeAsync"
+        },
+        {
+          "textRaw": "[m] split",
+          "name": "[m]_split",
+          "methods": [
+            {
+              "textRaw": "xlsx.split(path, outputDir?, options?)",
+              "type": "method",
+              "name": "split",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ outputDir ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出目录, 省略时使用默认输出目录, 见 <a href=\"#路径与输出\">路径与输出</a></li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>by?: <code>&#39;sheet&#39;</code> | { rows: <a href=\"dataTypes#number\">number</a> } | { column: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> };</li>\n<li>sheet?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a>;</li>\n<li>header?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>namePattern?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>password?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} - 拆分选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#splitresult\">SplitResult</a> }</li>\n</ul>\n<p>把一个文件拆分为多个文件, 写入输出目录.</p>\n<ul>\n<li><code>by: &#39;sheet&#39;</code> (默认): 每个工作表一个文件, 隐藏的工作表在输出中设为可见.</li>\n<li><code>by: { rows: n }</code>: <code>sheet</code> 指定的工作表 (默认第一个可见的) 每 n 个数据行一个文件.</li>\n<li><code>by: { column: &#39;C&#39; }</code>: 按该列的值分组, 每个不同的值一个文件, 按值首次出现的顺序; 空单元格归入 <code>(blank)</code>.</li>\n<li><code>header</code> (默认 <code>true</code>): 按行或按列拆分时, 第 1 行是表头, 在每个文件顶部重复. <code>header: false</code> 时第 1 行按普通数据行处理. 按工作表拆分时不使用该选项.</li>\n<li>能整载的工作簿连同样式, 合并, 规则与工作表设置复制; 公式所读的行或工作表不全在同一输出中时只保留缓存值, 并给出警告. 流式打开的工作簿与 csv, tsv 按值复制.</li>\n<li>加密的源文件需要 <code>password</code>, 工作簿输出沿用该密码.</li>\n<li>至多 256 个输出, 超出时失败于 <code>LIMIT_EXCEEDED</code>.</li>\n</ul>\n<p>文件名由 <code>namePattern</code> 生成, 可用的占位符:</p>\n<ul>\n<li><code>{name}</code>: 源文件名去掉扩展名.</li>\n<li><code>{index}</code>: 输出的序号, 从 1 计.</li>\n<li><code>{value}</code>: 工作表名称, 行范围 (如 <code>2-101</code>) 或列值; 去掉首尾空白后至多 100 个字符, 为空时为 <code>(blank)</code>.</li>\n</ul>\n<p>默认为 <code>{name}-{value}</code> (按工作表或按列) 与 <code>{name}-{index}</code> (按行). 其他 <code>{单词}</code> 失败于 <code>INVALID_ARGUMENT</code>. 模式带扩展名时由它决定输出格式, 否则沿用源文件的格式 (不含宏的 xlsm 改为 xlsx, 并给出警告). 文件名中不允许的字符替换为 <code>_</code>, 名称连同扩展名至多 255 字节, 重名的文件依次追加 <code>-2</code>, <code>-3</code> 等.</p>\n<pre><code class=\"lang-js\">let r = xlsx.split(&#39;./sales.xlsx&#39;, &#39;./by-region&#39;, { by: { column: &#39;B&#39; }, namePattern: &#39;{value}.xlsx&#39; });\nr.outputs.forEach(o =&gt; console.log(o.name, o.sheets[0].rows));\n\nxlsx.split(&#39;./huge.csv&#39;, &#39;./parts&#39;, { by: { rows: 50000 } }); // huge-1.csv, huge-2.csv ...\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "outputDir?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] split"
+        },
+        {
+          "textRaw": "[m] splitAsync",
+          "name": "[m]_splitasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.splitAsync(path, outputDir?, options?)",
+              "type": "method",
+              "name": "splitAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ outputDir ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出目录</li>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">object</a> } - 同 <a href=\"#m-split\">split</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#splitresult\">SplitResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "outputDir?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] splitAsync"
+        },
+        {
+          "textRaw": "[m] dedupe",
+          "name": "[m]_dedupe",
+          "methods": [
+            {
+              "textRaw": "xlsx.dedupe(path, output?, options?)",
+              "type": "method",
+              "name": "dedupe",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径, 省略时使用默认输出 (与源文件同格式)</li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>sheet?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a>;</li>\n<li>columns?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a> | (<a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a>)<a href=\"dataTypes#array\">[]</a>;</li>\n<li>keep?: <code>&#39;first&#39;</code> | <code>&#39;last&#39;</code>;</li>\n<li>header?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>password?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} - 去重选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetresult\">SheetResult</a> } - 另带 <code>removed</code>, 即删除的行数</li>\n</ul>\n<p>删除一个工作表 (<code>sheet</code>, 默认第一个可见的) 中的重复行, 以源文件的格式写出.</p>\n<ul>\n<li>键为 <code>columns</code> 所列各列的值, 省略时为全部列. 值按类型比较: 数字与写成该数字的文本不同, <code>1.0</code> 与 <code>1</code> 不同; csv 字段按原文比较.</li>\n<li><code>keep: &#39;first&#39;</code> (默认) 保留第一次出现的行, <code>&#39;last&#39;</code> 保留最后一次出现的行.</li>\n<li><code>header</code> (默认 <code>true</code>) 时第 1 行总是保留. 键单元格全为空的行总是保留.</li>\n<li>其余行保持顺序向上合拢, 其他工作表原样复制. 能整载的工作簿保留样式, 合并, 规则与工作表设置 (跨越被删行的合并区域随之收缩); 去重工作表上的公式, 以及读取它的公式, 保留缓存值并给出警告, 因为它们的引用会指向别的行. 超出整载上限时按值复制, 并给出警告.</li>\n<li>csv 与 tsv 保留原有的编码, 分隔符, BOM 与换行符.</li>\n</ul>\n<pre><code class=\"lang-js\">let r = xlsx.dedupe(&#39;./contacts.xlsx&#39;, &#39;./contacts-unique.xlsx&#39;, { columns: [&#39;B&#39;, &#39;C&#39;] });\nconsole.log(&#39;删除了 &#39; + r.removed + &#39; 行&#39;);\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] dedupe"
+        },
+        {
+          "textRaw": "[m] dedupeAsync",
+          "name": "[m]_dedupeasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.dedupeAsync(path, output?, options?)",
+              "type": "method",
+              "name": "dedupeAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径</li>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">object</a> } - 同 <a href=\"#m-dedupe\">dedupe</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sheetresult\">SheetResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] dedupeAsync"
+        },
+        {
+          "textRaw": "[m] recalc",
+          "name": "[m]_recalc",
+          "methods": [
+            {
+              "textRaw": "xlsx.recalc(path, options?)",
+              "type": "method",
+              "name": "recalc",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>output?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>password?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} - <code>output</code> 为输出路径, 省略时使用默认输出 (与源文件同格式); 写回源文件时给出源文件路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetresult\">SheetResult</a> }</li>\n</ul>\n<p>重新计算工作簿中的全部公式, 把结果写入缓存值后保存. 工作簿以整载方式打开, 超出整载上限时失败于 <code>LIMIT_EXCEEDED</code>. 无法计算的公式的处理与警告见 <a href=\"#公式\">公式</a>.</p>\n<pre><code class=\"lang-js\">let r = xlsx.recalc(&#39;./budget.xlsx&#39;, { output: &#39;./budget.xlsx&#39; });\nr.warnings.forEach(w =&gt; console.warn(w));\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] recalc"
+        },
+        {
+          "textRaw": "[m] recalcAsync",
+          "name": "[m]_recalcasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.recalcAsync(path, options?)",
+              "type": "method",
+              "name": "recalcAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">object</a> } - 同 <a href=\"#m-recalc\">recalc</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sheetresult\">SheetResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] recalcAsync"
+        },
+        {
+          "textRaw": "[m] encrypt",
+          "name": "[m]_encrypt",
+          "methods": [
+            {
+              "textRaw": "xlsx.encrypt(path, output?, options)",
+              "type": "method",
+              "name": "encrypt",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径, 省略时使用默认输出 (与源文件同格式)</li>\n<li><strong>options</strong> {{<ul>\n<li>password: <a href=\"dataTypes#string\">string</a>;</li>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} - <code>password</code> 为新密码, 必须给出</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetresult\">SheetResult</a> }</li>\n</ul>\n<p>为 xlsx, xlsm 或 xls 文件加上密码: xlsx 与 xlsm 使用 Agile 加密 (AES-256, SHA-512), xls 使用 RC4 CryptoAPI. 未给出 <code>password</code> 时失败于 <code>INVALID_ARGUMENT</code>; 文件已加密时失败于 <code>INVALID_ARGUMENT</code> (请先 <a href=\"#m-decrypt\">decrypt</a>); csv 与 tsv 失败于 <code>UNSUPPORTED</code>. xls 加密需要整载工作簿, 超出整载上限时失败于 <code>LIMIT_EXCEEDED</code>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] encrypt"
+        },
+        {
+          "textRaw": "[m] encryptAsync",
+          "name": "[m]_encryptasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.encryptAsync(path, output?, options)",
+              "type": "method",
+              "name": "encryptAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径</li>\n<li><strong>options</strong> { <a href=\"dataTypes#object\">object</a> } - 同 <a href=\"#m-encrypt\">encrypt</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sheetresult\">SheetResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] encryptAsync"
+        },
+        {
+          "textRaw": "[m] decrypt",
+          "name": "[m]_decrypt",
+          "methods": [
+            {
+              "textRaw": "xlsx.decrypt(path, output?, options)",
+              "type": "method",
+              "name": "decrypt",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径, 省略时使用默认输出 (与源文件同格式)</li>\n<li><strong>options</strong> {{<ul>\n<li>password: <a href=\"dataTypes#string\">string</a>;</li>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} - <code>password</code> 为当前密码, 必须给出</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sheetresult\">SheetResult</a> }</li>\n</ul>\n<p>去掉 xlsx, xlsm 或 xls 文件的密码, 写出明文副本. 未给出 <code>password</code> 时失败于 <code>INVALID_ARGUMENT</code>, 密码错误时失败于 <code>WRONG_PASSWORD</code>. 文件本来没有加密时原样复制, 并给出警告. csv 与 tsv 失败于 <code>UNSUPPORTED</code>.</p>\n<pre><code class=\"lang-js\">xlsx.encrypt(&#39;./salary.xlsx&#39;, &#39;./salary-locked.xlsx&#39;, { password: &#39;p@ss&#39; });\nlet rows = xlsx.read(&#39;./salary-locked.xlsx&#39;, { password: &#39;p@ss&#39; });\nxlsx.decrypt(&#39;./salary-locked.xlsx&#39;, &#39;./salary-plain.xlsx&#39;, { password: &#39;p@ss&#39; });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] decrypt"
+        },
+        {
+          "textRaw": "[m] decryptAsync",
+          "name": "[m]_decryptasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.decryptAsync(path, output?, options)",
+              "type": "method",
+              "name": "decryptAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 源文件路径</li>\n<li><strong>[ output ]</strong> { <a href=\"dataTypes#string\">string</a> } - 输出路径</li>\n<li><strong>options</strong> { <a href=\"dataTypes#object\">object</a> } - 同 <a href=\"#m-decrypt\">decrypt</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sheetresult\">SheetResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "output?"
+                    },
+                    {
+                      "name": "options"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] decryptAsync"
+        },
+        {
+          "textRaw": "[m] sniff",
+          "name": "[m]_sniff",
+          "methods": [
+            {
+              "textRaw": "xlsx.sniff(path)",
+              "type": "method",
+              "name": "sniff",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 文件路径</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#sniffresult\">SniffResult</a> }</li>\n</ul>\n<p>探测文件的格式, 以及 csv 与 tsv 的编码与分隔符, 不读取整个文件. 规则见 <a href=\"#csv-与编码\">csv 与编码</a>. 工作簿文件的 <code>encoding</code> 与 <code>delimiter</code> 为 <code>null</code>, <code>confidence</code> 为 <code>1</code>. 以制表符分隔的 csv 文件报告为 <code>&#39;tsv&#39;</code>.</p>\n<pre><code class=\"lang-js\">let s = xlsx.sniff(&#39;./unknown.csv&#39;);\nconsole.log(s.format, s.encoding, s.delimiter, s.confidence);\nlet rows = xlsx.read(&#39;./unknown.csv&#39;, { encoding: s.encoding, delimiter: s.delimiter });\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] sniff"
+        },
+        {
+          "textRaw": "[m] sniffAsync",
+          "name": "[m]_sniffasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.sniffAsync(path, options?)",
+              "type": "method",
+              "name": "sniffAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 文件路径</li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>onProgress?: <a href=\"dataTypes#function\">Function</a>;</li>\n</ul>\n</li>\n<li>}} - 只接受 <code>onProgress</code></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"#sniffresult\">SniffResult</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "path"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] sniffAsync"
+        },
+        {
+          "textRaw": "[m] view",
+          "name": "[m]_view",
+          "methods": [
+            {
+              "textRaw": "xlsx.view(pathOrRows, options?)",
+              "type": "method",
+              "name": "view",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>pathOrRows</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#any\">any</a><a href=\"dataTypes#array\">[]</a><a href=\"dataTypes#array\">[]</a> | <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a> } - 文件路径, 或要显示的行</li>\n<li><strong>[ options ]</strong> {{<ul>\n<li>title?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>sheet?: <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a>;</li>\n<li>header?: <a href=\"dataTypes#boolean\">boolean</a>;</li>\n<li>columns?: (<a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#number\">number</a>)<a href=\"dataTypes#array\">[]</a> | ColumnSpec<a href=\"dataTypes#array\">[]</a>;</li>\n<li>selectable?: <a href=\"dataTypes#boolean\">boolean</a> | <code>&#39;row&#39;</code> | <code>&#39;cell&#39;</code> | <code>&#39;none&#39;</code>;</li>\n<li>password?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>format?: <code>&#39;xlsx&#39;</code> | <code>&#39;xlsm&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code>;</li>\n<li>encoding?: <a href=\"dataTypes#string\">string</a>;</li>\n<li>delimiter?: <a href=\"dataTypes#string\">string</a>;</li>\n</ul>\n</li>\n<li>}} - 查看器选项</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"xlsxViewSessionType\">SheetViewSession</a> }</li>\n</ul>\n<p>在 3-Tally Sheet 的表格查看器中显示文件或脚本给出的行, 返回查看器会话 <a href=\"xlsxViewSessionType\">SheetViewSession</a>, 通过它接收用户的选择, 更新显示的内容或关闭查看器.</p>\n<ul>\n<li><code>title</code> 为查看器标题, 默认为文件名.</li>\n<li><code>sheet</code> 为初始显示的工作表, 只用于文件.</li>\n<li><code>header: true</code> 时, 行数据的第一个数组行作为列标题显示, 不占数据行. 对象行总以属性名为列标题.</li>\n<li><code>columns</code> 为要显示的列及其顺序: 列字母或列号组成的数组; 或者 <code>{ key, title, width, align }</code> 对象组成的数组, 其中 <code>key</code> 为列字母, 列号或对象行的属性名 (显示文件时只能是列字母或列号), <code>title</code> 为列标题, <code>width</code> 为列宽 (dp, 0 隐藏该列), <code>align</code> 为 <code>&#39;left&#39;</code>, <code>&#39;center&#39;</code> 或 <code>&#39;right&#39;</code>.</li>\n<li><code>selectable</code> 为用户可选中的对象: <code>true</code> 或 <code>&#39;row&#39;</code> 选行, <code>&#39;cell&#39;</code> 选单元格, <code>false</code> 或 <code>&#39;none&#39;</code> (默认) 不可选. 用户的选择以会话的 <code>select</code> 事件送达.</li>\n<li><code>password</code>, <code>format</code>, <code>encoding</code> 与 <code>delimiter</code> 用于打开文件, 含义同 <a href=\"#openoptions\">OpenOptions</a>.</li>\n</ul>\n<p>查看器在插件中运行, 打开时 AutoJs6 需要在前台, 否则失败于 <code>UI_REQUIRES_FOREGROUND</code>; 查看器 60 秒内未能显示时, 会话以 <code>timeout</code> 结束. 本脚本上一个查看器会话仍在显示时再次调用 <code>view</code>, 新会话直接接手已显示的查看器, AutoJs6 在后台也可以; 旧会话以原因 <code>replaced</code> 结束. 详见 <a href=\"xlsxViewSessionType\">SheetViewSession</a>.</p>\n<pre><code class=\"lang-js\">let session = xlsx.view([[&#39;姓名&#39;, &#39;分数&#39;], [&#39;甲&#39;, 92], [&#39;乙&#39;, 78]], { title: &#39;成绩&#39;, header: true, selectable: true });\nsession.on(&#39;select&#39;, e =&gt; {\n    toastLog(e.values.join(&#39;, &#39;));\n    session.close({ finish: true });\n});\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "pathOrRows"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] view"
+        },
+        {
+          "textRaw": "[m] viewAsync",
+          "name": "[m]_viewasync",
+          "methods": [
+            {
+              "textRaw": "xlsx.viewAsync(pathOrRows, options?)",
+              "type": "method",
+              "name": "viewAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>pathOrRows</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#any\">any</a><a href=\"dataTypes#array\">[]</a><a href=\"dataTypes#array\">[]</a> | <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a> } - 文件路径, 或要显示的行</li>\n<li><strong>[ options ]</strong> { <a href=\"dataTypes#object\">object</a> } - 同 <a href=\"#m-view\">view</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;<a href=\"xlsxViewSessionType\">SheetViewSession</a>&gt; }</li>\n</ul>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "pathOrRows"
+                    },
+                    {
+                      "name": "options?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] viewAsync"
+        },
+        {
+          "textRaw": "[m] isAvailable",
+          "name": "[m]_isavailable",
+          "methods": [
+            {
+              "textRaw": "xlsx.isAvailable()",
+              "type": "method",
+              "name": "isAvailable",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> }</li>\n</ul>\n<p>插件已安装, 已启用且版本满足要求时返回 <code>true</code>, 否则返回 <code>false</code>. 不抛出异常, 没有 <code>Async</code> 形态. 见 <a href=\"#准备工作\">准备工作</a>.</p>\n<pre><code class=\"lang-js\">if (!xlsx.isAvailable()) {\n    toastLog(&#39;请先安装并启用 3-Tally Sheet 插件&#39;);\n    exit();\n}\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m] isAvailable"
+        },
+        {
+          "textRaw": "[C] XlsxError",
+          "name": "[c]_xlsxerror",
+          "methods": [
+            {
+              "textRaw": "new xlsx.XlsxError(message?, code?)",
+              "type": "method",
+              "name": "XlsxError",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ message = <code>&#39;&#39;</code> ]</strong> { <a href=\"dataTypes#string\">string</a> } - 错误消息</li>\n<li><strong>[ code = <code>&#39;INTERNAL&#39;</code> ]</strong> { <a href=\"dataTypes#string\">string</a> } - 错误码, 见 <a href=\"#p-code\">code</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#c-xlsxerror\">XlsxError</a> }</li>\n</ul>\n<p>表格模块的错误类型. 同步形态的失败以 <code>XlsxError</code> 抛出, <code>Async</code> 形态的失败以 <code>XlsxError</code> 拒绝 Promise. 宿主对参数的检查失败同样转为 <code>INVALID_ARGUMENT</code> 的 <code>XlsxError</code>; 只有脚本自己的回调 (例如 <code>onProgress</code> 与查看器会话的事件监听器) 抛出的值原样传出.</p>\n<p><code>XlsxError</code> 不带 <code>new</code> 调用也会创建实例, 脚本可以用它抛出与模块一致的错误. 错误消息为英文.</p>\n<pre><code class=\"lang-js\">try {\n    xlsx.read(&#39;./secret.xlsx&#39;);\n} catch (e) {\n    if (e instanceof xlsx.XlsxError &amp;&amp; e.code === &#39;PASSWORD_REQUIRED&#39;) {\n        let rows = xlsx.read(&#39;./secret.xlsx&#39;, { password: &#39;1234&#39; });\n        console.log(rows.length);\n    } else {\n        throw e;\n    }\n}\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "message?"
+                    },
+                    {
+                      "name": "code?"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[C] XlsxError"
+        },
+        {
+          "textRaw": "[p#] name",
+          "name": "[p#]_name",
+          "desc": "<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> }</li>\n</ul>\n<p>固定为 <code>&#39;XlsxError&#39;</code>, 定义在原型上.</p>\n",
+          "type": "module",
+          "displayName": "[p#] name"
+        },
+        {
+          "textRaw": "[p#] message",
+          "name": "[p#]_message",
+          "desc": "<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> }</li>\n</ul>\n<p>错误消息, 不可枚举. 至多 4 KiB, 超出部分被截断.</p>\n",
+          "type": "module",
+          "displayName": "[p#] message"
+        },
+        {
+          "textRaw": "[p#] code",
+          "name": "[p#]_code",
+          "desc": "<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> }</li>\n</ul>\n<p>错误码:</p>\n<table>\n<thead>\n<tr>\n<th>code</th>\n<th>含义</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>PLUGIN_UNAVAILABLE</code></td>\n<td>没有安装 3-Tally Sheet, 无法连接插件, 或插件进程在调用期间退出</td>\n</tr>\n<tr>\n<td><code>PLUGIN_DISABLED</code></td>\n<td>插件在插件中心被关闭</td>\n</tr>\n<tr>\n<td><code>PLUGIN_INCOMPATIBLE</code></td>\n<td>插件版本, 契约版本或插件要求的 AutoJs6 版本不匹配</td>\n</tr>\n<tr>\n<td><code>INVALID_ARGUMENT</code></td>\n<td>参数的类型, 个数或取值不合法, 未知的选项键, 输出路径是目录, 加密已加密的文件等</td>\n</tr>\n<tr>\n<td><code>FILE_NOT_FOUND</code></td>\n<td>输入文件不存在, 或 <a href=\"#m-append\">append</a> 的目标不存在且没有 <code>createIfMissing</code></td>\n</tr>\n<tr>\n<td><code>INVALID_FILE</code></td>\n<td>文件损坏, 不是表格文件, 或内容与扩展名不符</td>\n</tr>\n<tr>\n<td><code>UNSUPPORTED_FORMAT</code></td>\n<td>无法确定格式, 或该操作不支持此格式 (例如写出器写 xls)</td>\n</tr>\n<tr>\n<td><code>PASSWORD_REQUIRED</code></td>\n<td>文件已加密而没有给出密码</td>\n</tr>\n<tr>\n<td><code>WRONG_PASSWORD</code></td>\n<td>密码错误</td>\n</tr>\n<tr>\n<td><code>SHEET_NOT_FOUND</code></td>\n<td>工作表不存在</td>\n</tr>\n<tr>\n<td><code>RANGE_INVALID</code></td>\n<td>单元格引用或范围的写法不对, 或超出格式的行列上限</td>\n</tr>\n<tr>\n<td><code>LIMIT_EXCEEDED</code></td>\n<td>超出整载上限, 剩余内存, 拆分输出数, 合并输入数, 单行大小等限制, 见 <a href=\"#限制\">限制</a></td>\n</tr>\n<tr>\n<td><code>TOO_MANY_HANDLES</code></td>\n<td>当前脚本已持有 16 个打开的工作簿与写出器</td>\n</tr>\n<tr>\n<td><code>READ_ONLY</code></td>\n<td>修改或保存以流式方式打开的工作簿</td>\n</tr>\n<tr>\n<td><code>FORMULA_ERROR</code></td>\n<td>公式语法错误, 或计算时引用链过深</td>\n</tr>\n<tr>\n<td><code>SESSION_CLOSED</code></td>\n<td>工作簿, 写出器或查看器会话已经关闭 (包括空闲 30 分钟后被插件关闭)</td>\n</tr>\n<tr>\n<td><code>UI_REQUIRES_FOREGROUND</code></td>\n<td>调用 <a href=\"#m-view\">view</a> 时 AutoJs6 不在前台</td>\n</tr>\n<tr>\n<td><code>STORAGE_PERMISSION_DENIED</code></td>\n<td>AutoJs6 没有读写该文件的权限</td>\n</tr>\n<tr>\n<td><code>CANCELLED</code></td>\n<td>被 <code>cancel()</code> 取消, 或脚本停止</td>\n</tr>\n<tr>\n<td><code>TIMEOUT</code></td>\n<td>契约保留, 脚本的调用没有超时, 不会遇到</td>\n</tr>\n<tr>\n<td><code>UNSUPPORTED</code></td>\n<td>操作不适用于这类文件, 例如新建 xlsm, 加密 csv, 以 csv 输出合并的多个工作表</td>\n</tr>\n<tr>\n<td><code>IO_ERROR</code></td>\n<td>读写文件失败, 或无法创建输出目录</td>\n</tr>\n<tr>\n<td><code>INTERNAL</code></td>\n<td>其他未归类的错误</td>\n</tr>\n</tbody>\n</table>\n",
+          "type": "module",
+          "displayName": "[p#] code"
+        },
+        {
+          "textRaw": "[p#] cause",
+          "name": "[p#]_cause",
+          "desc": "<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> }</li>\n</ul>\n<p>底层原因的说明, 已知时才有.</p>\n",
+          "type": "module",
+          "displayName": "[p#] cause"
+        },
+        {
+          "textRaw": "[p#] sheet",
+          "name": "[p#]_sheet",
+          "desc": "<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> }</li>\n</ul>\n<p>出错的工作表名称, 已知时才有.</p>\n",
+          "type": "module",
+          "displayName": "[p#] sheet"
+        },
+        {
+          "textRaw": "[p#] ref",
+          "name": "[p#]_ref",
+          "desc": "<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> }</li>\n</ul>\n<p>出错的单元格或范围 (A1 写法), 已知时才有.</p>\n",
+          "type": "module",
+          "displayName": "[p#] ref"
+        },
+        {
+          "textRaw": "[m#] toString",
+          "name": "[m#]_tostring",
+          "methods": [
+            {
+              "textRaw": "toString()",
+              "type": "method",
+              "name": "toString",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#string\">string</a> }</li>\n</ul>\n<p>返回 <code>&#39;XlsxError [&#39; + code + &#39;]: &#39; + message</code>, 例如以 <code>XlsxError [WRONG_PASSWORD]:</code> 开头的字符串.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] toString"
+        },
+        {
+          "textRaw": "返回对象",
+          "name": "返回对象",
+          "modules": [
+            {
+              "textRaw": "SheetFileInfo",
+              "name": "sheetfileinfo",
+              "desc": "<p><a href=\"#m-info\">info</a> 与 <a href=\"xlsxWorkbookType#m-info\">Workbook#info</a> 的结果.</p>\n<ul>\n<li><strong>format</strong> { <code>&#39;xlsx&#39;</code> | <code>&#39;xlsm&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code> } - 文件格式</li>\n<li><strong>mode</strong> { <code>&#39;full&#39;</code> | <code>&#39;stream&#39;</code> } - 载入方式. <a href=\"#m-info\">info</a> 按 <code>&#39;auto&#39;</code> 的规则判断, <a href=\"xlsxWorkbookType#m-info\">Workbook#info</a> 为打开时实际采用的方式</li>\n<li><strong>sheets</strong> { <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a> } - 工作表清单, 每项含:<ul>\n<li><strong>name</strong> { <a href=\"dataTypes#string\">string</a> } - 名称</li>\n<li><strong>index</strong> { <a href=\"dataTypes#number\">number</a> } - 从 1 计的序号</li>\n<li><strong>rows</strong> { <a href=\"dataTypes#number\">number</a> } - 最后一个有内容的行号, 空表为 <code>0</code></li>\n<li><strong>cols</strong> { <a href=\"dataTypes#number\">number</a> } - 最后一个有内容的列号, 空表为 <code>0</code></li>\n<li><strong>dimension</strong> { <a href=\"dataTypes#string\">string</a> } - 已用范围, 例如 <code>&#39;A1:F120&#39;</code>, 空表没有此键</li>\n<li><strong>hidden</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否隐藏</li>\n</ul>\n</li>\n<li><strong>sizeBytes</strong> { <a href=\"dataTypes#number\">number</a> } - 文件大小 (字节)</li>\n<li><strong>encrypted</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否加密</li>\n<li><strong>dateSystem</strong> { <code>1900</code> | <code>1904</code> } - 日期系统, 见 <a href=\"#行列编号与数据模型\">行列编号与数据模型</a></li>\n<li><strong>encoding</strong> { <a href=\"dataTypes#string\">string</a> } - 只用于 csv 与 tsv: 编码</li>\n<li><strong>delimiter</strong> { <a href=\"dataTypes#string\">string</a> } - 只用于 csv 与 tsv: 分隔符</li>\n<li><strong>hasBom</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 只用于 csv 与 tsv: 是否带 BOM</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "SheetFileInfo"
+            },
+            {
+              "textRaw": "SheetResult",
+              "name": "sheetresult",
+              "desc": "<p>写入与文件工具 (<a href=\"#m-write\">write</a>, <a href=\"#m-convert\">convert</a>, <a href=\"#m-merge\">merge</a>, <a href=\"xlsxWorkbookType#m-save\">Workbook#save</a>, <a href=\"xlsxWriterType#m-close\">Writer#close</a> 等) 的结果.</p>\n<ul>\n<li><strong>path</strong> { <a href=\"dataTypes#string\">string</a> } - 输出文件的绝对路径</li>\n<li><strong>format</strong> { <a href=\"dataTypes#string\">string</a> } - 输出格式</li>\n<li><strong>sheets</strong> { <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a> } - 输出的工作表, 每项含 <code>name</code>, <code>rows</code> 与 <code>cols</code></li>\n<li><strong>sizeBytes</strong> { <a href=\"dataTypes#number\">number</a> } - 输出文件的大小 (字节)</li>\n<li><strong>warnings</strong> { <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a> } - 警告 (英文), 例如只写了一个工作表, 丢弃了不能保留的内容</li>\n<li><strong>removed</strong> { <a href=\"dataTypes#number\">number</a> } - 只用于 <a href=\"#m-dedupe\">dedupe</a>: 删除的重复行数</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "SheetResult"
+            },
+            {
+              "textRaw": "SplitResult",
+              "name": "splitresult",
+              "desc": "<p><a href=\"#m-split\">split</a> 的结果.</p>\n<ul>\n<li><strong>paths</strong> { <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a> } - 各输出文件的绝对路径</li>\n<li><strong>outputs</strong> { <a href=\"dataTypes#object\">object</a><a href=\"dataTypes#array\">[]</a> } - 与 <code>paths</code> 一一对应, 每项含 <code>name</code> (按 <code>namePattern</code> 生成的文件名, 重名时实际文件名以 <code>paths</code> 为准), <code>format</code>, <code>sheets</code> (同 <a href=\"#sheetresult\">SheetResult</a>) 与 <code>sizeBytes</code></li>\n<li><strong>warnings</strong> { <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a> } - 警告</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "SplitResult"
+            },
+            {
+              "textRaw": "SniffResult",
+              "name": "sniffresult",
+              "desc": "<p><a href=\"#m-sniff\">sniff</a> 的结果.</p>\n<ul>\n<li><strong>format</strong> { <a href=\"dataTypes#string\">string</a> } - 探测到的格式</li>\n<li><strong>encoding</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> } - 文本文件的编码, 工作簿为 <code>null</code></li>\n<li><strong>delimiter</strong> { <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> } - 文本文件的分隔符, 工作簿为 <code>null</code></li>\n<li><strong>hasBom</strong> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否带 BOM</li>\n<li><strong>confidence</strong> { <a href=\"dataTypes#number\">number</a> } - 编码判断的可信度, <code>0</code> 到 <code>1</code>, 工作簿为 <code>1</code></li>\n</ul>\n",
+              "type": "module",
+              "displayName": "SniffResult"
+            },
+            {
+              "textRaw": "CellDetail",
+              "name": "celldetail",
+              "desc": "<p>读取选项 <code>cells: true</code> 时每个单元格的形态.</p>\n<ul>\n<li><strong>v</strong> { <a href=\"dataTypes#any\">any</a> } - 值, 规则同 <a href=\"#行列编号与数据模型\">行列编号与数据模型</a></li>\n<li><strong>f</strong> { <a href=\"dataTypes#string\">string</a> } - 公式 (不含 <code>=</code>), 没有公式时没有此键</li>\n<li><strong>t</strong> { <code>&#39;n&#39;</code> | <code>&#39;s&#39;</code> | <code>&#39;b&#39;</code> | <code>&#39;d&#39;</code> | <code>&#39;e&#39;</code> | <code>&#39;z&#39;</code> } - 类型: 数字, 字符串, 布尔, 日期, 错误值, 空</li>\n<li><strong>text</strong> { <a href=\"dataTypes#string\">string</a> } - 显示文本</li>\n<li><strong>style</strong> { <a href=\"dataTypes#number\">number</a> } - 样式 id, 默认样式为 <code>0</code>. 可传给同一工作簿的 <a href=\"xlsxSheetType#m-setstyle\">Sheet#setStyle</a> 等方法</li>\n<li><strong>ref</strong> { <a href=\"dataTypes#string\">string</a> } - 单元格的 A1 引用</li>\n<li><strong>merged</strong> { <a href=\"dataTypes#string\">string</a> } - 只用于 <a href=\"xlsxSheetType#m-cell\">Sheet#cell</a>: 所在的合并区域, 不在合并区域时没有此键</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "CellDetail"
+            },
+            {
+              "textRaw": "Progress",
+              "name": "progress",
+              "desc": "<p><code>onProgress</code> 收到的进度.</p>\n<ul>\n<li><strong>opId</strong> { <a href=\"dataTypes#string\">string</a> } - 本次操作的标识</li>\n<li><strong>percent</strong> { <a href=\"dataTypes#number\">number</a> } - 百分比 <code>0</code> 到 <code>100</code>, 总量未知时为 <code>-1</code></li>\n<li><strong>stage</strong> { <a href=\"dataTypes#string\">string</a> } - 阶段名称, 例如 <code>&#39;save&#39;</code>, <code>&#39;split&#39;</code></li>\n<li><strong>current</strong> { <a href=\"dataTypes#number\">number</a> } - 已处理的数量 (通常为行数)</li>\n<li><strong>total</strong> { <a href=\"dataTypes#number\">number</a> } - 总量, 未知时为 <code>-1</code></li>\n</ul>\n<p>操作完成前至多报告一次 <code>100</code>. 进度可能一次也不报告 (例如很小的文件).</p>\n",
+              "type": "module",
+              "displayName": "Progress"
+            }
+          ],
+          "type": "module",
+          "displayName": "返回对象"
+        },
+        {
+          "textRaw": "限制",
+          "name": "限制",
+          "desc": "<table>\n<thead>\n<tr>\n<th>项目</th>\n<th>上限</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>每个脚本打开的工作簿与写出器</td>\n<td>16 个 (插件合计 64 个)</td>\n</tr>\n<tr>\n<td>插件同时执行的耗时操作</td>\n<td>2 个, 其余排队</td>\n</tr>\n<tr>\n<td>整载的单元格数</td>\n<td>1,000,000 个, 另受插件剩余 Java 堆的 90% 限制</td>\n</tr>\n<tr>\n<td>空闲的工作簿与写出器</td>\n<td>30 分钟没有调用且没有进行中的操作时被关闭</td>\n</tr>\n<tr>\n<td>单行大小</td>\n<td>32 MiB</td>\n</tr>\n<tr>\n<td>选项对象</td>\n<td>序列化后 64 KiB</td>\n</tr>\n<tr>\n<td><a href=\"#m-merge\">merge</a> 的输入</td>\n<td>2 到 64 个</td>\n</tr>\n<tr>\n<td><a href=\"#m-split\">split</a> 的输出</td>\n<td>256 个</td>\n</tr>\n<tr>\n<td><a href=\"xlsxSheetType#m-find\">Sheet#find</a> 的结果</td>\n<td>默认 100 个, 至多 1000 个</td>\n</tr>\n<tr>\n<td>工作表名称</td>\n<td>31 个字符</td>\n</tr>\n<tr>\n<td>xlsx / xlsm 的行列</td>\n<td>1,048,576 行, 16,384 列 (XFD)</td>\n</tr>\n<tr>\n<td>xls 的行列</td>\n<td>65,536 行, 256 列 (IV)</td>\n</tr>\n<tr>\n<td>查看器显示等待</td>\n<td>60 秒</td>\n</tr>\n<tr>\n<td>进度回调间隔</td>\n<td>至少 100 毫秒</td>\n</tr>\n<tr>\n<td>调用超时</td>\n<td>无</td>\n</tr>\n</tbody>\n</table>\n",
+          "type": "module",
+          "displayName": "限制"
+        },
+        {
+          "textRaw": "示例 (Examples)",
+          "name": "示例_(examples)",
+          "modules": [
+            {
+              "textRaw": "读取并筛选",
+              "name": "读取并筛选",
+              "desc": "<pre><code class=\"lang-js\">let rows = xlsx.read(&#39;./sales.xlsx&#39;, { header: true, trim: true });\nlet big = rows.filter(r =&gt; r[&#39;金额&#39;] &gt;= 1000);\nconsole.log(&#39;大额订单 &#39; + big.length + &#39; 笔&#39;);\nbig.forEach(r =&gt; console.log(r[&#39;客户&#39;], r[&#39;金额&#39;]));\n</code></pre>\n",
+              "type": "module",
+              "displayName": "读取并筛选"
+            },
+            {
+              "textRaw": "写出带版式的报表",
+              "name": "写出带版式的报表",
+              "desc": "<pre><code class=\"lang-js\">let rows = [\n    { 产品: &#39;苹果&#39;, 数量: 120, 单价: 4.5 },\n    { 产品: &#39;香蕉&#39;, 数量: 80, 单价: 3.2 },\n];\nlet r = xlsx.write(&#39;./report.xlsx&#39;, rows, {\n    sheet: &#39;报表&#39;,\n    columnWidths: &#39;auto&#39;,\n    freeze: 1,\n    autoFilter: true,\n    styles: { header: { font: { bold: true }, fill: &#39;#DDEBF7&#39; }, columns: { C: { numFmt: &#39;0.00&#39; } } },\n});\nconsole.log(r.path);\n</code></pre>\n",
+              "type": "module",
+              "displayName": "写出带版式的报表"
+            },
+            {
+              "textRaw": "追加日志",
+              "name": "追加日志",
+              "desc": "<pre><code class=\"lang-js\">xlsx.append(&#39;./log.csv&#39;, [[new Date(), &#39;start&#39;, 1]], { createIfMissing: true });\nconsole.log(xlsx.read(&#39;./log.csv&#39;).length);\n</code></pre>\n",
+              "type": "module",
+              "displayName": "追加日志"
+            },
+            {
+              "textRaw": "流式写出与读取大表",
+              "name": "流式写出与读取大表",
+              "desc": "<pre><code class=\"lang-js\">let w = xlsx.createWriter(&#39;./big.xlsx&#39;, { header: [&#39;序号&#39;, &#39;值&#39;] });\ntry {\n    for (let i = 1; i &lt;= 300000; i++) {\n        w.addRow([i, i * 2]);\n    }\n    w.close();\n} catch (e) {\n    w.abort();\n    throw e;\n}\nlet wb = xlsx.open(&#39;./big.xlsx&#39;, { mode: &#39;stream&#39; });\ntry {\n    let sum = 0;\n    wb.sheet(1).eachRow((rows, startRow) =&gt; {\n        rows.forEach(row =&gt; { sum += row[1]; });\n    }, { from: 2 });\n    console.log(sum);\n} finally {\n    wb.close();\n}\n</code></pre>\n",
+              "type": "module",
+              "displayName": "流式写出与读取大表"
+            },
+            {
+              "textRaw": "csv 编码",
+              "name": "csv_编码",
+              "desc": "<pre><code class=\"lang-js\">let s = xlsx.sniff(&#39;./old.csv&#39;);\nconsole.log(s.encoding, s.delimiter, s.confidence);\nxlsx.convert(&#39;./old.csv&#39;, &#39;./old-utf8.csv&#39;, { encoding: &#39;UTF-8&#39;, sourceEncoding: &#39;GBK&#39; });\nlet rows = xlsx.read(&#39;./old-utf8.csv&#39;, { header: true });\nconsole.log(rows[0]);\n</code></pre>\n",
+              "type": "module",
+              "displayName": "csv 编码"
+            },
+            {
+              "textRaw": "异步与取消",
+              "name": "异步与取消",
+              "desc": "<pre><code class=\"lang-js\">let job = xlsx.convertAsync(&#39;./big.xlsx&#39;, &#39;./big.csv&#39;, {\n    onProgress: p =&gt; console.log(p.stage, p.percent),\n});\nlet timer = setTimeout(() =&gt; job.cancel(), 10000);\njob.then(r =&gt; {\n    clearTimeout(timer);\n    console.log(&#39;完成: &#39; + r.path);\n}).catch(e =&gt; {\n    clearTimeout(timer);\n    console.error(e.code === &#39;CANCELLED&#39; ? &#39;已取消&#39; : e.toString());\n});\n</code></pre>\n",
+              "type": "module",
+              "displayName": "异步与取消"
+            },
+            {
+              "textRaw": "在查看器中选择一行",
+              "name": "在查看器中选择一行",
+              "desc": "<pre><code class=\"lang-js\">let rows = [[&#39;名称&#39;, &#39;数量&#39;], [&#39;苹果&#39;, 120], [&#39;香蕉&#39;, 80]];\nlet session = xlsx.view(rows, { title: &#39;选择产品&#39;, header: true, selectable: true });\nsession.on(&#39;select&#39;, e =&gt; {\n    toastLog(&#39;选择了 &#39; + e.values[0]);\n    session.close({ finish: true });\n});\nsession.on(&#39;close&#39;, e =&gt; console.log(&#39;查看器结束: &#39; + e.reason));\n</code></pre>\n",
+              "type": "module",
+              "displayName": "在查看器中选择一行"
+            }
+          ],
+          "type": "module",
+          "displayName": "示例 (Examples)"
+        }
+      ],
+      "type": "module",
+      "displayName": "表格 (Xlsx)"
+    }
+  ]
+}

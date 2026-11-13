@@ -16,6 +16,8 @@
 
 - `新增` [项目配置 (project.json)](projectConfig): project.json 全部 46 个键 (顶层, launchConfig, build, node, bun 与 agent) 的类型, 默认值, 别名与作用, 运行项目与打包应用各自读取的键, 键名的宽松匹配与保存时的行为 (保留原键名, 删除未知键, 写出默认值, 键名冲突), 权限清单 (默认 13 项, 自定义清单替换默认清单, AutoJs6 6.8.1 起始终保留前台服务 2 项), 反向别名 (hideLogs 等在 6.8.1 之前打包时与写法相反, 每保存一次值也翻转一次) 与来自 AutoJs4 / AutoX 的键, 以及常见问题; [疑难解答 (Q & A)](qa#打包应用不显示主界面) 的示例改用 logsVisible, [运行时 API (Runtime APIs)](runtimeApis#打包项目), [模块 (Modules)](modules) 与 [async/await 与 continuation](asyncAwait) 等页增加该页链接 (AutoJs6 issue #594, #596)
 
+- `新增` [运行时 API (Runtime APIs)](runtimeApis#nodejs-bun-worker-的-xlsx): 补充 "Node.js / Bun / Worker 的 xlsx" 一节, 说明 Node.js 与 Bun 中与 AutoJs6 脚本相同的 xlsx 模块 (AutoJs6 6.8.1, 3-Tally Sheet 1.0.0, Node.js Runtime 2.2.0, Bun Runtime 0.23.0): 入口, 42 个成员都返回 Promise 并可用 cancel() 取消, 选项中的 onProgress, 每次调用需要的能力 (files, files.write, ui) 与 Bun 的 xlsx.control 授权, 同一工作簿上的调用按顺序执行, sheet.eachRow 用回调或 for await 逐块读取大表, 写入器的行缓冲, 表格查看器的事件与关闭原因, 以及打包应用的权限
+
 - `更新` [项目配置 (project.json)](projectConfig#usefeatures): useFeatures 一节与常见问题 "打包应用中 continuation 不可用" 改为打包应用也读取 useFeatures, 需要用 6.8.1 或更高版本的 APK Builder Template 插件打包, 更早版本打包的应用不读取, 重新打包后生效; "键名与读取规则" 补充 project.json 无法解析时的还原能识别顶层, launchConfig 与 build 段的全部键与别名, 不读取 node, bun 与 agent 段, 接受单引号, 还原字符串中的转义, 用段名别名写的段保存后保留原写法, 以及与正常读取的其他差别 (AutoJs6 6.8.1)
 
 - `更新` [项目配置 (project.json)](projectConfig#缺少权限时的表现): 补充 "缺少权限时的表现" 一节, 说明打包应用缺少对应的前台服务权限时, 截图 (images.requestScreenCapture), 网页的后台录音与后台录像, 以及 recorder 模块的录音不再启动前台服务, 改为报错并写明所缺的权限, 打包应用设置页的 "开机时" 开关在缺少 RECEIVE_BOOT_COMPLETED 时不可用; launchConfig.runOnBoot 一节补充该项为 true 时打包始终保留 RECEIVE_BOOT_COMPLETED, 常见问题增加 "打包应用同意截图授权后仍无法截图"; [运行时 API (Runtime APIs)](runtimeApis#打包权限与平台边界) 的 "打包权限与平台边界" 增加该节的链接 (AutoJs6 6.8.1)

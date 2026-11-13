@@ -138,6 +138,8 @@ if (e !== null && e.type === 'dismiss') {
 
 插件 1.2.0 起, 闹钟可以在响铃之前先问脚本: 插件在应响时刻 (`scheduledAt`) 之前发出 `beforeRing` 事件, 提前量由 [BindOptions](#bindoptions) 的 `leadSeconds` 指定 (15 - 300 秒, 默认 60 秒); 脚本在截止时刻 (`deadline`, 默认为 `scheduledAt` 之前 5 秒) 之前调用事件的 `skip` 或 `ring` 作出决定. 计时器没有 `beforeRing`.
 
+同一闹钟有多个含 `beforeRing` 的绑定时, 提前量取其中最小的 `leadSeconds` (没有写 `leadSeconds` 的绑定按 60 秒计), 每轮响铃只发出一次 `beforeRing`; 没有这样的绑定, 只有脚本实时监听 `beforeRing` 时, 提前量为 60 秒.
+
 - 实时监听 `beforeRing` 的回调参数, 以及由 `beforeRing` 绑定启动的脚本中 [alarms.currentEvent](#m-currentevent) 的返回值, 带有 `skip(reason?)` 与 `ring(overrides?)` 两个方法. 它们不可枚举, 不出现在 `Object.keys` 与 `JSON.stringify` 的结果中. `execArgv.alarm` 是普通 JSON 对象, 没有这两个方法; 其他事件的对象也没有.
 - `e.skip(reason?)`: 这一次不响. 插件发出 `skip` 事件, `reason` 为 `'script'`, `detail` 为给出的原因. `reason` 为字符串, 去掉首尾空白后至多 100 个字符, 超出抛出 `LIMIT_EXCEEDED`; 省略或为空字符串时不带原因.
 - `e.ring(overrides?)`: 这一次照常响, 可以只为这一次改动 `label`, `sound`, `speak` 与 `vibrate`, 写法与范围同 [TimerOptions](#timeroptions) 的同名选项, 其他键抛出 `INVALID_OPTIONS`. 本地铃声文件先导入插件, 导入的时间计入截止时间. 省略 `overrides` 即明确表示照常响.
@@ -869,7 +871,7 @@ alarms.holidays.list('CN', 2026).forEach((x) => {
 
 - <ins>**returns**</ins> { [HolidayInfo](#holidayinfo) | [null](dataTypes#null) } - 插件当前使用的节假日数据, 插件还没有数据时为 `null`
 
-返回插件当前使用的节假日数据的版本, 来源与生成时间. 不访问网络.
+返回插件当前使用的节假日数据的版本, 来源与生成时间. 不访问网络. 结果的 `version` 与 [capabilities](#m-capabilities) 返回的 `holidayDataVersion` 二者相同.
 
 ## [m] holidays.refresh
 
@@ -1259,7 +1261,7 @@ alarms.add({ time: '07:30', label: '上班', holidays: { region: 'CN', mode: 'wo
 [alarms.bind](#m-bind) 的选项.
 
 - **[ events = `['ring']` ]** { [AlarmEventName](#alarmevent) | [AlarmEventName](#alarmevent)[[]](dataTypes#array) } - 启动脚本的事件, 不能为空数组; 计时器只能是 `ring`, `snooze`, `dismiss` 与 `silence`
-- **[ leadSeconds = `60` ]** { [number](dataTypes#number) } - `beforeRing` 的提前量 (秒), `15..300`, 即插件在应响时刻之前多久发出 `beforeRing`; 只在 `events` 含 `beforeRing` 时允许写, 否则抛出 `INVALID_OPTIONS`. `beforeRing` 需要插件 1.2.0 及以上版本, 见 [响铃前决定](#响铃前决定)
+- **[ leadSeconds = `60` ]** { [number](dataTypes#number) } - `beforeRing` 的提前量 (秒), `15..300`, 即插件在应响时刻之前多久发出 `beforeRing`; 同一闹钟的多个绑定取其中最小的值; 只在 `events` 含 `beforeRing` 时允许写, 否则抛出 `INVALID_OPTIONS`. `beforeRing` 需要插件 1.2.0 及以上版本, 见 [响铃前决定](#响铃前决定)
 
 ### TimerOptions
 
@@ -1498,8 +1500,8 @@ if (info !== null) {
 - **contractVersion** { [number](dataTypes#number) } - 闹钟插件契约版本, 现为 `1`
 - **features** { [string](dataTypes#string)[[]](dataTypes#array) } - 插件实现的功能: `alarms` (闹钟, 插件 1.0.x 只有它), `timers` (计时器) 与 `stopwatch` (秒表) (插件 1.1.0 起), `holidays` (节假日) 与 `beforeRing` (响铃前决定) (插件 1.2.0 起), 以及计划中的 `challenges`; 应按它判断能力, 不要假定所有功能都存在
 - **permissions** {{ exactAlarm: [boolean](dataTypes#boolean); notifications: [boolean](dataTypes#boolean); fullScreen: [boolean](dataTypes#boolean) }} - 插件当前持有的精确闹钟, 通知与全屏通知权限
-- **holidayDataVersion** { [string](dataTypes#string) | [null](dataTypes#null) } - 节假日数据版本, 没有 `holidays` 功能时为 `null`
-- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 需要用户注意的情况, 例如默认地区或闹钟所用地区的节假日数据缺少当年, 或从某年起是推算的; 没有时为空数组
+- **holidayDataVersion** { [string](dataTypes#string) | [null](dataTypes#null) } - 节假日数据版本, 与 [alarms.holidays.info](#m-holidaysinfo) 返回的 `version` 二者相同; 没有 `holidays` 功能时为 `null`
+- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 需要用户注意的情况, 是英文句子, 没有时为空数组. 插件检查默认地区与已启用闹钟所用的节假日地区 (相同的句子只出现一次), 有三种情形: 地区无法解析 (代码未知, 或默认地区没有数据), 使用它的闹钟只按星期规则响铃; 某地区的数据不含当年 (句中给出数据覆盖的年份范围), 使用它的闹钟当年只按星期规则响铃; 某地区当年或次年是推算年份 (句中给出从哪一年起推算), 补班与调休尚未公布, 可能变化
 - **limits** { [object](dataTypes#object) } - 契约限制值: `maxAlarms`, `maxEnabledAlarms`, `maxTimers`, `minTimerMillis`, `maxTimerMillis`, `maxStopwatchLaps`, `maxBindingsPerAlarm`, `maxLabelChars`, `maxTagChars`, `maxSpeakTextChars`, `maxRingtoneBytes`, `maxPreviewCount`, `maxUpcomingCount`, `maxExcludeDates`, `maxVibratePattern`, `minAutoSilenceMinutes`, `maxAutoSilenceMinutes`, `minSnoozeMinutes`, `maxSnoozeMinutes`, `maxSnoozeCount`, `maxRampSeconds`, `minLeadSeconds`, `maxLeadSeconds`, 数值见 [限制](#限制)
 
 ## 错误代码

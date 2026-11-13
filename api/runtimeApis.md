@@ -2467,6 +2467,8 @@ createWriter 返回冻结的 Writer (format, rowCount, addSheet, addRow, addRows
 
 view 返回冻结的 SheetViewSession, 有 isClosed, reason, on/addListener, once, off/removeListener, removeAllListeners, listenerCount, update, select, state 和 close. select 事件的数据为 `{ sheet, row, col, values }`, close 事件为 `{ reason }`. 尚无监听器时每个事件名最多保留 32 条, 添加监听器后补发. update 与 select 的结果为会话本身, state 返回 `{ sheet, row, col, rows, cols, token }`. `close()` 结束脚本会话并把查看器留给用户, `close({ finish: true })` 同时关闭查看器, 随后收到 reason 为 `finished` 的 close 事件; 其他 reason 为 `closed`, `replaced`, `timeout`, `overflow` (脚本不处理的事件积压过多) 与 `error`. 查看器打开期间脚本保持运行.
 
+查看器正显示同一线程 (Node.js 的主线程或同一个 Worker; Bun 为同一个 `host`) 上一个会话时, 再次 view 就地替换它, 不要求 AutoJs6 在前台: 查看器改为显示新会话的内容与选项, 上一个会话收到 reason 为 `replaced` 的 close 事件, 之后对它的 update, select 与 state 以 `SESSION_CLOSED` 拒绝, close 不再起作用. 这个 close 事件与新 view 的 Promise 谁先完成不保证. 其他线程打开的会话不会被替换, 此时仍要求 AutoJs6 在前台, 否则以 `UI_REQUIRES_FOREGROUND` 拒绝. view 的 selectable 可为布尔值或 `'row'`, `'cell'`, `'none'` (true 同 `'row'`, false 与不写同 `'none'`); 为 `'cell'` 时选择单个单元格, select 事件的 col 为该单元格的列.
+
 ### 打包应用与额度
 
 独立签名的打包应用需要匹配的 Runtime Kit, 插件通过单独的服务与查看器入口接受调用. Builder 为声明了 files 能力的 Node 项目和声明了 xlsx.control 的 Bun 项目添加 `org.autojs.plugin.xlsx.permission.RUNTIME`, 返回的工作簿, Writer 与查看器会话只允许创建它们的应用调用.

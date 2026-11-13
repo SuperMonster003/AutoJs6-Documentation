@@ -1,6 +1,30 @@
 # PDF 查看器会话 (PdfViewSession)
 
 <!-- runtime-support:begin PdfViewSession# -->
+<!-- 本段由 generator/runtime-support.js 根据 AutoJs6 运行时覆盖矩阵生成, 不要手动修改; 数据源 ksp -->
+
+| 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
+| --- | --- | --- | --- | --- |
+| 入口 | `PdfViewSession` 对象 | `autojs6:pdf` | `autojs6:pdf` | `host.pdf` |
+| 状态 | 已支持 23 项 | 已支持 14 项, 不适用 9 项 | 已支持 14 项, 不适用 9 项 | 需授权 14 项, 不适用 9 项 |
+| 授权 | - | - | - | `pdf.control` 14 项 |
+
+差异项 (9 项): 下表列出入口, 状态或授权与同列多数 API 不同的 API, 未列出的 API 与同列多数一致.
+
+| API | Node.js 主线程 | Node.js Worker | Bun |
+| --- | --- | --- | --- |
+| `PdfViewSession#emit` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` |
+| `PdfViewSession#emitSticky` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` |
+| `PdfViewSession#eventNames` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` |
+| `PdfViewSession#getMaxListeners` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` |
+| `PdfViewSession#getTimer` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` |
+| `PdfViewSession#listeners` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` |
+| `PdfViewSession#prependListener` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` |
+| `PdfViewSession#prependOnceListener` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` |
+| `PdfViewSession#setMaxListeners` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` | <span title="not-portable: rhino-only">不适用</span> (仅限 Rhino 引擎), 等价写法: `on / once / off / removeAllListeners / listenerCount of the Node / Bun PdfViewSession` |
+
+Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 API](runtimeApis#执行方式).
+
 <!-- runtime-support:end -->
 
 PdfViewSession 是 [pdf.view](pdf#m-view) 返回的会话对象, 是 [EventEmitter](eventEmitterType) 的实例, 连接脚本与 3-Paper PDF 插件中正在显示文档的查看器: 翻页以 `page` 事件在脚本线程到达, 脚本可以让查看器跳到某页, 读取当前状态并结束会话.

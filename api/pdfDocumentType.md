@@ -1,6 +1,18 @@
 # PDF 文档对象 (PdfDocument)
 
 <!-- runtime-support:begin PdfDocument# -->
+<!-- 本段由 generator/runtime-support.js 根据 AutoJs6 运行时覆盖矩阵生成, 不要手动修改; 数据源 ksp -->
+
+| 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
+| --- | --- | --- | --- | --- |
+| 入口 | `PdfDocument` 对象 | `autojs6:pdf` | `autojs6:pdf` | `host.pdf` |
+| 状态 | 已支持 25 项 | 已支持 25 项 | 已支持 25 项 | 需授权 25 项 |
+| 授权 | - | - | - | `pdf.control` 25 项 |
+
+各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.
+
+Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 API](runtimeApis#执行方式).
+
 <!-- runtime-support:end -->
 
 PdfDocument 是 [pdf.open](pdf#m-open) 返回的文档对象, 对应插件进程中一份已打开的 PDF. 对同一文档多次读取信息, 文本, 搜索或渲染时, 用它可以省去每次调用重新打开与解析文件的开销, 也只需在打开时给一次密码.

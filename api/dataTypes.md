@@ -2205,6 +2205,14 @@ let cipherB = Cipher.getInstance("DES/CBC/PKCS5Padding");
 
 参阅 [GalleryViewSession - 查看器会话](galleryViewSessionType) 类型章节.
 
+## PdfDocument
+
+参阅 [PdfDocument - PDF 文档对象](pdfDocumentType) 类型章节.
+
+## PdfViewSession
+
+参阅 [PdfViewSession - PDF 查看器会话](pdfViewSessionType) 类型章节.
+
 ## InstallSource
 
 参阅 [InstallSource](installer#installsource) 的普通来源, 分包与批量形态.

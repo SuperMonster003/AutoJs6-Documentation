@@ -66,6 +66,7 @@ exp.test('hello');
 | [Mail - 邮件](mail) | 3-Stamp Mail |
 | [OCR - 光学字符识别](ocr) | OCR 插件 |
 | [OpenCC - 中文转换](opencc) | OpenCC 插件 |
+| [PDF - PDF 文档](pdf) | 3-Paper PDF |
 | [Pinyin - 拼音](pinyin) | Pinyin 插件 |
 | [Speech - 语音](speech) | 3-Macaw Speech |
 | [Terminal - 终端](terminal) | 3-Shell Terminal |

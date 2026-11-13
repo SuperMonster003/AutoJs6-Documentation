@@ -2394,7 +2394,7 @@ Bun 的 mail.control 分片和监听调用不计入普通能力的单次执行 1
 
 ## Node.js / Bun / Worker 的 xlsx
 
-Node.js Runtime 2.2.0 与 Bun Runtime 0.23.0 的本地开发版本提供与 AutoJs6 脚本相同的 xlsx 模块, 读写 xlsx, xlsm, xls, csv 与 tsv 表格, 需要 AutoJs6 6.8.1 与 3-Tally Sheet 1.0.0 或以上. 此处描述开发版本, 不表示已公开发布. 表格的读写, 公式计算与查看器由 3-Tally Sheet 插件提供; 插件缺失, 停用或不兼容时 isAvailable 返回 false, 其他调用以 XlsxError `PLUGIN_UNAVAILABLE` 拒绝.
+Node.js Runtime 2.2.0 与 Bun Runtime 0.23.0 的本地开发版本提供与 AutoJs6 脚本相同的 [xlsx](xlsx) 模块, 读写 xlsx, xlsm, xls, csv 与 tsv 表格, 需要 AutoJs6 6.8.1 与 3-Tally Sheet 1.0.0 或以上. 此处描述开发版本, 不表示已公开发布. 表格的读写, 公式计算与查看器由 3-Tally Sheet 插件提供; 插件缺失, 停用或不兼容时 isAvailable 返回 false, 其他调用以 XlsxError `PLUGIN_UNAVAILABLE` 拒绝.
 
 Node.js 主线程与 CommonJS/ESM/嵌套 Worker 使用 `require('xlsx')`, `require('autojs6:xlsx')` 或对应的 ESM import, 主线程也可使用显式 `$autojs.xlsx` 与 `autojs6:compat` 的同名成员. Bun 通过 `createHostClient()` 返回的 `host.xlsx` 使用同一接口. 路径由宿主解析并打开, 规则同 [相对路径](#相对路径).
 

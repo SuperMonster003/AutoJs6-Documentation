@@ -2213,6 +2213,22 @@ let cipherB = Cipher.getInstance("DES/CBC/PKCS5Padding");
 
 参阅 [PdfViewSession - PDF 查看器会话](pdfViewSessionType) 类型章节.
 
+## Sheet
+
+参阅 [Sheet - 工作表对象](xlsxSheetType) 类型章节.
+
+## SheetViewSession
+
+参阅 [SheetViewSession - 表格查看器会话](xlsxViewSessionType) 类型章节.
+
+## Workbook
+
+参阅 [Workbook - 工作簿对象](xlsxWorkbookType) 类型章节.
+
+## Writer
+
+参阅 [Writer - 写出器对象](xlsxWriterType) 类型章节.
+
 ## InstallSource
 
 参阅 [InstallSource](installer#installsource) 的普通来源, 分包与批量形态.

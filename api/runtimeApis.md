@@ -2549,7 +2549,9 @@ session.on('page', e => console.log(e.page, '/', e.pageCount));
 session.on('close', e => console.log('closed:', e.reason));
 ```
 
-### 额度
+### 打包应用与额度
+
+由 AutoJs6 6.8.1 及以上版本打包的独立签名应用需要匹配的 Runtime Kit 与 3-Paper PDF 1.0.0 或以上, 插件通过单独的服务与查看器入口接受调用, 原宿主签名入口保留. Builder 为声明了 files 能力的 Node 项目和声明了 pdf.control 的 Bun 项目添加 `org.autojs.plugin.pdf.permission.RUNTIME`, 不需要修改 `project.json`. 返回的 PdfDocument, 查看器会话与进行中的操作只允许创建它们的应用调用. 路径仍由调用的应用打开后以文件描述符交给插件, 插件不为打包应用开放额外的文件访问.
 
 Bun 的 pdf.control 在操作进行或查看器打开期间轮询宿主, 这些请求不计入普通能力的单次执行 1024 次调用额度; 授权, 请求与响应大小, 并发数和单次请求期限的检查仍然保留.
 

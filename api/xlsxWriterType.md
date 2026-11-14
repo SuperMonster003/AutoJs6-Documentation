@@ -42,7 +42,7 @@ try {
 
 写出器对象. 不能用 `new` 构造, 只由 [xlsx.createWriter](xlsx#m-createwriter) 与 [xlsx.createWriterAsync](xlsx#m-createwriterasync) 产生. 创建时已开始写第一个工作表 (名称为选项 `sheet`, 默认 `'Sheet1'`).
 
-写出器占用一个句柄 (每个脚本与打开的工作簿合计至多 16 个), [close](#m-close) 或 [abort](#m-abort) 后释放. 插件 30 分钟没有收到写出器的调用时关闭它并丢弃已写的内容 (缓冲中的 [addRow](#m-addrow) 不发送到插件, 不算调用). 写出器关闭后的调用失败于 `SESSION_CLOSED` (消息形如 "the writer is closed"), [abort](#m-abort) 除外; 不带 `style` 的 [addRow](#m-addrow) 只放入缓冲, 在缓冲满而发送时才报告此错误.
+写出器占用一个句柄 (每个脚本与打开的工作簿合计至多 16 个), [close](#m-close) 或 [abort](#m-abort) 后释放. 插件 30 分钟没有收到写出器的调用时关闭它并丢弃已写的内容 (缓冲中的 [addRow](#m-addrow) 不发送到插件, 不算调用), 此后发往插件的调用失败于 `SESSION_CLOSED`. 调用 [close](#m-close) (无论成功与否) 或 [abort](#m-abort) 之后, 除 [abort](#m-abort) 外的调用都立即失败于 `SESSION_CLOSED` (消息形如 "the writer is closed"), 不带 `style` 的 [addRow](#m-addrow) 也不例外, [rowCount](#p-rowcount) 不再变化.
 
 ## [p#] format
 
@@ -111,7 +111,7 @@ w.addRow({ 编号: 1, 名称: '钢笔', 数量: 3 });
 
 向当前工作表添加一行. `row` 不是数组或对象时失败于 `INVALID_ARGUMENT`.
 
-- 不带 `style` 时, 行先在 AutoJs6 中缓冲, 每满 1000 行一并发送给插件, 其余的在 [addRows](#m-addrows), [addSheet](#m-addsheet) 或 [close](#m-close) 之前发送. 因此这些行的错误 (例如公式语法错误, 超出行数上限) 可能在之后的调用中才报告; 发送失败的行留在缓冲中, 之后的发送会再次失败, 出错后请调用 [abort](#m-abort).
+- 不带 `style` 时, 行先在 AutoJs6 中缓冲, 每满 1000 行一并发送给插件, 其余的在 [addRows](#m-addrows), [addSheet](#m-addsheet) 或 [close](#m-close) 之前发送. 因此这些行的错误 (例如公式语法错误, 超出行数上限) 可能在之后的调用中才报告. 缓冲的行分块发送 (每块至多 1000 行, 行的内容较多时更少); 发送中途失败时, 已写出的块离开缓冲, 只有未写出的行留在缓冲中, 由之后的调用再次发送, [rowCount](#p-rowcount) 不会重复计入. 错误由行的内容引起时再次发送仍会失败, 放弃写出时请调用 [abort](#m-abort).
 - 带 `style` 时, 先发送缓冲中的行, 再立即发送这一行, 并把样式应用到这一行写出的各个单元格. 每次调用都要与插件往返一次, 比不带样式的调用慢得多; 大量带样式的单元格可以改用单元格对象的 `style`. `style` 只接受 [StyleSpec](xlsx#stylespec), 不接受样式 id. csv 与 tsv 忽略样式.
 
 ```js

@@ -180,12 +180,12 @@ alarms.on('beforeRing', (e) => {
 
 ## 关闭挑战
 
-插件 1.3.0 起, 闹钟可以要求先完成一项挑战才能关闭, 由 [AlarmOptions](#alarmoptions) 的 `dismiss` 设置 (成员见 [DismissOptions](#dismissoptions)). 需要 AutoJs6 6.8.1 及以上版本与插件 1.3.0 及以上版本; 在更早的插件上给出非 `null` 的 `dismiss` 抛出 `PLUGIN_INCOMPATIBLE`, `dismiss: null` (清除挑战) 不受影响. 计时器没有关闭挑战.
-
-无论哪种挑战, 闹钟总有两条出路, 不会一直响下去:
+插件 1.3.0 起, 闹钟可以要求先完成一项挑战才能关闭, 由 [AlarmOptions](#alarmoptions) 的 `dismiss` 设置 (成员见 [DismissOptions](#dismissoptions)). 无论哪种挑战, 闹钟总有两条出路, 不会一直响下去:
 
 - 自动停止: 设置了挑战而省略 `autoSilenceMinutes` 时, 取插件设置页的默认值与 30 分钟中较大的一个; 显式写出的值仍为 `1..60` 分钟. 到时停止并发出 `silence` 事件, 响铃界面始终显示剩余时间.
 - 紧急关闭: 响铃界面在前台 (包括在锁屏上) 时, 4 秒内连按 5 次音量键 (加或减都算) 立即关闭闹钟, `dismiss` 事件的 `by` 为 `'user'`. 挑战生效期间音量键只用于计数, 不调节音量. 可以在插件设置页关闭此功能 (默认打开).
+
+需要 AutoJs6 6.8.1 及以上版本与插件 1.3.0 及以上版本; 在更早的插件上给出非 `null` 的 `dismiss` 抛出 `PLUGIN_INCOMPATIBLE`, `dismiss: null` (清除挑战) 不受影响. 计时器没有关闭挑战.
 
 | 挑战 (`challenge`) | 关闭条件 | 选项 |
 | --- | --- | --- |
@@ -1052,7 +1052,7 @@ try {
 - 方法返回 `true` 只表示有应用接收了 Intent, 不保证时钟应用已建好闹钟或已执行操作.
 - 不写 `package` 时把 Intent 交给系统解析: 有默认时钟应用时直接交给它, 有多个候选时由用户在选择器中选择. 写 `package` 时交给该应用中处理此动作的界面, 该应用不处理时抛出 `NO_HANDLER`.
 - 没有任何应用能处理时抛出 `NO_HANDLER`; 设备的 Android 版本低于该动作所需时抛出 `UNSUPPORTED`; 选项错误为 `INVALID_OPTIONS`.
-- 3-Chime Alarm 也接收这些 Intent. 用户把它设为默认时钟应用, 或在选择器中选了它时, `alarms.system` 建的闹钟进入 3-Chime Alarm, 来源记为 `'intent'`; 也可以写 `package: 'io.github.supermonster003.autojs6.plugin.three.chime.alarm'` 直接指定它. 插件 1.0.x 处理 `setAlarm`, `showAlarms`, `dismissAlarm` 与 `snoozeAlarm`, 不处理计时器的三个动作; 插件 1.1.0 起也处理 `setTimer`, `showTimers` 与 `dismissTimer`, 建的计时器出现在 [alarms.timers](#p-timers) 中. 插件 1.3.0 起, 设置了 [关闭挑战](#关闭挑战) 的闹钟收到 `dismissAlarm` 时打开响铃界面的挑战而不直接关闭, `allowSnooze` 为 `false` 时不响应 `snoozeAlarm`.
+- 3-Chime Alarm 也接收这些 Intent. 用户把它设为默认时钟应用, 或在选择器中选了它时, `alarms.system` 建的闹钟进入 3-Chime Alarm, 来源记为 `'intent'`; 也可以写 `package: 'io.github.supermonster003.autojs6.plugin.three.chime.alarm'` 直接指定它. 插件 1.0.x 处理 `setAlarm`, `showAlarms`, `dismissAlarm` 与 `snoozeAlarm`, 不处理计时器的三个动作; 插件 1.1.0 起也处理 `setTimer`, `showTimers` 与 `dismissTimer`, 建的计时器出现在 [alarms.timers](#p-timers) 中. 插件 1.3.0 起, 设置了 [关闭挑战](#关闭挑战) 的闹钟收到 `dismissAlarm` 时打开响铃界面的挑战而不直接关闭, `allowSnooze` 为 `false` 时收到 `snoozeAlarm` 也不贪睡.
 
 各时钟应用对这些 Intent 的支持不一, AutoJs6 不做兼容处理. 已知差异 (2026-11-05 实测, 未列出的项目未实测):
 

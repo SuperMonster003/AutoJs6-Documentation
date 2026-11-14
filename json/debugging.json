@@ -1,0 +1,223 @@
+{
+  "source": "..\\api\\debugging.md",
+  "modules": [
+    {
+      "textRaw": "调试 (Debugging)",
+      "name": "调试_(debugging)",
+      "desc": "<!-- runtime-support:begin debugging -->\n<!-- 本段由 generator/runtime-support.js 根据 AutoJs6 运行时覆盖矩阵生成, 不要手动修改; 数据源 ksp -->\n<table>\n<thead>\n<tr>\n<th>运行时支持</th>\n<th>Rhino</th>\n<th>Node.js 主线程</th>\n<th>Node.js Worker</th>\n<th>Bun</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>入口</td>\n<td><code>debugging</code></td>\n<td>-</td>\n<td>-</td>\n<td>-</td>\n</tr>\n<tr>\n<td>状态</td>\n<td>已支持 6 项</td>\n<td>不适用 6 项 (仅限 Rhino 引擎), 等价写法: <code>the inspector module of Node.js (inspector.url, inspector.waitForDebugger and the Debugger domain of inspector.Session); none in Bun</code></td>\n<td>不适用 6 项 (仅限 Rhino 引擎), 等价写法: <code>the inspector module of Node.js (inspector.url, inspector.waitForDebugger and the Debugger domain of inspector.Session); none in Bun</code></td>\n<td>不适用 6 项 (仅限 Rhino 引擎), 等价写法: <code>the inspector module of Node.js (inspector.url, inspector.waitForDebugger and the Debugger domain of inspector.Session); none in Bun</code></td>\n</tr>\n</tbody>\n</table>\n<p>各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.</p>\n<p>Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 <a href=\"runtimeApis#执行方式\">运行时 API</a>.</p>\n<!-- runtime-support:end -->\n<p>debugging 模块用于让脚本得知自身是否正被调试, 以及在调试器附加, 分离, 暂停与继续时得到通知. 调试器可以是 AutoJs6 代码编辑器的 &quot;调试&quot;, 也可以是经 <a href=\"https://github.com/SuperMonster003/AutoJs6-Plugin-Three-Probe-Debugger\">3-Probe Debugger</a> 插件连接的调试器 (如 VS Code).</p>\n<p>此模块只读取调试状态, 不控制调试器: 脚本不能读取断点或变量, 也不能单步执行自己的调试会话.</p>\n<p><code>debugging</code> 与 <code>$debugging</code> 指向同一个模块对象. 此模块仅用于 AutoJs6 脚本 (Rhino 引擎); Node.js 脚本请使用 Node.js 自带的 <code>inspector</code> 模块.</p>\n",
+      "modules": [
+        {
+          "textRaw": "可附加的条件",
+          "name": "可附加的条件",
+          "desc": "<p>只有在调试已开启时开始运行的脚本才能被调试器附加:</p>\n<ul>\n<li>在代码编辑器中用 &quot;调试&quot; 运行的脚本, 开始时即已附加.</li>\n<li>在主页抽屉开启 &quot;调试服务&quot; (需要 3-Probe Debugger 插件) 之后开始运行的脚本, 可由远程调试器附加, 也可用 &quot;调试运行&quot; 让脚本先等待调试器.</li>\n</ul>\n<p>调试服务开启之前已在运行的脚本, 未安装或未启用插件时运行的脚本, 以及打包应用中的脚本, 永远不会被附加. 此时 <a href=\"#m-waitforattach\">waitForAttach</a> 等到超时返回 <code>false</code> (未给出超时则立即返回 <code>false</code>), <a href=\"#m-breakpoint\">breakpoint</a> 不起作用, 监听器不会被调用.</p>\n<hr>\n<p style=\"font: bold 2em sans-serif; color: #FF7043\">debugging</p>\n\n<hr>\n",
+          "type": "module",
+          "displayName": "可附加的条件"
+        }
+      ],
+      "type": "module",
+      "displayName": "调试 (Debugging)"
+    },
+    {
+      "textRaw": "[m] isAttached",
+      "name": "[m]_isattached",
+      "methods": [
+        {
+          "textRaw": "isAttached()",
+          "type": "method",
+          "name": "isAttached",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否有调试器附加</li>\n</ul>\n<p>判断当前脚本是否有调试器附加 (编辑器或远程调试器).</p>\n<pre><code class=\"lang-js\">if (debugging.isAttached()) {\n    console.log(&#39;正在调试&#39;);\n}\n</code></pre>\n",
+          "signatures": [
+            {
+              "params": []
+            }
+          ]
+        }
+      ],
+      "type": "module",
+      "displayName": "[m] isAttached"
+    },
+    {
+      "textRaw": "[m] waitForAttach",
+      "name": "[m]_waitforattach",
+      "methods": [
+        {
+          "textRaw": "waitForAttach(timeout?)",
+          "type": "method",
+          "name": "waitForAttach",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>[ timeout ]</strong> { <a href=\"dataTypes#number\">number</a> | <a href=\"dataTypes#null\">null</a> } - 最长等待时间 (毫秒), 不小于 0 的整数; 省略或为 <code>null</code> 时不限时</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#boolean\">boolean</a> } - 是否有调试器附加</li>\n</ul>\n<p>等待调试器附加并结束配置后返回 <code>true</code>. 结束配置即调试器发出 <code>configurationDone</code>, 此时调试器设置的断点已经生效, 脚本继续运行时不会错过随后代码中的断点.</p>\n<ul>\n<li>超时后返回此时是否有调试器附加 (已附加但尚未结束配置时也返回 <code>true</code>).</li>\n<li>脚本不可附加 (见 <a href=\"#可附加的条件\">可附加的条件</a>) 时, 等到超时返回 <code>false</code>; 未给出超时则立即返回 <code>false</code>.</li>\n<li>已附加且已结束配置时立即返回 <code>true</code>, 例如在编辑器中用 &quot;调试&quot; 运行的脚本.</li>\n<li>此方法阻塞当前线程, 不宜在 UI 线程中调用; 脚本被停止时立即结束等待.</li>\n<li><code>timeout</code> 为负数时抛出 <code>RangeError</code>, 不是数值时抛出 <code>TypeError</code>.</li>\n</ul>\n<pre><code class=\"lang-js\">if (debugging.waitForAttach(30000)) {\n    console.log(&#39;调试器已附加&#39;);\n} else {\n    console.log(&#39;30 秒内未附加调试器, 照常运行&#39;);\n}\n</code></pre>\n",
+          "signatures": [
+            {
+              "params": [
+                {
+                  "name": "timeout?"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "module",
+      "displayName": "[m] waitForAttach"
+    },
+    {
+      "textRaw": "[m] breakpoint",
+      "name": "[m]_breakpoint",
+      "methods": [
+        {
+          "textRaw": "breakpoint()",
+          "type": "method",
+          "name": "breakpoint",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n<p>有调试器附加时, 像 <code>debugger</code> 语句一样在调用处暂停, 暂停原因为 <code>debugger_statement</code>; 未附加时不起作用.</p>\n<pre><code class=\"lang-js\">debugging.waitForAttach(30000);\n// 已附加时在下一行之前暂停.\ndebugging.breakpoint();\n</code></pre>\n",
+          "signatures": [
+            {
+              "params": []
+            }
+          ]
+        }
+      ],
+      "type": "module",
+      "displayName": "[m] breakpoint"
+    },
+    {
+      "textRaw": "[m] on",
+      "name": "[m]_on",
+      "methods": [
+        {
+          "textRaw": "on(event, listener)",
+          "type": "method",
+          "name": "on",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>event</strong> { <code>&#39;attach&#39;</code> | <code>&#39;detach&#39;</code> | <code>&#39;pause&#39;</code> | <code>&#39;resume&#39;</code> } - 事件名, 见 <a href=\"#事件\">事件</a></li>\n<li><strong>listener</strong> { <a href=\"dataTypes#function\">Function</a> } - 回调, 参数见 <a href=\"#事件\">事件</a></li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#debuggingsubscription\">DebuggingSubscription</a> } - 订阅句柄</li>\n</ul>\n<p>监听调试事件.</p>\n<ul>\n<li>回调在添加监听器的线程上依次执行. 该线程被调试器暂停时, 回调推迟到它继续运行之后执行.</li>\n<li>监听器不会让脚本保持运行; 用句柄的 <code>off()</code>, <a href=\"#m-off\">debugging.off</a> 注销, 或在脚本结束时自动注销.</li>\n<li>未知事件名抛出 <code>RangeError</code>, <code>listener</code> 不是函数时抛出 <code>TypeError</code>.</li>\n</ul>\n<pre><code class=\"lang-js\">debugging.on(&#39;attach&#39;, (info) =&gt; console.log(`调试器已附加: ${info.frontend}`));\nlet sub = debugging.on(&#39;pause&#39;, (e) =&gt; console.log(`${e.threadName} 暂停, 原因: ${e.reason}`));\nsetTimeout(() =&gt; sub.off(), 60 * 1000);\n</code></pre>\n",
+          "signatures": [
+            {
+              "params": [
+                {
+                  "name": "event"
+                },
+                {
+                  "name": "listener"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "module",
+      "displayName": "[m] on"
+    },
+    {
+      "textRaw": "[m] once",
+      "name": "[m]_once",
+      "methods": [
+        {
+          "textRaw": "once(event, listener)",
+          "type": "method",
+          "name": "once",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>event</strong> { <code>&#39;attach&#39;</code> | <code>&#39;detach&#39;</code> | <code>&#39;pause&#39;</code> | <code>&#39;resume&#39;</code> } - 事件名</li>\n<li><strong>listener</strong> { <a href=\"dataTypes#function\">Function</a> } - 回调</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"#debuggingsubscription\">DebuggingSubscription</a> } - 订阅句柄</li>\n</ul>\n<p>同 <a href=\"#m-on\">debugging.on</a>, 但回调只执行一次, 之后自动注销.</p>\n<pre><code class=\"lang-js\">debugging.once(&#39;resume&#39;, () =&gt; console.log(&#39;脚本已继续运行&#39;));\n</code></pre>\n",
+          "signatures": [
+            {
+              "params": [
+                {
+                  "name": "event"
+                },
+                {
+                  "name": "listener"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "module",
+      "displayName": "[m] once"
+    },
+    {
+      "textRaw": "[m] off",
+      "name": "[m]_off",
+      "methods": [
+        {
+          "textRaw": "off()",
+          "type": "method",
+          "name": "off",
+          "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 1/4</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n<p>移除本脚本的全部调试事件监听器.</p>\n",
+          "signatures": [
+            {
+              "params": []
+            }
+          ]
+        },
+        {
+          "textRaw": "off(event)",
+          "type": "method",
+          "name": "off",
+          "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 2/4</code></strong></p>\n<ul>\n<li><strong>event</strong> { <code>&#39;attach&#39;</code> | <code>&#39;detach&#39;</code> | <code>&#39;pause&#39;</code> | <code>&#39;resume&#39;</code> } - 事件名</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n<p>移除本脚本中该事件的全部监听器.</p>\n",
+          "signatures": [
+            {
+              "params": [
+                {
+                  "name": "event"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "textRaw": "off(listener)",
+          "type": "method",
+          "name": "off",
+          "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 3/4</code></strong></p>\n<ul>\n<li><strong>listener</strong> { <a href=\"dataTypes#function\">Function</a> } - 监听器</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n<p>移除调用该函数的全部监听器, 不论事件.</p>\n",
+          "signatures": [
+            {
+              "params": [
+                {
+                  "name": "listener"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "textRaw": "off(event, listener)",
+          "type": "method",
+          "name": "off",
+          "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Overload 4/4</code></strong></p>\n<ul>\n<li><strong>event</strong> { <code>&#39;attach&#39;</code> | <code>&#39;detach&#39;</code> | <code>&#39;pause&#39;</code> | <code>&#39;resume&#39;</code> } - 事件名</li>\n<li><strong>listener</strong> { <a href=\"dataTypes#function\">Function</a> } - 监听器</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"dataTypes#void\">void</a> }</li>\n</ul>\n<p>移除该事件中调用该函数的监听器.</p>\n<pre><code class=\"lang-js\">let onPause = (e) =&gt; console.log(e.reason);\ndebugging.on(&#39;pause&#39;, onPause);\ndebugging.off(&#39;pause&#39;, onPause);\n</code></pre>\n",
+          "signatures": [
+            {
+              "params": [
+                {
+                  "name": "event"
+                },
+                {
+                  "name": "listener"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "type": "module",
+      "displayName": "[m] off"
+    },
+    {
+      "textRaw": "事件",
+      "name": "事件",
+      "desc": "<table>\n<thead>\n<tr>\n<th>事件</th>\n<th>触发时机</th>\n<th>回调参数</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>attach</td>\n<td>调试器附加到本脚本</td>\n<td><code>info</code>: <code>{ frontend }</code>, <code>frontend</code> 为 <code>&#39;editor&#39;</code> (代码编辑器) 或 <code>&#39;remote&#39;</code> (经 3-Probe Debugger 连接的调试器)</td>\n</tr>\n<tr>\n<td>detach</td>\n<td>调试器离开本脚本, 包括调试服务被关闭</td>\n<td>无</td>\n</tr>\n<tr>\n<td>pause</td>\n<td>本脚本的某个线程暂停 (断点, 单步, 暂停请求, 异常, <code>debugger</code> 语句或 <a href=\"#m-breakpoint\">breakpoint</a>)</td>\n<td><code>e</code>: <code>{ reason, threadName }</code></td>\n</tr>\n<tr>\n<td>resume</td>\n<td>本脚本继续运行 (继续或单步请求, 以及 UI 线程暂停超时后自动继续)</td>\n<td>无</td>\n</tr>\n</tbody>\n</table>\n<p>pause 事件的 <code>reason</code> 为下列值之一:</p>\n<table>\n<thead>\n<tr>\n<th>reason</th>\n<th>含义</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>breakpoint</td>\n<td>断点 (包括条件断点与命中次数断点)</td>\n</tr>\n<tr>\n<td>step</td>\n<td>单步执行</td>\n</tr>\n<tr>\n<td>pause</td>\n<td>调试器的暂停请求</td>\n</tr>\n<tr>\n<td>entry</td>\n<td>在入口处暂停 (调试器的 stopOnEntry)</td>\n</tr>\n<tr>\n<td>exception</td>\n<td>异常</td>\n</tr>\n<tr>\n<td>debugger_statement</td>\n<td><code>debugger</code> 语句或 <a href=\"#m-breakpoint\">breakpoint</a></td>\n</tr>\n</tbody>\n</table>\n<p><code>threadName</code> 为暂停线程的名称, 与调试器中显示的线程名相同.</p>\n<p>调试器以 &quot;全部暂停&quot; 模式工作 (默认) 时, 一个线程暂停会让本脚本的其他线程一同暂停, 此时只触发一次 pause 事件.</p>\n",
+      "type": "module",
+      "displayName": "事件"
+    },
+    {
+      "textRaw": "类型",
+      "name": "类型",
+      "modules": [
+        {
+          "textRaw": "DebuggingSubscription",
+          "name": "debuggingsubscription",
+          "desc": "<p><a href=\"#m-on\">on</a> 与 <a href=\"#m-once\">once</a> 返回的订阅句柄.</p>\n<ul>\n<li><strong>event</strong> { <a href=\"dataTypes#string\">string</a> } - 事件名</li>\n<li><strong>off()</strong> - 移除此监听器, 重复调用不起作用</li>\n</ul>\n<pre><code class=\"lang-js\">let sub = debugging.on(&#39;detach&#39;, () =&gt; console.log(&#39;调试器已分离&#39;));\nsub.off();\n</code></pre>\n",
+          "type": "module",
+          "displayName": "DebuggingSubscription"
+        }
+      ],
+      "type": "module",
+      "displayName": "类型"
+    }
+  ]
+}

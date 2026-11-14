@@ -90,7 +90,7 @@ setTimeout(() => session.goTo(1), 3000);
 
 - { [string](dataTypes#string) | [null](dataTypes#null) }
 
-会话结束的原因, 会话打开期间为 `null`. 取值见 [事件](#事件-events) 中的 `close`, 另有 `'script-exit'` (脚本退出, 不触发事件).
+会话结束的原因, 会话打开期间为 `null`. 取值见 [事件](#事件-events) 中的 `close` (含 Node.js 与 Bun 独有的 `'overflow'`), 另有 `'script-exit'` (脚本退出, 不触发事件).
 
 ## [m#] goTo
 
@@ -165,6 +165,6 @@ session.close({ finish: true }); // 同时关闭查看器.
 | 事件 | 回调参数 | 说明 |
 | --- | --- | --- |
 | `page` | `({ page, pageCount })` | 查看器显示的页变化, 包括打开后显示起始页, 用户翻页与 [goTo](#m-goto) |
-| `close` | `({ reason })` | 会话已结束, 不再有事件. 原因: `'closed'` (用户或系统关闭了查看器), `'replaced'` (之后的 [pdf.view](pdf#m-view) 替换了本会话), `'timeout'` (查看器 60 秒内未能显示), `'finished'` (脚本调用 `close({ finish: true })`), `'host'` (脚本调用 `close()`), `'error'` (插件进程退出) |
+| `close` | `({ reason })` | 会话已结束, 不再有事件. 原因: `'closed'` (用户或系统关闭了查看器), `'replaced'` (之后的 [pdf.view](pdf#m-view) 替换了本会话), `'timeout'` (查看器 60 秒内未能显示), `'finished'` (脚本调用 `close({ finish: true })`), `'host'` (脚本调用 `close()`), `'error'` (插件进程退出); Node.js 与 Bun 另有 `'overflow'` (脚本未取走的事件积压到 1024 条, 会话结束, 查看器留给用户), 参阅 [Runtime APIs 的 pdf](runtimeApis#nodejs-bun-worker-的-pdf) |
 
 事件对象都是普通 JavaScript 对象. 建议始终注册 `close` 监听器, 以便得知用户离开了查看器.

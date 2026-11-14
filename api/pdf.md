@@ -1016,6 +1016,8 @@ try {
 | IO_ERROR | 文件读写失败, 或无法创建输出目录 |
 | INTERNAL | 其他未归类错误 |
 
+AutoJs6 先检查输入文件, 再判断插件是否可用: 输入文件不存在时先报 `FILE_NOT_FOUND` (输入是目录时为 `INVALID_ARGUMENT`, 无法读取时为 `IO_ERROR`), 即使插件同时缺失, 被禁用或不兼容; 输入文件可以读取后才报 `PLUGIN_UNAVAILABLE`, `PLUGIN_DISABLED` 或 `PLUGIN_INCOMPATIBLE`. 不读取输入文件的方法 (如 [fromText](#m-fromtext)) 直接报插件可用性的代码. 要单独判断插件是否可用, 使用 [pdf.isAvailable](#m-isavailable).
+
 ## [p#] cause
 
 **`6.8.1`**

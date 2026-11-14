@@ -6,17 +6,10 @@
 | 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
 | --- | --- | --- | --- | --- |
 | 入口 | `Sheet` 对象 | `autojs6:xlsx` | `autojs6:xlsx` | `host.xlsx` |
-| 状态 | 已支持 64 项 | 已支持 60 项, 不适用 4 项 | 已支持 60 项, 不适用 4 项 | 需授权 60 项, 不适用 4 项 |
-| 授权 | - | - | - | `xlsx.control` 60 项 |
+| 状态 | 已支持 64 项 | 已支持 64 项 | 已支持 64 项 | 需授权 64 项 |
+| 授权 | - | - | - | `xlsx.control` 64 项 |
 
-差异项 (4 项): 下表列出入口, 状态或授权与同列多数 API 不同的 API, 未列出的 API 与同列多数一致.
-
-| API | Node.js 主线程 | Node.js Worker | Bun |
-| --- | --- | --- | --- |
-| `Sheet#cols` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` |
-| `Sheet#dimension` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` |
-| `Sheet#index` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` |
-| `Sheet#rows` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` |
+各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.
 
 Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 API](runtimeApis#执行方式).
 

@@ -44,7 +44,7 @@
         {
           "textRaw": "[p#] reason",
           "name": "[p#]_reason",
-          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> }</li>\n</ul>\n<p>会话结束的原因, 会话打开期间为 <code>null</code>. 取值见 <a href=\"#事件-events\">事件</a> 中的 <code>close</code>, 另有 <code>&#39;script-exit&#39;</code> (脚本退出, 不触发事件).</p>\n",
+          "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li>{ <a href=\"dataTypes#string\">string</a> | <a href=\"dataTypes#null\">null</a> }</li>\n</ul>\n<p>会话结束的原因, 会话打开期间为 <code>null</code>. 取值见 <a href=\"#事件-events\">事件</a> 中的 <code>close</code> (含 Node.js 与 Bun 独有的 <code>&#39;overflow&#39;</code>), 另有 <code>&#39;script-exit&#39;</code> (脚本退出, 不触发事件).</p>\n",
           "type": "module",
           "displayName": "[p#] reason"
         },
@@ -161,7 +161,7 @@
         {
           "textRaw": "事件 (Events)",
           "name": "事件_(events)",
-          "desc": "<table>\n<thead>\n<tr>\n<th>事件</th>\n<th>回调参数</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>page</code></td>\n<td><code>({ page, pageCount })</code></td>\n<td>查看器显示的页变化, 包括打开后显示起始页, 用户翻页与 <a href=\"#m-goto\">goTo</a></td>\n</tr>\n<tr>\n<td><code>close</code></td>\n<td><code>({ reason })</code></td>\n<td>会话已结束, 不再有事件. 原因: <code>&#39;closed&#39;</code> (用户或系统关闭了查看器), <code>&#39;replaced&#39;</code> (之后的 <a href=\"pdf#m-view\">pdf.view</a> 替换了本会话), <code>&#39;timeout&#39;</code> (查看器 60 秒内未能显示), <code>&#39;finished&#39;</code> (脚本调用 <code>close({ finish: true })</code>), <code>&#39;host&#39;</code> (脚本调用 <code>close()</code>), <code>&#39;error&#39;</code> (插件进程退出)</td>\n</tr>\n</tbody>\n</table>\n<p>事件对象都是普通 JavaScript 对象. 建议始终注册 <code>close</code> 监听器, 以便得知用户离开了查看器.</p>\n",
+          "desc": "<table>\n<thead>\n<tr>\n<th>事件</th>\n<th>回调参数</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>page</code></td>\n<td><code>({ page, pageCount })</code></td>\n<td>查看器显示的页变化, 包括打开后显示起始页, 用户翻页与 <a href=\"#m-goto\">goTo</a></td>\n</tr>\n<tr>\n<td><code>close</code></td>\n<td><code>({ reason })</code></td>\n<td>会话已结束, 不再有事件. 原因: <code>&#39;closed&#39;</code> (用户或系统关闭了查看器), <code>&#39;replaced&#39;</code> (之后的 <a href=\"pdf#m-view\">pdf.view</a> 替换了本会话), <code>&#39;timeout&#39;</code> (查看器 60 秒内未能显示), <code>&#39;finished&#39;</code> (脚本调用 <code>close({ finish: true })</code>), <code>&#39;host&#39;</code> (脚本调用 <code>close()</code>), <code>&#39;error&#39;</code> (插件进程退出); Node.js 与 Bun 另有 <code>&#39;overflow&#39;</code> (脚本未取走的事件积压到 1024 条, 会话结束, 查看器留给用户), 参阅 <a href=\"runtimeApis#nodejs-bun-worker-的-pdf\">Runtime APIs 的 pdf</a></td>\n</tr>\n</tbody>\n</table>\n<p>事件对象都是普通 JavaScript 对象. 建议始终注册 <code>close</code> 监听器, 以便得知用户离开了查看器.</p>\n",
           "type": "module",
           "displayName": "事件 (Events)"
         }

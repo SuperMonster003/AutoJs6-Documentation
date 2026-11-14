@@ -2438,7 +2438,7 @@ console.log(await host.xlsx.sheetNames('/sdcard/Documents/sales.xlsx'));
 
 ### Workbook, Sheet 与逐行读取
 
-open 与 create 返回冻结的 Workbook (format, mode, isClosed, 与 AutoJs6 脚本相同的 12 个方法及其 Async 形态, properties, close); sheet, addSheet 与 copySheet 返回冻结的 Sheet (name, 与 AutoJs6 脚本相同的 28 个方法, eachRow 及其 Async 形态, properties). 行数, 列数与维度等随编辑变化的值由 `properties()` 读取; name 随 renameSheet 更新, 被 removeSheet 删除的工作表之后的调用以 `SHEET_NOT_FOUND` 拒绝.
+open 与 create 返回冻结的 Workbook (format, mode, isClosed, 与 AutoJs6 脚本相同的 12 个方法及其 Async 形态, properties, close); sheet, addSheet 与 copySheet 返回冻结的 Sheet (name, index, rows, cols, dimension, 与 AutoJs6 脚本相同的 28 个方法, eachRow 及其 Async 形态, properties). index, rows, cols 与 dimension 与 AutoJs6 脚本相同, 是每次读取都向插件查询一次的实时属性, 区别是读取结果为 Promise (带 `cancel()`), 用 `await sheet.rows` 取得数值. 查询排在同一工作簿之前的调用之后执行, 所以反映这些调用的修改; 不等待的读取失败时不会作为未处理的拒绝结束脚本. 一次取得全部数值用 `properties()`. name 随 renameSheet 更新, 被 removeSheet 删除的工作表之后的调用与属性读取以 `SHEET_NOT_FOUND` 拒绝.
 
 同一工作簿 (含其工作表), 同一 Writer, 同一查看器会话上的调用按脚本发起的顺序执行, 前一个结束后才开始下一个. eachRow 开始读取后即放行后续调用, 所以回调里可以读写同一工作表; 在等待中被取消的调用只撤下它自己. close 重复调用安全, 排在之前的调用之后执行, 之后的调用以 `SESSION_CLOSED` 拒绝. 脚本或 Worker 结束时, 宿主关闭它未关闭的工作簿; 打开的工作簿不会让脚本保持运行.
 
@@ -2455,7 +2455,7 @@ try {
         total += rows.length;
         if (startRow > 100000) break;
     }
-    console.log(total, (await sheet.properties()).rows);
+    console.log(total, await sheet.rows);
 } finally {
     await book.close();
 }

@@ -77,6 +77,8 @@ try {
 
 `index`, [rows](#p-rows), [cols](#p-cols) 与 [dimension](#p-dimension) 是实时属性: 每次读取都向插件查询一次, 反映当前 (含未保存的修改) 的内容. 在循环中反复使用时, 先存入变量.
 
+在 Node.js 与 Bun 中这四个属性同样每次读取都查询一次, 但读取结果是 Promise, 用 `await sheet.rows` 取得数值, 查询排在同一工作簿之前的调用之后执行. 见 [运行时 API](runtimeApis#workbook-sheet-与逐行读取).
+
 ## [p#] rows
 
 **`6.8.1`**

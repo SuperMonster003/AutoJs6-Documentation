@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-15 调试 (Debugging) 新页 (3-Probe Debugger 路线图 P2.5, 附录 C, AutoJs6 6.8.1): [调试 (Debugging)](debugging) 收录 debugging 模块 (也可写作 $debugging) 的 isAttached, waitForAttach, breakpoint, on, once 与 off (四种重载), 以及 attach, detach, pause 与 resume 四个事件 (attach 的 frontend 为 editor 或 remote, pause 的 reason 取调试适配器契约的六个停止原因与 threadName) 和订阅句柄 DebuggingSubscription; 页首说明可附加的条件 (代码编辑器的 "调试", 或开启 3-Probe Debugger 插件的 "调试服务" 之后开始运行的脚本) 与不可附加时的表现 (waitForAttach 等到超时返回 false, 未给出超时则立即返回 false, breakpoint 不起作用, 监听器不会被调用, 打包应用中永远不会附加), waitForAttach 等到调试器结束配置 (configurationDone) 才返回 true, 监听器不让脚本保持运行; 页首有运行时支持表 (仅 Rhino, Node.js 脚本使用 Node.js 的 inspector 模块). 依据为 AutoJs6 源码 (`runtime/api/modules/debugging/` 的 DebuggingModule 与 Debugging, 调试内核的 DebugControlListener) 与仪器测试 DebuggingModuleDeviceTest. 侧栏与目录增加该页. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
+
 2026-11-14 表格 (Xlsx) 新页 (3-Tally Sheet 路线图 P5.1, D44, AutoJs6 6.8.1): [表格 (Xlsx)](xlsx) 收录 xlsx 模块的 21 个方法 (除 isAvailable 外各带 Async 形态) 与 XlsxError 构造器 (含 23 个错误码), 以及同步与 Async, 进度与取消, 读取模式与大表 (整体载入以 1,000,000 个单元格与剩余 Java 堆的 90% 为上限, Q60), 行列编号与数据模型 (本地时区与 1904 日期系统), 路径与输出 (默认输出目录 Documents/3-Tally Sheet), 公式, 条件格式与数据有效性, csv 与编码 (短文件回落到设置页的默认编码, Q42), 加密与密码, 打包应用 (Q20 (b)), 返回对象与限制 (每个脚本同时最多 16 个工作簿与写出器, 默认不超时); 页首有运行时支持表. 类型页 [Workbook](xlsxWorkbookType) (打开或新建的工作簿), [Sheet](xlsxSheetType) (工作表的读取, 编辑, 样式, 合并单元格, 条件格式与数据有效性, 查找), [Writer](xlsxWriterType) (流式写出器, 行缓冲, close 与 abort) 与 [SheetViewSession](xlsxViewSessionType) (查看器会话, 就地替换, 事件与关闭原因). [运行时 API](runtimeApis#nodejs-bun-worker-的-xlsx) 的 "Node.js / Bun / Worker 的 xlsx" 一节链接到本页. 依据为 AutoJs6 源码 (宿主 a8b22c4c0e, xlsx 模块最后改动于 4e414bd68c), 3-Tally Sheet 插件 (6671be8) 与插件契约. 内容与实现有出入时以实现为准, 差异记在 3-Tally Sheet 路线图 (Q92, Q93). [插件 (Plugins)](plugins#提供脚本模块的插件) 的模块表增加该行, 侧栏与目录增加五页, 数据类型页增加四个类型. 3-Tally Sheet 1.0.0 与 AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
 
 2026-11-14 PDF 文档 (PDF) 的打包应用 (3-Paper PDF 路线图 P5.5, 附录 D Q145 (b), AutoJs6 6.8.1): [PDF 文档 (PDF)](pdf) 页首改为说明由 AutoJs6 打包的应用也可使用 pdf 模块, 以及三个前提 (设备上安装 3-Paper PDF 1.0.0 及以上, 由 AutoJs6 6.8.1 及以上打包, 打包流程自动加入 `org.autojs.plugin.pdf.permission.RUNTIME`); [运行时 API](runtimeApis#nodejs-bun-worker-的-pdf) 的 "Node.js / Bun / Worker 的 pdf" 中 "额度" 一节改为 "打包应用与额度", 照 xlsx 与 EPUB 的写法说明独立入口, Builder 为 Node (files) 与 Bun (pdf.control) 项目加入的权限, 以及文档, 查看器会话与操作只允许创建它们的应用调用. 依据为 AutoJs6 宿主 c37a23258d (PdfEntry, RemoteApkBuildRequestPreparer) 与 3-Paper PDF 插件的打包入口 (路线图 D43 - D45). 3-Paper PDF 1.0.0 与 AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
@@ -323,6 +325,7 @@
 | [Continuation - 续体](continuation) | √ |
 | [Converter - 单位转换](cvt) | √ |
 | [Crypto - 密文](crypto) | √ |
+| [Debugging - 调试](debugging) | √ |
 | [Device - 设备](device) | √ |
 | [Dialogs - 对话框](dialogs) | &gt; 80% |
 | [E4X](e4x) | √ |

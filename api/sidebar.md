@@ -33,6 +33,7 @@
 * [Continuation - 续体](continuation)
 * [Converter - 单位转换](cvt)
 * [Crypto - 密文](crypto)
+* [Debugging - 调试](debugging)
 * [Device - 设备](device)
 * [Dialogs - 对话框](dialogs)
 * [E4X](e4x)

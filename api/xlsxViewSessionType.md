@@ -156,7 +156,9 @@ session.close({ finish: true }); // 同时关闭查看器.
 - **listener** { [Function](dataTypes#function) } - 监听器
 - <ins>**returns**</ins> { [SheetViewSession](#sheetviewsession) } - 自身
 
-注册监听器. `once` 形态相同, 只触发一次. 其余成员见 [EventEmitter](eventEmitterType).
+注册监听器. `once` 形态相同, 只触发一次. 其余成员见 [EventEmitter](eventEmitterType). 会话没有自己的定时器, [getTimer](eventEmitterType#gettimer) 返回 `null`, 监听器在脚本线程同步调用.
+
+在 Node.js 与 Bun 中, 会话同样具有 EventEmitter 的全部成员 (prependListener, emit, emitSticky, eventNames, listeners, getMaxListeners, setMaxListeners, getTimer 等), 行为与 AutoJs6 脚本相同. 见 [运行时 API](runtimeApis#writer-与查看器).
 
 ## [m#] toString
 

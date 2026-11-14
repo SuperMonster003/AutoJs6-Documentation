@@ -14,11 +14,11 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 <!-- runtime-support:end -->
 
-`alarms` 模块用于在脚本中管理 3-Chime Alarm 插件的闹钟: 新建, 查询, 修改与删除闹钟, 推算重复规则的响铃时刻, 处理正在响的闹钟, 监听响铃等事件, 以及把脚本登记到闹钟事件上, 由事件启动脚本. 子模块 [alarms.timers](#p-timers) 与 [alarms.stopwatch](#p-stopwatch) 使用插件的计时器与秒表. 子模块 [alarms.holidays](#p-holidays) 查询插件内置的节假日数据; 闹钟可以按节假日跳过, 只在节假日响或在每个工作日响 ([HolidayFilter](#holidayfilter)), 也可以在响铃之前由脚本决定这一次响不响以及怎么响 (`beforeRing` 事件, 见 [响铃前决定](#响铃前决定)). 子模块 [alarms.system](#p-system) 不需要插件, 它通过 Android 的 `AlarmClock` Intent 使用系统的时钟应用.
+`alarms` 模块用于在脚本中管理 3-Chime Alarm 插件的闹钟: 新建, 查询, 修改与删除闹钟, 推算重复规则的响铃时刻, 处理正在响的闹钟, 监听响铃等事件, 以及把脚本登记到闹钟事件上, 由事件启动脚本. 子模块 [alarms.timers](#p-timers) 与 [alarms.stopwatch](#p-stopwatch) 使用插件的计时器与秒表. 子模块 [alarms.holidays](#p-holidays) 查询插件内置的节假日数据; 闹钟可以按节假日跳过, 只在节假日响或在每个工作日响 ([HolidayFilter](#holidayfilter)), 也可以在响铃之前由脚本决定这一次响不响以及怎么响 (`beforeRing` 事件, 见 [响铃前决定](#响铃前决定)). 闹钟还可以要求先完成算术题, 摇晃手机, 输入文字或由脚本确认才能关闭, 见 [关闭挑战](#关闭挑战). 子模块 [alarms.system](#p-system) 不需要插件, 它通过 Android 的 `AlarmClock` Intent 使用系统的时钟应用.
 
 脚本可以读写用户在插件界面里建的闹钟, 用户也能在插件界面看到并修改脚本建的闹钟. 插件界面为每个闹钟标出创建来源与最后修改来源 (用户, 脚本, 插件工具或系统时钟 Intent), 对应 [Alarm](#alarm) 的 `source` 与 `updatedBy`.
 
-从 AutoJs6 6.8.1 起, 本模块由外置 3-Chime Alarm 插件 (AutoJs6-Plugin-Three-Chime-Alarm) 1.0.0 及以上版本提供. 闹钟的存储, 排程与响铃都在插件中完成: AutoJs6 没有运行, 被强行停止甚至被卸载时, 闹钟照常响铃. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失时方法抛出 `code` 为 `PLUGIN_UNAVAILABLE` 的 [AlarmError](#c-alarmerror); 插件被禁用或未授权时为 `PLUGIN_DISABLED`; 插件版本或契约不兼容, 或插件未声明调用所需的功能时为 `PLUGIN_INCOMPATIBLE`. 计时器与秒表需要插件 1.1.0 及以上版本, 在插件 1.0.x 上调用抛出 `PLUGIN_INCOMPATIBLE`, 消息提示把 3-Chime Alarm 升级到 1.1.0 或更高版本. 节假日 ([alarms.holidays](#p-holidays) 与 [AlarmOptions](#alarmoptions) 的 `holidays`) 与 `beforeRing` 事件需要插件 1.2.0 及以上版本, 在更早的插件上调用抛出 `PLUGIN_INCOMPATIBLE`, 消息提示升级到 1.2.0 或更高版本. [alarms.isAvailable](#m-isavailable) 可预先探测. 插件本身可以作为独立的闹钟应用使用: 在不满足版本要求的 AutoJs6 上, 插件中心不能启用它, 本模块与它的 [插件工具](plugins#插件工具) 不可用, 但插件界面与系统时钟 Intent 的接收照常可用.
+从 AutoJs6 6.8.1 起, 本模块由外置 3-Chime Alarm 插件 (AutoJs6-Plugin-Three-Chime-Alarm) 1.0.0 及以上版本提供. 闹钟的存储, 排程与响铃都在插件中完成: AutoJs6 没有运行, 被强行停止甚至被卸载时, 闹钟照常响铃. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失时方法抛出 `code` 为 `PLUGIN_UNAVAILABLE` 的 [AlarmError](#c-alarmerror); 插件被禁用或未授权时为 `PLUGIN_DISABLED`; 插件版本或契约不兼容, 或插件未声明调用所需的功能时为 `PLUGIN_INCOMPATIBLE`. 计时器与秒表需要插件 1.1.0 及以上版本, 在插件 1.0.x 上调用抛出 `PLUGIN_INCOMPATIBLE`, 消息提示把 3-Chime Alarm 升级到 1.1.0 或更高版本. 节假日 ([alarms.holidays](#p-holidays) 与 [AlarmOptions](#alarmoptions) 的 `holidays`) 与 `beforeRing` 事件需要插件 1.2.0 及以上版本, 在更早的插件上调用抛出 `PLUGIN_INCOMPATIBLE`, 消息提示升级到 1.2.0 或更高版本. 关闭挑战 ([AlarmOptions](#alarmoptions) 的 `dismiss`) 需要插件 1.3.0 及以上版本, 在更早的插件上给出非 `null` 的 `dismiss` 抛出 `PLUGIN_INCOMPATIBLE`, 消息提示升级到 1.3.0 或更高版本. [alarms.isAvailable](#m-isavailable) 可预先探测. 插件本身可以作为独立的闹钟应用使用: 在不满足版本要求的 AutoJs6 上, 插件中心不能启用它, 本模块与它的 [插件工具](plugins#插件工具) 不可用, 但插件界面与系统时钟 Intent 的接收照常可用.
 
 本模块在 Rhino 中注册为全局名称 `alarms`, 并提供 `$alarms` 别名, 二者指向同一对象. Node.js, Bun 与 Node.js Worker 不提供本模块; 这些运行时可以用 [engines.execScript](engines#m-execscript) 运行一个调用 `alarms` 的 Rhino 脚本.
 
@@ -75,7 +75,7 @@ ColorOS (OPPO, 一加, realme) 有两套互相独立的开关:
 
 | 事件 | 时机 | 专有字段 |
 | --- | --- | --- |
-| `ring` | 开始发声, 包括贪睡后再响, 以及排队后开始发声 | `snoozeCount` |
+| `ring` | 开始发声, 包括贪睡后再响, 以及排队后开始发声 | `snoozeCount`, `challenge` |
 | `snooze` | 贪睡 | `by`, `minutes`, `snoozeCount` |
 | `dismiss` | 关闭; 正在响, 排队或贪睡中的闹钟被删除或禁用时也以 `dismiss` 结束这一轮 | `by`, `challenge` |
 | `silence` | 无人处理, 响满 `autoSilenceMinutes` 后自动停止 | `ringMillis` |
@@ -86,7 +86,7 @@ ColorOS (OPPO, 一加, realme) 有两套互相独立的开关:
 
 各字段见 [AlarmEvent](#alarmevent). 补充说明:
 
-- `dismiss` 的 `by` 为 `'user'` (插件界面, 通知或系统时钟 Intent), `'script'`, `'tool'` (插件工具) 或 `'challenge'` (关闭挑战).
+- `dismiss` 的 `by` 为 `'user'` (插件界面, 通知或系统时钟 Intent), `'script'`, `'tool'` (插件工具) 或 `'challenge'` (关闭挑战). `ring` 与 `dismiss` 的 `challenge` 见 [关闭挑战](#关闭挑战) (插件 1.3.0 起).
 - `skip` 的 `reason` 为 `'skipNext'` (见 [alarms.skipNext](#m-skipnext)), `'holiday'` (被闹钟的节假日过滤去掉, 见 [HolidayFilter](#holidayfilter)) 或 `'script'` (`beforeRing` 中有脚本决定跳过, `detail` 为它给出的原因); 后两者需要插件 1.2.0 及以上版本. 被节假日过滤去掉的那一次不发 `beforeRing`; 本来就不响的日子 (`'only'` 模式的非节假日, `'workdays'` 模式的周末) 不发 `skip`.
 - `change` 由任何来源的新建, 修改与删除触发 (脚本, 插件界面, 插件工具, 系统时钟 Intent). 没有实际改变的调用不发 `change`; 一次性闹钟响过后被插件自动禁用时也不发. `action` 为 `'remove'` 的事件带闹钟被删除前的 `label`.
 - 插件 1.1.0 及更早版本不提供 `beforeRing`: 监听或登记该事件抛出 `PLUGIN_INCOMPATIBLE`, 消息提示把 3-Chime Alarm 升级到 1.2.0 或更高版本.
@@ -176,6 +176,89 @@ alarms.on('beforeRing', (e) => {
         console.log(e.skip('休息日') ? '已决定跳过' : '未发出');
     }
 });
+```
+
+## 关闭挑战
+
+插件 1.3.0 起, 闹钟可以要求先完成一项挑战才能关闭, 由 [AlarmOptions](#alarmoptions) 的 `dismiss` 设置 (成员见 [DismissOptions](#dismissoptions)). 需要 AutoJs6 6.8.1 及以上版本与插件 1.3.0 及以上版本; 在更早的插件上给出非 `null` 的 `dismiss` 抛出 `PLUGIN_INCOMPATIBLE`, `dismiss: null` (清除挑战) 不受影响. 计时器没有关闭挑战.
+
+无论哪种挑战, 闹钟总有两条出路, 不会一直响下去:
+
+- 自动停止: 设置了挑战而省略 `autoSilenceMinutes` 时, 取插件设置页的默认值与 30 分钟中较大的一个; 显式写出的值仍为 `1..60` 分钟. 到时停止并发出 `silence` 事件, 响铃界面始终显示剩余时间.
+- 紧急关闭: 响铃界面在前台 (包括在锁屏上) 时, 4 秒内连按 5 次音量键 (加或减都算) 立即关闭闹钟, `dismiss` 事件的 `by` 为 `'user'`. 挑战生效期间音量键只用于计数, 不调节音量. 可以在插件设置页关闭此功能 (默认打开).
+
+| 挑战 (`challenge`) | 关闭条件 | 选项 |
+| --- | --- | --- |
+| `'none'` | 普通关闭 (默认) | - |
+| `'math'` | 依次答对算术题, 答错时保留原题 | `math.difficulty`: `1` 为两位数加减, `2` 为一位数乘两位数再加两位数, `3` 为两位数乘两位数再加减三位数 (默认 `2`); `math.count`: 题数 `1..20` (默认 `3`) |
+| `'shake'` | 摇晃手机达到次数 | `shake.count`: `1..300` (默认 `30`); 拿稳或倾斜手机不计数, 一次猛甩只计一次 |
+| `'type'` | 输入指定文字, 忽略大小写与首尾空白 | `type.text`: 至多 200 个字符; 省略时每一轮从插件内置的句子中按界面语言选一句 |
+| `'script'` | 由脚本调用 [alarms.dismiss](#m-dismiss) 关闭, 见 [脚本条件](#脚本条件) | `script.fallback`: 脚本无法执行时改用的挑战, `'none'`, `'math'`, `'shake'` 或 `'type'` (默认 `'none'`) |
+
+- `allowSnooze` (默认 `true`) 为 `false` 时, 响铃界面, 通知与系统时钟的 `snoozeAlarm` 都不能贪睡; 脚本的 [alarms.snooze](#m-snooze) 与插件工具不受限制. 贪睡后再响是新的一轮, 挑战从头开始.
+- 挑战生效时, 通知的 "关闭" 按钮与系统时钟的 `dismissAlarm` 不直接关闭闹钟, 而是打开响铃界面的挑战.
+- 脚本的 [alarms.dismiss](#m-dismiss) 与插件工具在任何挑战下都能直接关闭闹钟. 插件工具可以设置 `'none'`, `'math'`, `'shake'` 与 `'type'`, 不能设置 `'script'`.
+- 各子选项与 `challenge` 的取值无关, 都会保存, 例如 `{ challenge: 'none', shake: { count: 10 } }` 合法, 以后只改 `challenge` 即可启用摇晃. 省略的子选项不保存在闹钟中, 响铃时由插件取上表的默认值.
+
+事件与 [alarms.ringing](#m-ringing) 中的 `challenge` 为 "此刻生效的挑战": 通常是闹钟设置的挑战; `script` 条件退回之后为退回的挑战, 退回 `'none'` 时视为没有挑战. 没有挑战时, 事件中不存在 `challenge`, [Ringing](#ringing) 的 `challenge` 为 `null`.
+
+- `ring` 事件 (包括贪睡后再响) 的 `challenge` 为这一轮开始时生效的挑战, 即闹钟设置的挑战.
+- `snooze` 与 `silence` 事件不带 `challenge`.
+- [Ringing](#ringing) 的 `challenge`: 正在发声的一轮为生效的挑战, 排队与贪睡中的为闹钟设置的挑战.
+- `dismiss` 事件的 `by` 与 `challenge`:
+
+| 关闭方式 | `by` | `challenge` |
+| --- | --- | --- |
+| 完成挑战 (包括 `script` 退回之后的挑战) | `'challenge'` | 完成的挑战 |
+| 脚本调用 [alarms.dismiss](#m-dismiss) | `'script'` | 生效的挑战, 等待脚本期间为 `'script'` |
+| 插件工具 | `'tool'` | 生效的挑战 |
+| 紧急关闭 | `'user'` | 生效的挑战 |
+| 没有挑战时的普通关闭 (包括 `script` 退回 `'none'` 之后) | `'user'` | 不存在 |
+
+```js
+/* 工作日 7:00, 依次答对 5 道难度 3 的算术题才能关闭, 不允许贪睡. */
+alarms.add({
+    time: '07:00',
+    repeat: [1, 2, 3, 4, 5],
+    label: '起床',
+    dismiss: { challenge: 'math', math: { difficulty: 3, count: 5 }, allowSnooze: false },
+});
+```
+
+### 脚本条件
+
+`challenge` 为 `'script'` 时, 响铃界面没有关闭按钮, 显示 "等待脚本关闭", 由脚本调用 [alarms.dismiss](#m-dismiss) 关闭闹钟. 调用的可以是登记在该闹钟 `ring` 事件上的脚本 ([alarms.bind](#m-bind)), 也可以是其他任何脚本, 例如以 [alarms.on](#m-on) 实时监听 `ring` 的常驻脚本. 自动停止与紧急关闭照常可用.
+
+脚本无法执行时, 插件把这一轮改为 `script.fallback` 的挑战 (`'none'` 即恢复普通关闭), 立即在响铃界面生效, 这一轮不再回到等待脚本. 只要还有脚本实时监听 `ring`, 插件就一直等待 (`locked` 除外); 最后一个监听者结束时再按下表判断:
+
+| 原因 | 情形 |
+| --- | --- |
+| `locked` | 设备开机后尚未解锁, AutoJs6 不能运行脚本 |
+| `noScript` | 该闹钟没有含 `ring` 的绑定, 也没有脚本实时监听 `ring` |
+| `unavailable` | AutoJs6 未安装, 被强行停止, 被禁用或没有应答; AutoJs6 6.8.0 不支持查询脚本状态, 在 6.8.0 上约 5 秒后退回 |
+| `launchFailed` | 登记在 `ring` 上的脚本都没能启动 (文件不存在或启动出错) |
+| `ended` | 启动的脚本都已结束 (包括出错与被停止) 而闹钟仍在响; AutoJs6 进程在此期间被结束时同样如此 |
+
+- 登记的脚本启动后, 插件每 5 秒向 AutoJs6 查询一次这一轮启动的脚本是否仍在运行, 所以脚本结束后至多约 5 秒退回. AutoJs6 不检查脚本是否调用了 `alarms.dismiss`, 脚本可以先做别的事, 满足条件后再关闭.
+- 插件因进程重启接续同一轮时, 已经启动的脚本不会再次启动, 插件继续查询它们.
+- 退回的原因记在插件日志中, 不出现在事件里.
+
+```js
+/* wake-task.js, 登记在闹钟的 ring 事件上: 用户打开指定的应用后才关闭闹钟. */
+/* 闹钟: alarms.add({ time: '06:30', dismiss: { challenge: 'script', script: { fallback: 'math' } } }). */
+let e = alarms.currentEvent();
+if (e !== null && e.type === 'ring') {
+    let until = Date.now() + 20 * 60 * 1000;
+    while (Date.now() < until) {
+        /* currentPackage 可能依赖无障碍服务, 获取失败时返回空字符串. */
+        if (currentPackage() === 'com.example.reader') {
+            alarms.dismiss(e.alarmId);
+            break;
+        }
+        sleep(3000);
+    }
+    /* 脚本到此结束; 闹钟仍在响时, 插件改用算术题 (原因 ended). */
+}
 ```
 
 ## [m] isAvailable
@@ -402,7 +485,7 @@ alarms.preview({ time: '18:00', repeat: 'FREQ=MONTHLY;BYDAY=-1FR' }, 3).forEach(
 - **[ id ]** { [string](dataTypes#string) } - 闹钟或计时器 ID, 省略时处理全部
 - <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 是否关闭了至少一个闹钟或计时器
 
-关闭响铃, 发出 `dismiss` 事件 (`by` 为 `'script'`). 指定 `id` 时结束该闹钟这一轮 (发声, 排队或贪睡中); 省略时关闭全部正在发声与排队的闹钟, 并结束全部贪睡. 没有匹配的闹钟时返回 `false`. 一次性闹钟这一轮结束后自动禁用. 计时器 (插件 1.1.0 起) 同样处理, 关闭后即被删除.
+关闭响铃, 发出 `dismiss` 事件 (`by` 为 `'script'`). 指定 `id` 时结束该闹钟这一轮 (发声, 排队或贪睡中); 省略时关闭全部正在发声与排队的闹钟, 并结束全部贪睡. 没有匹配的闹钟时返回 `false`. 一次性闹钟这一轮结束后自动禁用. 设置了 [关闭挑战](#关闭挑战) 的闹钟同样直接关闭, 事件的 `challenge` 为此刻生效的挑战; `challenge` 为 `'script'` 的闹钟正是由本方法关闭. 计时器 (插件 1.1.0 起) 同样处理, 关闭后即被删除.
 
 ## [m] snooze
 
@@ -414,7 +497,7 @@ alarms.preview({ time: '18:00', repeat: 'FREQ=MONTHLY;BYDAY=-1FR' }, 3).forEach(
 - **[ minutes ]** { [number](dataTypes#number) } - 贪睡分钟数, 范围 `1..60`, 默认为闹钟的 `snooze.minutes`, 闹钟未设置时为插件设置中的默认值
 - <ins>**returns**</ins> { [boolean](dataTypes#boolean) } - 是否让至少一个闹钟进入贪睡
 
-停止发声, `minutes` 分钟后再响 (新的一轮), 发出 `snooze` 事件 (`by` 为 `'script'`). 以下情形不贪睡: 闹钟关闭了贪睡 (`snooze: false`), 贪睡次数已达 `max`, 已在贪睡中, 或插件没有精确闹钟权限而无法排程. 没有闹钟进入贪睡时返回 `false`. 计时器 (插件 1.1.0 起) 同样可以贪睡, 它没有自己的贪睡选项, `minutes` 的默认值与每轮的次数上限取插件设置页的默认值.
+停止发声, `minutes` 分钟后再响 (新的一轮), 发出 `snooze` 事件 (`by` 为 `'script'`). 以下情形不贪睡: 闹钟关闭了贪睡 (`snooze: false`), 贪睡次数已达 `max`, 已在贪睡中, 或插件没有精确闹钟权限而无法排程. 关闭挑战的 `allowSnooze: false` 只限制响铃界面, 通知与系统时钟 Intent, 不限制本方法. 没有闹钟进入贪睡时返回 `false`. 计时器 (插件 1.1.0 起) 同样可以贪睡, 它没有自己的贪睡选项, `minutes` 的默认值与每轮的次数上限取插件设置页的默认值.
 
 ```js
 /* 让全部正在响的闹钟 5 分钟后再响. */
@@ -969,7 +1052,7 @@ try {
 - 方法返回 `true` 只表示有应用接收了 Intent, 不保证时钟应用已建好闹钟或已执行操作.
 - 不写 `package` 时把 Intent 交给系统解析: 有默认时钟应用时直接交给它, 有多个候选时由用户在选择器中选择. 写 `package` 时交给该应用中处理此动作的界面, 该应用不处理时抛出 `NO_HANDLER`.
 - 没有任何应用能处理时抛出 `NO_HANDLER`; 设备的 Android 版本低于该动作所需时抛出 `UNSUPPORTED`; 选项错误为 `INVALID_OPTIONS`.
-- 3-Chime Alarm 也接收这些 Intent. 用户把它设为默认时钟应用, 或在选择器中选了它时, `alarms.system` 建的闹钟进入 3-Chime Alarm, 来源记为 `'intent'`; 也可以写 `package: 'io.github.supermonster003.autojs6.plugin.three.chime.alarm'` 直接指定它. 插件 1.0.x 处理 `setAlarm`, `showAlarms`, `dismissAlarm` 与 `snoozeAlarm`, 不处理计时器的三个动作; 插件 1.1.0 起也处理 `setTimer`, `showTimers` 与 `dismissTimer`, 建的计时器出现在 [alarms.timers](#p-timers) 中.
+- 3-Chime Alarm 也接收这些 Intent. 用户把它设为默认时钟应用, 或在选择器中选了它时, `alarms.system` 建的闹钟进入 3-Chime Alarm, 来源记为 `'intent'`; 也可以写 `package: 'io.github.supermonster003.autojs6.plugin.three.chime.alarm'` 直接指定它. 插件 1.0.x 处理 `setAlarm`, `showAlarms`, `dismissAlarm` 与 `snoozeAlarm`, 不处理计时器的三个动作; 插件 1.1.0 起也处理 `setTimer`, `showTimers` 与 `dismissTimer`, 建的计时器出现在 [alarms.timers](#p-timers) 中. 插件 1.3.0 起, 设置了 [关闭挑战](#关闭挑战) 的闹钟收到 `dismissAlarm` 时打开响铃界面的挑战而不直接关闭, `allowSnooze` 为 `false` 时不响应 `snoozeAlarm`.
 
 各时钟应用对这些 Intent 的支持不一, AutoJs6 不做兼容处理. 已知差异 (2026-11-05 实测, 未列出的项目未实测):
 
@@ -1154,7 +1237,7 @@ console.log(alarms.system.handlers('dismissAlarm'));
 
 ### AlarmOptions
 
-[alarms.add](#m-add), [alarms.preview](#m-preview) 与 [alarms.update](#m-update) 的选项. 省略的 `sound.source`, `vibrate`, `snooze` (包括只省略 `minutes` 或 `max`) 与 `autoSilenceMinutes` 不保存在闹钟中, 响铃时取插件设置页的默认值 (出厂为默认铃声, 振动, 贪睡 10 分钟至多 3 次, 10 分钟后自动停止); 改动设置只影响之后的响铃.
+[alarms.add](#m-add), [alarms.preview](#m-preview) 与 [alarms.update](#m-update) 的选项. 省略的 `sound.source`, `vibrate`, `snooze` (包括只省略 `minutes` 或 `max`) 与 `autoSilenceMinutes` 不保存在闹钟中, 响铃时取插件设置页的默认值 (出厂为默认铃声, 振动, 贪睡 10 分钟至多 3 次, 10 分钟后自动停止; 设置了关闭挑战的闹钟至少 30 分钟后自动停止); 改动设置只影响之后的响铃.
 
 - **[ time ]** { [string](dataTypes#string) | {{ hour: [number](dataTypes#number); minute: [number](dataTypes#number); second?: [number](dataTypes#number) }} } - 响铃的墙上时间, `'07:30'`, `'07:30:15'` 或对象形式; 与 `at` 二选一
 - **[ date ]** { [string](dataTypes#string) | [Date](dataTypes#date) | [number](dataTypes#number) } - 一次性闹钟的日期, 或重复规则的起始日, `'YYYY-MM-DD'`, Date 或时间戳 (按闹钟的时区取日期); 省略时由插件补上, 见 [add](#m-add)
@@ -1169,9 +1252,9 @@ console.log(alarms.system.handlers('dismissAlarm'));
 - **[ vibrate ]** { [boolean](dataTypes#boolean) | [number](dataTypes#number)[[]](dataTypes#array) } - 振动: `true` 按默认节奏 `[0, 600, 400]` 循环; 数组为自定义节奏, 写法同 [device.vibrate](device) (等待, 振动, 等待, 振动, ... 毫秒), 1 - 64 项, 不能为负且不能全为 0; `false` 不振动. 振动以闹钟用途发出, 勿扰模式下仍振动
 - **[ speak ]** { [SpeakOptions](#speakoptions) } - 朗读
 - **[ snooze ]** { [boolean](dataTypes#boolean) | {{ minutes?: [number](dataTypes#number); max?: [number](dataTypes#number) }} } - 贪睡: `false` 不允许贪睡; `true` 或对象允许贪睡, `minutes` 为每次贪睡的分钟数 (`1..60`), `max` 为一轮至多贪睡的次数 (`1..10`)
-- **[ autoSilenceMinutes ]** { [number](dataTypes#number) } - 无人处理时响多久自动停止 (分钟), 范围 `1..60`; 停止时发出 `silence` 事件
+- **[ autoSilenceMinutes ]** { [number](dataTypes#number) } - 无人处理时响多久自动停止 (分钟), 范围 `1..60`; 停止时发出 `silence` 事件. 设置了关闭挑战而省略时, 取插件设置页的默认值与 30 分钟中较大的一个
 - **[ holidays ]** { [HolidayFilter](#holidayfilter) | [null](dataTypes#null) } - 节假日过滤, `null` 为不过滤; 需要插件 1.2.0 及以上版本 (功能 `holidays`), 更早的插件上给出非 `null` 值时抛出 `PLUGIN_INCOMPATIBLE`
-- **[ dismiss ]** { [DismissOptions](#dismissoptions) | [null](dataTypes#null) } - 关闭方式, 需要插件的 `challenges` 功能 (插件 1.1.0 及更早版本不提供, 给出非 `null` 值时抛出 `PLUGIN_INCOMPATIBLE`)
+- **[ dismiss ]** { [DismissOptions](#dismissoptions) | [null](dataTypes#null) } - 关闭挑战, `null` 为不设挑战, 见 [关闭挑战](#关闭挑战); 需要插件 1.3.0 及以上版本 (功能 `challenges`), 更早的插件上给出非 `null` 值时抛出 `PLUGIN_INCOMPATIBLE`
 
 ### RepeatRule
 
@@ -1238,14 +1321,14 @@ alarms.add({ time: '07:30', label: '上班', holidays: { region: 'CN', mode: 'wo
 
 ### DismissOptions
 
-关闭挑战, 需要插件的 `challenges` 功能 (插件 1.1.0 及更早版本不提供).
+关闭挑战, 需要插件 1.3.0 及以上版本 (功能 `challenges`), 见 [关闭挑战](#关闭挑战). 省略的成员不保存在闹钟中, 响铃时由插件取默认值; 各成员与 `challenge` 的取值无关, 都会保存. [alarms.update](#m-update) 的 `dismiss` 按成员合并到已保存的值上.
 
-- **[ challenge = `'none'` ]** { `'none'` | `'math'` | `'shake'` | `'type'` | `'script'` } - 关闭方式
-- **[ math ]** {{ difficulty?: [number](dataTypes#number); count?: [number](dataTypes#number) }} - 算术题的难度 (`1..3`) 与题数 (`1..20`)
-- **[ shake ]** {{ count?: [number](dataTypes#number) }} - 摇晃次数 (`1..300`)
-- **[ type ]** {{ text?: [string](dataTypes#string) }} - 需要输入的文字, 至多 200 个字符
-- **[ script ]** {{ fallback?: `'none'` | `'math'` | `'shake'` | `'type'` }} - 脚本条件无法执行时的退路
-- **[ allowSnooze ]** { [boolean](dataTypes#boolean) } - 挑战期间是否允许贪睡
+- **[ challenge = `'none'` ]** { `'none'` | `'math'` | `'shake'` | `'type'` | `'script'` } - 挑战
+- **[ math ]** {{ difficulty?: [number](dataTypes#number); count?: [number](dataTypes#number) }} - 算术题的难度 (`1..3`, 默认 `2`) 与题数 (`1..20`, 默认 `3`)
+- **[ shake ]** {{ count?: [number](dataTypes#number) }} - 摇晃次数 (`1..300`, 默认 `30`)
+- **[ type ]** {{ text?: [string](dataTypes#string) }} - 需要输入的文字, 1 - 200 个字符且不能全为空白; 省略时每一轮从插件内置的句子中按界面语言选一句
+- **[ script ]** {{ fallback?: `'none'` | `'math'` | `'shake'` | `'type'` }} - 脚本条件无法执行时改用的挑战 (默认 `'none'`), 见 [脚本条件](#脚本条件)
+- **[ allowSnooze = `true` ]** { [boolean](dataTypes#boolean) } - 挑战期间是否允许在响铃界面, 通知与系统时钟 Intent 中贪睡; 脚本与插件工具的贪睡不受它限制
 
 ### AlarmFilter
 
@@ -1296,7 +1379,7 @@ alarms.add({ time: '07:30', label: '上班', holidays: { region: 'CN', mode: 'wo
 - **speak** { [SpeakOptions](#speakoptions) | [null](dataTypes#null) } - 朗读
 - **snooze** { [boolean](dataTypes#boolean) | {{ minutes?: [number](dataTypes#number); max?: [number](dataTypes#number) }} | [null](dataTypes#null) } - 贪睡, 不允许贪睡时为 `false`
 - **autoSilenceMinutes** { [number](dataTypes#number) | [null](dataTypes#null) } - 自动停止的分钟数
-- **dismiss** { [DismissOptions](#dismissoptions) | [null](dataTypes#null) } - 关闭方式
+- **dismiss** { [DismissOptions](#dismissoptions) | [null](dataTypes#null) } - 关闭挑战, 只含已保存的成员; 没有设置时为 `null`, 见 [关闭挑战](#关闭挑战)
 - **source** { `'user'` | `'script'` | `'tool'` | `'intent'` } - 创建来源: 插件界面, 脚本, 插件工具, 系统时钟 Intent
 - **updatedBy** { `'user'` | `'script'` | `'tool'` | `'intent'` } - 最后修改来源
 - **createdAt** { [number](dataTypes#number) } - 创建时刻
@@ -1342,7 +1425,7 @@ a.disable();
 - **since** { [number](dataTypes#number) } - 这一轮开始的时刻
 - **snoozed** { [boolean](dataTypes#boolean) } - 是否在贪睡中
 - **snoozeCount** { [number](dataTypes#number) } - 本次计划响铃已贪睡的次数
-- **challenge** { [string](dataTypes#string) | [null](dataTypes#null) } - 关闭挑战, 插件 1.1.0 及更早版本为 `null`
+- **challenge** { `'math'` | `'shake'` | `'type'` | `'script'` | [null](dataTypes#null) } - 关闭挑战: 正在发声的一轮为此刻生效的挑战, 排队与贪睡中的为闹钟设置的挑战, 没有挑战时为 `null` (插件 1.2.0 及更早版本总为 `null`), 见 [关闭挑战](#关闭挑战)
 
 ### Ringtone
 
@@ -1374,9 +1457,9 @@ a.disable();
 - **firedAt** { [number](dataTypes#number) } - 事件发生的时刻
 - **occurrence** { [string](dataTypes#string) } - 这一轮响铃的标识, 至多 128 个字符, 见 [事件](#事件)
 - **[ snoozeCount ]** { [number](dataTypes#number) } - `ring`, `snooze`: 已贪睡的次数
-- **[ by ]** { `'user'` | `'script'` | `'tool'` | `'challenge'` } - `snooze`, `dismiss`: 操作来源
+- **[ by ]** { `'user'` | `'script'` | `'tool'` | `'challenge'` } - `snooze`, `dismiss`: 操作来源; `'challenge'` 只用于 `dismiss`, 表示用户完成了关闭挑战 (插件 1.3.0 起)
 - **[ minutes ]** { [number](dataTypes#number) } - `snooze`: 贪睡分钟数
-- **[ challenge ]** { [string](dataTypes#string) | [null](dataTypes#null) } - `dismiss`: 关闭挑战
+- **[ challenge ]** { `'math'` | `'shake'` | `'type'` | `'script'` } - `ring`, `dismiss`: 此刻生效的关闭挑战, 没有挑战时不存在 (插件 1.3.0 起), 见 [关闭挑战](#关闭挑战)
 - **[ ringMillis ]** { [number](dataTypes#number) } - `silence`: 响了多久 (毫秒)
 - **[ reason ]** { [string](dataTypes#string) } - `miss`: `'off'` 或 `'late'`; `skip`: `'skipNext'` (跳过下一次), `'holiday'` (被 [节假日过滤](#holidayfilter) 跳过) 或 `'script'` (脚本在 `beforeRing` 时调用了 `skip`), 后两者需要插件 1.2.0 及以上版本
 - **[ detail ]** { [string](dataTypes#string) } - `skip` 且 `reason` 为 `'script'` 时, 脚本传给 `skip` 的原因; 脚本没有给出原因时不存在
@@ -1498,7 +1581,7 @@ if (info !== null) {
 - **pluginVersionCode** { [number](dataTypes#number) } - 插件版本号
 - **packageName** { [string](dataTypes#string) } - 插件包名
 - **contractVersion** { [number](dataTypes#number) } - 闹钟插件契约版本, 现为 `1`
-- **features** { [string](dataTypes#string)[[]](dataTypes#array) } - 插件实现的功能: `alarms` (闹钟, 插件 1.0.x 只有它), `timers` (计时器) 与 `stopwatch` (秒表) (插件 1.1.0 起), `holidays` (节假日) 与 `beforeRing` (响铃前决定) (插件 1.2.0 起), 以及计划中的 `challenges`; 应按它判断能力, 不要假定所有功能都存在
+- **features** { [string](dataTypes#string)[[]](dataTypes#array) } - 插件实现的功能: `alarms` (闹钟, 插件 1.0.x 只有它), `timers` (计时器) 与 `stopwatch` (秒表) (插件 1.1.0 起), `holidays` (节假日) 与 `beforeRing` (响铃前决定) (插件 1.2.0 起), `challenges` (关闭挑战) (插件 1.3.0 起); 应按它判断能力, 不要假定所有功能都存在
 - **permissions** {{ exactAlarm: [boolean](dataTypes#boolean); notifications: [boolean](dataTypes#boolean); fullScreen: [boolean](dataTypes#boolean) }} - 插件当前持有的精确闹钟, 通知与全屏通知权限
 - **holidayDataVersion** { [string](dataTypes#string) | [null](dataTypes#null) } - 节假日数据版本, 与 [alarms.holidays.info](#m-holidaysinfo) 返回的 `version` 二者相同; 没有 `holidays` 功能时为 `null`
 - **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 需要用户注意的情况, 是英文句子, 没有时为空数组. 插件检查默认地区与已启用闹钟所用的节假日地区 (相同的句子只出现一次), 有三种情形: 地区无法解析 (代码未知, 或默认地区没有数据), 使用它的闹钟只按星期规则响铃; 某地区的数据不含当年 (句中给出数据覆盖的年份范围), 使用它的闹钟当年只按星期规则响铃; 某地区当年或次年是推算年份 (句中给出从哪一年起推算), 补班与调休尚未公布, 可能变化
@@ -1510,7 +1593,7 @@ if (info !== null) {
 | --- | --- |
 | `PLUGIN_UNAVAILABLE` | 未安装 3-Chime Alarm, 或插件不应答 |
 | `PLUGIN_DISABLED` | 插件已在插件中心停用或未授权 |
-| `PLUGIN_INCOMPATIBLE` | 插件版本或契约版本不兼容, 或插件未声明该调用所需的功能 (例如插件 1.0.x 上的 [alarms.timers](#p-timers) 与 [alarms.stopwatch](#p-stopwatch), 插件 1.1.0 上的 [alarms.holidays](#p-holidays), `holidays` 选项与 `beforeRing` 事件, 消息提示升级到 1.2.0; 插件 1.2.0 上的 `dismiss` 选项) |
+| `PLUGIN_INCOMPATIBLE` | 插件版本或契约版本不兼容, 或插件未声明该调用所需的功能 (例如插件 1.0.x 上的 [alarms.timers](#p-timers) 与 [alarms.stopwatch](#p-stopwatch), 插件 1.1.0 上的 [alarms.holidays](#p-holidays), `holidays` 选项与 `beforeRing` 事件, 消息提示升级到 1.2.0; 插件 1.2.0 上非 `null` 的 `dismiss` 选项, 消息提示升级到 1.3.0) |
 | `PERMISSION_REQUIRED` | 调用会留下启用的闹钟或运行中的计时器, 或要让计时器贪睡, 而插件没有精确闹钟权限 (Android 12 - 12L); `hint` 为 `alarms.openPlugin('permissions')`. 缺少通知或全屏通知权限不会让调用失败 |
 | `INVALID_OPTIONS` | 选项未知, 类型错误, 缺少必填项或超出取值范围 (包括计时器的时长); 对响铃中的计时器暂停, 继续, 加时或重置; 秒表不在运行中时记圈. 消息写明原因 |
 | `INVALID_RULE` | 重复规则格式错误或使用了不支持的部分 |
@@ -1536,7 +1619,8 @@ if (info !== null) {
 | `exclude` 日期 / `vibrate` 节奏 | 366 个 / 64 项 |
 | [preview](#m-preview) / [upcoming](#m-upcoming) 条数 | 366 / 100 (默认 10 / 1) |
 | 铃声文件 / 导入的铃声 | 20 MiB / 500 个 |
-| `autoSilenceMinutes` | 1 - 60 分钟 (默认 10) |
+| `autoSilenceMinutes` | 1 - 60 分钟 (默认 10, 设置了关闭挑战时至少 30) |
+| 关闭挑战的算术题 / 摇晃 / 输入文字 | 1 - 20 题 / 1 - 300 次 / 200 个字符 |
 | 贪睡 | 每次 1 - 60 分钟 (默认 10), 每轮至多 10 次 (默认 3) |
 | `sound.rampSeconds` / `sound.volume` | 0 - 300 秒 / 0 - 1 |
 | `speak.repeatInterval` | 0 - 3600 秒 |

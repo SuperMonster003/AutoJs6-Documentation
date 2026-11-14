@@ -1,5 +1,20 @@
 # 工作簿对象 (Workbook)
 
+<!-- runtime-support:begin Workbook# -->
+<!-- 本段由 generator/runtime-support.js 根据 AutoJs6 运行时覆盖矩阵生成, 不要手动修改; 数据源 ksp -->
+
+| 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
+| --- | --- | --- | --- | --- |
+| 入口 | `Workbook` 对象 | `autojs6:xlsx` | `autojs6:xlsx` | `host.xlsx` |
+| 状态 | 已支持 30 项 | 已支持 30 项 | 已支持 30 项 | 需授权 30 项 |
+| 授权 | - | - | - | `xlsx.control` 30 项 |
+
+各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.
+
+Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 API](runtimeApis#执行方式).
+
+<!-- runtime-support:end -->
+
 Workbook 是 [xlsx.open](xlsx#m-open) 与 [xlsx.create](xlsx#m-create) 返回的工作簿对象, 对应插件进程中一个打开的工作簿. 用它取得 [工作表](xlsxSheetType), 管理工作表, 注册样式, 重算公式并保存到文件.
 
 每个方法都有同步形态与 `Async` 形态, 参数与结果一致, 规则同 [xlsx 模块](xlsx#同步-异步与进度): 同步形态阻塞当前脚本线程, `Async` 形态返回带 `cancel()` 的 [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise). 失败时抛出 (或拒绝为) [XlsxError](xlsx#c-xlsxerror). 只有 [saveAsync](#m-saveasync) 报告进度.

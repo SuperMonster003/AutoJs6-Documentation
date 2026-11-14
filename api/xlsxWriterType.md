@@ -1,5 +1,20 @@
 # 写出器对象 (Writer)
 
+<!-- runtime-support:begin Writer# -->
+<!-- 本段由 generator/runtime-support.js 根据 AutoJs6 运行时覆盖矩阵生成, 不要手动修改; 数据源 ksp -->
+
+| 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
+| --- | --- | --- | --- | --- |
+| 入口 | `Writer` 对象 | `autojs6:xlsx` | `autojs6:xlsx` | `host.xlsx` |
+| 状态 | 已支持 13 项 | 已支持 13 项 | 已支持 13 项 | 需授权 13 项 |
+| 授权 | - | - | - | `xlsx.control` 13 项 |
+
+各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.
+
+Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 API](runtimeApis#执行方式).
+
+<!-- runtime-support:end -->
+
 Writer 是 [xlsx.createWriter](xlsx#m-createwriter) 返回的写出器对象, 用于逐行生成很大的 xlsx, csv 或 tsv 文件. 插件只在内存中保留最近写出的 100 行, 内存占用与行数无关.
 
 每个方法都有同步形态与 `Async` 形态, 参数与结果一致, 规则同 [xlsx 模块](xlsx#同步-异步与进度); 其中只有 [closeAsync](#m-closeasync) 报告进度. 失败时抛出 (或拒绝为) [XlsxError](xlsx#c-xlsxerror), 与单元格有关时错误的 `sheet` 与 `ref` 指出位置.

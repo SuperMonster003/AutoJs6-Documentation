@@ -1,5 +1,27 @@
 # 工作表对象 (Sheet)
 
+<!-- runtime-support:begin Sheet# -->
+<!-- 本段由 generator/runtime-support.js 根据 AutoJs6 运行时覆盖矩阵生成, 不要手动修改; 数据源 ksp -->
+
+| 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
+| --- | --- | --- | --- | --- |
+| 入口 | `Sheet` 对象 | `autojs6:xlsx` | `autojs6:xlsx` | `host.xlsx` |
+| 状态 | 已支持 64 项 | 已支持 60 项, 不适用 4 项 | 已支持 60 项, 不适用 4 项 | 需授权 60 项, 不适用 4 项 |
+| 授权 | - | - | - | `xlsx.control` 60 项 |
+
+差异项 (4 项): 下表列出入口, 状态或授权与同列多数 API 不同的 API, 未列出的 API 与同列多数一致.
+
+| API | Node.js 主线程 | Node.js Worker | Bun |
+| --- | --- | --- | --- |
+| `Sheet#cols` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` |
+| `Sheet#dimension` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` |
+| `Sheet#index` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` |
+| `Sheet#rows` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` | <span title="not-portable: sync-only">不适用</span> (依赖同步阻塞), 等价写法: `await sheet.properties() of the Node / Bun Sheet, which answers { name, index, rows, cols, dimension }` |
+
+Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 API](runtimeApis#执行方式).
+
+<!-- runtime-support:end -->
+
 Sheet 是 [Workbook#sheet](xlsxWorkbookType#m-sheet), [Workbook#addSheet](xlsxWorkbookType#m-addsheet) 与 [Workbook#copySheet](xlsxWorkbookType#m-copysheet) 返回的工作表对象, 指向打开的工作簿中的一个工作表. 用它读取行与单元格, 写入值与公式, 插入与删除行列, 排序, 设置样式与版式, 添加批注, 超链接, 图片, 条件格式与数据有效性.
 
 每个方法都有同步形态与 `Async` 形态, 参数与结果一致, 规则同 [xlsx 模块](xlsx#同步-异步与进度); 工作表的方法都不报告进度. 失败时抛出 (或拒绝为) [XlsxError](xlsx#c-xlsxerror), 与单元格有关时错误的 `sheet` 与 `ref` 指出位置.

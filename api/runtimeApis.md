@@ -2424,7 +2424,7 @@ console.log(await host.xlsx.sheetNames('/sdcard/Documents/sales.xlsx'));
 - 全部成员返回 Promise. 不带后缀的名称与 Async 形态是同一个调用, 两者都接受选项中的 `onProgress`; 不提供阻塞式调用.
 - 参数个数或类型不符时 Promise 以 `INVALID_ARGUMENT` 拒绝, 不同步抛出. 参数须能表示为 JSON, NaN 与 Infinity 也是 `INVALID_ARGUMENT`; 日期以 Date 读写.
 - 返回的 Promise 带不可枚举的 `cancel()`: 调用进行中返回 true, 宿主取消任务, Promise 以 `CANCELLED` 拒绝.
-- `onProgress` 在调用方的 JS 线程运行, 收到 `{ opId, percent, stage, current, total }`, 只有报告进度的方法 (写文件的模块方法, sniff, Workbook.save 与 Writer.close) 调用它. 它抛出错误或返回被拒绝的 Promise 时, 任务被取消, 调用以该错误拒绝.
+- `onProgress` 在调用方的 JS 线程运行, 收到 `{ opId, percent, stage, current, total }`, 只有报告进度的方法 (写文件的模块方法, sniff, Workbook.save 与 Writer.close) 调用它, TypeScript 声明也只在这些方法的选项中列出它. 它抛出错误或返回被拒绝的 Promise 时, 任务被取消, 调用以该错误拒绝.
 
 能力按每次调用声明, 与 AutoJs6 脚本相同:
 
@@ -2463,7 +2463,7 @@ try {
 
 ### Writer 与查看器
 
-createWriter 返回冻结的 Writer (format, rowCount, addSheet, addRow, addRows, close, abort 及其 Async 形态). 不带选项的 addRow 先缓存在当前 JS 线程, 每 1000 行作为一次 addRows 发给宿主; 其他调用会先发出缓存的行. rowCount 包括已发出, 正在发送与缓存中的行, 发送失败的行退回缓存. `close({ onProgress })` 发出余下的行并完成文件, 这些行写入失败时 Writer 中止, 与 AutoJs6 脚本相同; abort 重复调用安全. 脚本结束时宿主丢弃未完成的文件.
+createWriter 返回冻结的 Writer (format, rowCount, addSheet, addRow, addRows, close, abort 及其 Async 形态). 不带选项的 addRow 先缓存在当前 JS 线程, 每 1000 行作为一次 addRows 发给宿主; 其他调用会先发出缓存的行. rowCount 包括已发出, 正在发送与缓存中的行. 与 AutoJs6 脚本相同, 发送失败时只有插件未接收的行退回缓存, 显式调用的 addRows 失败时插件已接收的行计入 rowCount, 所以重试时只需再发其余的行, 不会重复写出; 较早的 AutoJs6 6.8.1 开发版本不报告接收的行数, 此时按全部未接收处理. 重试前先等之前的调用结束, 否则退回的行可能排在之后加入的行或新工作表之后. `close({ onProgress })` 发出余下的行并完成文件, 这些行写入失败时 Writer 中止, 与 AutoJs6 脚本相同. close (包括失败的 close), abort 或宿主报告 `SESSION_CLOSED` 之后, 除 abort 外的调用立即以 `SESSION_CLOSED` 拒绝, rowCount 不再变化; abort 重复调用安全. 脚本结束时宿主丢弃未完成的文件.
 
 view 返回冻结的 SheetViewSession, 有 isClosed, reason, on/addListener, once, off/removeListener, removeAllListeners, listenerCount, update, select, state 和 close. select 事件的数据为 `{ sheet, row, col, values }`, close 事件为 `{ reason }`. 尚无监听器时每个事件名最多保留 32 条, 添加监听器后补发. update 与 select 的结果为会话本身, state 返回 `{ sheet, row, col, rows, cols, token }`. `close()` 结束脚本会话并把查看器留给用户, `close({ finish: true })` 同时关闭查看器, 随后收到 reason 为 `finished` 的 close 事件; 其他 reason 为 `closed`, `replaced`, `timeout`, `overflow` (脚本不处理的事件积压过多) 与 `error`. 查看器打开期间脚本保持运行.
 

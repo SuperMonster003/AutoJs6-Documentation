@@ -32,6 +32,8 @@
 
 - `更新` [项目配置 (project.json)](projectConfig#缺少权限时的表现): 补充 "缺少权限时的表现" 一节, 说明打包应用缺少对应的前台服务权限时, 截图 (images.requestScreenCapture), 网页的后台录音与后台录像, 以及 recorder 模块的录音不再启动前台服务, 改为报错并写明所缺的权限, 打包应用设置页的 "开机时" 开关在缺少 RECEIVE_BOOT_COMPLETED 时不可用; launchConfig.runOnBoot 一节补充该项为 true 时打包始终保留 RECEIVE_BOOT_COMPLETED, 常见问题增加 "打包应用同意截图授权后仍无法截图"; [运行时 API (Runtime APIs)](runtimeApis#打包权限与平台边界) 的 "打包权限与平台边界" 增加该节的链接 (AutoJs6 6.8.1)
 
+- `更新` [项目配置 (project.json)](projectConfig#改用规范键名): 补充 "改用规范键名" 一节, 说明项目配置页菜单中的 "改用规范键名" 把别名, 规范键的其他写法与段名别名改为规范键名, 反向别名改名时把值取反, 只在有这类键时出现, project.json 不是合法 JSON 时不能改用, 以及较早版本的 AutoJs6 与 AutoJs4 / AutoX 不识别部分规范键名; "保存时的行为", "反向别名", "来自 AutoJs4 与 AutoX 的键" 与常见问题 "hideLogs 等配置每次保存后都会反过来" 增加该节的链接 (AutoJs6 6.8.1, AutoJs6 issue #598)
+
 - `更新` [插件 (Plugins)](plugins#插件设置页入口): 补充 "插件设置页入口" 一节, 说明插件中心的插件设置页按 meta-data `org.autojs.plugin.SETTINGS_ACTION`, MCP Server 与 3-Shell Terminal 原有的设置页 action 的顺序打开插件自身的设置页, 以及 meta-data 的写法与对 Activity 的要求 (AutoJs6 6.8.1)
 
 - `更新` [控制台 (Console)](console#p-restoredentrycount): 补充 restoredEntryCount 属性, 即日志页从 AutoJs6 上一个进程恢复的日志条目数 (读取期间为 null), 脚本中的 console 读取始终为 0 (AutoJs6 6.8.1)

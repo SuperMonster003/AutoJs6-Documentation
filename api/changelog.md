@@ -34,6 +34,8 @@
 
 - `更新` [项目配置 (project.json)](projectConfig#改用规范键名): 补充 "改用规范键名" 一节, 说明项目配置页菜单中的 "改用规范键名" 把别名, 规范键的其他写法与段名别名改为规范键名, 反向别名改名时把值取反, 只在有这类键时出现, project.json 不是合法 JSON 时不能改用, 以及较早版本的 AutoJs6 与 AutoJs4 / AutoX 不识别部分规范键名; "保存时的行为", "反向别名", "来自 AutoJs4 与 AutoX 的键" 与常见问题 "hideLogs 等配置每次保存后都会反过来" 增加该节的链接 (AutoJs6 6.8.1, AutoJs6 issue #598)
 
+- `更新` [调试 (Debugging)](debugging#事件): 补充 "UI 线程上的暂停" 说明: 在代码编辑器中调试时, UI 线程 (如 "ui" 脚本的主体与界面事件回调) 停下后立即自动继续 (先触发 pause 事件, 随即触发 resume 事件), 编辑器提示停下的位置, 其他线程不随之暂停, 也无法在该处查看变量; 经 3-Probe Debugger 连接的调试器可以让 UI 线程停下并查看变量, 暂停默认至多 60 秒后自动继续; resume 事件的触发时机随之补充 (AutoJs6 6.8.1)
+
 - `更新` [插件 (Plugins)](plugins#插件设置页入口): 补充 "插件设置页入口" 一节, 说明插件中心的插件设置页按 meta-data `org.autojs.plugin.SETTINGS_ACTION`, MCP Server 与 3-Shell Terminal 原有的设置页 action 的顺序打开插件自身的设置页, 以及 meta-data 的写法与对 Activity 的要求 (AutoJs6 6.8.1)
 
 - `更新` [控制台 (Console)](console#p-restoredentrycount): 补充 restoredEntryCount 属性, 即日志页从 AutoJs6 上一个进程恢复的日志条目数 (读取期间为 null), 脚本中的 console 读取始终为 0 (AutoJs6 6.8.1)

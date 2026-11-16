@@ -1,0 +1,92 @@
+{
+  "source": "..\\api\\debugScripts.md",
+  "miscs": [
+    {
+      "textRaw": "调试脚本 (Debug Scripts)",
+      "name": "调试脚本 (Debug Scripts)",
+      "type": "misc",
+      "desc": "<p>自 AutoJs6 6.8.1 起, 可以用两种方式调试脚本:</p>\n<ul>\n<li>代码编辑器内调试: 编辑器菜单中的 &quot;调试&quot;, 不需要电脑与插件.</li>\n<li>远程调试: 安装 <a href=\"threeProbeDebugger\">3-Probe Debugger</a> 插件后, 在电脑上用 VS Code, JetBrains IDE, Neovim 等支持 Debug Adapter Protocol (DAP) 的编辑器调试设备上的脚本.</li>\n</ul>\n<p>本页面介绍远程调试. 本页面不是脚本 API; 脚本得知自身是否正被调试, 等待调试器附加的方法见 <a href=\"debugging\">调试 (Debugging)</a>.</p>\n<hr>\n",
+      "miscs": [
+        {
+          "textRaw": "准备",
+          "name": "准备",
+          "desc": "<ul>\n<li>AutoJs6 6.8.1 (内部版本 6641) 或更高版本, 以及 3-Probe Debugger 1.0.0 或更高版本. 在插件中心启用插件, 并在主页抽屉中打开 &quot;调试服务&quot;, 见 <a href=\"threeProbeDebugger#安装与启用\">安装与启用</a>.</li>\n<li>TypeScript 脚本需要 TypeScript 编译插件 (TypeScript Engine); Node.js 脚本需要 Node.js 运行时插件 2.2.0 或更高版本.</li>\n<li>电脑能到达手机: 数据线与 <code>adb</code>, 同一局域网, 或 AutoJs6 的开发连接, 见 <a href=\"threeProbeDebugger#连接方式\">连接方式</a>.</li>\n</ul>\n<p>脚本按文件名决定在哪个引擎上运行:</p>\n<table>\n<thead>\n<tr>\n<th>文件</th>\n<th>引擎</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>.js</code></td>\n<td>Rhino</td>\n</tr>\n<tr>\n<td><code>.ts</code>, <code>.tsx</code> (不含 <code>.d.ts</code>)</td>\n<td>由 AutoJs6 编译后在 Rhino 上运行, 断点与单步按源映射落在 <code>.ts</code> 源码上</td>\n</tr>\n<tr>\n<td><code>.node.js</code>, <code>.mjs</code>, <code>.cjs</code>, <code>.mts</code>, <code>.cts</code>, Node.js 项目</td>\n<td>Node.js</td>\n</tr>\n</tbody>\n</table>\n<p>单个 <code>.ts</code> 文件不能作为 Node.js 脚本调试 (与普通运行一致); Node.js 的单文件 TypeScript 请用 <code>.mts</code> 或 <code>.cts</code>, <code>.ts</code> 放进 Node.js 项目.</p>\n",
+          "type": "misc",
+          "displayName": "准备"
+        },
+        {
+          "textRaw": "三种开始方式",
+          "name": "三种开始方式",
+          "desc": "<ul>\n<li>启动 (launch): 由电脑启动脚本并调试. 脚本可以是电脑上的文件 (文本随启动发送到设备, 设备上不需要有该文件), 设备上的文件, 或保存到设备的项目.</li>\n<li>附加 (attach): 附加到正在运行的脚本. 只有在调试服务开启之后开始运行的 Rhino 脚本可以附加, 见 <a href=\"debugging#可附加的条件\">可附加的条件</a>.</li>\n<li>等待调试器: 让脚本启动后先等调试器附加, 再开始运行.<ul>\n<li>在代码编辑器的菜单或文件管理器中脚本的选项菜单中选择 &quot;调试运行&quot;. 脚本先等待调试器附加 (对话框显示剩余时间), 附加后在调试器完成设置时开始运行; 等待超时后脚本照常运行, 不调试. 对话框中的 &quot;直接运行&quot; 不等待. 只有在 Rhino 引擎上运行的脚本可以调试运行.</li>\n<li>在脚本中调用 <a href=\"debugging#m-waitforattach\">debugging.waitForAttach</a>.</li>\n<li>然后在电脑上用附加配置并设置 <code>waitForTarget: true</code>, 调试器附加到正在等待的脚本或下一个启动的脚本.</li>\n</ul>\n</li>\n</ul>\n",
+          "type": "misc",
+          "displayName": "VS Code"
+        },
+        {
+          "textRaw": "VS Code",
+          "name": "vs_code",
+          "desc": "<p>需要 <a href=\"https://github.com/SuperMonster003/AutoJs6-VSCode-Extension\">AutoJs6 VSCode 扩展</a> 1.2.0 或更高版本.</p>\n<ol>\n<li>用扩展与设备建立连接 (任一种方式均可). AutoJs6 默认随开发连接开启调试服务, 未开启时 VS Code 会自动开启.</li>\n<li>开始调试 (任选其一):<ul>\n<li>点击编辑器标题栏的 &quot;调试脚本&quot; 按钮, 或在资源管理器中右键脚本文件选择该命令.</li>\n<li>没有 <code>launch.json</code> 时按 <code>F5</code> 直接调试当前文件; VS Code 询问使用哪个调试器时选择 &quot;AutoJs6&quot;.</li>\n<li>在 <code>launch.json</code> 中添加 &quot;AutoJs6: 调试当前文件&quot;, &quot;AutoJs6: 调试项目&quot; 或 &quot;AutoJs6: 附加到脚本&quot; 配置.</li>\n</ul>\n</li>\n<li>脚本来源:<ul>\n<li>单个文件: 编辑器中的文本 (包括未保存的修改) 随启动发送到设备.</li>\n<li>项目 (含 <code>project.json</code> 的目录): 先像 &quot;保存项目到设备&quot; 那样保存到设备, 再调试设备上的副本; 断点 (包括 <code>require</code> 的模块中的断点) 对应回本地文件.</li>\n<li>设备文件: 在 &quot;设备文件&quot; 视图中打开的 <code>autojs6fs://</code> 文件可以直接设置断点并调试.</li>\n</ul>\n</li>\n<li>调试通道由调试配置的 <code>transport</code> 决定, 默认 <code>auto</code>: 经 USB (ADB) 连接的设备自动执行 <code>adb forward</code>, 经局域网连接的设备直接连接 <code>&lt;手机地址&gt;:8347</code> (监听范围要设为局域网), 直连不可用时改用开发连接隧道.</li>\n</ol>\n<pre><code class=\"lang-json\">{\n    &quot;version&quot;: &quot;0.2.0&quot;,\n    &quot;configurations&quot;: [\n        { &quot;type&quot;: &quot;autojs6&quot;, &quot;request&quot;: &quot;launch&quot;, &quot;name&quot;: &quot;Debug current script&quot;, &quot;program&quot;: &quot;${file}&quot;, &quot;stopOnEntry&quot;: false },\n        { &quot;type&quot;: &quot;autojs6&quot;, &quot;request&quot;: &quot;launch&quot;, &quot;name&quot;: &quot;Debug project&quot;, &quot;project&quot;: &quot;${workspaceFolder}&quot; },\n        { &quot;type&quot;: &quot;autojs6&quot;, &quot;request&quot;: &quot;attach&quot;, &quot;name&quot;: &quot;Attach to a running script&quot;, &quot;waitForTarget&quot;: true }\n    ]\n}\n</code></pre>\n<ul>\n<li>条件断点, 命中次数断点, 日志点, 异常断点 (全部 / 未捕获), 修改变量值, 监视, 悬停求值与调试控制台中的求值 (带自动补全) 均可使用. 悬停只显示简单表达式的值, 不调用 getter; 调试控制台求值期间不会停在断点.</li>\n<li>子脚本: 被调试脚本用 <code>engines.execScript</code> / <code>engines.execScriptFile</code> 启动的脚本默认在同一会话中调试, 线程显示为 &quot;脚本 / 线程&quot;, 断点同样生效; <code>debugChildScripts: false</code> 关闭. <code>childSessions: true</code> 时每个子脚本有自己的调试会话 (经隧道时不可用, 不可用时改为并入并在调试控制台说明原因).</li>\n<li>经局域网调试时, 第一次需要在手机上确认, 见 <a href=\"#配对密钥与令牌\">配对密钥与令牌</a>. 扩展把配对密钥保存在 VS Code 的机密存储中; 命令 &quot;忘记手机的调试配对密钥&quot; 删除它, &quot;选择调试设备&quot; 更改本工作区调试时使用的设备.</li>\n</ul>\n",
+          "type": "misc",
+          "displayName": "VS Code"
+        },
+        {
+          "textRaw": "Node.js 脚本",
+          "name": "Node.js 脚本",
+          "desc": "<ul>\n<li>启动后脚本先在第一行等待调试器. VS Code 自动附加其自带的 JavaScript 调试器 (js-debug), 作为 AutoJs6 调试会话的子会话; 断点, 单步, 调用栈与变量的用法与调试本机的 Node.js 程序相同. 调试控制台显示中继的连接地址.</li>\n<li>调试器经插件的 Node.js 中继端口 (默认 <code>8348</code>) 连接. 经数据线时转发该端口 (<code>adb forward tcp:8348 tcp:8348</code>, VS Code 扩展自动完成); 没有 ADB 时 (局域网直连或隧道), 电脑经局域网连接手机的 <code>8348</code>, 因此监听范围要设为局域网.</li>\n<li>规定时间 (默认 30 秒) 内没有调试器连上时脚本结束, 不运行. 脚本结束后中继自动断开调试器.</li>\n<li>TypeScript 源文件 (<code>.mts</code>, <code>.cts</code> 与 Node.js 项目中的 <code>.ts</code>) 中的断点经源映射对应回源文件. 电脑上的文件文本随启动发送到设备时, 以同名文件运行, 断点同样按文件对应.</li>\n<li>已在运行的 Node.js 脚本不能附加, 只能以调试模式启动.</li>\n<li>电脑设置了 HTTP 代理 (例如环境变量 <code>HTTP_PROXY</code>) 时, 调试器经局域网访问中继的请求可能被代理拦下并返回 <code>503</code>, 此时把手机地址加入不走代理的列表 (例如 <code>NO_PROXY</code>).</li>\n<li>其他 DAP 客户端需要自行配置 Node.js 调试器 (Chrome DevTools Protocol) 连接中继端口.</li>\n</ul>\n",
+          "type": "misc",
+          "displayName": "调试配置"
+        },
+        {
+          "textRaw": "调试配置",
+          "name": "调试配置",
+          "desc": "<p>VS Code 的 <code>launch.json</code> 与通用 DAP 客户端的 <code>launch</code> / <code>attach</code> 参数使用同一组属性:</p>\n<table>\n<thead>\n<tr>\n<th>属性</th>\n<th>请求</th>\n<th>类型与默认值</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>program</code></td>\n<td>launch</td>\n<td>字符串</td>\n<td>电脑上的文件 (启动时一并发送其文本), 设备文件 (<code>autojs6fs://</code>) 或设备上的绝对路径</td>\n</tr>\n<tr>\n<td><code>project</code></td>\n<td>launch</td>\n<td>字符串, 可选</td>\n<td>电脑上的 AutoJs6 项目目录: 先保存到设备, 再以其入口启动, 并自动设置 <code>localRoot</code> / <code>remoteRoot</code> (VS Code 扩展)</td>\n</tr>\n<tr>\n<td><code>engine</code></td>\n<td>launch</td>\n<td><code>auto</code> / <code>rhino</code> / <code>node</code>, 默认 <code>auto</code></td>\n<td>运行引擎, <code>auto</code> 按文件名判断 (VS Code 扩展)</td>\n</tr>\n<tr>\n<td><code>stopOnEntry</code></td>\n<td>launch</td>\n<td>布尔, <code>false</code></td>\n<td>在脚本的第一行暂停</td>\n</tr>\n<tr>\n<td><code>targetId</code> / <code>targetName</code></td>\n<td>attach</td>\n<td>字符串, 可选</td>\n<td>要附加的脚本 (id 或名称); 都省略时附加最新启动的脚本</td>\n</tr>\n<tr>\n<td><code>waitForTarget</code></td>\n<td>attach</td>\n<td>布尔, <code>false</code></td>\n<td>没有匹配的脚本时, 等待下一个启动的脚本 (正在 &quot;调试运行&quot; 中等待的脚本也算)</td>\n</tr>\n<tr>\n<td><code>waitTimeoutMs</code></td>\n<td>attach</td>\n<td>整数, 默认与上限 <code>600000</code></td>\n<td><code>waitForTarget</code> 的等待时长 (毫秒)</td>\n</tr>\n<tr>\n<td><code>localRoot</code> / <code>remoteRoot</code></td>\n<td>两者</td>\n<td>字符串, 可选</td>\n<td>电脑上的目录与它对应的设备目录, 两者同时给出才生效</td>\n</tr>\n<tr>\n<td><code>pathMappings</code></td>\n<td>两者</td>\n<td>数组, 可选</td>\n<td><code>[{ &quot;localPath&quot;: &quot;...&quot;, &quot;remoteName&quot;: &quot;...&quot; }]</code>: 电脑上的单个文件与它在 AutoJs6 中的源名 (设备路径, 或没有文件的脚本的名称)</td>\n</tr>\n<tr>\n<td><code>justMyCode</code></td>\n<td>两者</td>\n<td>布尔, <code>true</code></td>\n<td>单步与调用栈中略过 AutoJs6 的内部模块</td>\n</tr>\n<tr>\n<td><code>stopAllThreads</code></td>\n<td>两者</td>\n<td>布尔, <code>true</code></td>\n<td>一个线程暂停时, 同时暂停脚本的其他线程</td>\n</tr>\n<tr>\n<td><code>uiThreadPauseTimeoutMs</code></td>\n<td>两者</td>\n<td>整数, <code>60000</code></td>\n<td>UI 线程暂停超过这么多毫秒后自动继续, <code>0</code> 为不自动继续</td>\n</tr>\n<tr>\n<td><code>debugChildScripts</code></td>\n<td>两者</td>\n<td>布尔, <code>true</code></td>\n<td>在本会话中一并调试 <code>engines.execScript</code> / <code>execScriptFile</code> 启动的脚本</td>\n</tr>\n<tr>\n<td><code>childSessions</code></td>\n<td>两者</td>\n<td>布尔, <code>false</code></td>\n<td>每个子脚本一个独立的调试会话 (需要客户端支持, 经隧道时不可用)</td>\n</tr>\n<tr>\n<td><code>device</code></td>\n<td>两者</td>\n<td>字符串, 可选</td>\n<td>设备 id 或名称 (VS Code 扩展)</td>\n</tr>\n<tr>\n<td><code>host</code> / <code>port</code></td>\n<td>两者</td>\n<td>可选</td>\n<td>手动指定 DAP 地址, 跳过 VS Code 扩展的自动引导</td>\n</tr>\n<tr>\n<td><code>transport</code></td>\n<td>两者</td>\n<td><code>auto</code> / <code>tcp</code> / <code>tunnel</code>, 默认 <code>auto</code></td>\n<td>VS Code 扩展到达设备的方式</td>\n</tr>\n<tr>\n<td><code>token</code></td>\n<td>两者</td>\n<td>字符串, 可选</td>\n<td>插件开启令牌模式时的令牌</td>\n</tr>\n<tr>\n<td><code>pairingKey</code></td>\n<td>两者</td>\n<td>字符串, 可选</td>\n<td>局域网配对密钥, 见 <a href=\"#配对密钥与令牌\">配对密钥与令牌</a></td>\n</tr>\n<tr>\n<td><code>terminateOnDisconnect</code></td>\n<td>两者</td>\n<td>布尔, launch 为 <code>true</code>, attach 为 <code>false</code></td>\n<td>调试器断开时是否结束脚本</td>\n</tr>\n</tbody>\n</table>\n",
+          "type": "misc",
+          "displayName": "调试配置"
+        },
+        {
+          "textRaw": "通用 DAP 客户端",
+          "name": "通用_dap_客户端",
+          "desc": "<p>不带 AutoJs6 专用扩展的 DAP 客户端以 TCP 方式连接插件的 DAP 端口:</p>\n<ol>\n<li>经数据线时先在电脑上执行 <code>adb forward tcp:8347 tcp:8347</code>, 客户端连接 <code>127.0.0.1:8347</code>; 经局域网时把插件的监听范围设为局域网, 客户端连接 <code>&lt;手机地址&gt;:8347</code>.</li>\n<li>把脚本放到设备上 (例如 VS Code 扩展的 &quot;保存到设备&quot;, 或 <code>adb push</code>), 在电脑上保留同样内容的副本, 用 <code>localRoot</code> / <code>remoteRoot</code> 把电脑上的目录对应到设备目录, 断点设在电脑上的副本里.</li>\n<li>用附加配置并设置 <code>waitForTarget: true</code>, 开始调试后在手机上运行脚本; 或让脚本调用 <a href=\"debugging#m-waitforattach\">debugging.waitForAttach</a>, 或用 &quot;调试运行&quot; 启动它. 也可以用 <code>launch</code> 并把 <code>program</code> 设为设备上的绝对路径.</li>\n</ol>\n",
+          "modules": [
+            {
+              "textRaw": "Neovim (nvim-dap)",
+              "name": "neovim_(nvim-dap)",
+              "desc": "<p>以下配置已用 Neovim 0.12.6 与 nvim-dap 0.10.0 实测 (Android 9 设备, 经 <code>adb forward</code>):</p>\n<pre><code class=\"lang-lua\">-- adb forward tcp:8347 tcp:8347\nlocal dap = require(&quot;dap&quot;)\ndap.adapters.autojs6 = { type = &quot;server&quot;, host = &quot;127.0.0.1&quot;, port = 8347 }\ndap.configurations.javascript = {\n    {\n        type = &quot;autojs6&quot;,\n        request = &quot;attach&quot;,\n        name = &quot;AutoJs6: attach&quot;,\n        waitForTarget = true,\n        localRoot = &quot;/path/to/scripts&quot;,\n        remoteRoot = &quot;/sdcard/Scripts&quot;,\n        -- pairingKey = &quot;...&quot;, -- after &quot;allow and remember&quot; on the phone, for LAN connections\n    },\n}\n</code></pre>\n<p>在电脑上打开 <code>/path/to/scripts</code> 中的脚本, 用 <code>:lua require(&quot;dap&quot;).toggle_breakpoint()</code> 设置断点, <code>:lua require(&quot;dap&quot;).continue()</code> 选择 &quot;AutoJs6: attach&quot; 开始等待, 然后在手机上运行 <code>/sdcard/Scripts</code> 中的同名脚本. 停在断点后可以用 nvim-dap 的界面查看调用栈与变量.</p>\n",
+              "type": "module",
+              "displayName": "Neovim (nvim-dap)"
+            },
+            {
+              "textRaw": "JetBrains IDE (LSP4IJ)",
+              "name": "jetbrains_ide_(lsp4ij)",
+              "desc": "<p>AutoJs6 JetBrains 插件将提供专用的调试配置; 在此之前可以用 <a href=\"https://plugins.jetbrains.com/plugin/23257-lsp4ij\">LSP4IJ</a> 插件的通用 DAP 运行配置附加 (已用 LSP4IJ 0.21.0 与 IntelliJ IDEA 2025.2 实测):</p>\n<ol>\n<li>安装 LSP4IJ 插件.</li>\n<li>菜单 Run &gt; Edit Configurations..., 添加 &quot;Debug Adapter Protocol&quot; 配置.</li>\n<li>Server 页: Name 填 <code>AutoJs6</code> 等名称, Command 留空.</li>\n<li>Mappings 页: 添加 File name patterns <code>*.js</code> (以及 <code>*.ts</code> 等要设断点的文件), 否则编辑器不允许在这些文件中设断点.</li>\n<li>Configuration 页: Debug Mode 选择 Attach, Address 填 <code>127.0.0.1</code> (经局域网时填手机地址), Port 填 <code>8347</code>; DAP parameters (JSON) 的 Attach 页填写:</li>\n</ol>\n<pre><code class=\"lang-json\">{\n    &quot;type&quot;: &quot;autojs6&quot;,\n    &quot;request&quot;: &quot;attach&quot;,\n    &quot;name&quot;: &quot;AutoJs6: attach&quot;,\n    &quot;waitForTarget&quot;: true,\n    &quot;localRoot&quot;: &quot;C:\\\\path\\\\to\\\\scripts&quot;,\n    &quot;remoteRoot&quot;: &quot;/sdcard/Scripts&quot;\n}\n</code></pre>\n<ol start=\"6\">\n<li>在脚本中设置断点, 以 Debug 方式运行该配置, 然后在手机上运行同名脚本.</li>\n</ol>\n<p>IntelliJ IDEA Ultimate, WebStorm 等自带 JavaScript 调试的 IDE 中, 同一行只能放一种断点, 而自带的 JavaScript 断点总是优先, 在行号栏点出的都是 JavaScript 断点. LSP4IJ 只发送自己的 &quot;DAP Breakpoint&quot;, 于是附加成功后脚本不会停下, 一直运行到结束. 在这类 IDE 中, 先在 Settings &gt; Plugins 中停用 &quot;JavaScript Debugger&quot; 插件 (连同依赖它的插件) 并重启 IDE, 再重新设置断点; 停用后该 IDE 自带的 JavaScript 与 Node.js 调试也不可用. 不带 JavaScript 调试插件的 IDE (例如 Android Studio) 不受影响.</p>\n",
+              "type": "module",
+              "displayName": "JetBrains IDE (LSP4IJ)"
+            },
+            {
+              "textRaw": "配对密钥与令牌",
+              "name": "配对密钥与令牌",
+              "desc": "<ul>\n<li>经局域网连接时, 一台电脑第一次 <code>launch</code> / <code>attach</code> 之前手机会询问, 见 <a href=\"threeProbeDebugger#安全\">安全</a>. 在手机上选择 &quot;允许并记住&quot; 后, 通用 DAP 客户端的调试控制台显示一行:</li>\n</ul>\n<pre><code class=\"lang-text\">3-Probe Debugger: the phone remembered this computer. Add &quot;pairingKey&quot;: &quot;...&quot; to this launch / attach configuration; with it the phone lets this computer in without asking, also from another address. Keep it like a password.\n</code></pre>\n<ul>\n<li>把其中的 <code>&quot;pairingKey&quot;: &quot;...&quot;</code> 抄进调试配置 (nvim-dap 写作 <code>pairingKey = &quot;...&quot;</code>), 之后这台电脑即使换了地址, 手机也不再询问. 在插件中撤销这台电脑后密钥失效, 手机会重新询问.</li>\n<li>局域网客户端在 <code>launch</code> / <code>attach</code> 放行之前发出的其他请求会被拒绝, 提示先 <code>launch</code> 或 <code>attach</code>.</li>\n<li>插件开启令牌模式时, 在调试配置中填写 <code>token</code> (插件设置中可复制), 手机不再询问, 配对密钥不再使用.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "配对密钥与令牌"
+            }
+          ],
+          "type": "misc",
+          "displayName": "通用 DAP 客户端"
+        },
+        {
+          "textRaw": "已知限制",
+          "name": "已知限制",
+          "desc": "<ul>\n<li>代码编辑器内调试时, UI 线程 (如 &quot;ui&quot; 脚本的主体与界面事件回调) 停下后立即自动继续: 编辑器本身运行在 UI 线程上, 因此编辑器提示停下的位置, 但无法在该处查看变量. 调试 UI 线程上的代码请使用远程调试器, 见 <a href=\"debugging#事件\">UI 线程上的暂停</a>.</li>\n<li>远程调试器可以让 UI 线程停下并查看变量, 但暂停期间应用无响应, 默认至多 60 秒后自动继续 (<code>uiThreadPauseTimeoutMs</code>).</li>\n<li>Node.js 的 ES 模块入口 (<code>.mts</code>, <code>.mjs</code> 文本) 与 Node.js 项目的 TypeScript 入口: 从入口暂停单步时, 可能在第一条语句上再停一次才离开首行 (最多多停一次). 这是 V8 入口暂停的位置决定的, 断点与首次暂停的位置不受影响.</li>\n<li>单个 <code>.ts</code> 文件不能作为 Node.js 脚本调试, 见 <a href=\"#准备\">准备</a>.</li>\n<li>调试服务开启之前已在运行的脚本, 打包应用中的脚本, 以及已在运行的 Node.js 脚本不能附加.</li>\n</ul>\n",
+          "type": "misc",
+          "displayName": "性能"
+        },
+        {
+          "textRaw": "性能",
+          "name": "性能",
+          "desc": "<p>调试服务开启期间新启动的 Rhino 脚本都带调试钩子, 即使没有附加调试器. 以下为 Android 9 设备 (Sony G8441) 上 debug 构建的实测, 与不带调试钩子时同进程比较:</p>\n<table>\n<thead>\n<tr>\n<th>场景</th>\n<th>耗时</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>纯 JavaScript 的函数调用密集计算</td>\n<td>约 +50% - 57%</td>\n</tr>\n<tr>\n<td>纯 JavaScript 的循环</td>\n<td>约 +25% - 29%</td>\n</tr>\n<tr>\n<td>图像处理</td>\n<td>无明显变化</td>\n</tr>\n<tr>\n<td>控件查找</td>\n<td>约 +4%</td>\n</tr>\n<tr>\n<td>脚本启动</td>\n<td>增加不到 2 ms</td>\n</tr>\n</tbody>\n</table>\n<ul>\n<li>热循环中的条件断点每次到达都要求值条件 (每次约 1.6 - 1.9 us), 循环约为不挂调试器时的 4 - 5 倍. 可以改用命中次数断点, 或把断点移到循环之外.</li>\n<li>关闭调试服务后, 新启动的脚本不带调试钩子, 耗时与不调试时相同; 调试会话结束后不留下额外的负担.</li>\n</ul>\n",
+          "type": "misc",
+          "displayName": "性能"
+        }
+      ]
+    }
+  ]
+}

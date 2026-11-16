@@ -52,6 +52,8 @@
 
 - `更新` [伴生包 (Companion Pack)](companionPack#在电脑上制作): 新增 "在电脑上制作" 一节, 说明命令行 autojs6-companion 1.1.0 的 build 命令 (从官方插件索引取插件, 可放入设备上导出的设置, 权限配置, 文件与 AutoJs6 安装包; 各选项, 权限 id 与校验); "从电脑部署" 的选项表补充 --plugin-settings 与 --no-plugin-settings, 用于选择导入哪些插件的设置 (AutoJs6 6.8.1)
 
+- `更新` [伴生包 (Companion Pack)](companionPack#在-vscode-中使用): 新增 "在 VSCode 中使用" 一节, 说明 AutoJs6 VSCode 扩展 1.3.0 的三条伴生包命令 (部署到设备, 检查, 制作, 分别对应命令行的 deploy, inspect 与 build), 右键菜单, 密码输入, 进度与输出面板, 读取官方插件索引需要 VS Code 1.82, 同一时间只运行一个任务, 以及 "取消" 只停止等待; "制作伴生包" 与 "从电脑部署" 加指向它的链接; "从电脑部署" 的 "安全" 一节更正为设备上的密码文件在 AutoJs6 读取后立即删除
+
 - `更新` [控制台 (Console)](console#p-restoredentrycount): 补充 restoredEntryCount 属性, 即日志页从 AutoJs6 上一个进程恢复的日志条目数 (读取期间为 null), 脚本中的 console 读取始终为 0 (AutoJs6 6.8.1)
 
 - `更新` [Shizuku](shizuku#p-state): 补充 state 各字段的含义 (isRunning 即已收到 Shizuku 服务端的 Binder, 收到之前 hasPermission 总为 false), 读取 state 时在后台绑定用户服务, "等待 Shizuku 可用" 一节 (轮询 state 或直接执行一次命令, 无需 auto.restart) 以及 Shizuku 不可用时执行命令的报错顺序 (AutoJs6 6.8.1)

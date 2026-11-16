@@ -6,6 +6,8 @@
 
 - `新增` [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68), 列出 6.8 起改由插件提供的功能与对应插件, 常见报错的含义, 插件安装失败的处理办法 (索引加载失败, 下载失败, 安装包检查未通过) 以及 AutoJs6 安装包的选择; [插件 (Plugins)](plugins#提供脚本模块的插件) 与 [脚本库 (Bundled Libraries)](bundledLibraries#相关链接) 增加该页链接
 
+- `新增` [伴生包 (Companion Pack)](companionPack), 说明 AutoJs6 6.8.1 起的伴生包 (.aj6pack): 包里有什么, 如何制作与应用 (三种打开方式, 概览与确认, "改用最新版", 同名文件, 中途停止与再次应用), 无特权安装与经 3-Setup Installer 静默安装的点按次数实测, 密码与加密部分, 安全说明, 无障碍插件的受限设置以及常见问题; 侧边栏 "AutoJs6 使用手册" 下增加该页
+
 - `新增` [相机 (Camera)](camera): 3-Prism Camera 插件提供的 camera 模块 (AutoJs6 6.8.1), 包括拍照, 连续帧分析, 预览与相机控制, 会话对象, 事件与错误码; 页首说明帧的生命周期 (回调期间有效, 返回即回收, 保留需 clone, 回调过慢时丢帧), 以及省略参数按插件设置页的默认值补齐, UI 线程上的调用形式, 镜像规则与插件网络权限的用途
 
 - `新增` [闹钟 (Alarms)](alarms): 3-Chime Alarm 插件提供的 alarms 模块 (AutoJs6 6.8.1), 包括闹钟的新建, 查询, 修改与删除, 重复规则 (RRULE 子集与常见写法), 铃声, 振动与朗读, 响铃处理, 事件监听与登记脚本 (execArgv.alarm, currentEvent), 以及不需要插件的 alarms.system (系统时钟 Intent 与各时钟应用的已知差异); 页首说明脚本可以读写用户在插件界面建的闹钟, 以及 ColorOS 上要在 "自动启动" 列表中为插件与 AutoJs6 打开开关; [插件 (Plugins)](plugins#提供脚本模块的插件) 的模块表增加这一行

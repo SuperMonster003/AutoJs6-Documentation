@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-16 新增 [伴生包 (Companion Pack)](companionPack) (宿主 companion 路线图 P5.3, AutoJs6 6.8.1): 伴生包的内容, 制作 (导出向导 6 步), 应用 (文件管理器 "打开方式", 首次启动提示, 设置页入口; 概览, 选择与确认; 改用最新版, 同名文件, 中途停止与再次应用), 三种安装方式的点按次数 (含四台真机实测), 密码与加密部分, 安全说明, 无障碍插件的受限设置与常见问题; 侧边栏 "AutoJs6 使用手册" 下增加该页.
+
 2026-11-16 调试 (Debugging) 增补 (3-Probe Debugger 路线图 Q111 B, AutoJs6 6.8.1): [事件](debugging#事件) 一节的 resume 事件增加 "在代码编辑器中调试时 UI 线程停下后立即自动继续", 并新增 "UI 线程上的暂停" 说明: 编辑器调试时 UI 线程 (如 "ui" 脚本的主体与界面事件回调) 停下后立即自动继续 (先 pause 后 resume), 编辑器提示停下的位置, 其他线程不随之暂停, 无法在该处查看变量; 经 3-Probe Debugger 连接的调试器可以让 UI 线程停下, 暂停默认至多 60 秒后自动继续. 依据为 AutoJs6 源码 (调试内核 DebugTarget 与 DebugAttachOptions.keepUiThreadRunning, 编辑器前端 EditorDebugger) 与仪器测试 EditorDebuggerDeviceTest / EditorDebugUiDeviceTest. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
 
 2026-11-15 项目配置 (project.json) 增补 (宿主 issues 路线图 P12.3, D16, AutoJs6 issue #598, AutoJs6 6.8.1): [保存时的行为](projectConfig#保存时的行为) 下新增 [改用规范键名](projectConfig#改用规范键名) 一节, 说明项目配置页菜单中的 "改用规范键名": 把别名, 规范键的其他写法与段名别名改为规范键名, 反向别名改名时把值取反, 只在有这类键时出现, 对话框按段列出将要改名的键, 改写已保存的文件且与正常保存一样删除未知键并写出默认值, project.json 不是合法 JSON 时不能改用, 以及较早版本的 AutoJs6 (launchConfig 的 logsVisible, slug 与 build 段的 id 自 6.6.2 起, excludeDirs 自 6.7.0 起) 与 AutoJs4 / AutoX 不识别部分规范键名; "保存时的行为", [反向别名](projectConfig#反向别名), "来自 AutoJs4 与 AutoX 的键" 与常见问题 "hideLogs 等配置每次保存后都会反过来" 增加该节的链接. 依据为 AutoJs6 源码 (`project/` 下 ProjectConfig 的 fromJsonForCanonicalKeys, getAliasKeys 与 useCanonicalKeys, 项目配置页 ProjectConfigActivity) 与仪器测试 ProjectConfigCanonicalKeysTest, Issue598ProjectConfigPageDeviceTest. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.

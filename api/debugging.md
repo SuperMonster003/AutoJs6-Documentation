@@ -14,7 +14,7 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 <!-- runtime-support:end -->
 
-debugging 模块用于让脚本得知自身是否正被调试, 以及在调试器附加, 分离, 暂停与继续时得到通知. 调试器可以是 AutoJs6 代码编辑器的 "调试", 也可以是经 [3-Probe Debugger](https://github.com/SuperMonster003/AutoJs6-Plugin-Three-Probe-Debugger) 插件连接的调试器 (如 VS Code).
+debugging 模块用于让脚本得知自身是否正被调试, 以及在调试器附加, 分离, 暂停与继续时得到通知. 调试器可以是 AutoJs6 代码编辑器的 "调试", 也可以是经 [3-Probe Debugger](threeProbeDebugger) 插件连接的调试器 (如 VS Code). 在电脑上调试脚本的步骤与调试配置见 [调试脚本 (Debug Scripts)](debugScripts).
 
 此模块只读取调试状态, 不控制调试器: 脚本不能读取断点或变量, 也不能单步执行自己的调试会话.
 

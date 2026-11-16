@@ -11,6 +11,7 @@
 * [Q & A - 疑难解答](qa)
 - [Upgrade to 6.8 - 从 6.7 升级到 6.8](upgradeTo68)
 - [Companion Pack - 伴生包](companionPack)
+- [Debug Scripts - 调试脚本](debugScripts)
 * [Suspicious - 存疑内容](suspicious)
 
 * - - - - - - - - - - - - - - - -
@@ -73,6 +74,7 @@
 * [Pinyin4j](pinyin4j)
 * [Plugins - 插件](plugins)
 * [PowerManager - 电源管理](powerManager)
+- [3-Probe Debugger - 远程调试](threeProbeDebugger)
 - [Python Runtime - Python 运行时](pythonRuntime)
 * [QR Code - 二维码](qrcode)
 * [Recorder - 记录器](recorder)

@@ -46,6 +46,8 @@
 
 - `更新` [伴生包 (Companion Pack)](companionPack#预先授予的权限): "从电脑部署" 补充 "预先授予的权限" 一节 (各权限经 adb 的处理与实测结果, Shizuku, 后台弹出界面与本地网络权限需在设备上操作) 与 "实测" 一节 (模拟器, 四台真机与一台全新设备的耗时与点按次数; ColorOS 上设备原本没有的插件每个需确认一次系统安装); 说明设备上的 AutoJs6 较旧且没有可安装的新版本时, 部署在改动任何内容之前即失败, 以及 --categories 只限定设置分类, 插件设置仍按默认勾选导入; "无障碍插件与受限设置" 补充 HyperOS 上允许受限设置后, 开启插件的无障碍服务仍可能被系统安全中心拦下 (AutoJs6 6.8.1)
 
+- `更新` [伴生包 (Companion Pack)](companionPack#在电脑上制作): 新增 "在电脑上制作" 一节, 说明命令行 autojs6-companion 1.1.0 的 build 命令 (从官方插件索引取插件, 可放入设备上导出的设置, 权限配置, 文件与 AutoJs6 安装包; 各选项, 权限 id 与校验); "从电脑部署" 的选项表补充 --plugin-settings 与 --no-plugin-settings, 用于选择导入哪些插件的设置 (AutoJs6 6.8.1)
+
 - `更新` [控制台 (Console)](console#p-restoredentrycount): 补充 restoredEntryCount 属性, 即日志页从 AutoJs6 上一个进程恢复的日志条目数 (读取期间为 null), 脚本中的 console 读取始终为 0 (AutoJs6 6.8.1)
 
 - `更新` [Shizuku](shizuku#p-state): 补充 state 各字段的含义 (isRunning 即已收到 Shizuku 服务端的 Binder, 收到之前 hasPermission 总为 false), 读取 state 时在后台绑定用户服务, "等待 Shizuku 可用" 一节 (轮询 state 或直接执行一次命令, 无需 auto.restart) 以及 Shizuku 不可用时执行命令的报错顺序 (AutoJs6 6.8.1)

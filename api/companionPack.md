@@ -33,6 +33,8 @@
 
 写出过程中可以取消, 取消或失败时不会留下不完整的文件.
 
+也可以不经设备, 在电脑上用命令行制作伴生包, 见 [在电脑上制作](#在电脑上制作).
+
 ---
 
 ## 应用伴生包
@@ -111,7 +113,9 @@ autojs6-companion deploy backup.aj6pack --serial R58M1234ABC --password
 | `--latest` | 各插件改装官方插件索引中的最新版本 (与设备上的 "改用最新版" 相同) |
 | `--offline` | 不使用官方插件索引, 仅清单的插件不安装 |
 | `--no-plugins`, `--no-settings`, `--no-permissions`, `--no-files` | 跳过对应的部分 |
-| `--categories <分类>` | 要导入的设置分类, 用逗号分隔, 例如 `appearance,developer`. 只限定设置分类: 伴生包中的插件设置仍按设备上导入时的默认勾选导入 |
+| `--categories <分类>` | 要导入的设置分类, 用逗号分隔, 例如 `appearance,developer`. 只限定设置分类, 插件设置用下面两个选项选择 |
+| `--plugin-settings <插件>` | 要导入其设置的插件, 用逗号分隔, 例如 `mcp.server,three.macaw.speech` (可省略包名前缀 `io.github.supermonster003.autojs6.plugin.`). 只导入其中伴生包有且可以导入的插件设置, 其余在结果的设置一行中列出. 需要命令行 1.1.0 与支持选择插件设置的 AutoJs6 (6.8.1 正式版起); AutoJs6 不支持时该设备在安装插件之前失败, 不会忽略这个选项 |
+| `--no-plugin-settings` | 不导入任何插件设置 (要求同上) |
 | `--files skip` / `--files overwrite` | 已有且内容不同的同名文件: 跳过, 或覆盖 (旧文件移入回收站) |
 | `--password` | 输入加密部分的密码 (输入时不显示); 也可以预先设置环境变量 `AUTOJS6_COMPANION_PASSWORD` |
 | `--json` | 以 JSON 输出结果, 供脚本读取 |
@@ -125,7 +129,7 @@ autojs6-companion deploy backup.aj6pack --serial R58M1234ABC --password
 3. 权限: 用 adb 预先授予伴生包中的权限, 例如所有文件访问, 通知, 忽略电池优化, 悬浮窗, 使用情况访问, 修改系统设置, 无障碍服务与通知使用权. Shizuku 授权, 小米与 vivo 的后台弹出界面等只能在设备上开启的权限, 列在结果中由用户自行处理. 伴生包带有文件时, 即使指定 `--no-permissions`, 也会授予写入文件所需的存储权限. 各项的做法见 [预先授予的权限](#预先授予的权限).
 4. 设置与文件: 把不含安装包的精简伴生包交给 AutoJs6, 由 AutoJs6 导入设置并写入文件, 与在设备上应用伴生包的规则相同 (导入前备份, 之后可以 "撤销上次导入"; 文件只写入工作目录之内).
 
-不指定 `--categories` 时, 导入的设置分类与设备上导入时默认勾选的相同, 不含凭据, 开发者选项等默认不勾选的分类; 结果中列出这些留下未导入的分类. 不提供密码时, 加密部分不导入, 也会在结果中列出.
+不指定 `--categories` 时, 导入的设置分类与设备上导入时默认勾选的相同, 不含凭据, 开发者选项等默认不勾选的分类; 结果中列出这些留下未导入的分类. 插件设置同理: 不指定 `--plugin-settings` 或 `--no-plugin-settings` 时, 导入设备上默认勾选的插件设置. 不提供密码时, 加密部分不导入, 也会在结果中列出.
 
 部署结束后, 命令按设备与项目列出结果表 (每台设备的 AutoJs6, 各插件, 权限, 设置, 文件与总耗时), 最后一行给出完成, 未完成与失败的设备数. 命令的退出码: 0 全部完成; 30 至少一台设备失败; 31 没有设备失败, 但有项目未完成 (例如插件不适用于该设备, 某项权限未能授予, 文件冲突). 伴生包本身有问题时不连接任何设备, 退出码为 1.
 
@@ -159,6 +163,60 @@ autojs6-companion deploy backup.aj6pack --serial R58M1234ABC --password
 - 只安装官方签名的 AutoJs6 与插件, 以安装包文件自身的签名证书为准.
 - 密码不出现在命令行参数, 输出与日志中. 它经标准输入, 或经只有当前用户能读取的临时文件交给 AutoJs6, 用后删除; 设备上的密码文件在导入结束后删除.
 - 命令行的输出只包含分类名, 包名与结果, 不包含任何设置值.
+
+---
+
+## 在电脑上制作
+
+电脑端命令行 `autojs6-companion` 1.1.0 起提供 `build` 命令, 不经设备, 直接在电脑上制作伴生包: 从官方插件索引按名称取插件, 还可以放入在设备上导出的设置, 权限配置, 文件与 AutoJs6 安装包. 适合给一批新设备准备同一套插件, 或在自动化流程中生成伴生包. 运行环境与 [从电脑部署](#准备) 相同, 但不需要 adb 与设备.
+
+```shell
+autojs6-companion build lab.aj6pack --plugin mcp.server --plugin pinyin4j --abi arm64-v8a
+autojs6-companion build lab.aj6pack --plugins-file plugins.txt --settings settings.zip --permissions all_files_access,accessibility_service --files-dir scripts --name "实验室设备"
+autojs6-companion inspect lab.aj6pack
+```
+
+| 选项 | 作用 |
+| --- | --- |
+| `--plugin <插件>[@版本号]` | 官方插件索引中的插件, 可重复, 也可用逗号分隔, 例如 `mcp.server`, `pinyin4j@40` (版本号即 versionCode). 不写版本号时取最新版本; 可省略包名前缀 `io.github.supermonster003.autojs6.plugin.` |
+| `--plugins-file <文件>` | 插件清单文件: 每行一个 `插件[@版本号]`, 行末可加 `manifest-only`; `#` 之后为注释 |
+| `--abi <架构>` | 内嵌安装包的 CPU 架构, 例如 `arm64-v8a` 或 `x86_64,arm64-v8a`, 默认 `arm64-v8a`. 应用时设备架构不符的插件改从官方插件索引下载 |
+| `--manifest-only` | 所有插件都只记录名称与版本, 不放安装包, 应用时由设备从官方插件索引下载 (即 [伴生包的内容](#伴生包的内容) 中的 "仅清单") |
+| `--settings <文件>` | 在设备上导出的设置归档 (`.zip`, 设置 > 管理 AutoJs6 设置 > 导出设置), 或另一个伴生包 (取出其中的设置) |
+| `--permissions <权限>` | 应用时要申请的权限: 权限 id (见下表, 用逗号分隔), 或另一个伴生包 / JSON 文件中的权限配置 |
+| `--files-dir <目录>` | 把该目录中的全部文件 (至多 4000 个) 放入伴生包, 应用时按相对路径写入 AutoJs6 的工作目录 |
+| `--files skip` / `--files overwrite` | 伴生包建议的同名文件处理方式, 默认跳过 |
+| `--host-apk <安装包>` | 放入伴生包的 AutoJs6 安装包 (只认官方签名) |
+| `--name <名称>` | 在设备上显示的伴生包名称 |
+| `--force` | 目标文件已存在时替换它 |
+| `--json` | 以 JSON 输出结果, 供脚本读取 |
+
+`--permissions` 的权限 id 与权限申请向导中的名称:
+
+| 权限 id | 名称 |
+| --- | --- |
+| `post_notifications` | 发布通知权限 |
+| `all_files_access` | 所有文件访问权限 |
+| `ignore_battery_optimizations` | 忽略电池优化 |
+| `display_over_other_apps` | 显示在其他应用上层 |
+| `usage_stats` | 查看使用情况权限 |
+| `write_system_settings` | 修改系统设置 |
+| `write_secure_settings` | 修改安全设置 |
+| `project_media` | 投影媒体权限 |
+| `notification_access` | 通知读取权限 |
+| `xiaomi_background_popup`, `vivo_background_popup` | 后台弹出界面 (小米 / vivo) |
+| `shizuku` | Shizuku 权限 |
+| `local_network` | 本地网络权限 |
+| `accessibility_service` | AutoJs6 的无障碍服务 |
+
+说明:
+
+- 只放官方插件: 不在官方插件索引中的插件被拒绝. 下载的安装包要核对大小, SHA-256, 官方签名, 以及包名与版本号, 不符时不写出伴生包. 已退役的插件名称照常放入, 并提示替代它的插件.
+- 下载的安装包保存在本机的包缓存中, 再次制作时直接使用.
+- 设置归档原样放入伴生包, 不解密, 也不读取设置值. 其中的加密部分仍只能在导出它的设备上导入, 或凭导出时设置的密码导入, 见 [密码与加密部分](#密码与加密部分).
+- 伴生包先写到同一目录的临时文件, 按 `inspect` 的规则校验通过后才保存为目标文件; 有问题时不会留下文件. 做好的伴生包可以用 `deploy` 部署, 也可以复制到设备上用 AutoJs6 打开.
+- 伴生包中 AutoJs6 的版本取自 `--host-apk`, 其次取自设置归档, 都没有时记为 6.8.1. 这只影响概览页的显示; 设备上的 AutoJs6 较新时照常应用.
+- 命令行的输出只包含包名, 版本, 大小与数量, 不包含任何设置值.
 
 ---
 

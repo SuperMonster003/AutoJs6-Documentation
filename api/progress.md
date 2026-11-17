@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-17 [相册 (Gallery)](gallery#m-convert) 增补 (3-Maple Image 路线图 M7, AutoJs6 6.8.1, 3-Maple Image 3.5.0): convert / convertAsync 说明 PNG 输出的有损压缩 (指定 quality 或 targetBytes 时写为有损压缩的 PNG, 均未指定仍为无损, quality 为 100 仍为无损; 各颜色通道的偏差上限, 透明度不变, 真彩色与调色板 PNG 的取舍), targetBytes 可用于 PNG (format 为 'png' 时需要 AutoJs6 6.8.1, 此前失败于 INVALID_ARGUMENT), 两个方法的标签增加 `[6.8.1]`; edit 补充保存对话框 "有损压缩" 开关的初始值 (指定 quality 且保存为 PNG 时为开).
+
 2026-11-17 [伴生包 (Companion Pack)](companionPack#在-vscode-中使用) 增补 (宿主 companion 路线图 P10.2, AutoJs6 VSCode 扩展 1.3.0, 命令行 autojs6-companion 1.1.0): 新增 "在 VSCode 中使用" 一节 (三条命令 "伴生包: 部署到设备 / 检查 / 制作" 与命令行 deploy / inspect / build 的对应, 资源管理器右键菜单, 不显示的密码输入, 进度通知与输出面板 "AutoJs6 Companion Pack", 使用扩展的 adb 设置, 读取官方插件索引需要 VS Code 1.82, 同一时间一个任务, "取消" 只停止等待); "制作伴生包" 与 "从电脑部署" 加指向它的链接; "从电脑部署 > 安全" 更正为设备上的密码文件在 AutoJs6 读取后立即删除 (与无人值守入口契约一致, 此前写为导入结束后删除)
 
 2026-11-16 新增 [调试脚本 (Debug Scripts)](debugScripts) 与 [3-Probe Debugger](threeProbeDebugger) (3-Probe Debugger 路线图 P7.3, T27, AutoJs6 6.8.1): "调试脚本" 指南说明经插件在电脑上调试设备上的脚本: 准备与按文件名决定的引擎, 三种开始方式 (启动, 附加, 等待调试器: "调试运行" 与 debugging.waitForAttach), VS Code (入口, 脚本来源, 通道, 子脚本), Node.js 脚本 (中继端口, HTTP 代理), 调试配置属性表, 通用 DAP 客户端的附加示例 (Neovim 0.12.6 + nvim-dap 0.10.0 与 LSP4IJ 0.21.0, 均在 Android 9 设备上实测), 配对密钥 (调试控制台中的 pairingKey 一行, Q131) 与令牌, 已知限制 (编辑器内调试 UI 线程立即继续 Q111 B, 远程调试 UI 线程 60 秒自动继续, ES 模块入口最多多停一次 Q117, 单个 .ts 不作 Node.js 脚本 Q97) 与性能实测 (T8, Q72); 插件页说明安装与启用, "调试服务" 的各种状态, 插件界面, 三种连接方式与安全; [调试 (Debugging)](debugging), [插件 (Plugins)](plugins) 与侧边栏加入链接;

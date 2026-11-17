@@ -10,28 +10,44 @@
         {
           "textRaw": "安装与启用",
           "name": "安装与启用",
-          "desc": "<ol>\n<li>在插件中心的官方插件库安装 3-Probe Debugger, 或从 <a href=\"https://github.com/SuperMonster003/AutoJs6-Plugin-Three-Probe-Debugger/releases\">GitHub Releases</a> 下载安装包. 插件为适用于全部设备的单个安装包, 需要 Android 7.0 (API 24) 或更高版本.</li>\n<li>插件需要 AutoJs6 6.8.1 (内部版本 6641) 或更高版本. 较旧的 AutoJs6 在插件中心把它显示为不兼容.</li>\n<li>插件安装后在插件中心默认不启用, 需要在插件中心启用它.</li>\n<li>在 AutoJs6 主页抽屉中打开 &quot;调试服务&quot; 开关. 插件未安装, 未启用或尚未被 Android 激活时, 开关会给出提示 (例如 &quot;在 AutoJs6 中启用 3-Probe Debugger 插件并开启调试服务?&quot;), 按提示操作即可.</li>\n<li>开发连接 (客户端模式或服务端模式) 的管理对话框中有 &quot;随开发连接自动开启调试服务&quot; 选项: 打开后, 建立开发连接时自动开启调试服务, 除非你曾手动停止它. 该选项只在已安装并启用 3-Probe Debugger 时生效.</li>\n</ol>\n<p>抽屉中 &quot;调试服务&quot; 一项显示服务的状态, 其 &quot;设置&quot; 按钮打开插件的设置页:</p>\n<table>\n<thead>\n<tr>\n<th>状态</th>\n<th>含义与处理</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>运行中, 端口 8347</td>\n<td>DAP 服务正在监听, 调试客户端可以连接</td>\n</tr>\n<tr>\n<td>未安装插件</td>\n<td>通过插件安装向导安装 3-Probe Debugger 并启用</td>\n</tr>\n<tr>\n<td>插件已禁用</td>\n<td>在插件中心启用插件</td>\n</tr>\n<tr>\n<td>需要授权</td>\n<td>插件需要先在插件中心获得授权</td>\n</tr>\n<tr>\n<td>需要激活</td>\n<td>插件已安装但尚未被 Android 激活, 按提示激活</td>\n</tr>\n<tr>\n<td>版本不兼容</td>\n<td>AutoJs6 与插件的版本不匹配, 安装兼容的版本</td>\n</tr>\n<tr>\n<td>等待 AutoJs6 连接</td>\n<td>AutoJs6 曾退出或被系统结束; 监听保持开启, AutoJs6 再次启动并打开调试服务后自动恢复</td>\n</tr>\n<tr>\n<td>启动失败</td>\n<td>监听未能启动 (例如端口被其他应用占用), 在插件设置中修改端口后重试</td>\n</tr>\n</tbody>\n</table>\n<p>只有在调试服务开启之后开始运行的 Rhino 脚本才能被调试器附加, 见 <a href=\"debugging#可附加的条件\">可附加的条件</a>. AutoJs6 打包生成的应用不能被调试.</p>\n",
+          "desc": "<ol>\n<li>在插件中心的官方插件库安装 3-Probe Debugger, 或从 <a href=\"https://github.com/SuperMonster003/AutoJs6-Plugin-Three-Probe-Debugger/releases\">GitHub Releases</a> 下载安装包. 插件为适用于全部设备的单个安装包, 需要 Android 7.0 (API 24) 或更高版本.</li>\n<li>插件需要 AutoJs6 6.8.1 (内部版本 6641) 或更高版本. 较旧的 AutoJs6 在插件中心把它显示为不兼容.</li>\n<li>插件安装后在插件中心默认不启用, 需要在插件中心启用它.</li>\n<li>在 AutoJs6 主页抽屉中打开 &quot;调试服务&quot; 开关. 插件未安装, 未启用或尚未被 Android 激活时, 开关会给出提示 (例如 &quot;在 AutoJs6 中启用 3-Probe Debugger 插件并开启调试服务?&quot;), 按提示操作即可.</li>\n<li>开发连接 (客户端模式或服务端模式) 的管理对话框中有 &quot;随开发连接自动开启调试服务&quot; 选项: 打开后, 建立开发连接时自动开启调试服务, 除非你曾手动停止它. 该选项只在已安装并启用 3-Probe Debugger 时生效.</li>\n</ol>\n<p>抽屉中 &quot;调试服务&quot; 一项显示服务的状态, 其 &quot;设置&quot; 按钮打开插件的设置页:</p>\n<table>\n<thead>\n<tr>\n<th>状态</th>\n<th>含义与处理</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>运行中, 端口 8347</td>\n<td>DAP 服务正在监听, 调试客户端可以连接</td>\n</tr>\n<tr>\n<td>未安装插件</td>\n<td>通过插件安装向导安装 3-Probe Debugger 并启用</td>\n</tr>\n<tr>\n<td>插件已禁用</td>\n<td>在插件中心启用插件</td>\n</tr>\n<tr>\n<td>需要授权</td>\n<td>插件需要先在插件中心获得授权</td>\n</tr>\n<tr>\n<td>需要激活</td>\n<td>插件已安装但尚未被 Android 激活, 按提示激活</td>\n</tr>\n<tr>\n<td>已被强行停止, 需要激活</td>\n<td>开关开启期间插件被系统强行停止且暂时无法自动恢复, 见下文 <a href=\"#被系统强行停止\">被系统强行停止</a></td>\n</tr>\n<tr>\n<td>版本不兼容</td>\n<td>AutoJs6 与插件的版本不匹配, 安装兼容的版本</td>\n</tr>\n<tr>\n<td>等待 AutoJs6 连接</td>\n<td>AutoJs6 曾退出或被系统结束; 监听保持开启, AutoJs6 再次启动并打开调试服务后自动恢复, 见 <a href=\"#autojs6-被系统结束后-调试服务没有恢复\">常见问题</a></td>\n</tr>\n<tr>\n<td>启动失败</td>\n<td>监听未能启动 (例如端口被其他应用占用), 在插件设置中修改端口后重试</td>\n</tr>\n</tbody>\n</table>\n<p>只有在调试服务开启之后开始运行的 Rhino 脚本才能被调试器附加, 见 <a href=\"debugging#可附加的条件\">可附加的条件</a>. AutoJs6 打包生成的应用不能被调试.</p>\n",
+          "modules": [
+            {
+              "textRaw": "插件的警告",
+              "name": "插件的警告",
+              "desc": "<p>调试服务运行期间, 插件发现可能影响调试的情况时会告知 AutoJs6. 警告显示在 &quot;调试服务&quot; 一项的状态下方, 并以 toast 提示一次 (同一警告在 AutoJs6 本次运行期间只提示一次, 监听重新启动后仍显示, 但不再提示):</p>\n<table>\n<thead>\n<tr>\n<th>警告</th>\n<th>含义与处理</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>后台活动受限</td>\n<td>Android 限制了插件的后台活动 (例如 HyperOS 对新安装应用的默认设置), 熄屏或插件在后台时监听可能被停止. 点按 &quot;调试服务&quot; 一项, 说明对话框中的 &quot;打开 &quot;设置&quot;&quot; 打开插件的应用信息页, 在其中允许后台运行 (例如把电池用量或省电策略设为 &quot;不受限制&quot; / &quot;无限制&quot;). 解除限制后回到 AutoJs6, 警告不再显示. 插件只在监听启动时检查这一限制; 限制在之后才生效时 (例如 HyperOS 在新安装的插件离开屏幕约 1 分钟后才限制它), AutoJs6 回到前台时会自行读取并显示该警告</td>\n</tr>\n<tr>\n<td>前台服务未能启动</td>\n<td>插件未能启动保持监听运行的前台服务, Android 回收插件进程时监听随之停止. 处理方法同上</td>\n</tr>\n<tr>\n<td>Node.js 中继无法监听端口</td>\n<td>Node.js 中继端口被占用, 只能调试 Rhino 脚本; 在插件设置中更换 Node.js 中继端口</td>\n</tr>\n</tbody>\n</table>\n<p>局域网中的电脑多次尝试失败而被暂时拦截时, AutoJs6 只以 toast 提示一次. 插件发来的其他警告按原文 (英文) 显示. 监听停止或重新启动时警告清除, 重新启动后仍存在的情况会再次报告.</p>\n",
+              "type": "module",
+              "displayName": "插件的警告"
+            },
+            {
+              "textRaw": "被系统强行停止",
+              "name": "被系统强行停止",
+              "desc": "<p>部分系统在清理最近任务或后台应用时会强行停止插件 (例如 ColorOS). 开关开启期间插件被强行停止时, AutoJs6 自动唤醒插件并重新连接. 插件连续被停止时, 两次自动恢复之间的间隔逐次拉长 (第一次之后 1 分钟, 最长 30 分钟); AutoJs6 在后台且没有 &quot;显示在其他应用上层&quot; 权限时无法唤醒插件, 回到 AutoJs6 时再恢复.</p>\n<p>暂时无法恢复时, &quot;调试服务&quot; 一项显示 &quot;已被强行停止, 需要激活&quot;, 开关保持开启的意图 (下次打开 AutoJs6 主界面时再次尝试). 点按开关会说明原因: &quot;激活&quot; 立即唤醒插件并开启调试服务, &quot;打开 &quot;设置&quot;&quot; 打开插件的应用信息页, 在其中允许自启动与后台运行. 插件首页 &quot;保持运行&quot; 一栏按 HyperOS / MIUI, ColorOS / OxygenOS 与其他系统说明需要的设置. 在 AutoJs6 中手动关闭的开关不会被自动恢复.</p>\n",
+              "type": "module",
+              "displayName": "被系统强行停止"
+            }
+          ],
           "type": "misc",
           "displayName": "安装与启用"
         },
         {
           "textRaw": "插件界面",
           "name": "插件界面",
-          "desc": "<p>从桌面图标或插件中心的 &quot;打开插件&quot; 进入插件界面.</p>\n<ul>\n<li>状态页: 调试服务是否在运行, 没有运行时该怎么做, 端口, 监听范围与允许连接的范围, 连接方式 (本机地址, 局域网地址及其二维码, 可复制的 <code>adb forward</code> 命令, VS Code, JetBrains IDE 与其他 DAP 客户端的简要说明), 以及打开的调试会话 (编辑器, 脚本, 暂停的线程, 每个线程都有 &quot;继续&quot; 按钮).</li>\n<li>已配对的电脑: 在手机上选择过 &quot;允许并记住&quot; 的电脑, 可以撤销, 见 <a href=\"#安全\">安全</a>.</li>\n<li>设置: DAP 端口 (默认 <code>8347</code>), Node.js 中继端口 (默认 <code>8348</code>), 监听范围, 令牌模式与令牌, 通知, 外观 (语言, 夜间模式, 主题色, 启动器图标, 默认跟随 AutoJs6), 发行历史与更新检查. 修改端口, 监听范围或令牌模式后, 运行中的监听立即按新设置重启, 打开的调试会话随之结束.</li>\n<li>通知: 监听运行期间显示前台服务通知 (监听的端点与会话数); 局域网中的电脑请求连接时显示确认通知; 脚本暂停时显示 &quot;脚本已暂停于 文件:行&quot; 通知并带 &quot;继续&quot; 按钮, UI 线程暂停时还显示距自动继续的倒计时. Android 13 及以上未授予通知权限时, 状态页会提示授予.</li>\n</ul>\n",
+          "desc": "<p>从桌面图标或插件中心的 &quot;打开插件&quot; 进入插件界面.</p>\n<ul>\n<li>状态页: 调试服务是否在运行, 没有运行时该怎么做, 端口, 监听范围与允许连接的范围, 连接方式 (本机地址, 局域网地址及其二维码, 可复制的 <code>adb forward</code> 命令, VS Code, JetBrains IDE 与其他 DAP 客户端的简要说明), 以及打开的调试会话 (编辑器, 脚本, 暂停的线程, 每个线程都有 &quot;继续&quot; 按钮).<ul>\n<li>局域网中的电脑请求连接时, 最上方显示待确认的卡片 (编辑器, 地址, 倒计时与三个回答按钮), 通知没有出现时可在这里回答, 见 <a href=\"#安全\">安全</a>.</li>\n<li>系统限制插件的后台活动时, 置顶显示 &quot;后台活动受限&quot; 提示与打开应用信息的按钮.</li>\n<li>折叠的 &quot;保持运行&quot; 一栏按 HyperOS / MIUI, ColorOS / OxygenOS 与其他系统说明电池与自启动设置, 附打开应用信息的按钮. ColorOS 与 OxygenOS 还要在 设置 &gt; 应用 &gt; 自动启动 中打开 3-Probe Debugger 与 AutoJs6, 这张列表与应用信息里的开关是分开的.</li>\n</ul>\n</li>\n<li>已配对的电脑: 在手机上选择过 &quot;允许并记住&quot; 的电脑, 可以撤销, 见 <a href=\"#安全\">安全</a>.</li>\n<li>设置: DAP 端口 (默认 <code>8347</code>), Node.js 中继端口 (默认 <code>8348</code>), 监听范围, 令牌模式与令牌, 通知, 外观 (语言, 夜间模式, 主题色, 启动器图标, 默认跟随 AutoJs6), 发行历史与更新检查. 修改端口, 监听范围或令牌模式后, 运行中的监听立即按新设置重启, 打开的调试会话随之结束. 把监听范围从 &quot;仅本机&quot; 改为局域网时, 插件检查通知: 通知未开启时说明询问不会弹出, 只能在首页回答, 并请求通知权限; &quot;连接请求&quot; 类通知被关闭时给出 &quot;打开通知设置&quot; 入口.</li>\n<li>通知: 监听运行期间显示前台服务通知 (监听的端点与会话数); 局域网中的电脑请求连接时显示确认通知, 熄屏时亮屏并显示全屏确认页; 脚本暂停时显示 &quot;脚本已暂停于 文件:行&quot; 通知并带 &quot;继续&quot; 按钮, UI 线程暂停时还显示距自动继续的倒计时. Android 13 及以上未授予通知权限时, 状态页会提示授予; Android 14 及以上设置页的 &quot;通知&quot; 一节另有 &quot;全屏询问&quot; 一行, 未允许时点按即可打开系统设置.</li>\n</ul>\n",
           "type": "misc",
           "displayName": "插件界面"
         },
         {
           "textRaw": "连接方式",
           "name": "连接方式",
-          "desc": "<table>\n<thead>\n<tr>\n<th>方式</th>\n<th>电脑怎样到达手机</th>\n<th>监听范围</th>\n<th>手机确认</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>ADB 转发</td>\n<td>数据线与 <code>adb forward tcp:8347 tcp:8347</code>, 客户端连接 <code>127.0.0.1:8347</code></td>\n<td>仅本机 (默认)</td>\n<td>不需要</td>\n</tr>\n<tr>\n<td>局域网直连</td>\n<td>客户端连接 <code>&lt;手机地址&gt;:8347</code> (地址见状态页)</td>\n<td>局域网 (所有网络接口)</td>\n<td>新电脑第一次连接时需要</td>\n</tr>\n<tr>\n<td>开发连接隧道</td>\n<td>DAP 消息经 AutoJs6 已有的开发连接 (端口 <code>6347</code> / <code>7347</code>) 传递, 不另开端口, 不需要 <code>adb forward</code></td>\n<td>仅本机即可</td>\n<td>不需要, 沿用开发连接已有的信任</td>\n</tr>\n</tbody>\n</table>\n<ul>\n<li>ADB 转发: 调试 Node.js 脚本时还要转发中继端口: <code>adb forward tcp:8348 tcp:8348</code>. 状态页 &quot;数据线 (adb forward)&quot; 一项给出可复制的命令.</li>\n<li>局域网直连: 在插件设置中把 &quot;监听范围&quot; 改为 &quot;局域网 (所有网络接口)&quot;. 同一网络中的电脑可直接连接, 新电脑开始调试之前手机会先询问.</li>\n<li>开发连接隧道: 目前由 AutoJs6 VSCode 扩展 1.2.0 及以上版本使用 (调试配置的 <code>transport</code> 为 <code>auto</code> 或 <code>tunnel</code>). 隧道下不能为子脚本开独立会话 (<code>childSessions</code>). 隧道会话中调试 Node.js 脚本时, 电脑仍经局域网连接手机的中继端口 <code>8348</code>, 因此监听范围要设为局域网; 插件按开发连接的对端地址放行这台电脑的中继连接 (经 <code>adb forward</code> 的回环地址除外).</li>\n</ul>\n<p>通用 DAP 客户端 (Neovim nvim-dap, JetBrains IDE 的 LSP4IJ 等) 用前两种方式, 配置示例见 <a href=\"debugScripts#通用-dap-客户端\">调试脚本</a>.</p>\n",
+          "desc": "<table>\n<thead>\n<tr>\n<th>方式</th>\n<th>电脑怎样到达手机</th>\n<th>监听范围</th>\n<th>手机确认</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>ADB 转发</td>\n<td>数据线与 <code>adb forward tcp:8347 tcp:8347</code>, 客户端连接 <code>127.0.0.1:8347</code></td>\n<td>仅本机 (默认)</td>\n<td>不需要</td>\n</tr>\n<tr>\n<td>局域网直连</td>\n<td>客户端连接 <code>&lt;手机地址&gt;:8347</code> (地址见状态页)</td>\n<td>局域网 (所有网络接口)</td>\n<td>新电脑第一次连接时需要</td>\n</tr>\n<tr>\n<td>开发连接隧道</td>\n<td>DAP 消息经 AutoJs6 已有的开发连接 (端口 <code>6347</code> / <code>7347</code>) 传递, 不另开端口, 不需要 <code>adb forward</code></td>\n<td>仅本机即可</td>\n<td>不需要, 沿用开发连接已有的信任</td>\n</tr>\n</tbody>\n</table>\n<ul>\n<li>ADB 转发: 调试 Node.js 脚本时还要转发中继端口: <code>adb forward tcp:8348 tcp:8348</code>. 状态页 &quot;数据线 (adb forward)&quot; 一项给出可复制的命令.</li>\n<li>局域网直连: 在插件设置中把 &quot;监听范围&quot; 改为 &quot;局域网 (所有网络接口)&quot;. 同一网络中的电脑可直接连接, 新电脑开始调试之前手机会先询问, 见 <a href=\"#安全\">安全</a>.</li>\n<li>开发连接隧道: 目前由 AutoJs6 VSCode 扩展 1.2.0 及以上版本使用 (调试配置的 <code>transport</code> 为 <code>auto</code> 或 <code>tunnel</code>). 隧道下不能为子脚本开独立会话 (<code>childSessions</code>). 隧道会话中调试 Node.js 脚本时, 电脑仍经局域网连接手机的中继端口 <code>8348</code>, 因此监听范围要设为局域网; 插件按开发连接的对端地址放行这台电脑的中继连接 (经 <code>adb forward</code> 的回环地址除外).</li>\n</ul>\n<p>通用 DAP 客户端 (Neovim nvim-dap, JetBrains IDE 的 LSP4IJ 等) 用前两种方式, 配置示例见 <a href=\"debugScripts#通用-dap-客户端\">调试脚本</a>.</p>\n",
           "type": "misc",
           "displayName": "连接方式"
         },
         {
           "textRaw": "安全",
           "name": "安全",
-          "desc": "<p>插件在设计上尽量收窄可以调试本机脚本的范围. 连接后, 电脑可以在本机运行脚本并读取其中的变量, 因此只允许你信任的电脑.</p>\n<ul>\n<li>受保护的入口: 调试服务与激活入口都受 AutoJs6 插件权限 (<code>org.autojs.permission.PLUGIN</code>) 保护, 其他应用无法直接调用; 插件在插件中心默认不启用.</li>\n<li>监听范围: 默认只监听本机回环地址 (<code>127.0.0.1</code>), 电脑只能经 <code>adb forward</code> 或开发连接隧道到达, 这些连接不需要确认.</li>\n<li>局域网的手机确认: 监听局域网时, 一台电脑第一次 <code>launch</code> / <code>attach</code> 之前, 手机显示 &quot;允许这台电脑连接吗?&quot; 并给出三个选择:<ul>\n<li>允许并记住: 放行这次连接, 并给这台电脑上的调试客户端下发一个配对密钥. 之后带着有效密钥的连接直接放行, 电脑换了 IP 地址也一样.</li>\n<li>仅本次: 只放行这一次连接.</li>\n<li>拒绝: 结束这次调试. 90 秒内不回答视为拒绝.</li>\n</ul>\n</li>\n<li>配对密钥: VS Code 扩展与 AutoJs6 JetBrains 插件自动保存密钥 (VS Code 存在机密存储中, 不写进 <code>launch.json</code>). 不会保存密钥的通用 DAP 客户端在 &quot;允许并记住&quot; 之后, 调试控制台会显示一行以 <code>3-Probe Debugger:</code> 开头的提示, 给出 <code>&quot;pairingKey&quot;: &quot;...&quot;</code> 写法, 把它抄进调试配置即可, 见 <a href=\"debugScripts#配对密钥与令牌\">配对密钥与令牌</a>. 手机上只保存密钥的摘要. 密钥要像密码一样保管. 手机不认识的密钥 (已撤销或写错) 不会被放行, 手机会重新询问.</li>\n<li>撤销: 在插件的 &quot;已配对的电脑&quot; 中撤销一台电脑, 会结束它打开的会话, 下次连接时手机重新询问; VS Code 扩展收到撤销后也删除它保存的密钥. 在电脑上, VS Code 命令 &quot;忘记手机的调试配对密钥&quot; 删除某台手机的密钥.</li>\n<li>令牌模式: 设置中的 &quot;令牌模式&quot; 供无人值守的测试机使用. 开启后每个连接都要在调试配置中带上 <code>token</code>, 手机不再询问, 也不使用已配对的电脑. 令牌为 256 位随机值, 可在设置中查看, 复制或轮换 (轮换不影响已放行的会话); 插件按常量时间比较令牌, 同一地址连续失败会被暂时拦截.</li>\n<li>开发连接隧道: 隧道中的调试会话沿用开发连接已有的信任 (例如 VS Code 扩展建立连接时在手机上确认过的设备), 不再另行确认.</li>\n<li>日志: 求值的表达式, 变量值与脚本源码不写进普通日志.</li>\n</ul>\n",
+          "desc": "<p>插件在设计上尽量收窄可以调试本机脚本的范围. 连接后, 电脑可以在本机运行脚本并读取其中的变量, 因此只允许你信任的电脑.</p>\n<ul>\n<li>受保护的入口: 调试服务与激活入口都受 AutoJs6 插件权限 (<code>org.autojs.permission.PLUGIN</code>) 保护, 其他应用无法直接调用; 插件在插件中心默认不启用.</li>\n<li>监听范围: 默认只监听本机回环地址 (<code>127.0.0.1</code>), 电脑只能经 <code>adb forward</code> 或开发连接隧道到达, 这些连接不需要确认.</li>\n<li>局域网的手机确认: 监听局域网时, 一台电脑第一次 <code>launch</code> / <code>attach</code> 之前, 手机询问 &quot;允许这台电脑连接吗?&quot;:<ul>\n<li>询问以通知弹出. Android 10 及以上熄屏时亮屏并显示全屏确认页 (Android 14 及以上需要允许插件的 &quot;全屏询问&quot;, 未允许时只以普通通知出现); 手机锁定时可以直接拒绝, 允许之前要先解锁. Android 9 及更早直接打开确认页.</li>\n<li>没有通知权限, &quot;连接请求&quot; 类通知被关闭, 或系统没有弹出通知 (例如 MIUI / HyperOS 默认关闭新应用的悬浮通知) 时, 打开插件首页, 在最上方待确认的卡片上回答.</li>\n<li>允许并记住: 放行这次连接, 并给这台电脑上的调试客户端下发一个配对密钥. 之后带着有效密钥的连接直接放行, 电脑换了 IP 地址也一样.</li>\n<li>仅本次: 只放行这一次连接.</li>\n<li>拒绝: 结束这次调试. 90 秒内不回答视为拒绝. 同一地址连续失败 3 次会被暂时拦截, AutoJs6 以 toast 提示.</li>\n</ul>\n</li>\n<li>配对密钥: VS Code 扩展与 AutoJs6 JetBrains 插件自动保存密钥 (VS Code 存在机密存储中, 不写进 <code>launch.json</code>). 不会保存密钥的通用 DAP 客户端在 &quot;允许并记住&quot; 之后, 调试控制台会显示一行以 <code>3-Probe Debugger:</code> 开头的提示, 给出 <code>&quot;pairingKey&quot;: &quot;...&quot;</code> 写法, 把它抄进调试配置即可, 见 <a href=\"debugScripts#配对密钥与令牌\">配对密钥与令牌</a>. 手机上只保存密钥的摘要. 密钥要像密码一样保管. 手机不认识的密钥 (已撤销或写错) 不会被放行, 手机会重新询问.</li>\n<li>撤销: 在插件的 &quot;已配对的电脑&quot; 中撤销一台电脑, 会结束它打开的会话, 下次连接时手机重新询问; VS Code 扩展收到撤销后也删除它保存的密钥. 在电脑上, VS Code 命令 &quot;忘记手机的调试配对密钥&quot; 删除某台手机的密钥.</li>\n<li>令牌模式: 设置中的 &quot;令牌模式&quot; 供无人值守的测试机使用. 开启后每个连接都要在调试配置中带上 <code>token</code>, 手机不再询问, 也不使用已配对的电脑. 令牌为 256 位随机值, 可在设置中查看, 复制或轮换 (轮换不影响已放行的会话); 插件按常量时间比较令牌, 同一地址连续失败会被暂时拦截.</li>\n<li>开发连接隧道: 隧道中的调试会话沿用开发连接已有的信任 (例如 VS Code 扩展建立连接时在手机上确认过的设备), 不再另行确认.</li>\n<li>日志: 求值的表达式, 变量值与脚本源码不写进普通日志.</li>\n</ul>\n",
           "type": "misc",
           "displayName": "安全"
         },
@@ -50,9 +66,16 @@
             {
               "textRaw": "调试客户端连不上",
               "name": "调试客户端连不上",
-              "desc": "<ul>\n<li>确认 AutoJs6 抽屉中 &quot;调试服务&quot; 显示 &quot;运行中&quot;.</li>\n<li>经数据线连接时, 确认已执行 <code>adb forward tcp:8347 tcp:8347</code>, 客户端连接的是 <code>127.0.0.1:8347</code>.</li>\n<li>经局域网连接时, 确认插件的监听范围为 &quot;局域网 (所有网络接口)&quot;, 并留意手机上的确认通知.</li>\n<li>修改过端口时, 客户端要使用新端口.</li>\n<li>Node.js 脚本的调试器经 HTTP 访问中继端口. 电脑设置了 HTTP 代理 (例如环境变量 <code>HTTP_PROXY</code>) 时, 经局域网的请求可能被代理拦下并返回 <code>503</code>, 此时把手机地址加入不走代理的列表 (例如 <code>NO_PROXY</code>).</li>\n</ul>\n",
+              "desc": "<ul>\n<li>确认 AutoJs6 抽屉中 &quot;调试服务&quot; 显示 &quot;运行中&quot;.</li>\n<li>经数据线连接时, 确认已执行 <code>adb forward tcp:8347 tcp:8347</code>, 客户端连接的是 <code>127.0.0.1:8347</code>.</li>\n<li>经局域网连接时, 确认插件的监听范围为 &quot;局域网 (所有网络接口)&quot;, 并在手机上回答确认 (通知, 全屏确认页或插件首页的卡片), 见 <a href=\"#手机上没有出现配对询问\">手机上没有出现配对询问</a>.</li>\n<li>修改过端口时, 客户端要使用新端口.</li>\n<li>Node.js 脚本的调试器经 HTTP 访问中继端口. 电脑设置了 HTTP 代理 (例如环境变量 <code>HTTP_PROXY</code>) 时, 经局域网的请求可能被代理拦下并返回 <code>503</code>, 此时把手机地址加入不走代理的列表 (例如 <code>NO_PROXY</code>).</li>\n</ul>\n",
               "type": "module",
-              "displayName": "能附加到已经在运行的脚本吗?"
+              "displayName": "手机上没有出现配对询问"
+            },
+            {
+              "textRaw": "手机上没有出现配对询问",
+              "name": "手机上没有出现配对询问",
+              "desc": "<p>询问以通知弹出, 熄屏时亮屏并全屏显示. 没有通知权限 (Android 13 及以上要允许插件发送通知), &quot;连接请求&quot; 类通知被关闭, 或系统没有弹出通知 (MIUI / HyperOS 默认关闭新应用的悬浮通知) 时, 打开插件首页即可在待确认的卡片上回答. 90 秒内未回答视为拒绝, 同一地址连续失败 3 次会被暂时拦截.</p>\n",
+              "type": "module",
+              "displayName": "手机上没有出现配对询问"
             },
             {
               "textRaw": "能附加到已经在运行的脚本吗?",
@@ -60,6 +83,20 @@
               "desc": "<p>可以附加调试服务开启之后开始运行的 Rhino 脚本. 调试服务开启之前已在运行的脚本, 以及已在运行的 Node.js 脚本不能附加; Node.js 脚本需要以调试模式启动, 见 <a href=\"debugScripts#nodejs-脚本\">调试脚本</a>.</p>\n",
               "type": "module",
               "displayName": "能附加到已经在运行的脚本吗?"
+            },
+            {
+              "textRaw": "AutoJs6 被系统结束后, 调试服务没有恢复?",
+              "name": "autojs6_被系统结束后,_调试服务没有恢复?",
+              "desc": "<p>AutoJs6 被系统结束后, 调试服务在下次打开 AutoJs6 时恢复 (没有锁屏时, 重新打开后数秒内恢复). 手机锁屏时被拉起的 AutoJs6, 以及由定时任务等在后台拉起的 AutoJs6 不会自动恢复调试服务; 这时插件的监听仍在, 电脑端看到 &quot;AutoJs6 不可用&quot;, 打开一次 AutoJs6 即可. 为减少被系统结束, 可按插件首页 &quot;保持运行&quot; 一栏的说明设置电池与自启动.</p>\n",
+              "type": "module",
+              "displayName": "AutoJs6 被系统结束后, 调试服务没有恢复?"
+            },
+            {
+              "textRaw": "\"调试服务\" 下方显示 \"后台活动受限\"",
+              "name": "\"调试服务\"_下方显示_\"后台活动受限\"",
+              "desc": "<p>Android 限制了 3-Probe Debugger 的后台活动, 熄屏或插件在后台时监听可能被停止, 见 <a href=\"#插件的警告\">插件的警告</a>.</p>\n",
+              "type": "module",
+              "displayName": "\"调试服务\" 下方显示 \"后台活动受限\""
             }
           ],
           "type": "misc",
@@ -79,9 +116,16 @@
             {
               "textRaw": "调试客户端连不上",
               "name": "调试客户端连不上",
-              "desc": "<ul>\n<li>确认 AutoJs6 抽屉中 &quot;调试服务&quot; 显示 &quot;运行中&quot;.</li>\n<li>经数据线连接时, 确认已执行 <code>adb forward tcp:8347 tcp:8347</code>, 客户端连接的是 <code>127.0.0.1:8347</code>.</li>\n<li>经局域网连接时, 确认插件的监听范围为 &quot;局域网 (所有网络接口)&quot;, 并留意手机上的确认通知.</li>\n<li>修改过端口时, 客户端要使用新端口.</li>\n<li>Node.js 脚本的调试器经 HTTP 访问中继端口. 电脑设置了 HTTP 代理 (例如环境变量 <code>HTTP_PROXY</code>) 时, 经局域网的请求可能被代理拦下并返回 <code>503</code>, 此时把手机地址加入不走代理的列表 (例如 <code>NO_PROXY</code>).</li>\n</ul>\n",
+              "desc": "<ul>\n<li>确认 AutoJs6 抽屉中 &quot;调试服务&quot; 显示 &quot;运行中&quot;.</li>\n<li>经数据线连接时, 确认已执行 <code>adb forward tcp:8347 tcp:8347</code>, 客户端连接的是 <code>127.0.0.1:8347</code>.</li>\n<li>经局域网连接时, 确认插件的监听范围为 &quot;局域网 (所有网络接口)&quot;, 并在手机上回答确认 (通知, 全屏确认页或插件首页的卡片), 见 <a href=\"#手机上没有出现配对询问\">手机上没有出现配对询问</a>.</li>\n<li>修改过端口时, 客户端要使用新端口.</li>\n<li>Node.js 脚本的调试器经 HTTP 访问中继端口. 电脑设置了 HTTP 代理 (例如环境变量 <code>HTTP_PROXY</code>) 时, 经局域网的请求可能被代理拦下并返回 <code>503</code>, 此时把手机地址加入不走代理的列表 (例如 <code>NO_PROXY</code>).</li>\n</ul>\n",
               "type": "module",
-              "displayName": "能附加到已经在运行的脚本吗?"
+              "displayName": "手机上没有出现配对询问"
+            },
+            {
+              "textRaw": "手机上没有出现配对询问",
+              "name": "手机上没有出现配对询问",
+              "desc": "<p>询问以通知弹出, 熄屏时亮屏并全屏显示. 没有通知权限 (Android 13 及以上要允许插件发送通知), &quot;连接请求&quot; 类通知被关闭, 或系统没有弹出通知 (MIUI / HyperOS 默认关闭新应用的悬浮通知) 时, 打开插件首页即可在待确认的卡片上回答. 90 秒内未回答视为拒绝, 同一地址连续失败 3 次会被暂时拦截.</p>\n",
+              "type": "module",
+              "displayName": "手机上没有出现配对询问"
             },
             {
               "textRaw": "能附加到已经在运行的脚本吗?",
@@ -89,6 +133,20 @@
               "desc": "<p>可以附加调试服务开启之后开始运行的 Rhino 脚本. 调试服务开启之前已在运行的脚本, 以及已在运行的 Node.js 脚本不能附加; Node.js 脚本需要以调试模式启动, 见 <a href=\"debugScripts#nodejs-脚本\">调试脚本</a>.</p>\n",
               "type": "module",
               "displayName": "能附加到已经在运行的脚本吗?"
+            },
+            {
+              "textRaw": "AutoJs6 被系统结束后, 调试服务没有恢复?",
+              "name": "autojs6_被系统结束后,_调试服务没有恢复?",
+              "desc": "<p>AutoJs6 被系统结束后, 调试服务在下次打开 AutoJs6 时恢复 (没有锁屏时, 重新打开后数秒内恢复). 手机锁屏时被拉起的 AutoJs6, 以及由定时任务等在后台拉起的 AutoJs6 不会自动恢复调试服务; 这时插件的监听仍在, 电脑端看到 &quot;AutoJs6 不可用&quot;, 打开一次 AutoJs6 即可. 为减少被系统结束, 可按插件首页 &quot;保持运行&quot; 一栏的说明设置电池与自启动.</p>\n",
+              "type": "module",
+              "displayName": "AutoJs6 被系统结束后, 调试服务没有恢复?"
+            },
+            {
+              "textRaw": "\"调试服务\" 下方显示 \"后台活动受限\"",
+              "name": "\"调试服务\"_下方显示_\"后台活动受限\"",
+              "desc": "<p>Android 限制了 3-Probe Debugger 的后台活动, 熄屏或插件在后台时监听可能被停止, 见 <a href=\"#插件的警告\">插件的警告</a>.</p>\n",
+              "type": "module",
+              "displayName": "\"调试服务\" 下方显示 \"后台活动受限\""
             }
           ],
           "type": "misc",

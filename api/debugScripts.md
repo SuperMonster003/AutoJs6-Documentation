@@ -15,6 +15,7 @@
 
 - AutoJs6 6.8.1 (内部版本 6641) 或更高版本, 以及 3-Probe Debugger 1.0.0 或更高版本. 在插件中心启用插件, 并在主页抽屉中打开 "调试服务", 见 [安装与启用](threeProbeDebugger#安装与启用).
 - TypeScript 脚本需要 TypeScript 编译插件 (TypeScript Engine); Node.js 脚本需要 Node.js 运行时插件 2.2.0 或更高版本.
+    - TypeScript Engine 0.7.1 需要 Android System WebView (或作为 WebView 提供者的 Chrome) 119 或更高版本. 版本过低时编译立即失败, 脚本不会运行, 控制台错误信息的 `Caused by:` 一行给出原因, 例如 "TypeScript 编译需要 Android System WebView 119 或更高版本, 当前为 69.0.3497.100 (com.android.chrome). 请更新 Android System WebView 或 Chrome 后重试"; 0.7.0 遇到过低的 WebView 只会等到超时, 没有明确的错误.
 - 电脑能到达手机: 数据线与 `adb`, 同一局域网, 或 AutoJs6 的开发连接, 见 [连接方式](threeProbeDebugger#连接方式).
 
 脚本按文件名决定在哪个引擎上运行:
@@ -33,7 +34,12 @@
 - 附加 (attach): 附加到正在运行的脚本. 只有在调试服务开启之后开始运行的 Rhino 脚本可以附加, 见 [可附加的条件](debugging#可附加的条件).
 - 等待调试器: 让脚本启动后先等调试器附加, 再开始运行.
     - 在代码编辑器的菜单或文件管理器中脚本的选项菜单中选择 "调试运行". 脚本先等待调试器附加 (对话框显示剩余时间), 附加后在调试器完成设置时开始运行; 等待超时后脚本照常运行, 不调试. 对话框中的 "直接运行" 不等待. 只有在 Rhino 引擎上运行的脚本可以调试运行.
-    - 在脚本中调用 [debugging.waitForAttach](debugging#m-waitforattach).
+    - 在脚本中调用 [debugging.waitForAttach](debugging#m-waitforattach). TypeScript 脚本 (`.ts`, `.tsx`) 中使用 debugging 模块需要 TypeScript Engine 0.7.1 或更高版本: 0.7.0 不认识 `debugging`, 编译报 TS2304 (找不到名称), 脚本不会运行. 仍在用 0.7.0 时, 可以先在脚本开头补一行声明:
+
+    ```ts
+    declare const debugging: { waitForAttach(timeout?: number): boolean };
+    ```
+
     - 然后在电脑上用附加配置并设置 `waitForTarget: true`, 调试器附加到正在等待的脚本或下一个启动的脚本.
 
 ## VS Code
@@ -161,7 +167,7 @@ IntelliJ IDEA Ultimate, WebStorm 等自带 JavaScript 调试的 IDE 中, 同一�
 
 ### 配对密钥与令牌
 
-- 经局域网连接时, 一台电脑第一次 `launch` / `attach` 之前手机会询问, 见 [安全](threeProbeDebugger#安全). 在手机上选择 "允许并记住" 后, 通用 DAP 客户端的调试控制台显示一行:
+- 经局域网连接时, 一台电脑第一次 `launch` / `attach` 之前手机会询问 (通知, 熄屏时的全屏确认页, 或插件首页待确认的卡片), 见 [安全](threeProbeDebugger#安全). 在手机上选择 "允许并记住" 后, 通用 DAP 客户端的调试控制台显示一行:
 
 ```text
 3-Probe Debugger: the phone remembered this computer. Add "pairingKey": "..." to this launch / attach configuration; with it the phone lets this computer in without asking, also from another address. Keep it like a password.

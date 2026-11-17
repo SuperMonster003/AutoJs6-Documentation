@@ -15,7 +15,7 @@
 
 - AutoJs6 6.8.1 (内部版本 6641) 或更高版本, 以及 3-Probe Debugger 1.0.0 或更高版本. 在插件中心启用插件, 并在主页抽屉中打开 "调试服务", 见 [安装与启用](threeProbeDebugger#安装与启用).
 - TypeScript 脚本需要 TypeScript 编译插件 (TypeScript Engine); Node.js 脚本需要 Node.js 运行时插件 2.2.0 或更高版本.
-    - TypeScript Engine 0.7.1 需要 Android System WebView (或作为 WebView 提供者的 Chrome) 119 或更高版本. 版本过低时编译立即失败, 脚本不会运行, 控制台错误信息的 `Caused by:` 一行给出原因, 例如 "TypeScript 编译需要 Android System WebView 119 或更高版本, 当前为 69.0.3497.100 (com.android.chrome). 请更新 Android System WebView 或 Chrome 后重试"; 0.7.0 遇到过低的 WebView 只会等到超时, 没有明确的错误.
+    - TypeScript Engine 0.7.1 需要 Android System WebView (或作为 WebView 提供者的 Chrome) 119 或更高版本. 版本过低时编译立即失败, 脚本不会运行, 控制台错误信息的首行与 toast 显示插件给出的原因 (不再是 "TypeScript 编译插件不可用"), 例如 "TypeScript 编译需要 Android System WebView 119 或更高版本, 当前为 69.0.3497.100 (com.android.chrome). 请更新 Android System WebView 或 Chrome 后重试"; 0.7.0 遇到过低的 WebView 只会等到超时, 没有明确的错误.
 - 电脑能到达手机: 数据线与 `adb`, 同一局域网, 或 AutoJs6 的开发连接, 见 [连接方式](threeProbeDebugger#连接方式).
 
 脚本按文件名决定在哪个引擎上运行:
@@ -44,7 +44,7 @@
 
 ## VS Code
 
-需要 [AutoJs6 VSCode 扩展](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension) 1.2.0 或更高版本.
+需要 [AutoJs6 VSCode 扩展](https://github.com/SuperMonster003/AutoJs6-VSCode-Extension) 1.3.0 或更高版本.
 
 1. 用扩展与设备建立连接 (任一种方式均可). AutoJs6 默认随开发连接开启调试服务, 未开启时 VS Code 会自动开启.
 2. 开始调试 (任选其一):

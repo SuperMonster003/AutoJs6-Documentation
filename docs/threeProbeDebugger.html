@@ -359,7 +359,7 @@
         <div id="apicontent">
             <h1>3-Probe Debugger<span><a class="mark" href="#threeprobedebugger_3_probe_debugger" id="threeprobedebugger_3_probe_debugger">#</a></span></h1>
 <!-- type=misc -->
-<p>3-Probe Debugger 是 AutoJs6 的官方远程调试插件 (AutoJs6-Plugin-Three-Probe-Debugger). 它在设备上运行 <a href="https://microsoft.github.io/debug-adapter-protocol/">Debug Adapter Protocol</a> (DAP) 服务, 让电脑上的 VS Code, JetBrains IDE, Neovim 等 DAP 客户端调试设备上的 AutoJs6 脚本: 断点, 单步执行, 调用栈, 变量, 监视与调试控制台. 支持 Rhino JavaScript, TypeScript (按源映射在 <code>.ts</code> 源码上断点) 与 Node.js 脚本. 本页面自 AutoJs6 6.8.1 与 3-Probe Debugger 1.0.0 起适用.</p>
+<p>3-Probe Debugger 是 AutoJs6 的官方远程调试插件 (AutoJs6-Plugin-Three-Probe-Debugger). 它在设备上运行 <a href="https://microsoft.github.io/debug-adapter-protocol/">Debug Adapter Protocol</a> (DAP) 服务, 让电脑上的 VS Code, JetBrains IDE, Neovim 等 DAP 客户端调试设备上的 AutoJs6 脚本: 断点 (包括 3-Probe Debugger 1.1.0 起的 <a href="debugScripts.html#debugscripts_2">数据断点</a>), 单步执行, 调用栈, 变量, 监视与调试控制台. 支持 Rhino JavaScript, TypeScript (按源映射在 <code>.ts</code> 源码上断点) 与 Node.js 脚本. 本页面自 AutoJs6 6.8.1 与 3-Probe Debugger 1.0.0 起适用.</p>
 <p>本页面介绍插件本身. 在电脑上调试脚本的步骤与调试配置见 <a href="debugScripts.html">调试脚本 (Debug Scripts)</a>; 脚本得知自身是否正被调试的 API 见 <a href="debugging.html">调试 (Debugging)</a>.</p>
 <hr>
 <h2>安装与启用<span><a class="mark" href="#threeprobedebugger" id="threeprobedebugger">#</a></span></h2>
@@ -509,7 +509,7 @@
 <li>拒绝: 结束这次调试. 90 秒内不回答视为拒绝. 同一地址连续失败 3 次会被暂时拦截, AutoJs6 以 toast 提示.</li>
 </ul>
 </li>
-<li>配对密钥: VS Code 扩展与 AutoJs6 JetBrains 插件自动保存密钥 (VS Code 存在机密存储中, 不写进 <code>launch.json</code>). 不会保存密钥的通用 DAP 客户端在 &quot;允许并记住&quot; 之后, 调试控制台会显示一行以 <code>3-Probe Debugger:</code> 开头的提示, 给出 <code>&quot;pairingKey&quot;: &quot;...&quot;</code> 写法, 把它抄进调试配置即可, 见 <a href="debugScripts.html#debugscripts_3">配对密钥与令牌</a>. 手机上只保存密钥的摘要. 密钥要像密码一样保管. 手机不认识的密钥 (已撤销或写错) 不会被放行, 手机会重新询问.</li>
+<li>配对密钥: VS Code 扩展与 AutoJs6 JetBrains 插件自动保存密钥 (VS Code 存在机密存储中, 不写进 <code>launch.json</code>). 不会保存密钥的通用 DAP 客户端在 &quot;允许并记住&quot; 之后, 调试控制台会显示一行以 <code>3-Probe Debugger:</code> 开头的提示, 给出 <code>&quot;pairingKey&quot;: &quot;...&quot;</code> 写法, 把它抄进调试配置即可, 见 <a href="debugScripts.html#debugscripts_11">配对密钥与令牌</a>. 手机上只保存密钥的摘要. 密钥要像密码一样保管. 手机不认识的密钥 (已撤销或写错) 不会被放行, 手机会重新询问.</li>
 <li>撤销: 在插件的 &quot;已配对的电脑&quot; 中撤销一台电脑, 会结束它打开的会话, 下次连接时手机重新询问; VS Code 扩展收到撤销后也删除它保存的密钥. 在电脑上, VS Code 命令 &quot;忘记手机的调试配对密钥&quot; 删除某台手机的密钥.</li>
 <li>令牌模式: 设置中的 &quot;令牌模式&quot; 供无人值守的测试机使用. 开启后每个连接都要在调试配置中带上 <code>token</code>, 手机不再询问, 也不使用已配对的电脑. 令牌为 256 位随机值, 可在设置中查看, 复制或轮换 (轮换不影响已放行的会话); 插件按常量时间比较令牌, 同一地址连续失败会被暂时拦截.</li>
 <li>开发连接隧道: 隧道中的调试会话沿用开发连接已有的信任 (例如 VS Code 扩展建立连接时在手机上确认过的设备), 不再另行确认.</li>
@@ -517,7 +517,7 @@
 </ul>
 <h2>调试的影响<span><a class="mark" href="#threeprobedebugger_6" id="threeprobedebugger_6">#</a></span></h2>
 <div class="signature"><ul>
-<li>调试服务开启期间新启动的 Rhino 脚本都带调试钩子, 纯 JavaScript 计算会变慢; 调用自动化 API 的脚本影响很小. 关闭调试服务后, 新启动的脚本没有额外开销. 实测数据见 <a href="debugScripts.html#debugscripts_5">调试脚本</a>.</li>
+<li>调试服务开启期间新启动的 Rhino 脚本都带调试钩子, 纯 JavaScript 计算会变慢; 调用自动化 API 的脚本影响很小. 关闭调试服务后, 新启动的脚本没有额外开销. 实测数据见 <a href="debugScripts.html#debugscripts_13">调试脚本</a>.</li>
 <li>在 UI 线程上暂停会让应用无响应: 经本插件连接的调试器可以让 UI 线程停下并查看变量, 但暂停默认至多持续 60 秒, 到时自动继续 (调试配置 <code>uiThreadPauseTimeoutMs</code>, <code>0</code> 为不自动继续), 电脑端与手机通知都会提示.</li>
 <li>同时最多 4 个调试会话. 单条 DAP 消息超过 16 MiB 或格式错误时, 只断开出错的连接并在调试控制台说明原因.</li>
 </ul>

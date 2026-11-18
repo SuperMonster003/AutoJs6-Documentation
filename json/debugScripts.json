@@ -5,7 +5,7 @@
       "textRaw": "调试脚本 (Debug Scripts)",
       "name": "调试脚本 (Debug Scripts)",
       "type": "misc",
-      "desc": "<p>自 AutoJs6 6.8.1 起, 可以用两种方式调试脚本:</p>\n<ul>\n<li>代码编辑器内调试: 编辑器菜单中的 &quot;调试&quot;, 不需要电脑与插件.</li>\n<li>远程调试: 安装 <a href=\"threeProbeDebugger\">3-Probe Debugger</a> 插件后, 在电脑上用 VS Code, JetBrains IDE, Neovim 等支持 Debug Adapter Protocol (DAP) 的编辑器调试设备上的脚本.</li>\n</ul>\n<p>本页面介绍远程调试. 本页面不是脚本 API; 脚本得知自身是否正被调试, 等待调试器附加的方法见 <a href=\"debugging\">调试 (Debugging)</a>.</p>\n<hr>\n",
+      "desc": "<p>自 AutoJs6 6.8.1 起, 可以用两种方式调试脚本:</p>\n<ul>\n<li>代码编辑器内调试: 编辑器菜单中的 &quot;调试&quot;, 不需要电脑与插件.</li>\n<li>远程调试: 安装 <a href=\"threeProbeDebugger\">3-Probe Debugger</a> 插件后, 在电脑上用 VS Code, JetBrains IDE, Neovim 等支持 Debug Adapter Protocol (DAP) 的编辑器调试设备上的脚本.</li>\n</ul>\n<p>本页面介绍远程调试, 其中 <a href=\"#数据断点\">数据断点</a> 一节同时说明代码编辑器内调试的用法. 本页面不是脚本 API; 脚本得知自身是否正被调试, 等待调试器附加的方法见 <a href=\"debugging\">调试 (Debugging)</a>.</p>\n<hr>\n",
       "miscs": [
         {
           "textRaw": "准备",
@@ -24,7 +24,7 @@
         {
           "textRaw": "VS Code",
           "name": "vs_code",
-          "desc": "<p>需要 <a href=\"https://github.com/SuperMonster003/AutoJs6-VSCode-Extension\">AutoJs6 VSCode 扩展</a> 1.3.0 或更高版本.</p>\n<ol>\n<li>用扩展与设备建立连接 (任一种方式均可). AutoJs6 默认随开发连接开启调试服务, 未开启时 VS Code 会自动开启.</li>\n<li>开始调试 (任选其一):<ul>\n<li>点击编辑器标题栏的 &quot;调试脚本&quot; 按钮, 或在资源管理器中右键脚本文件选择该命令.</li>\n<li>没有 <code>launch.json</code> 时按 <code>F5</code> 直接调试当前文件; VS Code 询问使用哪个调试器时选择 &quot;AutoJs6&quot;.</li>\n<li>在 <code>launch.json</code> 中添加 &quot;AutoJs6: 调试当前文件&quot;, &quot;AutoJs6: 调试项目&quot; 或 &quot;AutoJs6: 附加到脚本&quot; 配置.</li>\n</ul>\n</li>\n<li>脚本来源:<ul>\n<li>单个文件: 编辑器中的文本 (包括未保存的修改) 随启动发送到设备.</li>\n<li>项目 (含 <code>project.json</code> 的目录): 先像 &quot;保存项目到设备&quot; 那样保存到设备, 再调试设备上的副本; 断点 (包括 <code>require</code> 的模块中的断点) 对应回本地文件.</li>\n<li>设备文件: 在 &quot;设备文件&quot; 视图中打开的 <code>autojs6fs://</code> 文件可以直接设置断点并调试.</li>\n</ul>\n</li>\n<li>调试通道由调试配置的 <code>transport</code> 决定, 默认 <code>auto</code>: 经 USB (ADB) 连接的设备自动执行 <code>adb forward</code>, 经局域网连接的设备直接连接 <code>&lt;手机地址&gt;:8347</code> (监听范围要设为局域网), 直连不可用时改用开发连接隧道.</li>\n</ol>\n<pre><code class=\"lang-json\">{\n    &quot;version&quot;: &quot;0.2.0&quot;,\n    &quot;configurations&quot;: [\n        { &quot;type&quot;: &quot;autojs6&quot;, &quot;request&quot;: &quot;launch&quot;, &quot;name&quot;: &quot;Debug current script&quot;, &quot;program&quot;: &quot;${file}&quot;, &quot;stopOnEntry&quot;: false },\n        { &quot;type&quot;: &quot;autojs6&quot;, &quot;request&quot;: &quot;launch&quot;, &quot;name&quot;: &quot;Debug project&quot;, &quot;project&quot;: &quot;${workspaceFolder}&quot; },\n        { &quot;type&quot;: &quot;autojs6&quot;, &quot;request&quot;: &quot;attach&quot;, &quot;name&quot;: &quot;Attach to a running script&quot;, &quot;waitForTarget&quot;: true }\n    ]\n}\n</code></pre>\n<ul>\n<li>条件断点, 命中次数断点, 日志点, 异常断点 (全部 / 未捕获), 修改变量值, 监视, 悬停求值与调试控制台中的求值 (带自动补全) 均可使用. 悬停只显示简单表达式的值, 不调用 getter; 调试控制台求值期间不会停在断点.</li>\n<li>子脚本: 被调试脚本用 <code>engines.execScript</code> / <code>engines.execScriptFile</code> 启动的脚本默认在同一会话中调试, 线程显示为 &quot;脚本 / 线程&quot;, 断点同样生效; <code>debugChildScripts: false</code> 关闭. <code>childSessions: true</code> 时每个子脚本有自己的调试会话 (经隧道时不可用, 不可用时改为并入并在调试控制台说明原因).</li>\n<li>经局域网调试时, 第一次需要在手机上确认, 见 <a href=\"#配对密钥与令牌\">配对密钥与令牌</a>. 扩展把配对密钥保存在 VS Code 的机密存储中; 命令 &quot;忘记手机的调试配对密钥&quot; 删除它, &quot;选择调试设备&quot; 更改本工作区调试时使用的设备.</li>\n</ul>\n",
+          "desc": "<p>需要 <a href=\"https://github.com/SuperMonster003/AutoJs6-VSCode-Extension\">AutoJs6 VSCode 扩展</a> 1.3.0 或更高版本.</p>\n<ol>\n<li>用扩展与设备建立连接 (任一种方式均可). AutoJs6 默认随开发连接开启调试服务, 未开启时 VS Code 会自动开启.</li>\n<li>开始调试 (任选其一):<ul>\n<li>点击编辑器标题栏的 &quot;调试脚本&quot; 按钮, 或在资源管理器中右键脚本文件选择该命令.</li>\n<li>没有 <code>launch.json</code> 时按 <code>F5</code> 直接调试当前文件; VS Code 询问使用哪个调试器时选择 &quot;AutoJs6&quot;.</li>\n<li>在 <code>launch.json</code> 中添加 &quot;AutoJs6: 调试当前文件&quot;, &quot;AutoJs6: 调试项目&quot; 或 &quot;AutoJs6: 附加到脚本&quot; 配置.</li>\n</ul>\n</li>\n<li>脚本来源:<ul>\n<li>单个文件: 编辑器中的文本 (包括未保存的修改) 随启动发送到设备.</li>\n<li>项目 (含 <code>project.json</code> 的目录): 先像 &quot;保存项目到设备&quot; 那样保存到设备, 再调试设备上的副本; 断点 (包括 <code>require</code> 的模块中的断点) 对应回本地文件.</li>\n<li>设备文件: 在 &quot;设备文件&quot; 视图中打开的 <code>autojs6fs://</code> 文件可以直接设置断点并调试.</li>\n</ul>\n</li>\n<li>调试通道由调试配置的 <code>transport</code> 决定, 默认 <code>auto</code>: 经 USB (ADB) 连接的设备自动执行 <code>adb forward</code>, 经局域网连接的设备直接连接 <code>&lt;手机地址&gt;:8347</code> (监听范围要设为局域网), 直连不可用时改用开发连接隧道.</li>\n</ol>\n<pre><code class=\"lang-json\">{\n    &quot;version&quot;: &quot;0.2.0&quot;,\n    &quot;configurations&quot;: [\n        { &quot;type&quot;: &quot;autojs6&quot;, &quot;request&quot;: &quot;launch&quot;, &quot;name&quot;: &quot;Debug current script&quot;, &quot;program&quot;: &quot;${file}&quot;, &quot;stopOnEntry&quot;: false },\n        { &quot;type&quot;: &quot;autojs6&quot;, &quot;request&quot;: &quot;launch&quot;, &quot;name&quot;: &quot;Debug project&quot;, &quot;project&quot;: &quot;${workspaceFolder}&quot; },\n        { &quot;type&quot;: &quot;autojs6&quot;, &quot;request&quot;: &quot;attach&quot;, &quot;name&quot;: &quot;Attach to a running script&quot;, &quot;waitForTarget&quot;: true }\n    ]\n}\n</code></pre>\n<ul>\n<li>条件断点, 命中次数断点, 日志点, 异常断点 (全部 / 未捕获), 修改变量值, 监视, 悬停求值与调试控制台中的求值 (带自动补全) 均可使用. 悬停只显示简单表达式的值, 不调用 getter; 调试控制台求值期间不会停在断点.</li>\n<li>数据断点: 在 &quot;变量&quot; 视图中右键变量或属性, 选择 &quot;Break on Value Change&quot; (需要 3-Probe Debugger 1.1.0 或更高版本), 见 <a href=\"#数据断点\">数据断点</a>.</li>\n<li>子脚本: 被调试脚本用 <code>engines.execScript</code> / <code>engines.execScriptFile</code> 启动的脚本默认在同一会话中调试, 线程显示为 &quot;脚本 / 线程&quot;, 断点同样生效; <code>debugChildScripts: false</code> 关闭. <code>childSessions: true</code> 时每个子脚本有自己的调试会话 (经隧道时不可用, 不可用时改为并入并在调试控制台说明原因).</li>\n<li>经局域网调试时, 第一次需要在手机上确认, 见 <a href=\"#配对密钥与令牌\">配对密钥与令牌</a>. 扩展把配对密钥保存在 VS Code 的机密存储中; 命令 &quot;忘记手机的调试配对密钥&quot; 删除它, &quot;选择调试设备&quot; 更改本工作区调试时使用的设备.</li>\n</ul>\n",
           "type": "misc",
           "displayName": "VS Code"
         },
@@ -32,8 +32,103 @@
           "textRaw": "Node.js 脚本",
           "name": "Node.js 脚本",
           "desc": "<ul>\n<li>启动后脚本先在第一行等待调试器. VS Code 自动附加其自带的 JavaScript 调试器 (js-debug), 作为 AutoJs6 调试会话的子会话; 断点, 单步, 调用栈与变量的用法与调试本机的 Node.js 程序相同. 调试控制台显示中继的连接地址.</li>\n<li>调试器经插件的 Node.js 中继端口 (默认 <code>8348</code>) 连接. 经数据线时转发该端口 (<code>adb forward tcp:8348 tcp:8348</code>, VS Code 扩展自动完成); 没有 ADB 时 (局域网直连或隧道), 电脑经局域网连接手机的 <code>8348</code>, 因此监听范围要设为局域网.</li>\n<li>规定时间 (默认 30 秒) 内没有调试器连上时脚本结束, 不运行. 脚本结束后中继自动断开调试器.</li>\n<li>TypeScript 源文件 (<code>.mts</code>, <code>.cts</code> 与 Node.js 项目中的 <code>.ts</code>) 中的断点经源映射对应回源文件. 电脑上的文件文本随启动发送到设备时, 以同名文件运行, 断点同样按文件对应.</li>\n<li>已在运行的 Node.js 脚本不能附加, 只能以调试模式启动.</li>\n<li>电脑设置了 HTTP 代理 (例如环境变量 <code>HTTP_PROXY</code>) 时, 调试器经局域网访问中继的请求可能被代理拦下并返回 <code>503</code>, 此时把手机地址加入不走代理的列表 (例如 <code>NO_PROXY</code>).</li>\n<li>其他 DAP 客户端需要自行配置 Node.js 调试器 (Chrome DevTools Protocol) 连接中继端口.</li>\n</ul>\n",
+          "modules": [
+            {
+              "textRaw": "添加与管理",
+              "name": "添加与管理",
+              "desc": "<p>数据断点要在脚本暂停时 (例如停在行断点上) 从变量列表中添加, 不能以表达式添加.</p>\n<ul>\n<li>代码编辑器: 在调试面板的 &quot;变量&quot; 页长按变量或属性, 选择 &quot;值改变时暂停...&quot;. 不能监视时弹出说明, 写明原因. &quot;断点&quot; 页最前面的 &quot;数据断点&quot; 一组列出全部数据断点, 可以启用, 停用, 编辑 (条件与命中次数) 或删除.</li>\n<li>VS Code: 在 &quot;变量&quot; 视图中右键变量或属性, 选择 &quot;Break on Value Change&quot;; 不能监视的变量或属性的右键菜单中没有该项. 数据断点列在 &quot;断点&quot; 视图中, 右键选择 &quot;Edit Condition&quot; 或 &quot;Edit Hit Count&quot; 设置条件或命中次数, 取消勾选即停用.</li>\n<li>其他 DAP 客户端: 支持 DAP 数据断点 (<code>dataBreakpointInfo</code> 与 <code>setDataBreakpoints</code>) 的客户端同样可以从变量列表中添加.</li>\n</ul>\n<p>每个脚本至多 32 个数据断点. 数据断点只在本次调试中有效: 不随文件保存, 调试结束 (脚本结束或调试器断开) 后清除, 下次调试要重新添加.</p>\n",
+              "type": "module",
+              "displayName": "添加与管理"
+            },
+            {
+              "textRaw": "能监视的位置",
+              "name": "能监视的位置",
+              "desc": "<ul>\n<li>对象自身的数据属性, 例如 <code>obj.n</code>.</li>\n<li>数组元素, 例如 <code>list[1]</code>.</li>\n<li>变量: 函数的局部变量, 闭包中的变量, 全局变量与顶层的 <code>let</code> 变量.</li>\n</ul>\n<p>只在写入时暂停, 不能在读取时暂停. 赋值, <code>+=</code> 等复合赋值, 自增与自减, 解构赋值, <code>Object.assign</code>, <code>Object.defineProperty</code>, 以及 <code>fill</code>, <code>sort</code> 等改动数组的内置方法都算写入. 写入与原值相同的值也会暂停 (<code>Object.defineProperty</code> 只在值改变时才算). 在调试器中修改变量值, 在调试控制台或监视中求值, 以及求断点条件时发生的写入都不算.</p>\n",
+              "type": "module",
+              "displayName": "能监视的位置"
+            },
+            {
+              "textRaw": "条件与命中次数",
+              "name": "条件与命中次数",
+              "desc": "<ul>\n<li>条件的写法与行断点相同, 另外可用只读名称 <code>$newValue</code> 取写入的值, 例如 <code>$newValue &gt; 10</code>. 条件求值出错时也会暂停, 并显示错误信息.</li>\n<li>命中次数按写入的次数计, 写法与行断点的命中次数相同, 例如 <code>== 2</code> 在第二次写入后暂停.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "不能监视的位置"
+            },
+            {
+              "textRaw": "不能监视的位置",
+              "name": "不能监视的位置",
+              "desc": "<table>\n<thead>\n<tr>\n<th>位置</th>\n<th>例子</th>\n<th>替代办法</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>getter / setter 属性 (访问器属性)</td>\n<td><code>{ get g() { ... } }</code> 中的 <code>g</code></td>\n<td>在 setter 中设断点, 或在给它赋值的语句上设行断点</td>\n</tr>\n<tr>\n<td>由 Java 实现的内置属性</td>\n<td>数组的 <code>length</code></td>\n<td>在改动它的语句上设行断点, 需要时加条件</td>\n</tr>\n<tr>\n<td>常量, <code>this</code> 与只读属性</td>\n<td><code>const</code> 声明的常量, 冻结对象的属性</td>\n<td>它们的值不会被改写, 无需监视</td>\n</tr>\n<tr>\n<td>不存在的变量或属性</td>\n<td>已被删除的属性</td>\n<td>等它被创建后, 在下一次暂停时再添加</td>\n</tr>\n<tr>\n<td>不支持的对象</td>\n<td>Java 对象, 类型化数组, Map / Set 的条目, Proxy</td>\n<td>在改动它的语句上设条件断点</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "不能监视的位置"
+            },
+            {
+              "textRaw": "失效",
+              "name": "失效",
+              "desc": "<p>以下情况发生后, 数据断点不再暂停 (失效):</p>\n<ul>\n<li>局部变量所在的函数返回. 例外: 函数中定义了嵌套函数 (包括对象字面量中的 getter / setter) 时, 它的局部变量在函数返回后仍可能被闭包改写, 因此数据断点继续有效.</li>\n<li>属性被删除, 或被改为 getter / setter.</li>\n<li>数组缩短到不再包含该元素.</li>\n<li>对象被回收.</li>\n</ul>\n<p>代码编辑器 &quot;断点&quot; 页中失效的数据断点显示原因. VS Code 不把失效的数据断点变灰, 把指针悬停在 &quot;断点&quot; 视图中它的一行上可以看到说明.</p>\n",
+              "type": "module",
+              "displayName": "失效"
+            },
+            {
+              "textRaw": "其他说明",
+              "name": "其他说明",
+              "desc": "<ul>\n<li>不属于被调试脚本的线程 (例如另一个脚本) 写入时不会暂停. 远程调试时调试控制台中会输出一行说明 (每个数据断点每 5 秒至多一行); 代码编辑器内调试不提示.</li>\n<li>数组元素只能在脚本暂停时开始监视. 脚本运行期间启用数组元素的数据断点时, 代码编辑器在下一次暂停时开始监视; 在 VS Code 等远程调试器中它不生效 (悬停可见说明), 要在脚本暂停时重新设置.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "其他说明"
+            }
+          ],
           "type": "misc",
-          "displayName": "调试配置"
+          "displayName": "数据断点"
+        },
+        {
+          "textRaw": "数据断点",
+          "name": "数据断点",
+          "desc": "<p>数据断点 (值改变时暂停) 在变量或属性被写入时暂停脚本, 用于找出是哪一句代码改了某个值.</p>\n<ul>\n<li>代码编辑器内调试: 需要 AutoJs6 6.8.1 或更高版本, 不需要插件.</li>\n<li>远程调试: 还需要 3-Probe Debugger 1.1.0 或更高版本. 3-Probe Debugger 1.0.0 不提供数据断点, VS Code 等调试器中不会出现相应的菜单项.</li>\n<li>只适用于在 Rhino 引擎上运行的脚本. Node.js 脚本由 Node.js 的调试器调试 (见 <a href=\"#nodejs-脚本\">Node.js 脚本</a>), 不能使用本节的数据断点.</li>\n</ul>\n",
+          "modules": [
+            {
+              "textRaw": "添加与管理",
+              "name": "添加与管理",
+              "desc": "<p>数据断点要在脚本暂停时 (例如停在行断点上) 从变量列表中添加, 不能以表达式添加.</p>\n<ul>\n<li>代码编辑器: 在调试面板的 &quot;变量&quot; 页长按变量或属性, 选择 &quot;值改变时暂停...&quot;. 不能监视时弹出说明, 写明原因. &quot;断点&quot; 页最前面的 &quot;数据断点&quot; 一组列出全部数据断点, 可以启用, 停用, 编辑 (条件与命中次数) 或删除.</li>\n<li>VS Code: 在 &quot;变量&quot; 视图中右键变量或属性, 选择 &quot;Break on Value Change&quot;; 不能监视的变量或属性的右键菜单中没有该项. 数据断点列在 &quot;断点&quot; 视图中, 右键选择 &quot;Edit Condition&quot; 或 &quot;Edit Hit Count&quot; 设置条件或命中次数, 取消勾选即停用.</li>\n<li>其他 DAP 客户端: 支持 DAP 数据断点 (<code>dataBreakpointInfo</code> 与 <code>setDataBreakpoints</code>) 的客户端同样可以从变量列表中添加.</li>\n</ul>\n<p>每个脚本至多 32 个数据断点. 数据断点只在本次调试中有效: 不随文件保存, 调试结束 (脚本结束或调试器断开) 后清除, 下次调试要重新添加.</p>\n",
+              "type": "module",
+              "displayName": "添加与管理"
+            },
+            {
+              "textRaw": "能监视的位置",
+              "name": "能监视的位置",
+              "desc": "<ul>\n<li>对象自身的数据属性, 例如 <code>obj.n</code>.</li>\n<li>数组元素, 例如 <code>list[1]</code>.</li>\n<li>变量: 函数的局部变量, 闭包中的变量, 全局变量与顶层的 <code>let</code> 变量.</li>\n</ul>\n<p>只在写入时暂停, 不能在读取时暂停. 赋值, <code>+=</code> 等复合赋值, 自增与自减, 解构赋值, <code>Object.assign</code>, <code>Object.defineProperty</code>, 以及 <code>fill</code>, <code>sort</code> 等改动数组的内置方法都算写入. 写入与原值相同的值也会暂停 (<code>Object.defineProperty</code> 只在值改变时才算). 在调试器中修改变量值, 在调试控制台或监视中求值, 以及求断点条件时发生的写入都不算.</p>\n",
+              "type": "module",
+              "displayName": "能监视的位置"
+            },
+            {
+              "textRaw": "条件与命中次数",
+              "name": "条件与命中次数",
+              "desc": "<ul>\n<li>条件的写法与行断点相同, 另外可用只读名称 <code>$newValue</code> 取写入的值, 例如 <code>$newValue &gt; 10</code>. 条件求值出错时也会暂停, 并显示错误信息.</li>\n<li>命中次数按写入的次数计, 写法与行断点的命中次数相同, 例如 <code>== 2</code> 在第二次写入后暂停.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "不能监视的位置"
+            },
+            {
+              "textRaw": "不能监视的位置",
+              "name": "不能监视的位置",
+              "desc": "<table>\n<thead>\n<tr>\n<th>位置</th>\n<th>例子</th>\n<th>替代办法</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>getter / setter 属性 (访问器属性)</td>\n<td><code>{ get g() { ... } }</code> 中的 <code>g</code></td>\n<td>在 setter 中设断点, 或在给它赋值的语句上设行断点</td>\n</tr>\n<tr>\n<td>由 Java 实现的内置属性</td>\n<td>数组的 <code>length</code></td>\n<td>在改动它的语句上设行断点, 需要时加条件</td>\n</tr>\n<tr>\n<td>常量, <code>this</code> 与只读属性</td>\n<td><code>const</code> 声明的常量, 冻结对象的属性</td>\n<td>它们的值不会被改写, 无需监视</td>\n</tr>\n<tr>\n<td>不存在的变量或属性</td>\n<td>已被删除的属性</td>\n<td>等它被创建后, 在下一次暂停时再添加</td>\n</tr>\n<tr>\n<td>不支持的对象</td>\n<td>Java 对象, 类型化数组, Map / Set 的条目, Proxy</td>\n<td>在改动它的语句上设条件断点</td>\n</tr>\n</tbody>\n</table>\n",
+              "type": "module",
+              "displayName": "不能监视的位置"
+            },
+            {
+              "textRaw": "失效",
+              "name": "失效",
+              "desc": "<p>以下情况发生后, 数据断点不再暂停 (失效):</p>\n<ul>\n<li>局部变量所在的函数返回. 例外: 函数中定义了嵌套函数 (包括对象字面量中的 getter / setter) 时, 它的局部变量在函数返回后仍可能被闭包改写, 因此数据断点继续有效.</li>\n<li>属性被删除, 或被改为 getter / setter.</li>\n<li>数组缩短到不再包含该元素.</li>\n<li>对象被回收.</li>\n</ul>\n<p>代码编辑器 &quot;断点&quot; 页中失效的数据断点显示原因. VS Code 不把失效的数据断点变灰, 把指针悬停在 &quot;断点&quot; 视图中它的一行上可以看到说明.</p>\n",
+              "type": "module",
+              "displayName": "失效"
+            },
+            {
+              "textRaw": "其他说明",
+              "name": "其他说明",
+              "desc": "<ul>\n<li>不属于被调试脚本的线程 (例如另一个脚本) 写入时不会暂停. 远程调试时调试控制台中会输出一行说明 (每个数据断点每 5 秒至多一行); 代码编辑器内调试不提示.</li>\n<li>数组元素只能在脚本暂停时开始监视. 脚本运行期间启用数组元素的数据断点时, 代码编辑器在下一次暂停时开始监视; 在 VS Code 等远程调试器中它不生效 (悬停可见说明), 要在脚本暂停时重新设置.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "其他说明"
+            }
+          ],
+          "type": "misc",
+          "displayName": "数据断点"
         },
         {
           "textRaw": "调试配置",
@@ -82,7 +177,7 @@
         {
           "textRaw": "性能",
           "name": "性能",
-          "desc": "<p>调试服务开启期间新启动的 Rhino 脚本都带调试钩子, 即使没有附加调试器. 以下为 Android 9 设备 (Sony G8441) 上 debug 构建的实测, 与不带调试钩子时同进程比较:</p>\n<table>\n<thead>\n<tr>\n<th>场景</th>\n<th>耗时</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>纯 JavaScript 的函数调用密集计算</td>\n<td>约 +50% - 57%</td>\n</tr>\n<tr>\n<td>纯 JavaScript 的循环</td>\n<td>约 +25% - 29%</td>\n</tr>\n<tr>\n<td>图像处理</td>\n<td>无明显变化</td>\n</tr>\n<tr>\n<td>控件查找</td>\n<td>约 +4%</td>\n</tr>\n<tr>\n<td>脚本启动</td>\n<td>增加不到 2 ms</td>\n</tr>\n</tbody>\n</table>\n<ul>\n<li>热循环中的条件断点每次到达都要求值条件 (每次约 1.6 - 1.9 us), 循环约为不挂调试器时的 4 - 5 倍. 可以改用命中次数断点, 或把断点移到循环之外.</li>\n<li>关闭调试服务后, 新启动的脚本不带调试钩子, 耗时与不调试时相同; 调试会话结束后不留下额外的负担.</li>\n</ul>\n",
+          "desc": "<p>调试服务开启期间新启动的 Rhino 脚本都带调试钩子, 即使没有附加调试器. 以下为 Android 9 设备 (Sony G8441) 上 debug 构建的实测, 与不带调试钩子时同进程比较:</p>\n<table>\n<thead>\n<tr>\n<th>场景</th>\n<th>耗时</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>纯 JavaScript 的函数调用密集计算</td>\n<td>约 +50% - 57%</td>\n</tr>\n<tr>\n<td>纯 JavaScript 的循环</td>\n<td>约 +25% - 29%</td>\n</tr>\n<tr>\n<td>图像处理</td>\n<td>无明显变化</td>\n</tr>\n<tr>\n<td>控件查找</td>\n<td>约 +4%</td>\n</tr>\n<tr>\n<td>脚本启动</td>\n<td>增加不到 2 ms</td>\n</tr>\n</tbody>\n</table>\n<ul>\n<li>热循环中的条件断点每次到达都要求值条件 (每次约 1.6 - 1.9 us), 循环约为不挂调试器时的 4 - 5 倍. 可以改用命中次数断点, 或把断点移到循环之外.</li>\n<li>数据断点: 没有设置数据断点时不增加耗时 (同一设备上与不带数据断点功能的 Rhino 比较, 耗时比 0.97 - 1.05, 在测量误差之内). 设置后, 每次写入被监视的位置约多 0.15 us (没有嵌套函数的函数中的局部变量), 0.44 us (对象属性) 或 0.92 us (闭包中的变量); 监视过元素的数组此后每次写入元素约多 0.43 us.</li>\n<li>关闭调试服务后, 新启动的脚本不带调试钩子, 耗时与不调试时相同; 调试会话结束后不留下额外的负担.</li>\n</ul>\n",
           "type": "misc",
           "displayName": "性能"
         }

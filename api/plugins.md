@@ -97,6 +97,8 @@ Bundled Libraries 插件不可用时, `require` 上述名称或读取 axios 等�
 
 找不到设置页时不显示该项. 插件另有启动页 (`LAUNCHER` 入口) 且与设置页不是同一个 Activity 时, "跳转到启动页" 一项照常显示; 两者都没有时, "跳转到启动页" 显示为 "当前插件没有启动页" 且不可点按.
 
+插件设置页右上角的菜单同样有 "打开插件设置页" 一项, 只在找到插件自身的设置页时出现; 找不到时插件设置页没有右上角菜单. 从插件设置页打开插件自身的设置页时, 若同一任务中已打开该设置页 (例如插件设置页就是从它打开的), AutoJs6 回到那一页并关闭其上的页面, 不再叠加新的页面.
+
 meta-data 的值为 action 字符串. AutoJs6 只在插件自身的包内查找, 该包内须恰好有一个已启用并导出 (`android:exported="true"`) 的 Activity 以默认分类 (`android.intent.category.DEFAULT`) 响应该 action. 该 Activity 可以不受权限保护, 也可以受 `org.autojs.permission.PLUGIN` 保护, 受其他权限保护时不会被采用. 声明无效 (找不到或找到多个 Activity) 时按未声明处理.
 
 ```xml
@@ -118,6 +120,28 @@ meta-data 的值为 action 字符串. AutoJs6 只在插件自身的包内查找,
 ```
 
 AutoJs6 6.8.0 及更早的版本忽略该 meta-data, 因此声明它不需要提高插件要求的 AutoJs6 最低版本. 官方插件 MCP Server, 3-Shell Terminal 与 3-Stove Agent 自各自的下一个版本起同样以该 meta-data 声明设置页; 未声明该 meta-data 的 3-Stove Agent 只显示 "跳转到启动页".
+
+#### 从插件打开插件设置页
+
+自 AutoJs6 6.8.1 起, 官方插件可以从自身的页面打开 AutoJs6 为它保留的插件设置页 (自动检查更新, 发行历史, 关于插件与开发者等): 以 action `org.autojs.autojs6.action.PLUGIN_SETTINGS` 启动 AutoJs6 (`org.autojs.autojs6`) 包内的 Activity, extra `packageName` 为插件自己的包名.
+
+- 该入口受 `org.autojs.permission.PLUGIN` 保护 (signature 级), 只有与 AutoJs6 同签名的官方插件能启动, 其他应用的调用被系统拒绝.
+- AutoJs6 只为插件中心列为已安装插件的包 (含已隐藏的插件) 打开设置页, 标题, 来源等由 AutoJs6 按自己的记录取得, 不读取请求中的其他 extra, 组件名或页面. 包名缺失, 不是包名 (例如组件名) 或不是已安装的插件时, AutoJs6 提示无法打开插件设置页并拒绝请求.
+- 用 `startActivityForResult` 调用时, 打开成功得到 `RESULT_OK`; 被拒绝时得到 `RESULT_CANCELED`, 结果 Intent 的 extra `error` 为 `INVALID_REQUEST` (包名缺失或格式不对) 或 `NOT_A_PLUGIN` (未安装或不是插件).
+- 从 Activity 启动且不加 `FLAG_ACTIVITY_NEW_TASK`, 插件设置页在调用方的任务中打开. 同一任务中最近打开的插件设置页属于该插件时 (例如插件的页面就是从它打开的), AutoJs6 回到那一页并关闭其上的页面, 不再叠加新的页面.
+- AutoJs6 6.8.0 及更早的版本没有该入口. 插件应先解析该 action (清单中声明 `<queries><package android:name="org.autojs.autojs6" /></queries>`), 解析不到时不显示相应的菜单项.
+
+```kotlin
+val intent = Intent("org.autojs.autojs6.action.PLUGIN_SETTINGS")
+    .setPackage("org.autojs.autojs6")
+    .putExtra("packageName", packageName)
+// AutoJs6 6.8.0 及更早的版本解析不到该 action, 此时不显示菜单项.
+if (packageManager.resolveActivity(intent, 0) != null) {
+    startActivity(intent)
+}
+```
+
+上述字面值同时定义在 AutoJs6 源码中 common-plugin-api 的 `AutoJs6PluginSettingsPageContract`.
 
 ## 项目插件
 

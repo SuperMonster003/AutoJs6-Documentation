@@ -2,7 +2,7 @@
 
 <!-- type=misc -->
 
-3-Probe Debugger 是 AutoJs6 的官方远程调试插件 (AutoJs6-Plugin-Three-Probe-Debugger). 它在设备上运行 [Debug Adapter Protocol](https://microsoft.github.io/debug-adapter-protocol/) (DAP) 服务, 让电脑上的 VS Code, JetBrains IDE, Neovim 等 DAP 客户端调试设备上的 AutoJs6 脚本: 断点, 单步执行, 调用栈, 变量, 监视与调试控制台. 支持 Rhino JavaScript, TypeScript (按源映射在 `.ts` 源码上断点) 与 Node.js 脚本. 本页面自 AutoJs6 6.8.1 与 3-Probe Debugger 1.0.0 起适用.
+3-Probe Debugger 是 AutoJs6 的官方远程调试插件 (AutoJs6-Plugin-Three-Probe-Debugger). 它在设备上运行 [Debug Adapter Protocol](https://microsoft.github.io/debug-adapter-protocol/) (DAP) 服务, 让电脑上的 VS Code, JetBrains IDE, Neovim 等 DAP 客户端调试设备上的 AutoJs6 脚本: 断点 (包括 3-Probe Debugger 1.1.0 起的 [数据断点](debugScripts#数据断点)), 单步执行, 调用栈, 变量, 监视与调试控制台. 支持 Rhino JavaScript, TypeScript (按源映射在 `.ts` 源码上断点) 与 Node.js 脚本. 本页面自 AutoJs6 6.8.1 与 3-Probe Debugger 1.0.0 起适用.
 
 本页面介绍插件本身. 在电脑上调试脚本的步骤与调试配置见 [调试脚本 (Debug Scripts)](debugScripts); 脚本得知自身是否正被调试的 API 见 [调试 (Debugging)](debugging).
 

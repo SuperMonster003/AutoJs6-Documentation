@@ -187,7 +187,7 @@ pause 事件的 `reason` 为下列值之一:
 
 | reason | 含义 |
 | --- | --- |
-| breakpoint | 断点 (包括条件断点与命中次数断点) |
+| breakpoint | 断点 (包括条件断点, 命中次数断点与 [数据断点](debugScripts#数据断点)) |
 | step | 单步执行 |
 | pause | 调试器的暂停请求 |
 | entry | 在入口处暂停 (调试器的 stopOnEntry) |

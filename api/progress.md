@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-18 [调试脚本 (Debug Scripts)](debugScripts#数据断点) 增补 (3-Probe Debugger 路线图 P10.2f, AutoJs6 6.8.1, 3-Probe Debugger 1.1.0): 新增 "数据断点" 一节, 说明数据断点 (值改变时暂停) 在代码编辑器的调试面板 ("变量" 页长按 "值改变时暂停...", "断点" 页的 "数据断点" 一组) 与 VS Code ("变量" 视图右键 "Break on Value Change") 中的添加与管理, 能监视的位置与算作写入的操作, 暂停在写入语句之后的一句及暂停的说明, 条件中的 `$newValue` 与按写入次数计的命中次数, 每个脚本至多 32 个且只在本次调试中有效, 不能监视的五类位置与替代办法, 失效的情形 (含函数中有嵌套函数时局部变量不失效的例外) 与 VS Code 中的显示, 其他线程的写入与数组元素须在暂停时开始监视; "性能" 一节补充数据断点的开销; [调试 (Debugging)](debugging#事件) 的 pause 事件原因表与 [3-Probe Debugger](threeProbeDebugger) 页首提及数据断点.
+
 2026-11-18 [插件 (Plugins)](plugins#插件设置页入口), [AI](ai) 与 [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68#插件安装失败怎么办) 修订 (宿主 plugin-center 路线图 P14.2, AutoJs6 6.8.1): 插件中心的列表项改为右侧固定显示主操作与 "更多" 两个按钮后, 插件设置页的入口改写为列表项的 "更多" 菜单 > "设置" (3-Stone AI 的启动页路径同样改为 "插件中心 > 3-Stone AI > 更多 > 设置 > 跳转到启动页"); "插件安装失败怎么办" 注明更新插件时经新版本号后的 "更新" 按钮查看详情, 重试或安装.
 
 2026-11-17 [调试脚本 (Debug Scripts)](debugScripts) 与 [3-Probe Debugger](threeProbeDebugger) 修订 (3-Probe Debugger 路线图 Q173 A, R2, AutoJs6 6.8.1, AutoJs6 VSCode 扩展 1.3.0, TypeScript Engine 0.7.1): "准备" 一节说明 TypeScript Engine 0.7.1 遇到过低的 WebView 时, 控制台错误信息的首行与 toast 显示插件给出的原因 (此前写的是 `Caused by:` 一行); VS Code 一节与插件页 "开发连接隧道" 所需的 AutoJs6 VSCode 扩展版本由 1.2.0 改为 1.3.0.

@@ -796,6 +796,8 @@ AutoJs6 内置 Activity 简称字符串类型.
 
 这些简称可传入 [app.startActivity](app#m-startactivity) 或 [app.startDualActivity](app#m-startdualactivity).
 
+**`6.8.1`** 起, 打包应用中只能使用 `settings`, `preferences`, `pref` (打开打包应用自己的设置页) 与 `console`, `log` (打开它自己的日志页). 其余简称对应 AutoJs6 自身的页面, 在打包应用中抛出错误, 错误信息含所传的简称.
+
 ## IntentUriString
 
 可作为 Activity 启动目标的 URI 字符串类型.
@@ -1680,6 +1682,8 @@ app.startActivity('home'); /* 同上. */
 - 关于页面 - `about`
 - 打包页面 - `build`
 - 文档页面 - `documentation` / `doc` / `docs`
+
+打包应用中只有日志页面与设置页面两组简称可用, 打开的是打包应用自己的页面; 其余简称抛出错误 (**`6.8.1`** 起, 参阅 [IntentShortFormForActivity](#intentshortformforactivity)).
 
 ## BroadcastShortForm
 

@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-18 [通用应用 (App)](app#m-startactivity) 与 [数据类型 (Data Types)](dataTypes#intentshortformforactivity) 增补 (宿主 inrt-slim 路线图 P1.2, D6, AutoJs6 6.8.1): app.startActivity / app.startDualActivity, IntentShortFormForActivity 与 ActivityShortForm 说明打包应用中只能使用 `settings` / `preferences` / `pref` 与 `console` / `log` 两组简称 (分别打开打包应用自己的设置页与日志页), 其余简称抛出含该简称的错误, AutoJs6 中的行为不变.
+
 2026-11-18 [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68#插件列表中找不到某个官方插件) 增补 (宿主 plugin-center 路线图 P23.3, AutoJs6 6.8.1): 新增 "插件列表中找不到某个官方插件" 一节, 说明插件索引把最新版本需要比已发布的 AutoJs6 更高版本的官方插件移到暂缓列表后, 插件中心暂不列出这个版本 (索引中还有较旧的版本时列出较旧的版本); 这些插件列在插件中心菜单 > "暂缓的插件" 中, 页面显示各插件要求的 AutoJs6 versionCode 与本机已安装的版本, 可以查看详情与发行历史, 但不能安装; AutoJs6 新版本发布后它们回到插件列表.
 
 2026-11-18 [插件 (Plugins)](plugins#从插件打开插件设置页) 增补 (宿主 plugin-center 路线图 P17.3 / P17.4, AutoJs6 6.8.1): 新增 "从插件打开插件设置页" 一节, 说明官方插件以 action `org.autojs.autojs6.action.PLUGIN_SETTINGS` 与 extra `packageName` 打开 AutoJs6 为它保留的插件设置页: 入口受 `org.autojs.permission.PLUGIN` (signature 级) 保护, 只为插件中心列为已安装插件的包打开, 不读取其他 extra, 组件名或页面; `startActivityForResult` 的结果 (`RESULT_OK`, 或 `RESULT_CANCELED` 与 extra `error`: `INVALID_REQUEST` / `NOT_A_PLUGIN`); 在调用方任务中打开且不叠加页面; AutoJs6 6.8.0 及更早版本没有该入口, 插件先解析 action (清单声明 `<queries>`) 再显示菜单项, 附 Kotlin 示例; "插件设置页入口" 一节补充从插件设置页打开插件自身的设置页时回到已打开设置页的行为.

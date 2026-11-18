@@ -81,6 +81,8 @@
 
 - `更新` [通用应用 (App)](app#app-launchapp-appname): launchApp 补充名称对应多个应用时优先启动有启动入口的应用 (getPackageName 仍返回第一个匹配的包名), 以及应用显示名随界面语言而不同 (AutoJs6 6.8.1)
 
+- `更新` [通用应用 (App)](app#m-startactivity): startActivity 与 startDualActivity 补充打包应用中的 Activity 简称: 只能使用 settings / preferences / pref 与 console / log 两组, 分别打开打包应用自己的设置页与日志页, 其余简称抛出含该简称的错误, AutoJs6 中的行为不变; [IntentShortFormForActivity](dataTypes#intentshortformforactivity) 与 ActivityShortForm 同步说明 (AutoJs6 6.8.1)
+
 - `更新` [AI](ai#aiagent): 说明 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而请求因 AutoJs6 未在运行没有送达时会打开 AutoJs6 完成连接, 自动连接不切换 (AutoJs6 6.8.1)
 
 - `更新` [模块 (Modules)](modules#p-root): 没有父模块的相对路径在 require.root 下解析不到时, 再从主脚本所在目录解析 (AutoJs6 6.8.1), require.resolve 与找不到模块时的错误消息同步说明

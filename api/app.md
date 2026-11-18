@@ -436,6 +436,8 @@ app.sendEmail({
 
 `target` 为 Intent 时, `options` 用于补充或覆盖 Intent 配置. `target` 为对象时, 两个对象会合并, 且 `options` 中的同名属性优先. 字符串或 URI 只能作为唯一参数.
 
+**`6.8.1`** 起, 打包应用中只能使用两组 Activity 简称: `settings` / `preferences` / `pref` 打开打包应用自己的设置页, `console` / `log` 打开它自己的日志页. 其余简称 (`homepage`, `documentation`, `about`, `build` 等) 对应 AutoJs6 自身的页面, 在打包应用中抛出错误, 错误信息含所传的简称. AutoJs6 中的行为不变. 参阅 [IntentShortFormForActivity](dataTypes#intentshortformforactivity).
+
 Intent 选项除 [app.intent](#app-intent-options) 支持的字段外, 还支持以下启动路由字段:
 
 - **[ dual = false ]** { [boolean](dataTypes#boolean) } - 在非当前用户配置文件中启动, 优先级最高
@@ -457,6 +459,7 @@ app.startActivity({
 > 方法变更记录
 > - 6.6.0 - Intent 选项支持 `dual`.
 > - 6.6.1 - 支持 Intent, URI 和双对象形式, Intent 选项支持 `shizuku`.
+> - 6.8.1 - 打包应用中只支持 `settings` / `preferences` / `pref` 与 `console` / `log` 两组简称, 分别打开打包应用自己的设置页与日志页, 其余简称抛出错误.
 
 ## [m] startDualActivity
 
@@ -468,7 +471,7 @@ app.startActivity({
 - **[ options ]** { [Object](dataTypes#object) } - Intent 补充选项或覆盖选项
 - <ins>**returns**</ins> { [void](dataTypes#void) }
 
-在非当前用户配置文件中启动 Activity. 字符串和 URI 的识别规则与 [app.startActivity](#m-startactivity) 相同. `target` 为 Intent 或对象时可传入第二个选项对象; 对象合并时 `options` 中的同名属性优先.
+在非当前用户配置文件中启动 Activity. 字符串和 URI 的识别规则与 [app.startActivity](#m-startactivity) 相同, 打包应用中可用的 Activity 简称也相同. `target` 为 Intent 或对象时可传入第二个选项对象; 对象合并时 `options` 中的同名属性优先.
 
 双开操作需要可用的 Shizuku 或 Root 权限. `target` 为 Intent 选项对象时, `shizuku` 和 `root` 可用于指定命令执行优先级; 默认优先使用 Shizuku.
 

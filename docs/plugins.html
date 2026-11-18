@@ -334,13 +334,16 @@
 <li><span class="stability_undefined"><a href="#plugins">应用插件</a></span><ul>
 <li><span class="stability_undefined"><a href="#plugins_1">提供脚本模块的插件</a></span></li>
 <li><span class="stability_undefined"><a href="#plugins_2">插件设置迁移</a></span></li>
-<li><span class="stability_undefined"><a href="#plugins_3">插件设置页入口</a></span></li>
+<li><span class="stability_undefined"><a href="#plugins_3">插件设置页入口</a></span><ul>
+<li><span class="stability_undefined"><a href="#plugins_4">从插件打开插件设置页</a></span></li>
 </ul>
 </li>
-<li><span class="stability_undefined"><a href="#plugins_4">项目插件</a></span></li>
-<li><span class="stability_undefined"><a href="#plugins_5">内置扩展插件</a></span></li>
-<li><span class="stability_undefined"><a href="#plugins_6">插件工具</a></span><ul>
-<li><span class="stability_undefined"><a href="#plugins_7">官方插件工具表</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#plugins_5">项目插件</a></span></li>
+<li><span class="stability_undefined"><a href="#plugins_6">内置扩展插件</a></span></li>
+<li><span class="stability_undefined"><a href="#plugins_7">插件工具</a></span><ul>
+<li><span class="stability_undefined"><a href="#plugins_8">官方插件工具表</a></span></li>
 </ul>
 </li>
 <li><span class="stability_undefined"><a href="#plugins_m_load">[m] load</a></span><ul>
@@ -492,7 +495,7 @@
 <p>Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 <a href="runtimeApis.html#runtimeapis">运行时 API</a>.</p>
 <!-- runtime-support:end -->
 <p>在 AutoJs6 中, 插件分为 [ 应用插件 / 项目插件 / 内置扩展插件 ].</p>
-<p>plugins 模块主要用于插件及扩展模块的加载并使其功能生效. <a href="#plugins_6">plugins.tools</a> 用于调用 AutoJs6 插件自描述的工具.</p>
+<p>plugins 模块主要用于插件及扩展模块的加载并使其功能生效. <a href="#plugins_7">plugins.tools</a> 用于调用 AutoJs6 插件自描述的工具.</p>
 <h2>应用插件<span><a class="mark" href="#plugins" id="plugins">#</a></span></h2>
 <p>应用插件通常是一个由开发者编写的可安装的 APK 文件, 安装插件后可由 AutoJs6 通过 <a href="#plugins_m_load">plugins.load</a> 方法加载并使用插件.</p>
 <p>应用插件的使用步骤:</p>
@@ -608,6 +611,7 @@ exp.test(&#39;hello&#39;);
 <li>未声明该 meta-data 的 MCP Server 与 3-Shell Terminal, 按包名使用其原有的设置页 action.</li>
 </ul>
 <p>找不到设置页时不显示该项. 插件另有启动页 (<code>LAUNCHER</code> 入口) 且与设置页不是同一个 Activity 时, &quot;跳转到启动页&quot; 一项照常显示; 两者都没有时, &quot;跳转到启动页&quot; 显示为 &quot;当前插件没有启动页&quot; 且不可点按.</p>
+<p>插件设置页右上角的菜单同样有 &quot;打开插件设置页&quot; 一项, 只在找到插件自身的设置页时出现; 找不到时插件设置页没有右上角菜单. 从插件设置页打开插件自身的设置页时, 若同一任务中已打开该设置页 (例如插件设置页就是从它打开的), AutoJs6 回到那一页并关闭其上的页面, 不再叠加新的页面.</p>
 <p>meta-data 的值为 action 字符串. AutoJs6 只在插件自身的包内查找, 该包内须恰好有一个已启用并导出 (<code>android:exported=&quot;true&quot;</code>) 的 Activity 以默认分类 (<code>android.intent.category.DEFAULT</code>) 响应该 action. 该 Activity 可以不受权限保护, 也可以受 <code>org.autojs.permission.PLUGIN</code> 保护, 受其他权限保护时不会被采用. 声明无效 (找不到或找到多个 Activity) 时按未声明处理.</p>
 <pre><code class="lang-xml">&lt;application&gt;
     &lt;meta-data
@@ -626,7 +630,25 @@ exp.test(&#39;hello&#39;);
 &lt;/application&gt;
 </code></pre>
 <p>AutoJs6 6.8.0 及更早的版本忽略该 meta-data, 因此声明它不需要提高插件要求的 AutoJs6 最低版本. 官方插件 MCP Server, 3-Shell Terminal 与 3-Stove Agent 自各自的下一个版本起同样以该 meta-data 声明设置页; 未声明该 meta-data 的 3-Stove Agent 只显示 &quot;跳转到启动页&quot;.</p>
-<h2>项目插件<span><a class="mark" href="#plugins_4" id="plugins_4">#</a></span></h2>
+<h4>从插件打开插件设置页<span><a class="mark" href="#plugins_4" id="plugins_4">#</a></span></h4>
+<p>自 AutoJs6 6.8.1 起, 官方插件可以从自身的页面打开 AutoJs6 为它保留的插件设置页 (自动检查更新, 发行历史, 关于插件与开发者等): 以 action <code>org.autojs.autojs6.action.PLUGIN_SETTINGS</code> 启动 AutoJs6 (<code>org.autojs.autojs6</code>) 包内的 Activity, extra <code>packageName</code> 为插件自己的包名.</p>
+<ul>
+<li>该入口受 <code>org.autojs.permission.PLUGIN</code> 保护 (signature 级), 只有与 AutoJs6 同签名的官方插件能启动, 其他应用的调用被系统拒绝.</li>
+<li>AutoJs6 只为插件中心列为已安装插件的包 (含已隐藏的插件) 打开设置页, 标题, 来源等由 AutoJs6 按自己的记录取得, 不读取请求中的其他 extra, 组件名或页面. 包名缺失, 不是包名 (例如组件名) 或不是已安装的插件时, AutoJs6 提示无法打开插件设置页并拒绝请求.</li>
+<li>用 <code>startActivityForResult</code> 调用时, 打开成功得到 <code>RESULT_OK</code>; 被拒绝时得到 <code>RESULT_CANCELED</code>, 结果 Intent 的 extra <code>error</code> 为 <code>INVALID_REQUEST</code> (包名缺失或格式不对) 或 <code>NOT_A_PLUGIN</code> (未安装或不是插件).</li>
+<li>从 Activity 启动且不加 <code>FLAG_ACTIVITY_NEW_TASK</code>, 插件设置页在调用方的任务中打开. 同一任务中最近打开的插件设置页属于该插件时 (例如插件的页面就是从它打开的), AutoJs6 回到那一页并关闭其上的页面, 不再叠加新的页面.</li>
+<li>AutoJs6 6.8.0 及更早的版本没有该入口. 插件应先解析该 action (清单中声明 <code>&lt;queries&gt;&lt;package android:name=&quot;org.autojs.autojs6&quot; /&gt;&lt;/queries&gt;</code>), 解析不到时不显示相应的菜单项.</li>
+</ul>
+<pre><code class="lang-kotlin">val intent = Intent(&quot;org.autojs.autojs6.action.PLUGIN_SETTINGS&quot;)
+    .setPackage(&quot;org.autojs.autojs6&quot;)
+    .putExtra(&quot;packageName&quot;, packageName)
+// AutoJs6 6.8.0 及更早的版本解析不到该 action, 此时不显示菜单项.
+if (packageManager.resolveActivity(intent, 0) != null) {
+    startActivity(intent)
+}
+</code></pre>
+<p>上述字面值同时定义在 AutoJs6 源码中 common-plugin-api 的 <code>AutoJs6PluginSettingsPageContract</code>.</p>
+<h2>项目插件<span><a class="mark" href="#plugins_5" id="plugins_5">#</a></span></h2>
 <p>项目插件是依附于项目的一组 JavaScript 模块, 它们位于项目根目录的 <code>plugins</code> 文件夹中, 由 AutoJs6 通过 <a href="#plugins_m_load">plugins.load</a> 方法加载并使用.</p>
 <p>例如项目结构 (部分) 如下:</p>
 <pre><code class="lang-text">┌ modules ┬ moduleA.js
@@ -640,7 +662,7 @@ exp.test(&#39;hello&#39;);
 <pre><code class="lang-js">plugins.load(&#39;pluginA&#39;);
 plugins.load(&#39;pluginA.js&#39;); /* 同上. */
 </code></pre>
-<h2>内置扩展插件<span><a class="mark" href="#plugins_5" id="plugins_5">#</a></span></h2>
+<h2>内置扩展插件<span><a class="mark" href="#plugins_6" id="plugins_6">#</a></span></h2>
 <p>内置扩展插件相当于内置的项目插件, 它们是内置于 AutoJs6 软件中的, 可通过调用 <a href="#plugins_m_extend">plugins.extend</a> 等方法选择性地启用部分或全部内置扩展插件, 也称作内置扩展模块.</p>
 <p>加载方式:</p>
 <pre><code class="lang-js">/* 启用 Array 内置扩展插件. */
@@ -655,7 +677,7 @@ plugins.extendAll();
 <li><a href="numberx.html">Numberx - Number 扩展</a></li>
 <li><a href="mathx.html">Mathx - Math 扩展</a></li>
 </ul>
-<h2>插件工具<span><a class="mark" href="#plugins_6" id="plugins_6">#</a></span></h2>
+<h2>插件工具<span><a class="mark" href="#plugins_7" id="plugins_7">#</a></span></h2>
 <p>部分 AutoJs6 插件会声明自己提供的工具 (名称, 说明, 参数格式与风险等级), 例如中文转换或目标检测. AutoJs6 汇总这些工具, 脚本通过 <a href="#plugins_m_tools_list">plugins.tools.list</a> 查看, 通过 <a href="#plugins_m_tools_call">plugins.tools.call</a> 调用; MCP Server 等插件也经同一途径使用它们.</p>
 <ul>
 <li>工具名称为 <code>&lt;插件短名&gt;_&lt;工具名&gt;</code>, 例如 <code>opencc_convert</code>.</li>
@@ -670,7 +692,7 @@ tools.forEach(t =&gt; console.log(t.name, &#39;-&#39;, t.description));
 let answer = plugins.tools.call(&#39;opencc_convert&#39;, { text: &#39;汉字&#39;, config: &#39;s2t&#39; });
 console.log(answer.result);
 </code></pre>
-<h3>官方插件工具表<span><a class="mark" href="#plugins_7" id="plugins_7">#</a></span></h3>
+<h3>官方插件工具表<span><a class="mark" href="#plugins_8" id="plugins_8">#</a></span></h3>
 <p>下表列出官方插件提供的工具. 插件会随版本增减工具, 设备上实际可用的工具以 <a href="#plugins_m_tools_list">plugins.tools.list</a> 的返回为准; 参数的取值范围, 长度上限与英文说明见返回对象的 <code>inputSchema</code>, 结果字段的类型见 <code>outputSchema</code>.</p>
 <ul>
 <li>最低插件版本: 首个提供该工具的插件版本.</li>
@@ -843,7 +865,7 @@ plugins.load(&#39;org.autojs.autojs.plugin.demo&#39;);
 <li><strong>packageName</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 项目插件名称</li>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_any">any</a></span> }</li>
 </ul>
-<p>加载 <a href="#plugins_4">项目插件</a>.</p>
+<p>加载 <a href="#plugins_5">项目插件</a>.</p>
 <h2>[m+] extend<span><a class="mark" href="#plugins_m_extend" id="plugins_m_extend">#</a></span></h2>
 <h3>extend(...moduleNames)<span><a class="mark" href="#plugins_extend_modulenames" id="plugins_extend_modulenames">#</a></span></h3>
 <p><strong><code>6.2.0</code></strong></p>
@@ -851,7 +873,7 @@ plugins.load(&#39;org.autojs.autojs.plugin.demo&#39;);
 <li><strong>moduleNames</strong> { <span class="type"><a href="documentation.html#documentation_9">...</a><a href="dataTypes.html#datatypes_extendmodulesnames">ExtendModulesNames</a><a href="documentation.html#documentation_9">[]</a></span> } - 内置扩展插件名称</li>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_void">void</a></span> }</li>
 </ul>
-<p>加载指定的 <a href="#plugins_5">内置扩展插件</a>.</p>
+<p>加载指定的 <a href="#plugins_6">内置扩展插件</a>.</p>
 <pre><code class="lang-js">/* 启用 Array 内置扩展插件. */
 plugins.extend(&#39;Arrayx&#39;);
 
@@ -883,7 +905,7 @@ plugins.extendAll();
 <ul>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_void">void</a></span> }</li>
 </ul>
-<p>加载所有的 <a href="#plugins_5">内置扩展插件</a>.</p>
+<p>加载所有的 <a href="#plugins_6">内置扩展插件</a>.</p>
 <pre><code class="lang-js">plugins.extendAll();
 </code></pre>
 <p>如需在所有脚本均自动加载所有内置扩展插件, 而无需每次使用 <code>plugins.extendAll()</code>, 可对 AutoJs6 进行如下设置:</p>
@@ -896,7 +918,7 @@ plugins.extendAll();
 <li><strong>moduleNames</strong> { <span class="type"><a href="documentation.html#documentation_9">...</a><a href="dataTypes.html#datatypes_extendmodulesnames">ExtendModulesNames</a><a href="documentation.html#documentation_9">[]</a></span> } - 内置扩展插件名称</li>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_void">void</a></span> }</li>
 </ul>
-<p>加载所有的 <a href="#plugins_5">内置扩展插件</a>, 但排除指定的插件.</p>
+<p>加载所有的 <a href="#plugins_6">内置扩展插件</a>, 但排除指定的插件.</p>
 <pre><code class="lang-js">plugins.extendAllBut(&#39;Mathx&#39;); /* 加载除 Math 外的全部内置扩展插件. */
 </code></pre>
 <h2>[m] tools.list<span><a class="mark" href="#plugins_m_tools_list" id="plugins_m_tools_list">#</a></span></h2>
@@ -905,7 +927,7 @@ plugins.extendAll();
 <ul>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_object">Object</a><a href="dataTypes.html#datatypes_array">[]</a></span> }</li>
 </ul>
-<p>返回当前可用的 <a href="#plugins_6">插件工具</a>. 每个元素包含:</p>
+<p>返回当前可用的 <a href="#plugins_7">插件工具</a>. 每个元素包含:</p>
 <ul>
 <li><strong>name</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 工具名称 (<code>&lt;插件短名&gt;_&lt;工具名&gt;</code>)</li>
 <li><strong>description</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 工具说明 (英文, 由插件作者撰写)</li>
@@ -941,7 +963,7 @@ plugins.extendAll();
 </li>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_object">Object</a></span> }</li>
 </ul>
-<p>调用一个 <a href="#plugins_6">插件工具</a> 并等待结果. 返回对象包含:</p>
+<p>调用一个 <a href="#plugins_7">插件工具</a> 并等待结果. 返回对象包含:</p>
 <ul>
 <li><strong>result</strong> { <span class="type"><a href="dataTypes.html#datatypes_any">any</a></span> } - 工具返回的结果</li>
 <li><strong>text</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 结果的简短文字说明 (可能不存在)</li>

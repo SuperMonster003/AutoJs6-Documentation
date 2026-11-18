@@ -90,7 +90,7 @@ Bundled Libraries 插件不可用时, `require` 上述名称或读取 axios 等�
 
 ### 插件设置页入口
 
-自 AutoJs6 6.8.1 起, 插件中心的插件设置页 (插件条目的设置按钮打开的页面) 在 "启动" 分组中显示 "打开插件设置页" 一项, 点按后打开插件自身的设置页. AutoJs6 按以下顺序查找插件的设置页:
+自 AutoJs6 6.8.1 起, 插件中心的插件设置页 (插件列表项 "更多" 菜单中的 "设置" 打开的页面) 在 "启动" 分组中显示 "打开插件设置页" 一项, 点按后打开插件自身的设置页. AutoJs6 按以下顺序查找插件的设置页:
 
 - 插件在 `AndroidManifest.xml` 的 `application` 中以 meta-data `org.autojs.plugin.SETTINGS_ACTION` 声明的 action.
 - 未声明该 meta-data 的 MCP Server 与 3-Shell Terminal, 按包名使用其原有的设置页 action.

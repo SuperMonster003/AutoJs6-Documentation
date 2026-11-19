@@ -6,8 +6,8 @@
 | 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
 | --- | --- | --- | --- | --- |
 | 入口 | `PdfDocument` 对象 | `autojs6:pdf` | `autojs6:pdf` | `host.pdf` |
-| 状态 | 已支持 25 项 | 已支持 25 项 | 已支持 25 项 | 需授权 25 项 |
-| 授权 | - | - | - | `pdf.control` 25 项 |
+| 状态 | 已支持 43 项 | 已支持 43 项 | 已支持 43 项 | 需授权 43 项 |
+| 授权 | - | - | - | `pdf.control` 43 项 |
 
 各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.
 
@@ -19,7 +19,7 @@ PdfDocument 是 [pdf.open](pdf#m-open) 返回的文档对象, 对应插件进程
 
 每个方法都有同步形态与 `Async` 形态, 参数与结果完全一致, 规则同 [pdf 模块](pdf#同步-异步与进度): 同步形态阻塞当前脚本线程且不能在 UI 线程调用, `Async` 形态返回带 `cancel()` 的 [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise). 失败时抛出 (或拒绝为) [PdfError](pdf#c-pdferror).
 
-文档已经打开, 因此方法不接受 `password` 选项 (给出时失败于 `INVALID_ARGUMENT`, 消息为 "PdfDocument.x takes no password; the document is already open"). 页码均按这份文档计, 从 1 起. 关闭后的调用失败于 `SESSION_CLOSED` (消息为 "the document is closed"); 文档关闭时仍在进行的调用同样以 `SESSION_CLOSED` 结束. 插件内同一文档的调用依次执行, 不同文档的调用可以并行.
+文档已经打开, 因此方法不接受 `password` 选项 (给出时失败于 `INVALID_ARGUMENT`, 消息为 "PdfDocument.x takes no password; the document is already open"). 页码均按这份文档计, 从 1 起. 插件 1.1.0 的方法 ([forms](#m-forms), [fillForm](#m-fillform), [watermark](#m-watermark), [stamp](#m-stamp), [addTextLayer](#m-addtextlayer), [compress](#m-compress), [setInfo](#m-setinfo), [setOutline](#m-setoutline), [makeSearchable](#m-makesearchable)) 以这份文档的文件与打开时给出的密码执行, 等同于对该文件调用 pdf 模块的同名方法, 需要插件 1.1.0, 见 [插件版本](pdf#插件版本). 关闭后的调用失败于 `SESSION_CLOSED` (消息为 "the document is closed"); 文档关闭时仍在进行的调用同样以 `SESSION_CLOSED` 结束. 插件内同一文档的调用依次执行, 不同文档的调用可以并行.
 
 ```js
 let doc = pdf.open('./manual.pdf');
@@ -326,6 +326,220 @@ doc.close();
 
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
 - **[ options ]** {{ delete?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); order?: [number](dataTypes#number)[[]](dataTypes#array); rotate?: [number](dataTypes#number) | [Object](dataTypes#object); onProgress?: [Function](dataTypes#function) }} - 页面操作
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](pdf#pdfresult)&gt; }
+
+## [m#] forms
+
+### doc.forms()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [PdfFormField](pdf#pdfformfield)[[]](dataTypes#array) } - 表单字段
+
+列出这份文档的表单字段, 同 [pdf.forms](pdf#m-forms). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
+
+```js
+let doc = pdf.open('./application.pdf');
+doc.forms().forEach(f => console.log(f.name, f.type, f.readOnly));
+let result = doc.fillForm('./application-filled.pdf', { 'applicant.name': '张三' }, { flatten: true });
+console.log(result.filled);
+doc.close();
+```
+
+## [m#] formsAsync
+
+### doc.formsAsync()
+
+**`6.8.1`** **`Async`**
+
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfFormField](pdf#pdfformfield)[[]](dataTypes#array)&gt; }
+
+## [m#] fillForm
+
+### doc.fillForm(output?, values, options?)
+
+**`6.8.1`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
+- **values** { [Object](dataTypes#object) } - 以字段名为键的值, 见 [表单](pdf#表单)
+- **[ options ]** {{ flatten?: [boolean](dataTypes#boolean) | [string](dataTypes#string)[[]](dataTypes#array); ignoreMissing?: [boolean](dataTypes#boolean); onProgress?: [Function](dataTypes#function) }} - 填写选项
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, filled }`
+
+填写这份文档的表单并写出副本, 同 [pdf.fillForm](pdf#m-fillform). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
+
+## [m#] fillFormAsync
+
+### doc.fillFormAsync(output?, values, options?)
+
+**`6.8.1`** **`Async`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **values** { [Object](dataTypes#object) } - 以字段名为键的值
+- **[ options ]** {{ flatten?: [boolean](dataTypes#boolean) | [string](dataTypes#string)[[]](dataTypes#array); ignoreMissing?: [boolean](dataTypes#boolean); onProgress?: [Function](dataTypes#function) }} - 填写选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](pdf#pdfresult)&gt; }
+
+## [m#] watermark
+
+### doc.watermark(output?, options)
+
+**`6.8.1`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
+- **options** {{ text?: [string](dataTypes#string); image?: [string](dataTypes#string); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); position?: [string](dataTypes#string) | [number](dataTypes#number)[[]](dataTypes#array); offsetX?: [number](dataTypes#number); offsetY?: [number](dataTypes#number); rotation?: [number](dataTypes#number); opacity?: [number](dataTypes#number); tile?: [boolean](dataTypes#boolean); gapX?: [number](dataTypes#number); gapY?: [number](dataTypes#number); layer?: `'over'` \| `'under'`; margin?: [number](dataTypes#number); fontSize?: [number](dataTypes#number); color?: [string](dataTypes#string); bold?: [boolean](dataTypes#boolean); italic?: [boolean](dataTypes#boolean); fontPath?: [string](dataTypes#string); width?: [number](dataTypes#number); height?: [number](dataTypes#number); scale?: [number](dataTypes#number); onProgress?: [Function](dataTypes#function) }} - 水印选项
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+
+为这份文档加文字或图片水印并写出副本, 同 [pdf.watermark](pdf#m-watermark), 各键见 [水印与页码](pdf#水印与页码). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
+
+## [m#] watermarkAsync
+
+### doc.watermarkAsync(output?, options)
+
+**`6.8.1`** **`Async`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **options** {{ text?: [string](dataTypes#string); image?: [string](dataTypes#string); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); position?: [string](dataTypes#string) | [number](dataTypes#number)[[]](dataTypes#array); offsetX?: [number](dataTypes#number); offsetY?: [number](dataTypes#number); rotation?: [number](dataTypes#number); opacity?: [number](dataTypes#number); tile?: [boolean](dataTypes#boolean); gapX?: [number](dataTypes#number); gapY?: [number](dataTypes#number); layer?: `'over'` \| `'under'`; margin?: [number](dataTypes#number); fontSize?: [number](dataTypes#number); color?: [string](dataTypes#string); bold?: [boolean](dataTypes#boolean); italic?: [boolean](dataTypes#boolean); fontPath?: [string](dataTypes#string); width?: [number](dataTypes#number); height?: [number](dataTypes#number); scale?: [number](dataTypes#number); onProgress?: [Function](dataTypes#function) }} - 水印选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](pdf#pdfresult)&gt; }
+
+## [m#] stamp
+
+### doc.stamp(output?, options)
+
+**`6.8.1`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
+- **options** {{ pageNumbers?: [boolean](dataTypes#boolean) | [Object](dataTypes#object); header?: [string](dataTypes#string) | [Object](dataTypes#object); footer?: [string](dataTypes#string) | [Object](dataTypes#object); items?: [Object](dataTypes#object)[[]](dataTypes#array); fontSize?: [number](dataTypes#number); color?: [string](dataTypes#string); margin?: [number](dataTypes#number); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); fontPath?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 印章选项
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+
+为这份文档加页码, 页眉, 页脚与印章并写出副本, 同 [pdf.stamp](pdf#m-stamp), 各键见 [水印与页码](pdf#水印与页码). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
+
+## [m#] stampAsync
+
+### doc.stampAsync(output?, options)
+
+**`6.8.1`** **`Async`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **options** {{ pageNumbers?: [boolean](dataTypes#boolean) | [Object](dataTypes#object); header?: [string](dataTypes#string) | [Object](dataTypes#object); footer?: [string](dataTypes#string) | [Object](dataTypes#object); items?: [Object](dataTypes#object)[[]](dataTypes#array); fontSize?: [number](dataTypes#number); color?: [string](dataTypes#string); margin?: [number](dataTypes#number); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); fontPath?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 印章选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](pdf#pdfresult)&gt; }
+
+## [m#] addTextLayer
+
+### doc.addTextLayer(output?, layers, options?)
+
+**`6.8.1`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
+- **layers** { [Object](dataTypes#object)[[]](dataTypes#array) } - 各页的文字与位置, 见 [可搜索 PDF](pdf#可搜索-pdf)
+- **[ options ]** {{ force?: [boolean](dataTypes#boolean); onProgress?: [Function](dataTypes#function) }} - 写入选项
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, layerPages, skippedPages, lines }`
+
+把识别结果写为这份文档的不可见文本层并写出副本, 同 [pdf.addTextLayer](pdf#m-addtextlayer). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
+
+## [m#] addTextLayerAsync
+
+### doc.addTextLayerAsync(output?, layers, options?)
+
+**`6.8.1`** **`Async`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **layers** { [Object](dataTypes#object)[[]](dataTypes#array) } - 各页的文字与位置
+- **[ options ]** {{ force?: [boolean](dataTypes#boolean); onProgress?: [Function](dataTypes#function) }} - 写入选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](pdf#pdfresult)&gt; }
+
+## [m#] compress
+
+### doc.compress(output?, options?)
+
+**`6.8.1`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
+- **[ options ]** {{ preset?: `'low'` \| `'medium'` \| `'high'`; imageDpi?: [number](dataTypes#number); imageQuality?: [number](dataTypes#number); removeMetadata?: [boolean](dataTypes#boolean); objectStreams?: [boolean](dataTypes#boolean); onProgress?: [Function](dataTypes#function) }} - 压缩选项
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, sourceBytes, images, objectStreams }`
+
+压缩这份文档并写出副本, 同 [pdf.compress](pdf#m-compress), 规则见 [压缩](pdf#压缩). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
+
+## [m#] compressAsync
+
+### doc.compressAsync(output?, options?)
+
+**`6.8.1`** **`Async`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **[ options ]** {{ preset?: `'low'` \| `'medium'` \| `'high'`; imageDpi?: [number](dataTypes#number); imageQuality?: [number](dataTypes#number); removeMetadata?: [boolean](dataTypes#boolean); objectStreams?: [boolean](dataTypes#boolean); onProgress?: [Function](dataTypes#function) }} - 压缩选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](pdf#pdfresult)&gt; }
+
+## [m#] setInfo
+
+### doc.setInfo(output?, info)
+
+**`6.8.1`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
+- **info** {{ title?: [string](dataTypes#string) | [null](dataTypes#null); author?: [string](dataTypes#string) | [null](dataTypes#null); subject?: [string](dataTypes#string) | [null](dataTypes#null); keywords?: [string](dataTypes#string) | [null](dataTypes#null); creator?: [string](dataTypes#string) | [null](dataTypes#null) }} - 要修改的文档信息
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+
+修改这份文档的文档信息并写出副本, 同 [pdf.setInfo](pdf#m-setinfo), 但没有选项参数. 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
+
+## [m#] setInfoAsync
+
+### doc.setInfoAsync(output?, info)
+
+**`6.8.1`** **`Async`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **info** {{ title?: [string](dataTypes#string) | [null](dataTypes#null); author?: [string](dataTypes#string) | [null](dataTypes#null); subject?: [string](dataTypes#string) | [null](dataTypes#null); keywords?: [string](dataTypes#string) | [null](dataTypes#null); creator?: [string](dataTypes#string) | [null](dataTypes#null) }} - 要修改的文档信息
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](pdf#pdfresult)&gt; }
+
+## [m#] setOutline
+
+### doc.setOutline(output?, items)
+
+**`6.8.1`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
+- **items** { [PdfOutlineItem](pdf#pdfoutlineitem)[[]](dataTypes#array) | [null](dataTypes#null) } - 新的目录树, 空数组或 `null` 删除目录
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+
+以 `items` 替换这份文档的目录并写出副本, 同 [pdf.setOutline](pdf#m-setoutline), 但没有选项参数. 只有一个参数时 `doc.setOutline(null)` 的 `null` 是 `items`. 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
+
+```js
+let doc = pdf.open('./manual.pdf');
+let items = doc.outline();
+items.push({ title: '附录', page: doc.pageCount });
+doc.setOutline('./manual-outline.pdf', items);
+doc.close();
+```
+
+## [m#] setOutlineAsync
+
+### doc.setOutlineAsync(output?, items)
+
+**`6.8.1`** **`Async`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **items** { [PdfOutlineItem](pdf#pdfoutlineitem)[[]](dataTypes#array) | [null](dataTypes#null) } - 新的目录树
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](pdf#pdfresult)&gt; }
+
+## [m#] makeSearchable
+
+### doc.makeSearchable(output?, options?)
+
+**`6.8.1`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
+- **[ options ]** {{ pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); force?: [boolean](dataTypes#boolean); ocrDpi?: [number](dataTypes#number); ocrOptions?: [Object](dataTypes#object); onProgress?: [Function](dataTypes#function) }} - 识别选项
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, ocrPages, layerPages, skippedPages, lines }`
+
+识别这份文档的扫描页并写出带文本层的副本, 同 [pdf.makeSearchable](pdf#m-makesearchable). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
+
+## [m#] makeSearchableAsync
+
+### doc.makeSearchableAsync(output?, options?)
+
+**`6.8.1`** **`Async`**
+
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **[ options ]** {{ pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); force?: [boolean](dataTypes#boolean); ocrDpi?: [number](dataTypes#number); ocrOptions?: [Object](dataTypes#object); onProgress?: [Function](dataTypes#function) }} - 识别选项
 - <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](pdf#pdfresult)&gt; }
 
 ## [m#] close

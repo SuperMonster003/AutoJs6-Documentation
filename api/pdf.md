@@ -6,8 +6,8 @@
 | 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
 | --- | --- | --- | --- | --- |
 | 入口 | `pdf` | `autojs6:pdf`, `$autojs.pdf` | `autojs6:pdf`, `$autojs.pdf` | `host.pdf` |
-| 状态 | 已支持 45 项 | 已支持 45 项 | 已支持 45 项 | 需授权 45 项 |
-| 授权 | - | - | - | `pdf.control` 45 项 |
+| 状态 | 已支持 61 项 | 已支持 61 项 | 已支持 61 项 | 需授权 61 项 |
+| 授权 | - | - | - | `pdf.control` 61 项 |
 
 各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.
 
@@ -15,9 +15,9 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 <!-- runtime-support:end -->
 
-`pdf` 模块用于在脚本中读取 PDF 文档的信息, 目录 (书签), 文本与图片, 搜索关键词, 把页面渲染为图像或图片文件, 合并, 拆分, 提取, 删除, 重排与旋转页面, 从图片, 文本或 HTML 生成 PDF, 加密与解密, 以及打开插件的查看器并接收翻页事件. 没有文本层的扫描页可借助已安装的 OCR 插件识别文字.
+`pdf` 模块用于在脚本中读取 PDF 文档的信息, 目录 (书签), 文本与图片, 搜索关键词, 把页面渲染为图像或图片文件, 合并, 拆分, 提取, 删除, 重排与旋转页面, 从图片, 文本或 HTML 生成 PDF, 加密与解密, 填写表单, 加水印, 页码与页眉页脚, 为扫描件生成可搜索 PDF, 压缩, 修改文档信息与目录, 以及打开插件的查看器并接收翻页事件. 没有文本层的扫描页可借助已安装的 OCR 插件识别文字.
 
-从 AutoJs6 6.8.1 起, 本模块由外置 3-Paper PDF 插件 (AutoJs6-Plugin-Three-Paper-PDF) 1.0.0 及以上版本提供. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失, 被禁用或版本不兼容时, 方法抛出 (或以 Promise 拒绝) `code` 为 `PLUGIN_UNAVAILABLE`, `PLUGIN_DISABLED` 或 `PLUGIN_INCOMPATIBLE` 的 [PdfError](#c-pdferror). [pdf.isAvailable](#m-isavailable) 可预先探测. 由 AutoJs6 打包的应用同样可以使用本模块, 前提是运行它的设备已安装 3-Paper PDF 1.0.0 及以上版本, 应用由 AutoJs6 6.8.1 及以上版本打包, 且带有 `org.autojs.plugin.pdf.permission.RUNTIME` 权限 (由打包流程自动加入, 不需要修改 `project.json`). 打包应用经插件单独的服务与查看器入口调用, 打开的文档与查看器会话只允许创建它们的应用调用.
+从 AutoJs6 6.8.1 起, 本模块由外置 3-Paper PDF 插件 (AutoJs6-Plugin-Three-Paper-PDF) 1.0.0 及以上版本提供. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件; 表单, 水印与页码, 可搜索 PDF, 压缩与文档属性的方法需要插件 1.1.0 及以上版本, 见 [插件版本](#插件版本). 插件缺失, 被禁用或版本不兼容时, 方法抛出 (或以 Promise 拒绝) `code` 为 `PLUGIN_UNAVAILABLE`, `PLUGIN_DISABLED` 或 `PLUGIN_INCOMPATIBLE` 的 [PdfError](#c-pdferror). [pdf.isAvailable](#m-isavailable) 可预先探测. 由 AutoJs6 打包的应用同样可以使用本模块, 前提是运行它的设备已安装 3-Paper PDF 1.0.0 及以上版本, 应用由 AutoJs6 6.8.1 及以上版本打包, 且带有 `org.autojs.plugin.pdf.permission.RUNTIME` 权限 (由打包流程自动加入, 不需要修改 `project.json`). 打包应用经插件单独的服务与查看器入口调用, 打开的文档与查看器会话只允许创建它们的应用调用.
 
 本模块在 Rhino 中注册为全局名称 `pdf`, 并提供 `$pdf` 别名, 二者指向同一对象. 本页的签名与同步返回值描述 Rhino. Node.js, Bun 与 Node.js Worker 提供显式导入的异步接口, 参阅 [Runtime APIs 的 pdf](runtimeApis#nodejs-bun-worker-的-pdf).
 
@@ -35,6 +35,18 @@ console.log(pdf.extract(path, '1-3').path); // /sdcard/Documents/3-Paper PDF/rep
 1. 在插件中心安装并启用 3-Paper PDF.
 2. 授予 AutoJs6 存储权限. 输入与输出文件都由 AutoJs6 打开, 再以文件描述符交给插件, 插件不会得到任何路径, 也不需要自己的存储权限. AutoJs6 无法读写某个文件时调用失败于 `IO_ERROR`.
 3. 需要识别扫描页时, 另装一个 OCR 插件 (ML Kit OCR, Paddle OCR 或 Rapid OCR), 见 [文字识别 (OCR)](#文字识别-ocr).
+
+## 插件版本
+
+以下方法需要 3-Paper PDF 1.1.0 及以上版本 (AutoJs6 6.8.1 起提供), 它们的 `Async` 形态与 [PdfDocument](pdfDocumentType) 的同名方法同样如此:
+
+- 表单: [forms](#m-forms), [fillForm](#m-fillform), 见 [表单](#表单)
+- 水印与页码: [watermark](#m-watermark), [stamp](#m-stamp), 见 [水印与页码](#水印与页码)
+- 可搜索 PDF: [makeSearchable](#m-makesearchable), [addTextLayer](#m-addtextlayer), 见 [可搜索 PDF](#可搜索-pdf)
+- 压缩: [compress](#m-compress), 见 [压缩](#压缩)
+- 文档属性: [setInfo](#m-setinfo), [setOutline](#m-setoutline), 见 [文档属性](#文档属性)
+
+已安装的插件为 1.0.x 时, 这些方法失败于 `UNSUPPORTED`, 消息以 "需要 3-Paper PDF 1.1.0 或更高版本. 请在插件中心更新后重试." 开头 (随 AutoJs6 的界面语言), 不写出任何文件; 其他方法照常可用. [PdfInfo](#pdfinfo) 的 `formFieldCount` 与 `xfa` 也只在 1.1.0 及以上版本返回.
 
 ## 路径与输出
 
@@ -79,7 +91,7 @@ console.log(pdf.extract(path, '1-3').path); // /sdcard/Documents/3-Paper PDF/rep
 - 异步形态立即返回 [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise), 回调在脚本线程执行. 参数错误同样以 Promise 拒绝体现, 不同步抛出. 返回的 Promise 带有不可枚举, 只读的 `cancel()` 方法: 调用仍在进行时返回 `true` 并取消任务, 之后 Promise 以 `CANCELLED` 拒绝; 调用已结束时返回 `false`.
 - 传给插件的参数会像 `JSON.stringify` 一样序列化, 函数被忽略 (`onProgress` 除外), 无法表示为 JSON 的值失败于 `INVALID_ARGUMENT`. `options` 必须是对象, 未知的选项键以 `INVALID_ARGUMENT` 拒绝 (消息形如 "unknown option 'options.key'"). 参数个数超过签名时同样失败于 `INVALID_ARGUMENT` (消息形如 "pdf.info takes at most 2 arguments, got 3"), 末尾的 `null` 与 `undefined` 不计入.
 
-报告进度的调用 (写出 PDF 的方法, [extractImages](#m-extractimages), [PdfDocument#save](pdfDocumentType#m-save) 以及 [text](#m-text) 的 OCR 分支) 接受选项 `onProgress`, 它收到 [PdfProgress](#pdfprogress) 对象. 同步形态在调用线程等待结果的间隙执行它, 异步形态在脚本线程执行它. `onProgress` 抛出错误时任务被取消, 调用以该错误结束, 不保留输出.
+报告进度的调用 (写出 PDF 的方法, [extractImages](#m-extractimages), [PdfDocument#save](pdfDocumentType#m-save) 以及 [text](#m-text) 的 OCR 分支) 接受选项 `onProgress`, 它收到 [PdfProgress](#pdfprogress) 对象. 同步形态在调用线程等待结果的间隙执行它, 异步形态在脚本线程执行它. [makeSearchable](#m-makesearchable) 先报告识别 (`stage` 为 `'ocr'`) 再报告写出, [compress](#m-compress) 写出后还有检查阶段 `'verifying'`. `onProgress` 抛出错误时任务被取消, 调用以该错误结束, 不保留输出.
 
 ```js
 let promise = pdf.mergeAsync(['./a.pdf', './b.pdf'], './ab.pdf', {
@@ -93,19 +105,22 @@ setTimeout(() => promise.cancel(), 5000);
 
 打开加密文档时用选项 `password` 传入用户密码或所有者密码 (至多 127 个字符). 未给密码时失败于 `PASSWORD_REQUIRED`, 密码错误时失败于 `WRONG_PASSWORD`. 读取 (信息, 文本, 搜索, 渲染, 图片) 用用户密码即可, 不受文档权限位的限制.
 
-页面操作 ([merge](#m-merge), [split](#m-split), [extract](#m-extract), [delete](#m-delete), [reorder](#m-reorder), [rotate](#m-rotate), [PdfDocument#save](pdfDocumentType#m-save)) 写出的文档不加密. 加密的源文档须以所有者密码打开: 只给用户密码时这些操作失败于 `PERMISSION_DENIED`. 需要保护结果时再对它调用 [encrypt](#m-encrypt).
+页面操作 ([merge](#m-merge), [split](#m-split), [extract](#m-extract), [delete](#m-delete), [reorder](#m-reorder), [rotate](#m-rotate), [PdfDocument#save](pdfDocumentType#m-save)) 与插件 1.1.0 的写出方法 ([fillForm](#m-fillform), [watermark](#m-watermark), [stamp](#m-stamp), [addTextLayer](#m-addtextlayer), [makeSearchable](#m-makesearchable), [compress](#m-compress), [setInfo](#m-setinfo), [setOutline](#m-setoutline)) 写出的文档不加密. 加密的源文档须以所有者密码打开: 只给用户密码时这些操作失败于 `PERMISSION_DENIED` ([makeSearchable](#m-makesearchable) 在识别完成, 开始写出时才失败). 需要保护结果时再对它调用 [encrypt](#m-encrypt).
 
 ## 文字识别 (OCR)
 
-扫描件的页面只有图像, 没有文本层, [text](#m-text) 对这类页面返回空字符串. 识别它们的文字有两种做法, 都需要已安装的 OCR 插件 (ML Kit OCR, Paddle OCR 或 Rapid OCR):
+扫描件的页面只有图像, 没有文本层, [text](#m-text) 对这类页面返回空字符串. 识别它们的文字有三种做法, 都需要已安装的 OCR 插件 (ML Kit OCR, Paddle OCR 或 Rapid OCR):
 
 1. 一步完成: [pdf.text](#m-text) 或 [PdfDocument#text](pdfDocumentType#m-text) 带选项 `ocr`. `ocr: true` 只识别范围内文本层缺失或为空白的页, `ocr: 'always'` 识别范围内的每一页. 每页以 `ocrDpi` (默认 300, 1 至 2400) 渲染后交给 OCR 引擎, 各行以 `\n` 连接, 结果按页序合并, 其 `sources` 对识别的页标为 `'ocr'`, 其他页为 `'text'`. 进度的 `stage` 为 `'ocr'`, 每识别一页推进一次.
 2. 手动: [pdf.render](#m-render) 把页面渲染为 [ImageWrapper](imageWrapperType) (OCR 建议 300 dpi), 交给 [ocr.recognizeText](ocr#m-recognizetext) 取文字, 或交给 [ocr.detect](ocr#m-detect) 取每段文字及其位置, 用完调用图像的 `recycle()` 释放. 适合需要文字位置, 只识别部分区域或先做预处理的场合.
+3. 写回文档: [makeSearchable](#m-makesearchable) (需要插件 1.1.0) 识别后把文字写为不可见的文本层, 生成可搜索 PDF, 之后读取文字不必再识别; 手动识别的结果可用 [addTextLayer](#m-addtextlayer) 写回. 见 [可搜索 PDF](#可搜索-pdf).
 
 `ocrOptions` 选择 OCR 引擎, 只能与 `ocr: true` 或 `'always'` 同时使用 (否则失败于 `INVALID_ARGUMENT`, 消息为 "'options.ocrOptions' needs ocr: true or 'always'"):
 
 - **mode** { `'auto'` \| `'mlkit'` \| `'paddle'` \| `'rapid'` } - 引擎种类, `'auto'` 任选可用的引擎. 省略时沿用 [ocr.mode](ocr#p-mode) (其值为 `'auto'` 时任选).
 - **engineId** / **engine** / **variant** / **profile** { [string](dataTypes#string) } - 精确指定引擎实例, 含义与 [OcrOptions](ocrOptionsType) 中的同名键相同.
+
+[makeSearchable](#m-makesearchable) 接受同样的 `ocrOptions`, 不需要 `ocr` 选项.
 
 只有存在需要识别的页时才查找 OCR 引擎, 文本层完整的文档不需要 OCR 插件. 找不到可用引擎时调用失败于 `OCR_UNAVAILABLE`, 消息说明原因.
 
@@ -127,6 +142,183 @@ try {
 ```
 
 3-Paper PDF 插件仓库的样例 `samples/pdf-ocr-manual.js` 演示了这两种做法并对照二者的结果.
+
+## 表单
+
+[forms](#m-forms) 列出文档的表单 (AcroForm) 字段, [fillForm](#m-fillform) 按字段名填写并写出副本. 字段名是全限定名 (例如 `applicant.name`), 以 [forms](#m-forms) 返回的 `name` 为准; 单选按钮组算一个字段. 各类型 (`type`) 接受的值:
+
+| type | 接受的值 | 说明 |
+| --- | --- | --- |
+| `text` | 字符串 | 数字按其文本填写. 字段限定了长度 (`maxLength`) 时按字符 (码点) 计数, 超出时失败于 `INVALID_ARGUMENT`. 单行字段的外观把换行显示为空格, 存储的值不变. 密码字段的外观显示为星号, 值按 PDF 规范以明文存储 |
+| `checkbox` | 布尔值 | `true` 勾选, `false` 取消勾选 |
+| `radio` | 字符串 | 选项的值 (`options` 中的 `value`), 不在选项中时失败于 `INVALID_ARGUMENT`, 消息至多列出 10 个选项 |
+| `combo` | 字符串 | 可编辑的下拉框接受选项以外的值, 其他下拉框只接受选项的值; 给出数组时失败于 `INVALID_ARGUMENT` |
+| `list` | 字符串或字符串数组 | 单选列表给出多个值时失败于 `INVALID_ARGUMENT`; 读回的值按选项顺序排列 (填 `['b', 'g']` 可能读回 `['g', 'b']`) |
+| `button`, `signature` | 不接受 | 按钮与签名字段不能填写, 只读字段 (`readOnly`) 同样不能, 给出时失败于 `INVALID_ARGUMENT` |
+
+可以填写的字段都接受 `null`: 恢复字段的默认值 (`defaultValue`), 没有默认值时清空.
+
+- 未知的字段名默认失败于 `INVALID_ARGUMENT` (消息至多列出 5 个名称); 选项 `ignoreMissing: true` 时改为在 `warnings` 中说明, 其余字段照常填写.
+- 所有值在修改文档之前校验, 任何一个值不合法时调用失败, 不写出文件. `required` (必填) 只是字段的标记, [fillForm](#m-fillform) 不检查必填字段是否有值.
+- `flatten: true` 把全部字段扁平化: 字段的外观并入页面内容, 字段不再存在, 之后不能再修改. 字段名数组只扁平化所列的字段.
+- 字段的外观 (阅读器显示的样子) 由插件生成. 表单字体能显示的值 (如拉丁文字) 使用表单自己的字体; 显示不了的值 (如中文, 表情) 改用系统字体绘制, 字形与表单字体不同, 文字仍可选中与搜索. 插件不设置 `NeedAppearances` 标志 (该标志要求阅读器自行重绘字段), 源文件已设置的保持原样.
+- 表单中的 JavaScript (格式化, 校验, 计算) 不会执行, 依赖脚本计算的字段保持原值, `warnings` 中有说明.
+- 富文本字段只写入纯文本值, 原有的富文本值不更新 (在 Acrobat 中编辑该字段时可能显示旧内容); [forms](#m-forms) 也不返回富文本值.
+- 梳状字段 (每格一个字符) 中改用系统字体绘制的值 (如中文) 按普通单行显示.
+- 文档中有已签名的签名字段时, 填写其他字段会使签名失效, `warnings` 中有说明.
+- XFA 表单: [PdfInfo](#pdfinfo) 的 `xfa` 为 `'static'` 时照常填写 AcroForm 字段, 并删除 XFA 数据, 使阅读器显示填写的值 (`warnings` 中有说明); 为 `'dynamic'` 时 [fillForm](#m-fillform) 失败于 `UNSUPPORTED`.
+- 加密的文档须以所有者密码打开, 见 [加密文档与密码](#加密文档与密码).
+- `values` 不能用 `onProgress` 作字段名: 这个名称会被当作进度回调 (选项 `onProgress`) 取走, Rhino, Node.js 与 Bun 相同.
+
+Android 14 (API 34) 及以下的系统渲染器不绘制表单控件. 在这些设备上, [render](#m-render), [renderToFile](#m-rendertofile), 插件的查看器 ([view](#m-view)) 与文件管理器的预览都不显示尚未扁平化的表单值, 但其他阅读器能正常显示. 需要在这些设备上查看或打印填写结果时, 使用 `flatten`.
+
+```js
+let path = './application.pdf';
+pdf.forms(path).forEach((field) => {
+    console.log(field.name, field.type, JSON.stringify(field.value), field.options ? field.options.map(o => o.value) : '');
+});
+let result = pdf.fillForm(path, './application-filled.pdf', {
+    'applicant.name': '张三',
+    'applicant.agree': true,
+    'applicant.city': 'Shanghai',
+}, { flatten: true });
+console.log(result.filled, result.warnings);
+```
+
+## 水印与页码
+
+[watermark](#m-watermark) 在页面上加一个文字或图片水印, [stamp](#m-stamp) 加页码, 页眉, 页脚以及任意多个文字与图片印章 (每次至多 64 个印章, 其中图片至多 16 个).
+
+每个水印或印章的放置方式:
+
+- `pages`: 加在哪些页, 见 [页码与页码范围](#页码与页码范围), 省略时为全部页.
+- `position`: 九个位置名 `'top-left'`, `'top-center'`, `'top-right'`, `'center-left'`, `'center'`, `'center-right'`, `'bottom-left'`, `'bottom-center'`, `'bottom-right'` 之一, 或 `[x, y]` (磅, 从页面显示时的左上角起算, 指印章方框的左上角). 默认为 `'center'`. 使用位置名时, 贴着页边的一侧向内缩进 `margin` (默认 36 磅, 即 0.5 英寸), 居中的行或列不缩进.
+- `offsetX` / `offsetY`: 在上述位置上再平移的磅数, 向右与向下为正.
+- `rotation`: 绕印章中心逆时针旋转的角度.
+- `opacity`: 不透明度, 0 至 1.
+- `tile`: 为 `true` 时把印章 (旋转后) 铺满整页, 相邻两份相隔 `gapX` / `gapY` 磅 (默认 72). 每个印章在每页至多平铺 4096 份, 超出时失败于 `LIMIT_EXCEEDED`, 可加大印章或间距.
+- `layer`: `'over'` (默认) 画在页面内容之上, `'under'` 画在页面内容之下. 扫描件的页面是整页图像, 画在下面会被完全遮住.
+
+文字印章:
+
+- `text`: 文字, 至多 4096 个字符. 可使用占位符 `{page}` (页码), `{total}` (总页数), `{date}` (写出时的日期, 格式 `yyyy-MM-dd`, 设备时区) 与 `{name}` (源文件名, 不含 `.pdf`).
+- `fontSize`: 字号 (磅). 水印与 `items` 中的文字省略时自动选择, 使最宽的一行为页面显示宽度的一半 (逐页计算).
+- `color`: `'#RRGGBB'` 或 `'#AARRGGBB'`. 文字水印默认为灰色 `'#808080'`, 其他文字默认为黑色.
+- `bold` / `italic`: 粗体与斜体.
+- `fontPath`: TrueType 或 OpenType 字体文件的路径, 用于本次调用的全部文字; 省略时使用系统字体.
+
+图片印章:
+
+- `image`: 图片文件的路径. 支持 PNG, JPEG 与 WebP, 文件至多 64 MiB, 解码后至多 16,000,000 像素 (`LIMIT_EXCEEDED`); 系统无法解码时失败于 `INVALID_ARGUMENT`. 一次调用中路径相同的图片只嵌入一次.
+- 大小: `width` 与 `height` (磅) 都给出时照用; 只给出一个时按图片的宽高比算出另一个; 都没有时为 `scale` 乘以像素尺寸 (一像素一磅, 即 72 dpi); 三者都没有时为像素尺寸, 超出页面时等比缩小.
+- JPEG 图片原样嵌入, 不重新编码; PNG 与 WebP 图片解码后以无损方式重新编码嵌入, 透明部分保留. 不处理照片的 EXIF 方向信息, 竖拍的照片可能显示为横向.
+
+[watermark](#m-watermark) 的默认值: 位于页面中央, 不透明度 0.3; 文字水印逆时针旋转 45 度, 图片水印不旋转.
+
+[stamp](#m-stamp) 的选项:
+
+- `pageNumbers`: `true` 在每页底部居中加 `'{page} / {total}'`. 也可以是对象, 键为 `format` (默认 `'{page} / {total}'`), `position` (默认 `'bottom-center'`), `start` 以及下述样式键. `start` 是加页码的第一页显示的数字 (1 至 1,000,000), 之后逐页递增; 例如封面不加页码, 正文从 1 开始编号: `{ pages: '2-', start: 1 }`.
+- `header` / `footer`: 页眉与页脚. 字符串居中显示; 对象可分别给出 `left`, `center` 与 `right` 三段文字及下述样式键.
+- 样式键 (`pageNumbers`, `header` 与 `footer` 可用): `pages`, `fontSize`, `color`, `opacity`, `bold`, `italic`, `offsetX`, `offsetY`, `margin`, `layer`.
+- 顶层的 `fontSize` (默认 10), `color`, `margin` 与 `pages` 是 `pageNumbers`, `header` 与 `footer` 的默认值, 不作用于 `items`.
+- `items`: 印章数组. 每项的 `type` 为 `'text'` 或 `'image'`, 其余为上述放置方式与文字或图片的键; 文字印章另有 `pageOffset`, 加到它显示的 `{page}` 上. 文字的键用于图片印章 (或反之) 时失败于 `INVALID_ARGUMENT`.
+- 至少要给出 `pageNumbers`, `header`, `footer` 与非空 `items` 中的一项.
+
+```js
+let path = './report.pdf';
+pdf.watermark(path, './report-draft.pdf', { text: '草稿' });
+pdf.stamp('./report-draft.pdf', './report-final.pdf', {
+    pageNumbers: { pages: '2-', start: 1, format: '- {page} -' },
+    header: { pages: '2-', left: '{name}', right: '{date}' },
+    items: [{ type: 'image', image: './logo.png', width: 72, position: 'top-left', pages: 1 }],
+});
+```
+
+## 可搜索 PDF
+
+扫描件只有图像, 不能搜索, 也不能选中文字. [makeSearchable](#m-makesearchable) 识别这些页面并写入一层不可见的文字 (文本层): 页面的外观不变, 但可以搜索, 选中与复制, [text](#m-text) 与 [search](#m-search) 也能读到这些文字. 识别需要已安装的 OCR 插件, 引擎的选择与 [文字识别 (OCR)](#文字识别-ocr) 相同.
+
+- 默认只识别没有文字 (提取结果为空白或缺失) 的页, 已有文字的页跳过, 计入结果的 `skippedPages`. `force: true` 时识别范围内的每一页并照样写入, `skippedPages` 为 0.
+- `pages` 限定处理的页, `ocrDpi` (默认 300, 1 至 2400) 为识别时的渲染分辨率, `ocrOptions` 选择 OCR 引擎 (不需要 `ocr` 选项).
+- 只有存在要识别的页时才查找 OCR 引擎, 找不到时失败于 `OCR_UNAVAILABLE`.
+- 进度先报告识别 (`stage` 为 `'ocr'`, `total` 为要识别的页数), 再报告写入的各阶段. 取消在页与页之间生效.
+- 结果在 [PdfResult](#pdfresult) 之外带有 `ocrPages` (识别的页数, 含识别后没有文字的页), `layerPages` (写入文本层的页数), `skippedPages` 与 `lines` (写入的行数).
+- 加密的文档须以所有者密码打开 (选项 `password`). 只给用户密码时识别照常进行, 写出时才失败于 `PERMISSION_DENIED`.
+
+已有识别结果时 (例如自己调用 [ocr.detect](ocr#m-detect), 或经过人工校对), 用 [addTextLayer](#m-addtextlayer) 直接写入. `layers` 为数组, 每项对应一页:
+
+- **page** - 页码
+- **width** / **height** - 识别所用图像的像素尺寸
+- **lines** - 行的数组, 每行为 `{ text, bounds }`, `bounds` 是该行在图像中的像素区域 `[left, top, right, bottom]` 或 `{ left, top, right, bottom }`
+
+插件按图像与页面的比例换算位置, 识别时使用任何分辨率都可以. 同一页出现两次时失败于 `INVALID_ARGUMENT`, 全部页合计至多 200,000 行. 已有文字的页默认跳过 (`force: true` 时照写). `layers` 可以是空数组: 照常写出源文档的副本, 三个计数都为 0.
+
+两个方法写入的文本层有以下限制:
+
+- 每行按水平方向写入, 行内字符的位置按字宽比例估算, 搜索命中的矩形可能与图像中的字略有偏移. 竖排与倾斜的行同样按水平处理.
+- 从右到左的文字 (阿拉伯文, 希伯来文) 按逻辑顺序写入, 提取出来也是逻辑顺序.
+- 文本层使用一个很小的内嵌字体, 常见文档中不超过 2 KiB, 至多约 3 KiB.
+- 一个文档中不同的补充平面字符 (如表情) 超过 2048 个时, 其余写为 U+FFFD, 并在 `warnings` 中说明.
+
+```js
+let path = './scanned.pdf';
+
+/* 一步完成: 识别没有文字的页并写入文本层. */
+let result = pdf.makeSearchable(path, './scanned-searchable.pdf');
+console.log(result.ocrPages, result.layerPages, result.skippedPages, result.lines);
+
+/* 自己识别第 1 页后写入. */
+let img = pdf.render(path, 1, { dpi: 300 });
+let layer;
+try {
+    let lines = ocr.detect(img).map(block => ({
+        text: block.label,
+        bounds: [block.bounds.left, block.bounds.top, block.bounds.right, block.bounds.bottom],
+    }));
+    layer = { page: 1, width: img.getWidth(), height: img.getHeight(), lines: lines };
+} finally {
+    img.recycle();
+}
+pdf.addTextLayer(path, './scanned-p1.pdf', [layer]);
+```
+
+## 压缩
+
+[compress](#m-compress) 减小 PDF 的体积, 主要依靠降低图片的分辨率:
+
+- 预设 `preset`: `'low'` (96 dpi, 质量 60), `'medium'` (默认, 150 dpi, 质量 75), `'high'` (220 dpi, 质量 85). `imageDpi` (36 至 1200) 与 `imageQuality` (1 至 100) 可以单独给出, 优先于预设.
+- 图片的有效分辨率按像素数与它在各页上最大的显示尺寸计算. 高于 `imageDpi` 的图片缩小到 `imageDpi`, 以 JPEG (质量 `imageQuality`) 重新编码; 带透明蒙版的图片同比缩小蒙版 (无损). 重新编码后不比原图小时保留原图. 多页共用的图片只处理一次.
+- 不处理的图片计入结果的 `images.skipped`: 1 位黑白图 (CCITT, JBIG2), 模板蒙版, JPEG 2000, 内联图片, 以及灰度与 RGB 以外颜色空间的图片 (如 CMYK, 索引色). 灰度的 JPEG 重新编码后变为 RGB.
+- 另外压缩未压缩的数据流, 丢弃不再引用的对象, 并以对象流写出 (`objectStreams`, 默认 `true`). 写出后插件重新载入检查, 对象流的写法未通过检查时改用常规写法, 结果的 `objectStreams` 为 `false`, `warnings` 中有说明.
+- `removeMetadata: true` 删除 XMP 元数据, 文档信息 (`producer` 除外) 与页面缩略图.
+- 输出不比源文件小时照样写出, `warnings` 中有说明. 结果同时给出 `sizeBytes` 与 `sourceBytes` (源文件大小), 由脚本决定是否保留.
+- 进度阶段依次为 `'opening'`, `'processing'` (按页), `'writing'` 与 `'verifying'`; 较快的文档可能不出现后两个阶段.
+
+```js
+let result = pdf.compress('./photos.pdf', './photos-small.pdf', { preset: 'low' });
+console.log(result.sourceBytes + ' -> ' + result.sizeBytes, JSON.stringify(result.images));
+if (result.sourceBytes !== null && result.sizeBytes >= result.sourceBytes) {
+    files.remove(result.path); // 没有变小, 不保留.
+}
+```
+
+## 文档属性
+
+[setInfo](#m-setinfo) 修改文档信息, [setOutline](#m-setoutline) 替换目录 (书签). 二者都写出副本, 输出可以是源文件本身.
+
+- `info` 的键为 `title`, `author`, `subject`, `keywords` 与 `creator`, 值为字符串 (至多 32,767 个字符) 或 `null` (删除该项); 未给出的键保持不变, 其他键失败于 `INVALID_ARGUMENT`. `producer` 与修改日期由插件在写出时设置. 文档带有 XMP 元数据时同步修改其中对应的项; XMP 无法解析时将其删除, 并在 `warnings` 中说明.
+- `items` 为目录树, 形状与 [outline](#m-outline) 的返回值相同, 可以读出后修改再写回. 每项为 `{ title, page, children }`, `level` 被忽略; `page` 为 `null`, `0` 或省略时该项没有目标页 (用作分组), 超出页数时失败于 `PAGE_OUT_OF_RANGE`. 至多 10,000 项, 深度至多 32 层 (`LIMIT_EXCEEDED`).
+- `items` 为空数组或 `null` 时删除目录. `pdf.setOutline(path, null)` 中的 `null` 是 `items`, 结果写到默认输出.
+
+[outline](#m-outline) 一次读取的目录有大小限制 (约 320,000 个字符, 标题较短时约 7,500 项): 目录更大时只返回前面的部分, 不分页, 也没有截断标记. 用它读出再写回这样的目录会丢失后面的项.
+
+```js
+let path = './manual.pdf';
+pdf.setInfo(path, path, { title: '使用手册', author: 'AutoJs6', keywords: null });
+let items = pdf.outline(path);
+items.push({ title: '附录', page: pdf.info(path).pageCount, children: [] });
+pdf.setOutline(path, path, items);
+```
 
 ---
 
@@ -246,7 +438,9 @@ console.log(texts.join('\n\n'));
 - **[ options ]** {{ password?: [string](dataTypes#string) }} - 打开选项
 - <ins>**returns**</ins> { [PdfOutlineItem](#pdfoutlineitem)[[]](dataTypes#array) } - 目录 (书签) 树
 
-读取文档的目录 (书签) 树, 没有目录时返回空数组. 每项为 `{ title, page, level, children }`, 见 [PdfOutlineItem](#pdfoutlineitem).
+读取文档的目录 (书签) 树, 没有目录时返回空数组. 每项为 `{ title, page, level, children }`, 见 [PdfOutlineItem](#pdfoutlineitem). 返回值可以修改后交给 [setOutline](#m-setoutline) 写回 (需要插件 1.1.0).
+
+一次读取的目录有大小限制 (约 320,000 个字符, 标题较短时约 7,500 项): 目录更大时只返回前面的部分, 不分页, 也没有截断标记.
 
 ```js
 function print(items, indent) {
@@ -896,6 +1090,371 @@ pdf.decrypt('./contract-locked.pdf', './contract-open.pdf', { password: 'owner-s
 - **[ options ]** {{ password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 解密选项
 - <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](#pdfresult)&gt; }
 
+## [m] forms
+
+### pdf.forms(path, options?)
+
+**`6.8.1`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ options ]** {{ password?: [string](dataTypes#string) }} - 打开选项
+- <ins>**returns**</ins> { [PdfFormField](#pdfformfield)[[]](dataTypes#array) } - 表单字段
+
+需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+列出文档的表单 (AcroForm) 字段, 没有表单时返回空数组. 每项见 [PdfFormField](#pdfformfield), 各类型的取值见 [表单](#表单). 字段很多时 AutoJs6 分批读取后合并, 总是返回全部字段.
+
+```js
+pdf.forms('./application.pdf').forEach(f => console.log(f.name, f.type, f.required, JSON.stringify(f.value)));
+```
+
+## [m] formsAsync
+
+### pdf.formsAsync(path, options?)
+
+**`6.8.1`** **`Async`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ options ]** {{ password?: [string](dataTypes#string) }} - 打开选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfFormField](#pdfformfield)[[]](dataTypes#array)&gt; }
+
+## [m] fillForm
+
+### pdf.fillForm(path, output?, values, options?)
+
+**`6.8.1`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
+- **values** { [Object](dataTypes#object) } - 以字段名为键的值, 见 [表单](#表单)
+- **[ options ]** {{
+    - flatten?: [boolean](dataTypes#boolean) | [string](dataTypes#string)[[]](dataTypes#array);
+    - ignoreMissing?: [boolean](dataTypes#boolean);
+    - password?: [string](dataTypes#string);
+    - onProgress?: [Function](dataTypes#function);
+- }} - 填写选项
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, filled }`
+
+需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+按字段名填写表单并写出副本, 结果的 `filled` 为填写的字段数. 各类型接受的值, `null` 的含义, 外观, XFA 与签名的处理见 [表单](#表单).
+
+- `flatten`: `true` 扁平化全部字段, 字段名数组只扁平化所列字段; 扁平化的字段不能再修改.
+- `ignoreMissing`: 为 `true` 时, 文档中没有的字段名只在 `warnings` 中说明, 不使调用失败.
+- `values` 的字段名不能为 `onProgress` (会被当作进度回调).
+
+```js
+let result = pdf.fillForm('./application.pdf', {
+    'applicant.name': '张三',
+    'applicant.agree': true,
+});
+console.log(result.path, result.filled);
+```
+
+## [m] fillFormAsync
+
+### pdf.fillFormAsync(path, output?, values, options?)
+
+**`6.8.1`** **`Async`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **values** { [Object](dataTypes#object) } - 以字段名为键的值
+- **[ options ]** {{ flatten?: [boolean](dataTypes#boolean) | [string](dataTypes#string)[[]](dataTypes#array); ignoreMissing?: [boolean](dataTypes#boolean); password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 填写选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](#pdfresult)&gt; }
+
+## [m] watermark
+
+### pdf.watermark(path, output?, options)
+
+**`6.8.1`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
+- **options** {{
+    - text?: [string](dataTypes#string);
+    - image?: [string](dataTypes#string);
+    - pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array);
+    - position?: [string](dataTypes#string) | [number](dataTypes#number)[[]](dataTypes#array);
+    - offsetX?: [number](dataTypes#number);
+    - offsetY?: [number](dataTypes#number);
+    - rotation?: [number](dataTypes#number);
+    - opacity?: [number](dataTypes#number);
+    - tile?: [boolean](dataTypes#boolean);
+    - gapX?: [number](dataTypes#number);
+    - gapY?: [number](dataTypes#number);
+    - layer?: `'over'` \| `'under'`;
+    - margin?: [number](dataTypes#number);
+    - fontSize?: [number](dataTypes#number);
+    - color?: [string](dataTypes#string);
+    - bold?: [boolean](dataTypes#boolean);
+    - italic?: [boolean](dataTypes#boolean);
+    - fontPath?: [string](dataTypes#string);
+    - width?: [number](dataTypes#number);
+    - height?: [number](dataTypes#number);
+    - scale?: [number](dataTypes#number);
+    - password?: [string](dataTypes#string);
+    - onProgress?: [Function](dataTypes#function);
+- }} - 水印选项
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+
+需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+在页面上加一个文字或图片水印并写出副本. `text` 与 `image` 必须给出其中之一. 文字的键 (`fontSize`, `color`, `bold`, `italic`, `fontPath`) 只用于文字水印, 图片的键 (`width`, `height`, `scale`) 只用于图片水印, 用错时失败于 `INVALID_ARGUMENT`.
+
+默认位于页面中央, 不透明度 0.3; 文字水印逆时针旋转 45 度, 为灰色, 字号使最宽的一行为页面宽度的一半; 图片水印不旋转. 各键的含义见 [水印与页码](#水印与页码).
+
+```js
+pdf.watermark('./contract.pdf', './contract-copy.pdf', { text: '副本 {date}', opacity: 0.2, tile: true, gapX: 120, gapY: 160 });
+pdf.watermark('./contract.pdf', null, { image: './seal.png', width: 120, position: 'bottom-right', pages: 1 });
+```
+
+## [m] watermarkAsync
+
+### pdf.watermarkAsync(path, output?, options)
+
+**`6.8.1`** **`Async`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **options** {{ text?: [string](dataTypes#string); image?: [string](dataTypes#string); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); position?: [string](dataTypes#string) | [number](dataTypes#number)[[]](dataTypes#array); offsetX?: [number](dataTypes#number); offsetY?: [number](dataTypes#number); rotation?: [number](dataTypes#number); opacity?: [number](dataTypes#number); tile?: [boolean](dataTypes#boolean); gapX?: [number](dataTypes#number); gapY?: [number](dataTypes#number); layer?: `'over'` \| `'under'`; margin?: [number](dataTypes#number); fontSize?: [number](dataTypes#number); color?: [string](dataTypes#string); bold?: [boolean](dataTypes#boolean); italic?: [boolean](dataTypes#boolean); fontPath?: [string](dataTypes#string); width?: [number](dataTypes#number); height?: [number](dataTypes#number); scale?: [number](dataTypes#number); password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 水印选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](#pdfresult)&gt; }
+
+## [m] stamp
+
+### pdf.stamp(path, output?, options)
+
+**`6.8.1`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
+- **options** {{
+    - pageNumbers?: [boolean](dataTypes#boolean) | [Object](dataTypes#object);
+    - header?: [string](dataTypes#string) | [Object](dataTypes#object);
+    - footer?: [string](dataTypes#string) | [Object](dataTypes#object);
+    - items?: [Object](dataTypes#object)[[]](dataTypes#array);
+    - fontSize?: [number](dataTypes#number);
+    - color?: [string](dataTypes#string);
+    - margin?: [number](dataTypes#number);
+    - pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array);
+    - fontPath?: [string](dataTypes#string);
+    - password?: [string](dataTypes#string);
+    - onProgress?: [Function](dataTypes#function);
+- }} - 印章选项
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+
+需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+加页码, 页眉, 页脚与文字或图片印章并写出副本. 至少要给出 `pageNumbers`, `header`, `footer` 与非空 `items` 中的一项; `items` 至多 64 个, 其中图片至多 16 个.
+
+- `pageNumbers`: `true` 在每页底部居中加 `{page} / {total}`; 对象可指定 `format`, `position`, `start` (第一页显示的数字) 与样式.
+- `header` / `footer`: 字符串居中显示, 对象可分别给出 `left`, `center` 与 `right`.
+- 顶层的 `fontSize` (默认 10), `color`, `margin` 与 `pages` 是页码, 页眉与页脚的默认值, 不作用于 `items`. `fontPath` 用于本次调用的全部文字.
+
+各键的详细含义见 [水印与页码](#水印与页码).
+
+```js
+pdf.stamp('./report.pdf', './report-numbered.pdf', {
+    pageNumbers: { pages: '2-', start: 1 },
+    footer: { left: '{name}', right: '{date}', fontSize: 8 },
+});
+```
+
+## [m] stampAsync
+
+### pdf.stampAsync(path, output?, options)
+
+**`6.8.1`** **`Async`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **options** {{ pageNumbers?: [boolean](dataTypes#boolean) | [Object](dataTypes#object); header?: [string](dataTypes#string) | [Object](dataTypes#object); footer?: [string](dataTypes#string) | [Object](dataTypes#object); items?: [Object](dataTypes#object)[[]](dataTypes#array); fontSize?: [number](dataTypes#number); color?: [string](dataTypes#string); margin?: [number](dataTypes#number); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); fontPath?: [string](dataTypes#string); password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 印章选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](#pdfresult)&gt; }
+
+## [m] addTextLayer
+
+### pdf.addTextLayer(path, output?, layers, options?)
+
+**`6.8.1`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
+- **layers** { [Object](dataTypes#object)[[]](dataTypes#array) } - 各页的文字与位置, 见 [可搜索 PDF](#可搜索-pdf)
+- **[ options ]** {{ force?: [boolean](dataTypes#boolean); password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 写入选项
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, layerPages, skippedPages, lines }`
+
+需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+把已有的识别结果写为不可见的文本层并写出副本, 页面外观不变, 文字可以搜索与选中. `layers` 的每项为 `{ page, width, height, lines }`, `lines` 的每项为 `{ text, bounds }`, `bounds` 是行在 `width` x `height` 图像中的像素区域. 已有文字的页默认跳过 (计入 `skippedPages`), `force: true` 时照写. `layers` 可以是空数组, 此时照常写出副本.
+
+结果的 `layerPages` 为写入的页数, `lines` 为写入的行数. 限制见 [可搜索 PDF](#可搜索-pdf).
+
+```js
+pdf.addTextLayer('./scanned.pdf', './scanned-text.pdf', [{
+    page: 1, width: 2480, height: 3508,
+    lines: [{ text: '第一行文字', bounds: [200, 300, 1400, 360] }],
+}]);
+```
+
+## [m] addTextLayerAsync
+
+### pdf.addTextLayerAsync(path, output?, layers, options?)
+
+**`6.8.1`** **`Async`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **layers** { [Object](dataTypes#object)[[]](dataTypes#array) } - 各页的文字与位置
+- **[ options ]** {{ force?: [boolean](dataTypes#boolean); password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 写入选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](#pdfresult)&gt; }
+
+## [m] compress
+
+### pdf.compress(path, output?, options?)
+
+**`6.8.1`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
+- **[ options ]** {{
+    - preset?: `'low'` \| `'medium'` \| `'high'`;
+    - imageDpi?: [number](dataTypes#number);
+    - imageQuality?: [number](dataTypes#number);
+    - removeMetadata?: [boolean](dataTypes#boolean);
+    - objectStreams?: [boolean](dataTypes#boolean);
+    - password?: [string](dataTypes#string);
+    - onProgress?: [Function](dataTypes#function);
+- }} - 压缩选项
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, sourceBytes, images, objectStreams }`
+
+需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+降低图片分辨率, 压缩数据流并写出副本. 预设 `preset` 默认 `'medium'` (150 dpi, 质量 75), `imageDpi` (36 至 1200) 与 `imageQuality` (1 至 100) 优先于预设. 处理的规则与跳过的图片见 [压缩](#压缩).
+
+结果的 `sourceBytes` 为源文件大小, `images` 为 `{ total, recompressed, skipped }` (图片总数, 重新编码与跳过的数目), `objectStreams` 表示是否以对象流写出. 输出不比源文件小时照样写出, `warnings` 中有说明.
+
+```js
+let result = pdf.compress('./photos.pdf', { preset: 'low', removeMetadata: true });
+console.log(result.sourceBytes, result.sizeBytes, result.images.recompressed);
+```
+
+## [m] compressAsync
+
+### pdf.compressAsync(path, output?, options?)
+
+**`6.8.1`** **`Async`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **[ options ]** {{ preset?: `'low'` \| `'medium'` \| `'high'`; imageDpi?: [number](dataTypes#number); imageQuality?: [number](dataTypes#number); removeMetadata?: [boolean](dataTypes#boolean); objectStreams?: [boolean](dataTypes#boolean); password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 压缩选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](#pdfresult)&gt; }
+
+## [m] setInfo
+
+### pdf.setInfo(path, output?, info, options?)
+
+**`6.8.1`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
+- **info** {{ title?: [string](dataTypes#string) | [null](dataTypes#null); author?: [string](dataTypes#string) | [null](dataTypes#null); subject?: [string](dataTypes#string) | [null](dataTypes#null); keywords?: [string](dataTypes#string) | [null](dataTypes#null); creator?: [string](dataTypes#string) | [null](dataTypes#null) }} - 要修改的文档信息
+- **[ options ]** {{ password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 写出选项
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+
+需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+修改文档信息并写出副本. 值为 `null` 时删除该项, 未给出的键保持不变, 其他键失败于 `INVALID_ARGUMENT`; 每个值至多 32,767 个字符. `producer` 与修改日期由插件设置. 文档带有 XMP 元数据时同步修改, 见 [文档属性](#文档属性).
+
+```js
+pdf.setInfo('./report.pdf', './report.pdf', { title: '季度报告', subject: null });
+```
+
+## [m] setInfoAsync
+
+### pdf.setInfoAsync(path, output?, info, options?)
+
+**`6.8.1`** **`Async`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **info** {{ title?: [string](dataTypes#string) | [null](dataTypes#null); author?: [string](dataTypes#string) | [null](dataTypes#null); subject?: [string](dataTypes#string) | [null](dataTypes#null); keywords?: [string](dataTypes#string) | [null](dataTypes#null); creator?: [string](dataTypes#string) | [null](dataTypes#null) }} - 要修改的文档信息
+- **[ options ]** {{ password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 写出选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](#pdfresult)&gt; }
+
+## [m] setOutline
+
+### pdf.setOutline(path, output?, items, options?)
+
+**`6.8.1`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
+- **items** { [PdfOutlineItem](#pdfoutlineitem)[[]](dataTypes#array) | [null](dataTypes#null) } - 新的目录树, 空数组或 `null` 删除目录
+- **[ options ]** {{ password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 写出选项
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+
+需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+以 `items` 整体替换文档的目录 (书签) 并写出副本. 每项为 `{ title, page, children }`, 与 [outline](#m-outline) 的返回值形状相同 (`level` 被忽略); `page` 为 `null`, `0` 或省略时该项没有目标页. 至多 10,000 项, 深度至多 32 层. 只有两个参数时 `pdf.setOutline(path, null)` 的 `null` 是 `items`.
+
+```js
+pdf.setOutline('./manual.pdf', './manual.pdf', [
+    { title: '第一章', page: 1, children: [{ title: '1.1 安装', page: 2 }] },
+    { title: '第二章', page: 9 },
+]);
+```
+
+## [m] setOutlineAsync
+
+### pdf.setOutlineAsync(path, output?, items, options?)
+
+**`6.8.1`** **`Async`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **items** { [PdfOutlineItem](#pdfoutlineitem)[[]](dataTypes#array) | [null](dataTypes#null) } - 新的目录树
+- **[ options ]** {{ password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 写出选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](#pdfresult)&gt; }
+
+## [m] makeSearchable
+
+### pdf.makeSearchable(path, output?, options?)
+
+**`6.8.1`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
+- **[ options ]** {{
+    - pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array);
+    - force?: [boolean](dataTypes#boolean);
+    - ocrDpi?: [number](dataTypes#number);
+    - ocrOptions?: [Object](dataTypes#object);
+    - password?: [string](dataTypes#string);
+    - onProgress?: [Function](dataTypes#function);
+- }} - 识别选项
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, ocrPages, layerPages, skippedPages, lines }`
+
+需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+用已安装的 OCR 插件识别扫描页, 写入不可见的文本层并写出副本. 默认只识别没有文字的页, `force: true` 识别范围内的每一页. `ocrDpi` 默认 300 (1 至 2400), `ocrOptions` 与 [text](#m-text) 的同名选项相同. 没有可用的 OCR 引擎时失败于 `OCR_UNAVAILABLE`.
+
+结果的 `ocrPages` 为识别的页数, `layerPages` 为写入文本层的页数, `skippedPages` 为因已有文字跳过的页数, `lines` 为写入的行数. 详见 [可搜索 PDF](#可搜索-pdf).
+
+```js
+let result = pdf.makeSearchable('./scanned.pdf', { onProgress: p => console.log(p.stage, p.percent + '%') });
+console.log(result.path, result.ocrPages, result.lines);
+```
+
+## [m] makeSearchableAsync
+
+### pdf.makeSearchableAsync(path, output?, options?)
+
+**`6.8.1`** **`Async`**
+
+- **path** { [string](dataTypes#string) } - PDF 文件路径
+- **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **[ options ]** {{ pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); force?: [boolean](dataTypes#boolean); ocrDpi?: [number](dataTypes#number); ocrOptions?: [Object](dataTypes#object); password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 识别选项
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[PdfResult](#pdfresult)&gt; }
 ## [m] view
 
 ### pdf.view(path, options?)
@@ -1003,16 +1562,16 @@ try {
 | INVALID_PDF | 不是 PDF 或文件已损坏, 或 [fromImages](#m-fromimages) 的输入不是可解码的图片 |
 | PASSWORD_REQUIRED | 文档已加密而未给密码 |
 | WRONG_PASSWORD | 密码错误 |
-| PERMISSION_DENIED | 操作需要所有者密码 (页面操作, [encrypt](#m-encrypt) 与 [decrypt](#m-decrypt) 的加密输入) |
+| PERMISSION_DENIED | 操作需要所有者密码 (页面操作, 插件 1.1.0 的写出方法, [encrypt](#m-encrypt) 与 [decrypt](#m-decrypt) 的加密输入) |
 | PAGE_OUT_OF_RANGE | 页码超出文档页数 |
 | LIMIT_EXCEEDED | 超出 [限制](#限制) 中的任一上限, 或位图内存不足 |
 | SESSION_CLOSED | 文档或查看器会话已关闭, 或脚本正在退出 |
 | UI_REQUIRES_FOREGROUND | [view](#m-view) 时 AutoJs6 不在前台 |
-| OCR_UNAVAILABLE | [text](#m-text) 需要识别的页没有可用的 OCR 引擎 |
+| OCR_UNAVAILABLE | [text](#m-text) 或 [makeSearchable](#m-makesearchable) 需要识别的页没有可用的 OCR 引擎 |
 | STORAGE_PERMISSION_DENIED | 插件缺少存储权限 (只出现在插件自己的界面, 脚本调用不会遇到) |
 | CANCELLED | 调用被 `cancel()`, 停止脚本或 `onProgress` 抛出的错误取消 |
 | TIMEOUT | [fromHtml](#m-fromhtml) 的页面加载超过 `timeout` |
-| UNSUPPORTED | 插件或设备不支持该操作, 例如没有 WebView, 不支持 AES-256, 或图片编码无法解码 |
+| UNSUPPORTED | 插件或设备不支持该操作, 例如插件为 1.0.x 时调用 1.1.0 的方法 (见 [插件版本](#插件版本)), 没有 WebView, 不支持 AES-256, 图片编码无法解码, 或填写动态 XFA 表单 |
 | IO_ERROR | 文件读写失败, 或无法创建输出目录 |
 | INTERNAL | 其他未归类错误 |
 
@@ -1048,13 +1607,35 @@ AutoJs6 先检查输入文件, 再判断插件是否可用: 输入文件不存�
 - **encrypted** { [boolean](dataTypes#boolean) } - 是否加密
 - **permissions** { [Object](dataTypes#object) } - 当前打开身份拥有的权限, 键为 `print`, `copy`, `modify`, `annotate`, `fillForms`, `extractForAccessibility`, `assemble`, `printHighQuality`, 值为布尔值; 未加密或以所有者密码打开时全部为 `true`
 - **sizeBytes** { [number](dataTypes#number) | [null](dataTypes#null) } - 文件大小 (字节)
+- **formFieldCount** { [number](dataTypes#number) } - 表单字段数 (单选按钮组算一个), 插件 1.1.0 起返回
+- **xfa** { `'static'` \| `'dynamic'` } - 表单为 XFA 表单时的类型, 不是时不存在; 插件 1.1.0 起返回
 
 ### PdfOutlineItem
+
+[outline](#m-outline) 的返回值, 也可以作为 [setOutline](#m-setoutline) 的 `items` (此时 `level` 被忽略).
 
 - **title** { [string](dataTypes#string) } - 书签标题
 - **page** { [number](dataTypes#number) | [null](dataTypes#null) } - 目标页码, 书签没有页目标时为 `null`
 - **level** { [number](dataTypes#number) } - 层级, 顶层为 0
 - **children** { [PdfOutlineItem](#pdfoutlineitem)[[]](dataTypes#array) } - 子书签
+
+### PdfFormField
+
+[forms](#m-forms) 与 [PdfDocument#forms](pdfDocumentType#m-forms) 返回的表单字段, 取值规则见 [表单](#表单).
+
+- **name** { [string](dataTypes#string) } - 全限定名, 即 [fillForm](#m-fillform) 使用的字段名
+- **type** { `'text'` \| `'checkbox'` \| `'radio'` \| `'combo'` \| `'list'` \| `'button'` \| `'signature'` } - 类型
+- **value** / **defaultValue** { [string](dataTypes#string) | [boolean](dataTypes#boolean) | [string](dataTypes#string)[[]](dataTypes#array) | [null](dataTypes#null) } - 当前值与默认值: 文字字段, 单选按钮组与下拉框为字符串, 复选框为布尔值, 列表为字符串数组, 没有值时为 `null` (复选框为 `false`)
+- **options** {{ value: [string](dataTypes#string); label: [string](dataTypes#string) }[[]](dataTypes#array)} - 单选按钮组, 下拉框与列表的选项, 其他类型不存在; 没有显示文字的选项 `label` 与 `value` 相同
+- **label** { [string](dataTypes#string) | [null](dataTypes#null) } - 字段的替代名称 (阅读器中的提示文字), 没有时为 `null`
+- **readOnly** / **required** { [boolean](dataTypes#boolean) } - 是否只读, 是否标记为必填
+- **multiline** / **password** { [boolean](dataTypes#boolean) } - 是否多行, 是否为密码字段, 只在文字字段存在
+- **maxLength** { [number](dataTypes#number) | [null](dataTypes#null) } - 最大长度 (字符数), 没有限制时为 `null`, 只在文字字段存在
+- **multiSelect** { [boolean](dataTypes#boolean) } - 是否可多选, 只在列表存在
+- **signed** { [boolean](dataTypes#boolean) } - 是否已签名, 只在签名字段存在
+- **page** { [number](dataTypes#number) | [null](dataTypes#null) } - 第一个控件所在的页码, 没有挂在页面上的控件时为 `null`
+- **rect** { [number](dataTypes#number)[[]](dataTypes#array) | [null](dataTypes#null) } - 第一个控件的区域 `[left, top, right, bottom]`, 坐标与 [PdfSearchHit](#pdfsearchhit) 相同, 没有时为 `null`
+- **widgets** {{ page: [number](dataTypes#number); rect: [number](dataTypes#number)[[]](dataTypes#array) | [null](dataTypes#null) }[[]](dataTypes#array)} - 字段的全部控件, 同一字段可以出现在多页
 
 ### PdfSearchHit
 
@@ -1081,6 +1662,15 @@ AutoJs6 先检查输入文件, 再判断插件是否可用: 输入文件不存�
 - **sizeBytes** { [number](dataTypes#number) | [null](dataTypes#null) } - 输出文件大小 (字节)
 - **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 跳过或替换了某些内容时的说明, 没有时为空数组
 
+部分方法的结果另有以下属性:
+
+- **filled** { [number](dataTypes#number) } - [fillForm](#m-fillform) 填写的字段数
+- **ocrPages** { [number](dataTypes#number) } - [makeSearchable](#m-makesearchable) 识别的页数, 含识别后没有文字的页
+- **layerPages** / **skippedPages** / **lines** { [number](dataTypes#number) } - [addTextLayer](#m-addtextlayer) 与 [makeSearchable](#m-makesearchable) 写入文本层的页数, 因已有文字跳过的页数与写入的行数
+- **sourceBytes** { [number](dataTypes#number) | [null](dataTypes#null) } - [compress](#m-compress) 的源文件大小 (字节)
+- **images** {{ total: [number](dataTypes#number); recompressed: [number](dataTypes#number); skipped: [number](dataTypes#number) }} - [compress](#m-compress) 遇到的图片总数, 重新编码与跳过的数目
+- **objectStreams** { [boolean](dataTypes#boolean) } - [compress](#m-compress) 是否以对象流写出
+
 ### PdfPaths
 
 [split](#m-split) 与 [extractImages](#m-extractimages) 的返回值.
@@ -1103,7 +1693,7 @@ AutoJs6 先检查输入文件, 再判断插件是否可用: 输入文件不存�
 
 - **opId** { [number](dataTypes#number) } - 插件中的操作编号, 宿主侧的步骤为 0
 - **percent** { [number](dataTypes#number) } - 进度百分比, 0 至 100
-- **stage** { `'opening'` \| `'processing'` \| `'writing'` \| `'ocr'` } - 当前阶段
+- **stage** { `'opening'` \| `'processing'` \| `'writing'` \| `'verifying'` \| `'ocr'` } - 当前阶段
 - **current** / **total** { [number](dataTypes#number) } - 当前阶段已完成与总共的项数 (页, 输入或图片)
 
 ## 限制
@@ -1122,6 +1712,16 @@ AutoJs6 先检查输入文件, 再判断插件是否可用: 输入文件不存�
 | [fromImages](#m-fromimages) 的单张图片 | 64 MiB |
 | 密码 | 127 个字符 |
 | 选项序列化后的大小 | 64 KiB |
+| [fillForm](#m-fillform) 的 `values`, [addTextLayer](#m-addtextlayer) 的 `layers`, [stamp](#m-stamp) 的印章, [setInfo](#m-setinfo) 与 [setOutline](#m-setoutline) 的数据 | 16 MiB (UTF-8 JSON) |
+| [stamp](#m-stamp) 的印章 (`items`) | 64 个, 其中图片 16 个 |
+| 水印与印章的文字 | 4096 个字符 |
+| 平铺 (`tile`) | 每个印章每页 4096 份 |
+| 水印与印章的图片 | 64 MiB, 16,000,000 像素 |
+| [addTextLayer](#m-addtextlayer) 的行 | 全部页合计 200,000 行 |
+| [setInfo](#m-setinfo) 的每个值 | 32,767 个字符 |
+| [setOutline](#m-setoutline) 的目录 | 10,000 项, 深度 32 层 |
+| [outline](#m-outline) 一次读取的目录 | 约 320,000 个字符 (之后的项不返回) |
+| [compress](#m-compress) 的 `imageDpi` 与 `imageQuality` | 36 至 1200, 1 至 100 |
 | [namePattern](#路径与输出) 展开后的文件名 | 120 个字符 (超出部分截断) |
 
 ## 示例 (Examples)

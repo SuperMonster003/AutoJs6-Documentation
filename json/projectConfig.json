@@ -10,7 +10,7 @@
         {
           "textRaw": "文件位置与作用",
           "name": "文件位置与作用",
-          "desc": "<ul>\n<li>文件名固定为 <code>project.json</code>, 位于项目目录的根目录. 新建项目时 AutoJs6 自动生成该文件.</li>\n<li>在文件管理中进入项目目录后, 顶部的项目工具栏提供运行, 打包与编辑按钮. 编辑按钮打开项目配置页, 打包按钮打开打包页; 两个页面都会把修改写回 <code>project.json</code> (参阅 <a href=\"#保存时的行为\">保存时的行为</a>).</li>\n<li>运行项目时读取 <a href=\"#main\">main</a>, <a href=\"#type\">type</a>, <a href=\"#usefeatures\">useFeatures</a>, <a href=\"#node\">node</a> 与 <a href=\"#bun\">bun</a> 的部分键; <a href=\"#agent\">agent</a> 段用于把项目登记为 Agent 可调用的脚本.</li>\n<li>打包应用时读取 <a href=\"#name\">name</a>, <a href=\"#packagename\">packageName</a>, <a href=\"#versionname\">versionName</a>, <a href=\"#versioncode\">versionCode</a>, <a href=\"#icon\">icon</a>, <a href=\"#abis\">abis</a>, <a href=\"#libs\">libs</a>, <a href=\"#permissions\">permissions</a>, <a href=\"#signaturescheme\">signatureScheme</a>, <a href=\"#excludedirs\">excludeDirs</a>, <a href=\"#launchconfig\">launchConfig</a> 与 <a href=\"#build\">build</a>. <a href=\"#launchconfig\">launchConfig</a> 只对打包应用起作用. 打包应用运行时还读取 <a href=\"#usefeatures\">useFeatures</a> (AutoJs6 6.8.1 起, 条件见该条).</li>\n<li>运行项目只要求 <a href=\"#name\">name</a> 与 <a href=\"#main\">main</a> 两项 (AutoJs6 6.8.1 起; 此前通过 VSCode 插件运行缺少 packageName, versionName 或 versionCode 的项目时, 项目会被判定为无效). 读不到有效配置 (例如缺少 name) 时, 普通 JavaScript 项目按默认的 <code>main.js</code> 运行, useFeatures 也不生效.</li>\n<li>打包还要求 <a href=\"#packagename\">packageName</a>, <a href=\"#versionname\">versionName</a> 与大于 0 的 <a href=\"#versioncode\">versionCode</a>. 缺少 packageName 或 versionName 时, 项目工具栏不显示打包按钮.</li>\n</ul>\n<hr>\n",
+          "desc": "<ul>\n<li>文件名固定为 <code>project.json</code>, 位于项目目录的根目录. 新建项目时 AutoJs6 自动生成该文件.</li>\n<li>在文件管理中进入项目目录后, 顶部的项目工具栏提供运行, 打包与编辑按钮. 编辑按钮打开项目配置页, 打包按钮打开打包页; 两个页面都会把修改写回 <code>project.json</code> (参阅 <a href=\"#保存时的行为\">保存时的行为</a>).</li>\n<li>运行项目时读取 <a href=\"#main\">main</a>, <a href=\"#type\">type</a>, <a href=\"#usefeatures\">useFeatures</a>, <a href=\"#node\">node</a> 与 <a href=\"#bun\">bun</a> 的部分键; <a href=\"#agent\">agent</a> 段用于把项目登记为 Agent 可调用的脚本.</li>\n<li>打包应用时读取 <a href=\"#name\">name</a>, <a href=\"#packagename\">packageName</a>, <a href=\"#versionname\">versionName</a>, <a href=\"#versioncode\">versionCode</a>, <a href=\"#icon\">icon</a>, <a href=\"#abis\">abis</a>, <a href=\"#libs\">libs</a>, <a href=\"#locales\">locales</a>, <a href=\"#permissions\">permissions</a>, <a href=\"#accessibilityservice\">accessibilityService</a>, <a href=\"#notificationlistenerservice\">notificationListenerService</a>, <a href=\"#signaturescheme\">signatureScheme</a>, <a href=\"#excludedirs\">excludeDirs</a>, <a href=\"#launchconfig\">launchConfig</a> 与 <a href=\"#build\">build</a>. <a href=\"#launchconfig\">launchConfig</a> 只对打包应用起作用. 打包应用运行时还读取 <a href=\"#usefeatures\">useFeatures</a> (AutoJs6 6.8.1 起, 条件见该条).</li>\n<li>运行项目只要求 <a href=\"#name\">name</a> 与 <a href=\"#main\">main</a> 两项 (AutoJs6 6.8.1 起; 此前通过 VSCode 插件运行缺少 packageName, versionName 或 versionCode 的项目时, 项目会被判定为无效). 读不到有效配置 (例如缺少 name) 时, 普通 JavaScript 项目按默认的 <code>main.js</code> 运行, useFeatures 也不生效.</li>\n<li>打包还要求 <a href=\"#packagename\">packageName</a>, <a href=\"#versionname\">versionName</a> 与大于 0 的 <a href=\"#versioncode\">versionCode</a>. 缺少 packageName 或 versionName 时, 项目工具栏不显示打包按钮.</li>\n</ul>\n<hr>\n",
           "type": "misc",
           "displayName": "文件位置与作用"
         },
@@ -135,9 +135,16 @@
             {
               "textRaw": "libs",
               "name": "libs",
-              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a></li>\n<li>默认值: <code>[]</code></li>\n<li>别名: <code>lib</code>, <code>libList</code></li>\n</ul>\n<p>打包应用带入的扩展库, 写名称或简写均可, 不区分大小写 (AutoJs6 6.6.0 起). 可用名称与简写:</p>\n<table>\n<thead>\n<tr>\n<th>名称</th>\n<th>简写</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>OpenCV</code></td>\n<td><code>cv</code></td>\n</tr>\n<tr>\n<td><code>MLKit OCR</code></td>\n<td><code>mlkit</code>, <code>mlkitocr</code>, <code>mlkit-ocr</code>, <code>mlkit_ocr</code></td>\n</tr>\n<tr>\n<td><code>Paddle OCR</code></td>\n<td><code>paddle</code>, <code>paddleocr</code>, <code>paddle-ocr</code>, <code>paddle_ocr</code></td>\n</tr>\n<tr>\n<td><code>Rapid OCR</code></td>\n<td><code>rapid</code>, <code>rapidocr</code>, <code>rapid-ocr</code>, <code>rapid_ocr</code></td>\n</tr>\n<tr>\n<td><code>OpenCC</code></td>\n<td><code>cc</code></td>\n</tr>\n<tr>\n<td><code>Pinyin</code></td>\n<td><code>pin</code></td>\n</tr>\n<tr>\n<td><code>Pinyin4j</code></td>\n<td><code>pinyin4j</code>, <code>pinyin-4j</code>, <code>pinyin_4j</code></td>\n</tr>\n<tr>\n<td><code>MLKit Barcode</code></td>\n<td><code>barcode</code>, <code>mlkit-barcode</code>, <code>mlkit_barcode</code></td>\n</tr>\n<tr>\n<td><code>MediaInfo</code></td>\n<td><code>mediainfo</code>, <code>media-info</code>, <code>media_info</code></td>\n</tr>\n<tr>\n<td><code>Image Quantization</code></td>\n<td><code>imagequant</code>, <code>image-quant</code>, <code>image-quantization</code>, <code>image_quant</code>, <code>image_quantization</code></td>\n</tr>\n<tr>\n<td><code>Bundled Libraries</code></td>\n<td><code>bundled-libraries</code>, <code>bundled_libraries</code>, <code>bundledlibraries</code></td>\n</tr>\n<tr>\n<td><code>Java Libraries</code></td>\n<td><code>java-libraries</code>, <code>java_libraries</code>, <code>javalibraries</code></td>\n</tr>\n<tr>\n<td><code>Node.js Runtime</code></td>\n<td><code>node</code>, <code>nodejs</code>, <code>node.js</code>, <code>node-runtime</code>, <code>nodejs-runtime</code></td>\n</tr>\n<tr>\n<td><code>Embedded Node.js</code></td>\n<td><code>embedded-node</code>, <code>embedded-nodejs</code>, <code>embedded_nodejs</code></td>\n</tr>\n</tbody>\n</table>\n<p>终端模拟器 (Terminal Emulator) 总是带入, 不需要声明. <a href=\"#type\">type</a> 为 <code>&quot;node&quot;</code> 的项目总是带入 <code>Node.js Runtime</code>. 打包应用使用 images 等依赖 OpenCV 的功能时需要声明 <code>OpenCV</code>.</p>\n",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a></li>\n<li>默认值: <code>[]</code></li>\n<li>别名: <code>lib</code>, <code>libList</code></li>\n</ul>\n<p>打包应用带入的扩展库, 写名称或简写均可, 不区分大小写 (AutoJs6 6.6.0 起). 可用名称与简写:</p>\n<table>\n<thead>\n<tr>\n<th>名称</th>\n<th>简写</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>OpenCV</code></td>\n<td><code>cv</code></td>\n</tr>\n<tr>\n<td><code>MLKit OCR</code></td>\n<td><code>mlkit</code>, <code>mlkitocr</code>, <code>mlkit-ocr</code>, <code>mlkit_ocr</code></td>\n</tr>\n<tr>\n<td><code>Paddle OCR</code></td>\n<td><code>paddle</code>, <code>paddleocr</code>, <code>paddle-ocr</code>, <code>paddle_ocr</code></td>\n</tr>\n<tr>\n<td><code>Rapid OCR</code></td>\n<td><code>rapid</code>, <code>rapidocr</code>, <code>rapid-ocr</code>, <code>rapid_ocr</code></td>\n</tr>\n<tr>\n<td><code>OpenCC</code></td>\n<td><code>cc</code></td>\n</tr>\n<tr>\n<td><code>Pinyin</code></td>\n<td><code>pin</code></td>\n</tr>\n<tr>\n<td><code>Pinyin4j</code></td>\n<td><code>pinyin4j</code>, <code>pinyin-4j</code>, <code>pinyin_4j</code></td>\n</tr>\n<tr>\n<td><code>MLKit Barcode</code></td>\n<td><code>barcode</code>, <code>mlkit-barcode</code>, <code>mlkit_barcode</code></td>\n</tr>\n<tr>\n<td><code>MediaInfo</code></td>\n<td><code>mediainfo</code>, <code>media-info</code>, <code>media_info</code></td>\n</tr>\n<tr>\n<td><code>Image Quantization</code></td>\n<td><code>imagequant</code>, <code>image-quant</code>, <code>image-quantization</code>, <code>image_quant</code>, <code>image_quantization</code></td>\n</tr>\n<tr>\n<td><code>Bundled Libraries</code></td>\n<td><code>bundled-libraries</code>, <code>bundled_libraries</code>, <code>bundledlibraries</code></td>\n</tr>\n<tr>\n<td><code>Java Libraries</code></td>\n<td><code>java-libraries</code>, <code>java_libraries</code>, <code>javalibraries</code></td>\n</tr>\n<tr>\n<td><code>Node.js Runtime</code></td>\n<td><code>node</code>, <code>nodejs</code>, <code>node.js</code>, <code>node-runtime</code>, <code>nodejs-runtime</code></td>\n</tr>\n<tr>\n<td><code>Embedded Node.js</code></td>\n<td><code>embedded-node</code>, <code>embedded-nodejs</code>, <code>embedded_nodejs</code></td>\n</tr>\n<tr>\n<td><code>Runtime DEX Compilation</code></td>\n<td><code>runtime-dex-compilation</code>, <code>runtime_dex_compilation</code>, <code>runtimedexcompilation</code>, <code>dex-compiler</code>, <code>dex_compiler</code>, <code>dexcompiler</code></td>\n</tr>\n</tbody>\n</table>\n<p>终端模拟器 (Terminal Emulator) 总是带入, 不需要声明. <a href=\"#type\">type</a> 为 <code>&quot;node&quot;</code> 的项目总是带入 <code>Node.js Runtime</code>. 打包应用使用 images 等依赖 OpenCV 的功能时需要声明 <code>OpenCV</code>.</p>\n<p><code>Runtime DEX Compilation</code> 不是扩展库, 而是让打包应用在运行时把 class 文件转换为 DEX 的编译器, 对应打包页的 &quot;运行时 DEX 编译&quot; (AutoJs6 6.8.1 起, 需要 APK Builder Template 插件 1.3.0 及以上), 见 <a href=\"#运行时-dex-编译\">运行时 DEX 编译</a>.</p>\n",
               "type": "module",
               "displayName": "libs"
+            },
+            {
+              "textRaw": "locales",
+              "name": "locales",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a></li>\n<li>默认值: 未设置 (保留全部语言)</li>\n</ul>\n<p>打包应用保留的界面语言, 对应打包页的 &quot;保留语言&quot; (AutoJs6 6.8.1 起, 需要 APK Builder Template 插件 1.3.0 及以上). 可用的值:</p>\n<table>\n<thead>\n<tr>\n<th>值</th>\n<th>语言</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>zh-Hans</code></td>\n<td>简体中文</td>\n</tr>\n<tr>\n<td><code>zh-Hant-HK</code></td>\n<td>繁体中文 (香港)</td>\n</tr>\n<tr>\n<td><code>zh-Hant-TW</code></td>\n<td>繁体中文 (台湾)</td>\n</tr>\n<tr>\n<td><code>en</code></td>\n<td>英文</td>\n</tr>\n<tr>\n<td><code>fr</code></td>\n<td>法文</td>\n</tr>\n<tr>\n<td><code>es</code></td>\n<td>西班牙文</td>\n</tr>\n<tr>\n<td><code>ja</code></td>\n<td>日文</td>\n</tr>\n<tr>\n<td><code>ko</code></td>\n<td>韩文</td>\n</tr>\n<tr>\n<td><code>ru</code></td>\n<td>俄文</td>\n</tr>\n<tr>\n<td><code>ar</code></td>\n<td>阿拉伯文</td>\n</tr>\n</tbody>\n</table>\n<ul>\n<li>打包时移除其余语言的界面文字与语言文件, 系统的应用语言列表只列出保留的语言, 安装包随之变小 (每种语言约 0.2 - 0.5 MiB). 只影响打包应用自带的界面文字, 不影响脚本中的文字.</li>\n<li>英文与默认资源始终保留, 不写 <code>en</code> 也会保留. 设备语言不在保留的语言中时, 打包应用的界面显示英文.</li>\n<li>未设置或为空数组时保留全部语言. 打包页选中全部语言时不写此项, 因此保持默认的项目 <code>project.json</code> 不变.</li>\n<li>打包页载入时不区分大小写, 并识别 <code>zh-CN</code>, <code>zh-SG</code> (简体中文), <code>zh-HK</code>, <code>zh-MO</code> (繁体中文 (香港)) 与 <code>zh-TW</code> (繁体中文 (台湾)) 等写法, 保存时写成上表中的值. 不在上表中的语言 (例如 <code>pt</code>) 被忽略, 打包时在构建结果的警告中列出.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "locales"
             },
             {
               "textRaw": "node",
@@ -166,6 +173,20 @@
               "desc": "<ul>\n<li>类型: <a href=\"dataTypes#string\">string</a><a href=\"dataTypes#array\">[]</a></li>\n<li>默认值: 13 项, 见 <a href=\"#权限清单\">权限清单</a></li>\n<li>别名: <code>permission</code>, <code>permissionList</code></li>\n</ul>\n<p>打包应用声明的 Android 权限 (AutoJs6 6.6.3 起) <em><a href=\"http://pr.autojs6.com/391\"><code>pr #391</code></a></em> <em><a href=\"http://issues.autojs6.com/362\"><code>issue #362</code></a></em>. 写了此项即替换默认清单, 详见 <a href=\"#权限清单\">权限清单</a>.</p>\n",
               "type": "module",
               "displayName": "permissions"
+            },
+            {
+              "textRaw": "accessibilityService",
+              "name": "accessibilityservice",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#boolean\">boolean</a></li>\n<li>默认值: 未设置 (声明)</li>\n</ul>\n<p>打包应用是否声明无障碍服务, 对应打包页 &quot;系统服务&quot; 中的 &quot;无障碍服务&quot; (AutoJs6 6.8.1 起, 需要 APK Builder Template 插件 1.3.0 及以上).</p>\n<ul>\n<li>为 <code>false</code> 时打包应用不声明无障碍服务, 不出现在系统的无障碍设置中, 也就无法开启. 脚本使用依赖无障碍服务的功能 (例如 <a href=\"automator#automode\">auto</a>, 选择器, 手势与控件操作) 时抛出错误, 说明本应用打包时未声明无障碍服务.</li>\n<li>未设置, 为 <code>null</code> 或 <code>true</code> 时照常声明. 打包页勾选时不写此项, 取消勾选时写入 <code>false</code>.</li>\n<li>适用于不做界面自动化的项目, 避免打包应用出现在无障碍设置中.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "accessibilityService"
+            },
+            {
+              "textRaw": "notificationListenerService",
+              "name": "notificationlistenerservice",
+              "desc": "<ul>\n<li>类型: <a href=\"dataTypes#boolean\">boolean</a></li>\n<li>默认值: 未设置 (声明)</li>\n</ul>\n<p>打包应用是否声明通知监听服务, 对应打包页 &quot;系统服务&quot; 中的 &quot;通知监听服务&quot; (AutoJs6 6.8.1 起, 需要 APK Builder Template 插件 1.3.0 及以上).</p>\n<ul>\n<li>为 <code>false</code> 时打包应用不声明通知监听服务, 不出现在系统的通知使用权列表中. 脚本监听通知 (例如 <a href=\"events#eventsobservenotification\">events.observeNotification</a>) 时抛出错误, 说明本应用打包时未声明通知监听服务.</li>\n<li>未设置, 为 <code>null</code> 或 <code>true</code> 时照常声明. 打包页勾选时不写此项, 取消勾选时写入 <code>false</code>.</li>\n</ul>\n",
+              "type": "module",
+              "displayName": "notificationListenerService"
             },
             {
               "textRaw": "signatureScheme",
@@ -437,6 +458,36 @@
           "displayName": "权限清单"
         },
         {
+          "textRaw": "打包内容",
+          "name": "打包内容",
+          "desc": "<p>打包页 &quot;支持库&quot; 之后的 &quot;打包内容&quot; 一段 (AutoJs6 6.8.1 起) 包含 &quot;保留语言&quot;, &quot;系统服务&quot; 与 &quot;运行时 DEX 编译&quot; 三项, 分别对应 <a href=\"#locales\">locales</a>, <a href=\"#accessibilityservice\">accessibilityService</a> 与 <a href=\"#notificationlistenerservice\">notificationListenerService</a>, 以及 <a href=\"#libs\">libs</a> 中的 <code>Runtime DEX Compilation</code>.</p>\n<ul>\n<li>各项只在已安装的 APK Builder Template 插件支持时显示 (插件 1.3.0 及以上). 插件不支持的项不显示, 三项都不支持时整段不显示.</li>\n<li>三项都保持默认值时不写入 <code>project.json</code>, 已有项目的文件不变.</li>\n<li>打包配置的 &quot;固定字段&quot; 中有 &quot;打包内容&quot; 一项, 默认不固定: 套用配置时以 <code>project.json</code> 中的这几项为准.</li>\n</ul>\n",
+          "modules": [
+            {
+              "textRaw": "保留语言",
+              "name": "保留语言",
+              "desc": "<p>摘要显示 &quot;全部语言&quot; 或所选语言的名称. 点按后在对话框中多选, 英文固定勾选, &quot;全部语言&quot; 按钮恢复默认. 选中全部语言时不写 <a href=\"#locales\">locales</a>, 否则按所选语言写入.</p>\n",
+              "type": "module",
+              "displayName": "保留语言"
+            },
+            {
+              "textRaw": "系统服务",
+              "name": "系统服务",
+              "desc": "<p>摘要显示 &quot;全部声明&quot;, &quot;不声明: ...&quot; 或 &quot;均不声明&quot;. 点按后在原处展开 &quot;无障碍服务&quot; 与 &quot;通知监听服务&quot; 两个勾选项, 默认都勾选. 取消勾选的服务不会被打包应用声明: 打包应用不出现在系统的无障碍设置或通知使用权列表中, 脚本使用依赖它的功能时抛出错误 (见 <a href=\"#accessibilityservice\">accessibilityService</a> 与 <a href=\"#notificationlistenerservice\">notificationListenerService</a>).</p>\n",
+              "type": "module",
+              "displayName": "系统服务"
+            },
+            {
+              "textRaw": "运行时 DEX 编译",
+              "name": "运行时_dex_编译",
+              "desc": "<p>勾选后打包应用带上 DEX 编译器 (约 6 MiB), 使脚本能加载应用在运行时才得到的 class jar, 例如下载的或脚本写出的 jar. 勾选时在 <a href=\"#libs\">libs</a> 中写入 <code>Runtime DEX Compilation</code>, 默认不勾选.</p>\n<ul>\n<li>用 APK Builder Template 插件 1.3.0 及以上打包的应用默认不带 DEX 编译器 (R8 / D8), 因此比此前约小 6 MiB.</li>\n<li>项目内的 <code>.jar</code> 与 <code>.aar</code> 在打包时已转换为 DEX (AutoJs6 6.8.1 起), 打包应用用 <a href=\"runtime#m-loadjar\">runtime.loadJar</a> 与 <a href=\"runtime#m-loadaar\">runtime.loadAar</a> 加载它们不需要勾选. 已含 DEX 的 jar 与 <code>.dex</code> 文件也不需要.</li>\n<li>未勾选时, 打包应用加载运行时才得到的 class jar 会抛出错误, 提示在打包页勾选 &quot;运行时 DEX 编译&quot; 后重新打包, 或把该 jar 放进项目随应用一起打包.</li>\n<li>项目源码中出现 <code>loadJar(</code>, <code>loadAar(</code> 或 <code>loadDex(</code> 而未勾选时, 该项下方提示调用所在的文件; 点按打包时再提示一次, 可以继续打包或返回勾选. 预检只提示, 不会自动勾选.</li>\n<li>已安装的插件早于 1.3.0 时打包页不显示此项, 打出的应用仍自带 DEX 编译器.</li>\n</ul>\n<hr>\n",
+              "type": "module",
+              "displayName": "运行时 DEX 编译"
+            }
+          ],
+          "type": "misc",
+          "displayName": "打包内容"
+        },
+        {
           "textRaw": "别名与兼容",
           "name": "别名与兼容",
           "modules": [
@@ -524,6 +575,20 @@
               "desc": "<p>AutoJs6 6.8.1 起打包应用也读取 <a href=\"#usefeatures\">useFeatures</a>. 仍不可用时, 检查打包时使用的 APK Builder Template 插件: 它内含的 Runtime Kit 需要来自 AutoJs6 6.8.1 或更高版本, 用更早版本的插件打包出的应用不读取 useFeatures (<code>continuation.enabled</code> 为 <code>false</code>). 升级插件后重新打包即可, 已经安装的打包应用不会自动改变. 不便重新打包时, 脚本可以改用 async 函数与 <code>await</code> (参阅 <a href=\"asyncAwait\">async/await 与 continuation</a>).</p>\n",
               "type": "module",
               "displayName": "打包应用中 continuation 不可用"
+            },
+            {
+              "textRaw": "打包应用提示未声明无障碍服务或通知监听服务",
+              "name": "打包应用提示未声明无障碍服务或通知监听服务",
+              "desc": "<p>打包时在 &quot;系统服务&quot; 中取消了对应的服务 (<a href=\"#accessibilityservice\">accessibilityService</a> 或 <a href=\"#notificationlistenerservice\">notificationListenerService</a> 为 <code>false</code>), 打包应用没有声明它, 也无法在系统设置中开启. 需要这些功能时在打包页重新勾选该服务, 重新打包并覆盖安装.</p>\n",
+              "type": "module",
+              "displayName": "打包应用提示未声明无障碍服务或通知监听服务"
+            },
+            {
+              "textRaw": "打包应用加载 jar 时提示 \"运行时 DEX 编译\"",
+              "name": "打包应用加载_jar_时提示_\"运行时_dex_编译\"",
+              "desc": "<p>打包应用不带 DEX 编译器, 无法转换运行时才得到的 class jar (见 <a href=\"#运行时-dex-编译\">运行时 DEX 编译</a>). 把该 jar 放进项目随应用一起打包 (打包时会预先转换), 或在打包页勾选 &quot;运行时 DEX 编译&quot; 后重新打包.</p>\n",
+              "type": "module",
+              "displayName": "打包应用加载 jar 时提示 \"运行时 DEX 编译\""
             },
             {
               "textRaw": "assets 中列出的文件没有被打包",

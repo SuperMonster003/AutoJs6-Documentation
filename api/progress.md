@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-19 [项目配置 (project.json)](projectConfig#打包内容) 与 [运行时 (Runtime)](runtime#m-loadjar) 增补 (宿主 inrt-slim 路线图 P1.5 / P2.6 / P3.3, D17 / D18, AutoJs6 6.8.1): projectConfig 新增 "打包内容" 一节与 [locales](projectConfig#locales), [accessibilityService](projectConfig#accessibilityservice), [notificationListenerService](projectConfig#notificationlistenerservice) 三个键, libs 表格加入 `Runtime DEX Compilation`, 说明打包页的 "保留语言" (英文始终保留, 全部选中时不写字段), "系统服务" (取消勾选的服务不声明, 相关功能抛出错误) 与 "运行时 DEX 编译" (打包应用默认不带 DEX 编译器, 项目内的 jar 与 aar 在打包时已转换为 DEX, 只有运行时才得到的 class jar 需要勾选, 源码调用 `loadJar(` / `loadAar(` / `loadDex(` 时只提示不自动勾选), 各项需要 APK Builder Template 插件 1.3.0 及以上; 常见问题补充两条; runtime.loadJar, runtime.loadAar 与 "动态加载注意事项" 补充打包应用中的加载.
+
 2026-11-18 [通用应用 (App)](app#m-startactivity) 与 [数据类型 (Data Types)](dataTypes#intentshortformforactivity) 增补 (宿主 inrt-slim 路线图 P1.2, D6, AutoJs6 6.8.1): app.startActivity / app.startDualActivity, IntentShortFormForActivity 与 ActivityShortForm 说明打包应用中只能使用 `settings` / `preferences` / `pref` 与 `console` / `log` 两组简称 (分别打开打包应用自己的设置页与日志页), 其余简称抛出含该简称的错误, AutoJs6 中的行为不变.
 
 2026-11-18 [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68#插件列表中找不到某个官方插件) 增补 (宿主 plugin-center 路线图 P23.3, AutoJs6 6.8.1): 新增 "插件列表中找不到某个官方插件" 一节, 说明插件索引把最新版本需要比已发布的 AutoJs6 更高版本的官方插件移到暂缓列表后, 插件中心暂不列出这个版本 (索引中还有较旧的版本时列出较旧的版本); 这些插件列在插件中心菜单 > "暂缓的插件" 中, 页面显示各插件要求的 AutoJs6 versionCode 与本机已安装的版本, 可以查看详情与发行历史, 但不能安装; AutoJs6 新版本发布后它们回到插件列表.

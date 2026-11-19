@@ -280,6 +280,8 @@ JAR 中的 JVM 字节码会先转换为 Android 可加载的 DEX 产物, 然后�
 
 加载过某个文件的脚本全部结束后, 该文件的类加载器随之释放, 之后启动的脚本需要使用其中的类时应再次加载该文件. 只要仍有加载过该文件的脚本在运行, 其中的类对所有脚本可见.
 
+在打包应用中 (AutoJs6 6.8.1 起): 项目内的 `.jar` 在打包时已转换为 DEX, 路径不变, 脚本照常加载. 用 APK Builder Template 插件 1.3.0 及以上打包的应用默认不带 DEX 编译器, 加载运行时才得到的 class jar (例如下载的或脚本写出的 jar) 时抛出错误, 提示在打包页勾选 "运行时 DEX 编译" 后重新打包, 或把该 jar 放进项目随应用一起打包; 已含 DEX 的 jar 不受影响. 参阅 [项目配置 > 运行时 DEX 编译](projectConfig#运行时-dex-编译).
+
 ```js
 runtime.loadJar("./libs/jsoup.jar");
 importClass(org.jsoup.Jsoup);
@@ -461,6 +463,8 @@ AutoJs6 会合并 AAR 根目录中的 `classes.jar` 和 `libs/*.jar` 内可加�
 
 加载过某个文件的脚本全部结束后, 该文件的类加载器随之释放, 之后启动的脚本需要使用其中的类时应再次加载该文件. 只要仍有加载过该文件的脚本在运行, 其中的类对所有脚本可见.
 
+在打包应用中 (AutoJs6 6.8.1 起): 项目内的 `.aar` 在打包时已预先处理, 其中 `classes.jar` 与 `libs/*.jar` 的类合并转换为 DEX, 脚本照常加载. 运行时才得到的 `.aar` 与 class jar 一样需要打包时勾选 "运行时 DEX 编译", 见 [loadJar](#m-loadjar).
+
 ```js
 runtime.loadAar("./libs/example.aar");
 ```
@@ -484,6 +488,7 @@ runtime.loadAar("./libs/example.aar");
 - 明确交给 DEX, JAR 或 AAR 加载器的文件不存在, 不可读, 格式无效或字节码转换失败时会抛出异常. `load()` 会忽略扩展名不受支持的普通文件; 无法列出内容的目录也不会产生加载结果.
 - 同一运行环境中已加载类的解析结果可能受类名冲突和类加载顺序影响. 应避免多个文件声明同名类.
 - `loadJar()`, `loadJarWithR8()` 和 `loadAar()` 只能转换当前设备和转换器支持的字节码. 类库仍需兼容 Android 运行环境及当前设备 API 级别.
+- 打包应用默认不带 DEX 编译器 (AutoJs6 6.8.1 起, APK Builder Template 插件 1.3.0 及以上): 项目内的 jar 与 aar 在打包时已转换, 运行时才得到的 class jar 与 aar 需要打包时勾选 "运行时 DEX 编译", 见 [项目配置 > 运行时 DEX 编译](projectConfig#运行时-dex-编译).
 - 加载完成后可通过完整包名访问类, 或使用全局函数 [importClass](global#m-importclass) 和 [importPackage](global#m-importpackage).
 - 需要任意深度扫描时, 应先使用 [files](files) 枚举目标文件, 再把明确的文件路径传给可变参数重载.
 

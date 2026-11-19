@@ -13,7 +13,7 @@
 - 文件名固定为 `project.json`, 位于项目目录的根目录. 新建项目时 AutoJs6 自动生成该文件.
 - 在文件管理中进入项目目录后, 顶部的项目工具栏提供运行, 打包与编辑按钮. 编辑按钮打开项目配置页, 打包按钮打开打包页; 两个页面都会把修改写回 `project.json` (参阅 [保存时的行为](#保存时的行为)).
 - 运行项目时读取 [main](#main), [type](#type), [useFeatures](#usefeatures), [node](#node) 与 [bun](#bun) 的部分键; [agent](#agent) 段用于把项目登记为 Agent 可调用的脚本.
-- 打包应用时读取 [name](#name), [packageName](#packagename), [versionName](#versionname), [versionCode](#versioncode), [icon](#icon), [abis](#abis), [libs](#libs), [permissions](#permissions), [signatureScheme](#signaturescheme), [excludeDirs](#excludedirs), [launchConfig](#launchconfig) 与 [build](#build). [launchConfig](#launchconfig) 只对打包应用起作用. 打包应用运行时还读取 [useFeatures](#usefeatures) (AutoJs6 6.8.1 起, 条件见该条).
+- 打包应用时读取 [name](#name), [packageName](#packagename), [versionName](#versionname), [versionCode](#versioncode), [icon](#icon), [abis](#abis), [libs](#libs), [locales](#locales), [permissions](#permissions), [accessibilityService](#accessibilityservice), [notificationListenerService](#notificationlistenerservice), [signatureScheme](#signaturescheme), [excludeDirs](#excludedirs), [launchConfig](#launchconfig) 与 [build](#build). [launchConfig](#launchconfig) 只对打包应用起作用. 打包应用运行时还读取 [useFeatures](#usefeatures) (AutoJs6 6.8.1 起, 条件见该条).
 - 运行项目只要求 [name](#name) 与 [main](#main) 两项 (AutoJs6 6.8.1 起; 此前通过 VSCode 插件运行缺少 packageName, versionName 或 versionCode 的项目时, 项目会被判定为无效). 读不到有效配置 (例如缺少 name) 时, 普通 JavaScript 项目按默认的 `main.js` 运行, useFeatures 也不生效.
 - 打包还要求 [packageName](#packagename), [versionName](#versionname) 与大于 0 的 [versionCode](#versioncode). 缺少 packageName 或 versionName 时, 项目工具栏不显示打包按钮.
 
@@ -247,8 +247,36 @@
 | `Java Libraries` | `java-libraries`, `java_libraries`, `javalibraries` |
 | `Node.js Runtime` | `node`, `nodejs`, `node.js`, `node-runtime`, `nodejs-runtime` |
 | `Embedded Node.js` | `embedded-node`, `embedded-nodejs`, `embedded_nodejs` |
+| `Runtime DEX Compilation` | `runtime-dex-compilation`, `runtime_dex_compilation`, `runtimedexcompilation`, `dex-compiler`, `dex_compiler`, `dexcompiler` |
 
 终端模拟器 (Terminal Emulator) 总是带入, 不需要声明. [type](#type) 为 `"node"` 的项目总是带入 `Node.js Runtime`. 打包应用使用 images 等依赖 OpenCV 的功能时需要声明 `OpenCV`.
+
+`Runtime DEX Compilation` 不是扩展库, 而是让打包应用在运行时把 class 文件转换为 DEX 的编译器, 对应打包页的 "运行时 DEX 编译" (AutoJs6 6.8.1 起, 需要 APK Builder Template 插件 1.3.0 及以上), 见 [运行时 DEX 编译](#运行时-dex-编译).
+
+### locales
+
+- 类型: [string](dataTypes#string)[[]](dataTypes#array)
+- 默认值: 未设置 (保留全部语言)
+
+打包应用保留的界面语言, 对应打包页的 "保留语言" (AutoJs6 6.8.1 起, 需要 APK Builder Template 插件 1.3.0 及以上). 可用的值:
+
+| 值 | 语言 |
+| --- | --- |
+| `zh-Hans` | 简体中文 |
+| `zh-Hant-HK` | 繁体中文 (香港) |
+| `zh-Hant-TW` | 繁体中文 (台湾) |
+| `en` | 英文 |
+| `fr` | 法文 |
+| `es` | 西班牙文 |
+| `ja` | 日文 |
+| `ko` | 韩文 |
+| `ru` | 俄文 |
+| `ar` | 阿拉伯文 |
+
+- 打包时移除其余语言的界面文字与语言文件, 系统的应用语言列表只列出保留的语言, 安装包随之变小 (每种语言约 0.2 - 0.5 MiB). 只影响打包应用自带的界面文字, 不影响脚本中的文字.
+- 英文与默认资源始终保留, 不写 `en` 也会保留. 设备语言不在保留的语言中时, 打包应用的界面显示英文.
+- 未设置或为空数组时保留全部语言. 打包页选中全部语言时不写此项, 因此保持默认的项目 `project.json` 不变.
+- 打包页载入时不区分大小写, 并识别 `zh-CN`, `zh-SG` (简体中文), `zh-HK`, `zh-MO` (繁体中文 (香港)) 与 `zh-TW` (繁体中文 (台湾)) 等写法, 保存时写成上表中的值. 不在上表中的语言 (例如 `pt`) 被忽略, 打包时在构建结果的警告中列出.
 
 ### node
 
@@ -275,6 +303,27 @@ Bun 项目的运行配置, 见 [bun](#bun-1) 一节 (AutoJs6 6.8.0 起).
 - 别名: `permission`, `permissionList`
 
 打包应用声明的 Android 权限 (AutoJs6 6.6.3 起) _[`pr #391`](http://pr.autojs6.com/391)_ _[`issue #362`](http://issues.autojs6.com/362)_. 写了此项即替换默认清单, 详见 [权限清单](#权限清单).
+
+### accessibilityService
+
+- 类型: [boolean](dataTypes#boolean)
+- 默认值: 未设置 (声明)
+
+打包应用是否声明无障碍服务, 对应打包页 "系统服务" 中的 "无障碍服务" (AutoJs6 6.8.1 起, 需要 APK Builder Template 插件 1.3.0 及以上).
+
+- 为 `false` 时打包应用不声明无障碍服务, 不出现在系统的无障碍设置中, 也就无法开启. 脚本使用依赖无障碍服务的功能 (例如 [auto](automator#automode), 选择器, 手势与控件操作) 时抛出错误, 说明本应用打包时未声明无障碍服务.
+- 未设置, 为 `null` 或 `true` 时照常声明. 打包页勾选时不写此项, 取消勾选时写入 `false`.
+- 适用于不做界面自动化的项目, 避免打包应用出现在无障碍设置中.
+
+### notificationListenerService
+
+- 类型: [boolean](dataTypes#boolean)
+- 默认值: 未设置 (声明)
+
+打包应用是否声明通知监听服务, 对应打包页 "系统服务" 中的 "通知监听服务" (AutoJs6 6.8.1 起, 需要 APK Builder Template 插件 1.3.0 及以上).
+
+- 为 `false` 时打包应用不声明通知监听服务, 不出现在系统的通知使用权列表中. 脚本监听通知 (例如 [events.observeNotification](events#eventsobservenotification)) 时抛出错误, 说明本应用打包时未声明通知监听服务.
+- 未设置, 为 `null` 或 `true` 时照常声明. 打包页勾选时不写此项, 取消勾选时写入 `false`.
 
 ### signatureScheme
 
@@ -684,6 +733,34 @@ Screen capture foreground service not started: the manifest of this app does not
 
 ---
 
+## 打包内容
+
+打包页 "支持库" 之后的 "打包内容" 一段 (AutoJs6 6.8.1 起) 包含 "保留语言", "系统服务" 与 "运行时 DEX 编译" 三项, 分别对应 [locales](#locales), [accessibilityService](#accessibilityservice) 与 [notificationListenerService](#notificationlistenerservice), 以及 [libs](#libs) 中的 `Runtime DEX Compilation`.
+
+- 各项只在已安装的 APK Builder Template 插件支持时显示 (插件 1.3.0 及以上). 插件不支持的项不显示, 三项都不支持时整段不显示.
+- 三项都保持默认值时不写入 `project.json`, 已有项目的文件不变.
+- 打包配置的 "固定字段" 中有 "打包内容" 一项, 默认不固定: 套用配置时以 `project.json` 中的这几项为准.
+
+### 保留语言
+
+摘要显示 "全部语言" 或所选语言的名称. 点按后在对话框中多选, 英文固定勾选, "全部语言" 按钮恢复默认. 选中全部语言时不写 [locales](#locales), 否则按所选语言写入.
+
+### 系统服务
+
+摘要显示 "全部声明", "不声明: ..." 或 "均不声明". 点按后在原处展开 "无障碍服务" 与 "通知监听服务" 两个勾选项, 默认都勾选. 取消勾选的服务不会被打包应用声明: 打包应用不出现在系统的无障碍设置或通知使用权列表中, 脚本使用依赖它的功能时抛出错误 (见 [accessibilityService](#accessibilityservice) 与 [notificationListenerService](#notificationlistenerservice)).
+
+### 运行时 DEX 编译
+
+勾选后打包应用带上 DEX 编译器 (约 6 MiB), 使脚本能加载应用在运行时才得到的 class jar, 例如下载的或脚本写出的 jar. 勾选时在 [libs](#libs) 中写入 `Runtime DEX Compilation`, 默认不勾选.
+
+- 用 APK Builder Template 插件 1.3.0 及以上打包的应用默认不带 DEX 编译器 (R8 / D8), 因此比此前约小 6 MiB.
+- 项目内的 `.jar` 与 `.aar` 在打包时已转换为 DEX (AutoJs6 6.8.1 起), 打包应用用 [runtime.loadJar](runtime#m-loadjar) 与 [runtime.loadAar](runtime#m-loadaar) 加载它们不需要勾选. 已含 DEX 的 jar 与 `.dex` 文件也不需要.
+- 未勾选时, 打包应用加载运行时才得到的 class jar 会抛出错误, 提示在打包页勾选 "运行时 DEX 编译" 后重新打包, 或把该 jar 放进项目随应用一起打包.
+- 项目源码中出现 `loadJar(`, `loadAar(` 或 `loadDex(` 而未勾选时, 该项下方提示调用所在的文件; 点按打包时再提示一次, 可以继续打包或返回勾选. 预检只提示, 不会自动勾选.
+- 已安装的插件早于 1.3.0 时打包页不显示此项, 打出的应用仍自带 DEX 编译器.
+
+---
+
 ## 别名与兼容
 
 ### 反向别名
@@ -763,6 +840,14 @@ logsVisible 与 runOnBoot 只在打包应用首次启动, 覆盖安装或 build.
 ### 打包应用中 continuation 不可用
 
 AutoJs6 6.8.1 起打包应用也读取 [useFeatures](#usefeatures). 仍不可用时, 检查打包时使用的 APK Builder Template 插件: 它内含的 Runtime Kit 需要来自 AutoJs6 6.8.1 或更高版本, 用更早版本的插件打包出的应用不读取 useFeatures (`continuation.enabled` 为 `false`). 升级插件后重新打包即可, 已经安装的打包应用不会自动改变. 不便重新打包时, 脚本可以改用 async 函数与 `await` (参阅 [async/await 与 continuation](asyncAwait)).
+
+### 打包应用提示未声明无障碍服务或通知监听服务
+
+打包时在 "系统服务" 中取消了对应的服务 ([accessibilityService](#accessibilityservice) 或 [notificationListenerService](#notificationlistenerservice) 为 `false`), 打包应用没有声明它, 也无法在系统设置中开启. 需要这些功能时在打包页重新勾选该服务, 重新打包并覆盖安装.
+
+### 打包应用加载 jar 时提示 "运行时 DEX 编译"
+
+打包应用不带 DEX 编译器, 无法转换运行时才得到的 class jar (见 [运行时 DEX 编译](#运行时-dex-编译)). 把该 jar 放进项目随应用一起打包 (打包时会预先转换), 或在打包页勾选 "运行时 DEX 编译" 后重新打包.
 
 ### assets 中列出的文件没有被打包
 

@@ -83,6 +83,8 @@
 
 - `更新` [通用应用 (App)](app#m-startactivity): startActivity 与 startDualActivity 补充打包应用中的 Activity 简称: 只能使用 settings / preferences / pref 与 console / log 两组, 分别打开打包应用自己的设置页与日志页, 其余简称抛出含该简称的错误, AutoJs6 中的行为不变; [IntentShortFormForActivity](dataTypes#intentshortformforactivity) 与 ActivityShortForm 同步说明 (AutoJs6 6.8.1)
 
+- `更新` [项目配置 (project.json)](projectConfig#打包内容): 补充 "打包内容" 一节与 locales, accessibilityService, notificationListenerService 三个键, 说明打包页的 "保留语言", "系统服务" 与 "运行时 DEX 编译" (libs 中的 Runtime DEX Compilation): 可只保留部分界面语言, 可不声明无障碍服务或通知监听服务 (此时相关功能抛出错误), 打包应用默认不带 DEX 编译器而项目内的 jar 与 aar 在打包时已转换为 DEX, 只有运行时才得到的 class jar 需要勾选, 以及源码调用 loadJar 等时的预检提示, 均需要 APK Builder Template 插件 1.3.0 及以上; 常见问题补充两条; [运行时](runtime#m-loadjar) 的 loadJar 与 loadAar 同步说明打包应用中的加载 (AutoJs6 6.8.1)
+
 - `更新` [AI](ai#aiagent): 说明 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而请求因 AutoJs6 未在运行没有送达时会打开 AutoJs6 完成连接, 自动连接不切换 (AutoJs6 6.8.1)
 
 - `更新` [模块 (Modules)](modules#p-root): 没有父模块的相对路径在 require.root 下解析不到时, 再从主脚本所在目录解析 (AutoJs6 6.8.1), require.resolve 与找不到模块时的错误消息同步说明

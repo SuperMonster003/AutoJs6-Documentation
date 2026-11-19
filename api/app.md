@@ -557,7 +557,9 @@ app.startActivity({
     * `inspect_layout_hierarchy` 布局层次分析
     * `inspect_layout_bounds` 布局范围
 
-发送以上特定名称的广播可以触发 AutoJs6 的布局分析, 方便脚本调试. 这些广播在 AutoJs6 发送才有效, 在打包的脚本上运行将没有任何效果.
+发送以上特定名称的广播可以触发布局分析, 方便脚本调试. 布局分析需要已启用的无障碍服务与悬浮窗权限.
+
+打包应用中同样可用 (项目需声明无障碍服务, 参阅 [项目配置 > 打包内容](projectConfig#打包内容)), 打开的是打包应用自己的布局分析窗口. 其菜单中没有 "生成代码", 该功能只在 AutoJs6 中提供 (**`6.8.1`** 起).
 
 ```
 app.sendBroadcast("inspect_layout_bounds");

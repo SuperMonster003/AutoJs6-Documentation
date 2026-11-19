@@ -1689,7 +1689,7 @@ app.startActivity('home'); /* 同上. */
 
 AutoJs6 可接收的广播行为简称.
 
-这些简称全部对应于 AutoJs6 可接收的广播行为, 如进行布局范围分析等.
+这些简称全部对应于 AutoJs6 可接收的广播行为, 如进行布局范围分析等. 打包应用中同样可用, 但布局分析的菜单中没有 "生成代码" (**`6.8.1`** 起, 参阅 [app.sendBroadcast](app#app-sendbroadcast-name)).
 
 ```js
 /* 发送 "布局范围分析" 广播. */

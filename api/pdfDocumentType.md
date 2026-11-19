@@ -150,9 +150,16 @@ doc.close();
 
 **`6.8.1`**
 
-- <ins>**returns**</ins> { [PdfOutlineItem](pdf#pdfoutlineitem)[[]](dataTypes#array) }
+- <ins>**returns**</ins> { [PdfOutlineItem](pdf#pdfoutlineitem)[[]](dataTypes#array) } - 目录 (书签) 树, 另带 `truncated`
 
-读取目录 (书签) 树, 同 [pdf.outline](pdf#m-outline).
+读取目录 (书签) 树, 同 [pdf.outline](pdf#m-outline). 目录超出一次读取的大小限制而只返回了前面的部分时, 返回的数组的 `truncated` 为 `true`.
+
+```js
+let items = doc.outline();
+if (items.truncated) {
+    console.warn('目录太大, 只读到了前面的部分');
+}
+```
 
 ## [m#] outlineAsync
 

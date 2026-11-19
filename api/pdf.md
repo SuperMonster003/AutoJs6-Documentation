@@ -310,14 +310,16 @@ if (result.sourceBytes !== null && result.sizeBytes >= result.sourceBytes) {
 - `items` 为目录树, 形状与 [outline](#m-outline) 的返回值相同, 可以读出后修改再写回. 每项为 `{ title, page, children }`, `level` 被忽略; `page` 为 `null`, `0` 或省略时该项没有目标页 (用作分组), 超出页数时失败于 `PAGE_OUT_OF_RANGE`. 至多 10,000 项, 深度至多 32 层 (`LIMIT_EXCEEDED`).
 - `items` 为空数组或 `null` 时删除目录. `pdf.setOutline(path, null)` 中的 `null` 是 `items`, 结果写到默认输出.
 
-[outline](#m-outline) 一次读取的目录有大小限制 (约 320,000 个字符, 标题较短时约 7,500 项): 目录更大时只返回前面的部分, 不分页, 也没有截断标记. 用它读出再写回这样的目录会丢失后面的项.
+[outline](#m-outline) 一次读取的目录有大小限制 (约 320,000 个字符, 标题较短时约 7,500 项): 目录更大时只返回前面的部分, 不分页, 返回的数组的 `truncated` 为 `true`. 用它读出再写回这样的目录会丢失后面的项, 因此写回前先检查 `truncated`.
 
 ```js
 let path = './manual.pdf';
 pdf.setInfo(path, path, { title: '使用手册', author: 'AutoJs6', keywords: null });
 let items = pdf.outline(path);
-items.push({ title: '附录', page: pdf.info(path).pageCount, children: [] });
-pdf.setOutline(path, path, items);
+if (!items.truncated) {
+    items.push({ title: '附录', page: pdf.info(path).pageCount, children: [] });
+    pdf.setOutline(path, path, items);
+}
 ```
 
 ---
@@ -436,11 +438,11 @@ console.log(texts.join('\n\n'));
 
 - **path** { [string](dataTypes#string) } - PDF 文件路径
 - **[ options ]** {{ password?: [string](dataTypes#string) }} - 打开选项
-- <ins>**returns**</ins> { [PdfOutlineItem](#pdfoutlineitem)[[]](dataTypes#array) } - 目录 (书签) 树
+- <ins>**returns**</ins> { [PdfOutlineItem](#pdfoutlineitem)[[]](dataTypes#array) } - 目录 (书签) 树, 另带 `truncated`
 
 读取文档的目录 (书签) 树, 没有目录时返回空数组. 每项为 `{ title, page, level, children }`, 见 [PdfOutlineItem](#pdfoutlineitem). 返回值可以修改后交给 [setOutline](#m-setoutline) 写回 (需要插件 1.1.0).
 
-一次读取的目录有大小限制 (约 320,000 个字符, 标题较短时约 7,500 项): 目录更大时只返回前面的部分, 不分页, 也没有截断标记.
+一次读取的目录有大小限制 (约 320,000 个字符, 标题较短时约 7,500 项): 目录更大时只返回前面的部分, 不分页. 返回的数组另带一个不可枚举, 只读的属性 `truncated` ([boolean](dataTypes#boolean)): 目录因此只返回了前面的部分时为 `true`, 否则为 `false`. 它不影响 `length`, `Object.keys`, `for...in` 与 `JSON.stringify`, 且只属于返回的这个数组: `concat`, `slice`, `map` 等得到的新数组不带它.
 
 ```js
 function print(items, indent) {
@@ -449,7 +451,11 @@ function print(items, indent) {
         print(item.children, indent + '  ');
     });
 }
-print(pdf.outline('./manual.pdf'), '');
+let items = pdf.outline('./manual.pdf');
+print(items, '');
+if (items.truncated) {
+    console.warn('目录太大, 只读到了前面的部分');
+}
 ```
 
 ## [m] outlineAsync
@@ -1720,7 +1726,7 @@ AutoJs6 先检查输入文件, 再判断插件是否可用: 输入文件不存�
 | [addTextLayer](#m-addtextlayer) 的行 | 全部页合计 200,000 行 |
 | [setInfo](#m-setinfo) 的每个值 | 32,767 个字符 |
 | [setOutline](#m-setoutline) 的目录 | 10,000 项, 深度 32 层 |
-| [outline](#m-outline) 一次读取的目录 | 约 320,000 个字符 (之后的项不返回) |
+| [outline](#m-outline) 一次读取的目录 | 约 320,000 个字符 (之后的项不返回, 返回值的 `truncated` 为 `true`) |
 | [compress](#m-compress) 的 `imageDpi` 与 `imageQuality` | 36 至 1200, 1 至 100 |
 | [namePattern](#路径与输出) 展开后的文件名 | 120 个字符 (超出部分截断) |
 

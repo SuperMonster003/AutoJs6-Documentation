@@ -4053,7 +4053,7 @@ try {
 <p>独立签名的打包应用需要匹配的 Runtime Kit, 插件通过单独的服务与查看器入口接受调用. Builder 为声明了 files 能力的 Node 项目和声明了 xlsx.control 的 Bun 项目添加 <code>org.autojs.plugin.xlsx.permission.RUNTIME</code>, 返回的工作簿, Writer 与查看器会话只允许创建它们的应用调用.</p>
 <p>Bun 的 xlsx.control 在操作进行, 逐行读取或查看器打开期间轮询宿主, 这些请求不计入普通能力的单次执行 1024 次调用额度; 授权, 请求与响应大小, 并发数和单次请求期限的检查仍然保留.</p>
 <h2>Node.js / Bun / Worker 的 pdf<span><a class="mark" href="#runtimeapis_node_js_bun_worker_pdf" id="runtimeapis_node_js_bun_worker_pdf">#</a></span></h2>
-<p>Node.js Runtime 2.2.0 与 Bun Runtime 0.23.0 的本地开发版本提供与 AutoJs6 脚本相同的 <a href="pdf.html">pdf</a> 模块, 读取, 渲染, 编辑, 生成与查看 PDF 文档, 需要 AutoJs6 6.8.1 与 3-Paper PDF 1.0.0 或以上. 此处描述开发版本, 不表示已公开发布. 文档的解析, 编辑与查看器由 3-Paper PDF 插件提供; 插件缺失, 停用或不兼容时 isAvailable 返回 false, 其他调用以 PdfError <code>PLUGIN_UNAVAILABLE</code> 拒绝.</p>
+<p>Node.js Runtime 2.2.0 与 Bun Runtime 0.23.0 的本地开发版本提供与 AutoJs6 脚本相同的 <a href="pdf.html">pdf</a> 模块, 读取, 渲染, 编辑, 生成与查看 PDF 文档, 需要 AutoJs6 6.8.1 与 3-Paper PDF 1.0.0 或以上; 表单, 水印与页码, 可搜索 PDF, 压缩与文档属性的方法 (forms, fillForm, watermark, stamp, addTextLayer, compress, setInfo, setOutline, makeSearchable) 需要 3-Paper PDF 1.1.0 或以上, 见 <a href="pdf.html#pdf_1">插件版本</a>. 此处描述开发版本, 不表示已公开发布. 文档的解析, 编辑与查看器由 3-Paper PDF 插件提供; 插件缺失, 停用或不兼容时 isAvailable 返回 false, 其他调用以 PdfError <code>PLUGIN_UNAVAILABLE</code> 拒绝.</p>
 <p>Node.js 主线程与 CommonJS/ESM/嵌套 Worker 使用 <code>require(&#39;pdf&#39;)</code>, <code>require(&#39;autojs6:pdf&#39;)</code> 或对应的 ESM import, 主线程也可使用显式 <code>$autojs.pdf</code> 与 <code>autojs6:compat</code> 的同名成员. Bun 通过 <code>createHostClient()</code> 返回的 <code>host.pdf</code> 使用同一接口. 路径由宿主解析并打开, 规则同 <a href="#runtimeapis_1">相对路径</a>.</p>
 <pre><code class="lang-js">&quot;nodejs&quot;;
 let pdf = require(&#39;autojs6:pdf&#39;);
@@ -4073,7 +4073,7 @@ let host = await createHostClient();
 console.log((await host.pdf.info(&#39;/sdcard/Documents/manual.pdf&#39;)).pageCount);
 </code></pre>
 <h3>成员, 能力与授权<span><a class="mark" href="#runtimeapis_41" id="runtimeapis_41">#</a></span></h3>
-<p>成员与 AutoJs6 脚本的 pdf 模块相同, 共 45 个: isAvailable, info, text, outline, search, render, renderToFile, images, extractImages, merge, split, extract, delete, reorder, rotate, fromImages, fromText, fromHtml, encrypt, decrypt, open, view, 各带 Async 形态, 以及 PdfError. 参数个数, 参数, 选项与错误码同 AutoJs6 脚本, 差别只有:</p>
+<p>成员与 AutoJs6 脚本的 pdf 模块相同, 共 63 个: isAvailable, info, text, outline, search, render, renderToFile, images, extractImages, merge, split, extract, delete, reorder, rotate, fromImages, fromText, fromHtml, encrypt, decrypt, open, view, forms, fillForm, watermark, stamp, addTextLayer, compress, setInfo, setOutline, makeSearchable, 各带 Async 形态, 以及 PdfError. 参数个数, 参数, 选项与错误码同 AutoJs6 脚本, 差别只有:</p>
 <ul>
 <li>全部成员返回 Promise. 不带后缀的名称与 Async 形态是同一个调用, 不提供阻塞式调用.</li>
 <li>参数个数不符时 Promise 以 <code>INVALID_ARGUMENT</code> 拒绝, 不同步抛出. 参数须能表示为 JSON (函数只允许出现在 <code>onProgress</code>), 否则同样是 <code>INVALID_ARGUMENT</code>.</li>
@@ -4082,6 +4082,7 @@ console.log((await host.pdf.info(&#39;/sdcard/Documents/manual.pdf&#39;)).pageCo
 <li>返回的 Promise 带不可枚举的 <code>cancel()</code>: 调用进行中返回 true, 宿主取消任务, Promise 以 <code>CANCELLED</code> 拒绝.</li>
 <li><code>onProgress</code> 在调用方的 JS 线程运行, 收到 <code>{ opId, percent, stage, current, total }</code>. 它抛出错误或返回被拒绝的 Promise 时, 任务被取消, 调用以该错误拒绝.</li>
 <li>选项 <code>signal</code> (AbortSignal) 与 <code>timeoutMs</code> (毫秒) 留在调用方的 JS 线程, 不发给宿主. 进行中中止等同 <code>cancel()</code>; 传入已中止的 signal 时调用立即拒绝, 不启动任务; timeoutMs 等同 <code>AbortSignal.timeout(timeoutMs)</code>, 与 signal 同时给出时先到者取消. 三种情形都以 <code>CANCELLED</code> 拒绝, <code>cause</code> 为中止原因 (超时为 <code>TimeoutError</code> DOMException). timeoutMs 须大于 0 且不超过 2147483647, 小数向上取整, 否则为 <code>INVALID_ARGUMENT</code>; 不写或为 null 时不限时. open 与 view 的 signal 与 timeoutMs 只作用到文档或查看器就绪为止.</li>
+<li>fillForm 的 <code>values</code> 不参与选项的识别: 名为 <code>signal</code> 或 <code>timeoutMs</code> 的表单字段照常作为字段值. 名为 <code>onProgress</code> 的字段与 AutoJs6 脚本一样被当作进度回调, 不能这样填写.</li>
 <li>失败为 PdfError, <code>code</code> 与 <code>message</code> 不可枚举, toString 为 <code>PdfError [CODE]: message</code>. 请求本身被拒绝 (例如缺少能力) 时, 宿主错误码 <code>ERR_AUTOJS6_PDF_&lt;code&gt;</code> 去掉前缀后作为 code.</li>
 </ul>
 <p>能力按每次调用声明:</p>
@@ -4100,12 +4101,17 @@ console.log((await host.pdf.info(&#39;/sdcard/Documents/manual.pdf&#39;)).pageCo
 <td>pdf.control</td>
 </tr>
 <tr>
-<td>merge, split, extract, delete, reorder, rotate, fromImages, fromText, fromHtml, encrypt, decrypt, renderToFile, extractImages 及其 Async 形态, PdfDocument 的 renderToFile, extractImages 与 save, 不带 <code>encoding: &#39;base64&#39;</code> 的 render</td>
+<td>merge, split, extract, delete, reorder, rotate, fromImages, fromText, fromHtml, encrypt, decrypt, renderToFile, extractImages, fillForm, watermark, stamp, addTextLayer, compress, setInfo, setOutline, makeSearchable 及其 Async 形态, PdfDocument 的 renderToFile, extractImages, save 与这 8 个写出方法, 不带 <code>encoding: &#39;base64&#39;</code> 的 render</td>
 <td>另需 files.write</td>
 <td>pdf.control</td>
 </tr>
 <tr>
 <td><code>ocr</code> 为 true 或 <code>&#39;always&#39;</code> 的 text (含 PdfDocument.text)</td>
+<td>另需 ocr</td>
+<td>另需 ocr.control</td>
+</tr>
+<tr>
+<td>makeSearchable 及其 Async 形态 (含 PdfDocument.makeSearchable)</td>
 <td>另需 ocr</td>
 <td>另需 ocr.control</td>
 </tr>
@@ -4118,7 +4124,7 @@ console.log((await host.pdf.info(&#39;/sdcard/Documents/manual.pdf&#39;)).pageCo
 </table>
 <p>Node 项目在 nodeConfig.permissions 中声明能力, 缺少时调用被拒绝, 错误码为 <code>ERR_AUTOJS6_CAPABILITY_NOT_DECLARED</code>, 并带有 capability 与 missingCapabilities. Bun 的 pdf.control 独立且默认关闭, 在插件中心的 Bun 运行时设置页开启; 一项授权覆盖读取, 写文件与查看器, 识别文字另需 ocr.control (操作开始时检查), 未授权时以 PdfError <code>NOT_GRANTED</code> 拒绝, 并带有 capability.</p>
 <h3>PdfDocument 与查看器<span><a class="mark" href="#runtimeapis_pdfdocument" id="runtimeapis_pdfdocument">#</a></span></h3>
-<p>open 返回冻结的 PdfDocument (path, pageCount, isClosed, 与 AutoJs6 脚本相同的 info, pageSize, text, outline, search, render, renderToFile, images, extractImages, save 及其 Async 形态, close). close 重复调用安全且总是完成, 之后的调用以 <code>SESSION_CLOSED</code> 拒绝. 脚本或 Worker 结束时, 宿主关闭它未关闭的文档; 打开的文档不会让脚本保持运行.</p>
+<p>open 返回冻结的 PdfDocument (path, pageCount, isClosed, 与 AutoJs6 脚本相同的 info, pageSize, text, outline, search, render, renderToFile, images, extractImages, save, forms, fillForm, watermark, stamp, addTextLayer, compress, setInfo, setOutline, makeSearchable 及其 Async 形态, close). close 重复调用安全且总是完成, 之后的调用以 <code>SESSION_CLOSED</code> 拒绝. 脚本或 Worker 结束时, 宿主关闭它未关闭的文档; 打开的文档不会让脚本保持运行.</p>
 <p>view 返回冻结的 PdfViewSession, 有 path, page, pageCount, isClosed, reason, on/addListener, once, off/removeListener, removeAllListeners, listenerCount, goTo, state 和 close. page 事件的数据为 <code>{ page, pageCount }</code>, close 事件为 <code>{ reason }</code>. 尚无监听器时每个事件名最多保留 32 条, 添加监听器后补发. goTo 与 close 的结果为会话本身, state 返回 <code>{ page, pageCount, zoom, token, visible }</code>; 这三个方法不可取消, 不理会 signal 与 timeoutMs. <code>close()</code> 结束脚本会话并把查看器留给用户, <code>close({ finish: true })</code> 同时关闭查看器, 随后收到 close 事件. reason 与 <a href="pdfViewSessionType.html#pdfviewsessiontype_events">PdfViewSession</a> 相同, 另有 <code>overflow</code> (脚本不处理的事件积压到 1024 条) 与 <code>error</code> (与宿主的连接失败). 查看器打开期间脚本保持运行.</p>
 <pre><code class="lang-js">&quot;nodejs&quot;;
 let pdf = require(&#39;pdf&#39;);

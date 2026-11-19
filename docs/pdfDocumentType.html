@@ -642,9 +642,14 @@ doc.close();
 <h3>doc.outline()<span><a class="mark" href="#pdfdocumenttype_doc_outline" id="pdfdocumenttype_doc_outline">#</a></span></h3>
 <p><strong><code>6.8.1</code></strong></p>
 <ul>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="pdf.html#pdf_pdfoutlineitem">PdfOutlineItem</a><a href="dataTypes.html#datatypes_array">[]</a></span> }</li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="pdf.html#pdf_pdfoutlineitem">PdfOutlineItem</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 目录 (书签) 树, 另带 <code>truncated</code></li>
 </ul>
-<p>读取目录 (书签) 树, 同 <a href="pdf.html#pdf_m_outline">pdf.outline</a>.</p>
+<p>读取目录 (书签) 树, 同 <a href="pdf.html#pdf_m_outline">pdf.outline</a>. 目录超出一次读取的大小限制而只返回了前面的部分时, 返回的数组的 <code>truncated</code> 为 <code>true</code>.</p>
+<pre><code class="lang-js">let items = doc.outline();
+if (items.truncated) {
+    console.warn(&#39;目录太大, 只读到了前面的部分&#39;);
+}
+</code></pre>
 <h2>[m#] outlineAsync<span><a class="mark" href="#pdfdocumenttype_m_outlineasync" id="pdfdocumenttype_m_outlineasync">#</a></span></h2>
 <h3>doc.outlineAsync()<span><a class="mark" href="#pdfdocumenttype_doc_outlineasync" id="pdfdocumenttype_doc_outlineasync">#</a></span></h3>
 <p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>

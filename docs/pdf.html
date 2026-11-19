@@ -958,12 +958,14 @@ if (result.sourceBytes !== null &amp;&amp; result.sizeBytes &gt;= result.sourceB
 <li><code>items</code> 为目录树, 形状与 <a href="#pdf_m_outline">outline</a> 的返回值相同, 可以读出后修改再写回. 每项为 <code>{ title, page, children }</code>, <code>level</code> 被忽略; <code>page</code> 为 <code>null</code>, <code>0</code> 或省略时该项没有目标页 (用作分组), 超出页数时失败于 <code>PAGE_OUT_OF_RANGE</code>. 至多 10,000 项, 深度至多 32 层 (<code>LIMIT_EXCEEDED</code>).</li>
 <li><code>items</code> 为空数组或 <code>null</code> 时删除目录. <code>pdf.setOutline(path, null)</code> 中的 <code>null</code> 是 <code>items</code>, 结果写到默认输出.</li>
 </ul>
-<p><a href="#pdf_m_outline">outline</a> 一次读取的目录有大小限制 (约 320,000 个字符, 标题较短时约 7,500 项): 目录更大时只返回前面的部分, 不分页, 也没有截断标记. 用它读出再写回这样的目录会丢失后面的项.</p>
+<p><a href="#pdf_m_outline">outline</a> 一次读取的目录有大小限制 (约 320,000 个字符, 标题较短时约 7,500 项): 目录更大时只返回前面的部分, 不分页, 返回的数组的 <code>truncated</code> 为 <code>true</code>. 用它读出再写回这样的目录会丢失后面的项, 因此写回前先检查 <code>truncated</code>.</p>
 <pre><code class="lang-js">let path = &#39;./manual.pdf&#39;;
 pdf.setInfo(path, path, { title: &#39;使用手册&#39;, author: &#39;AutoJs6&#39;, keywords: null });
 let items = pdf.outline(path);
-items.push({ title: &#39;附录&#39;, page: pdf.info(path).pageCount, children: [] });
-pdf.setOutline(path, path, items);
+if (!items.truncated) {
+    items.push({ title: &#39;附录&#39;, page: pdf.info(path).pageCount, children: [] });
+    pdf.setOutline(path, path, items);
+}
 </code></pre>
 <hr>
 <p style="font: bold 2em sans-serif; color: #FF7043">pdf</p>
@@ -1058,17 +1060,21 @@ console.log(texts.join(&#39;\n\n&#39;));
 <ul>
 <li><strong>path</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - PDF 文件路径</li>
 <li><strong>[ options ]</strong> { <span class="type">{ password?: <a href="dataTypes.html#datatypes_string">string</a></span> }} - 打开选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfoutlineitem">PdfOutlineItem</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 目录 (书签) 树</li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfoutlineitem">PdfOutlineItem</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 目录 (书签) 树, 另带 <code>truncated</code></li>
 </ul>
 <p>读取文档的目录 (书签) 树, 没有目录时返回空数组. 每项为 <code>{ title, page, level, children }</code>, 见 <a href="#pdf_pdfoutlineitem">PdfOutlineItem</a>. 返回值可以修改后交给 <a href="#pdf_m_setoutline">setOutline</a> 写回 (需要插件 1.1.0).</p>
-<p>一次读取的目录有大小限制 (约 320,000 个字符, 标题较短时约 7,500 项): 目录更大时只返回前面的部分, 不分页, 也没有截断标记.</p>
+<p>一次读取的目录有大小限制 (约 320,000 个字符, 标题较短时约 7,500 项): 目录更大时只返回前面的部分, 不分页. 返回的数组另带一个不可枚举, 只读的属性 <code>truncated</code> (<a href="dataTypes.html#datatypes_boolean">boolean</a>): 目录因此只返回了前面的部分时为 <code>true</code>, 否则为 <code>false</code>. 它不影响 <code>length</code>, <code>Object.keys</code>, <code>for...in</code> 与 <code>JSON.stringify</code>, 且只属于返回的这个数组: <code>concat</code>, <code>slice</code>, <code>map</code> 等得到的新数组不带它.</p>
 <pre><code class="lang-js">function print(items, indent) {
     items.forEach(item =&gt; {
         console.log(indent + item.title + (item.page ? &#39; ... &#39; + item.page : &#39;&#39;));
         print(item.children, indent + &#39;  &#39;);
     });
 }
-print(pdf.outline(&#39;./manual.pdf&#39;), &#39;&#39;);
+let items = pdf.outline(&#39;./manual.pdf&#39;);
+print(items, &#39;&#39;);
+if (items.truncated) {
+    console.warn(&#39;目录太大, 只读到了前面的部分&#39;);
+}
 </code></pre>
 <h2>[m] outlineAsync<span><a class="mark" href="#pdf_m_outlineasync" id="pdf_m_outlineasync">#</a></span></h2>
 <h3>pdf.outlineAsync(path, options?)<span><a class="mark" href="#pdf_pdf_outlineasync_path_options" id="pdf_pdf_outlineasync_path_options">#</a></span></h3>
@@ -2273,7 +2279,7 @@ session.on(&#39;close&#39;, e =&gt; console.log(&#39;closed:&#39;, e.reason));
 </tr>
 <tr>
 <td><a href="#pdf_m_outline">outline</a> 一次读取的目录</td>
-<td>约 320,000 个字符 (之后的项不返回)</td>
+<td>约 320,000 个字符 (之后的项不返回, 返回值的 <code>truncated</code> 为 <code>true</code>)</td>
 </tr>
 <tr>
 <td><a href="#pdf_m_compress">compress</a> 的 <code>imageDpi</code> 与 <code>imageQuality</code></td>

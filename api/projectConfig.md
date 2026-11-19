@@ -11,7 +11,8 @@
 ## 文件位置与作用
 
 - 文件名固定为 `project.json`, 位于项目目录的根目录. 新建项目时 AutoJs6 自动生成该文件.
-- 在文件管理中进入项目目录后, 顶部的项目工具栏提供运行, 打包与编辑按钮. 编辑按钮打开项目配置页, 打包按钮打开打包页; 两个页面都会把修改写回 `project.json` (参阅 [保存时的行为](#保存时的行为)).
+- 在文件管理中进入项目目录后, 顶部的项目工具栏提供运行, 打包与编辑按钮. 编辑按钮打开 [项目配置页](#项目配置页), 打包按钮打开打包页; 两个页面都会把修改写回 `project.json` (参阅 [保存时的行为](#保存时的行为)).
+- 项目文件夹所在的行也有运行与编辑按钮, 不必进入目录即可运行项目或打开项目配置页 (AutoJs6 6.8.1 起). Python 项目只有运行按钮; 行较窄时两个按钮收进该行的 "更多" 菜单.
 - 运行项目时读取 [main](#main), [type](#type), [useFeatures](#usefeatures), [node](#node) 与 [bun](#bun) 的部分键; [agent](#agent) 段用于把项目登记为 Agent 可调用的脚本.
 - 打包应用时读取 [name](#name), [packageName](#packagename), [versionName](#versionname), [versionCode](#versioncode), [icon](#icon), [abis](#abis), [libs](#libs), [locales](#locales), [permissions](#permissions), [accessibilityService](#accessibilityservice), [notificationListenerService](#notificationlistenerservice), [signatureScheme](#signaturescheme), [excludeDirs](#excludedirs), [launchConfig](#launchconfig) 与 [build](#build). [launchConfig](#launchconfig) 只对打包应用起作用. 打包应用运行时还读取 [useFeatures](#usefeatures) (AutoJs6 6.8.1 起, 条件见该条).
 - 运行项目只要求 [name](#name) 与 [main](#main) 两项 (AutoJs6 6.8.1 起; 此前通过 VSCode 插件运行缺少 packageName, versionName 或 versionCode 的项目时, 项目会被判定为无效). 读不到有效配置 (例如缺少 name) 时, 普通 JavaScript 项目按默认的 `main.js` 运行, useFeatures 也不生效.
@@ -83,14 +84,39 @@
 
 ---
 
+## 项目配置页
+
+项目工具栏或项目文件夹行的编辑按钮打开项目配置页. 页面中的项与 `project.json` 的键对应如下 ("项目类型" 及其后的各项自 AutoJs6 6.8.1 起):
+
+| 页面中的项 | 键 |
+| --- | --- |
+| "应用名称", "包名", "版本名称", "版本号", "图标" | [name](#name), [packageName](#packagename), [versionName](#versionname), [versionCode](#versioncode), [icon](#icon) |
+| "主脚本文件名" | [main](#main) |
+| "项目类型" | [type](#type): "JavaScript (Rhino)" 不写此键, 另可选 Node.js (`"node"`), Bun (`"bun"`) 与 Python (`"python"`) |
+| "启用续体" | [useFeatures](#usefeatures) 中的 `"continuation"` |
+| "启动需要共享存储访问" 等 7 个复选框与 "启动页标语文本" | [launchConfig](#launchconfig-1) 的 8 个键 |
+| "打包选项" (默认折叠): "支持 ABI", "支持库", "需要的权限", "签名方案", "保留语言", "排除目录", "系统服务" | [abis](#abis), [libs](#libs), [permissions](#permissions), [signatureScheme](#signaturescheme), [locales](#locales), [excludeDirs](#excludedirs), [accessibilityService](#accessibilityservice) 与 [notificationListenerService](#notificationlistenerservice) |
+
+说明:
+
+- "打包选项" 与打包页的同名选项写同一组键, 选项列表也相同. 点按取值打开选择列表, 点 "确定" 后才写入页面.
+- 页面不认识的值保持不变: 手写的项目类型, 不在列表中的 ABI 名称, 依赖库, 权限或签名方案显示在选择列表末尾并处于选中状态, 取消选中才会删除. 打包页则只保留列表中的项 (见 [打包页的权限列表](#打包页的权限列表)).
+- 在选择列表中点 "确定" 后, ABI 与权限的简写 (例如 `v8a`, `"wake-lock"`) 改写为完整名称; 不打开列表时保持原写法.
+- "需要的权限" 中 `FOREGROUND_SERVICE` 与 `FOREGROUND_SERVICE_SPECIAL_USE` 两项总是选中且不能取消 (见 [始终保留的前台服务权限](#始终保留的前台服务权限)). 文件中没有这两项时, 在列表中点 "确定" 后加入.
+- "保留语言" 与打包页相同: 英文始终保留, 选中全部语言 (或点 "全部语言") 时不写 [locales](#locales).
+- "排除目录" 列出已排除的目录与项目根目录下的其他目录 (以 `.` 开头的除外), "添加目录" 可以输入更深的相对路径 (例如 `test/data`). 与打包页不同, 这里不自动加入 `build`.
+- "系统服务" 点按后展开 "无障碍服务" 与 "通知监听服务" 两个复选框, 勾选时不写对应的键, 取消勾选时写入 `false`.
+- 工具栏菜单 (右上角) 的 "编辑 project.json" 先保存页面, 再用 AutoJs6 的编辑器打开 `project.json`. 在编辑器中修改并保存后返回, 页面重新读取文件并提示 "project.json 已在编辑器中修改"; 文件读不出有效配置时页面保持原内容并提示项目无效, 此时在页面中保存会按页面的内容写出各键.
+
 ## 保存时的行为
 
-项目配置页保存, 打包页保存或打包, 打包完成后写回打包信息, 以及新建项目时, AutoJs6 都会重新生成 `project.json`:
+项目配置页保存, 打包页保存或打包, 打包完成后写回打包信息, 以及新建项目时, AutoJs6 都会按当前配置写出 `project.json` 的各键, 并与原文件合并 (合并自 AutoJs6 6.8.1 起):
 
 - 保留用户原来的键名 (AutoJs6 6.7.0 起). 例如原文件用 `package`, 保存后仍是 `package`, 不会改成 `packageName`. 需要统一改为规范键名时, 见 [改用规范键名](#改用规范键名).
-- 本页没有列出的键 (未知键) 在保存后消失, 例如 AutoJs4 的 `scripts`. 需要保留的自定义数据请放在其他文件中.
+- 本页没有列出的键 (未知键) 保留原值与原位置, 例如 AutoJs4 的 `scripts` 或其他工具写入的键; [launchConfig](#launchconfig-1), [build](#build-1), [node](#node), [bun](#bun) 与 [agent](#agent) 段中的未知键同样保留 (AutoJs6 6.8.1 起; 此前未知键在保存后消失).
+- 键的顺序保持原文件的顺序. 原文件没有的键依次加在末尾, 段内的键加在该段的末尾.
 - 有默认值的键会被写出. 例如没有写 permissions 的项目, 保存后出现默认的 13 项权限; launchConfig 的 8 个键全部写出; agent 段写出 risk, confirm, timeoutMs 等的默认值.
-- 值为空 (未设置) 的键不写出.
+- 值为空 (未设置) 的键不写出, 原文件中的这类键被删除. 例如在打包页把 "保留语言" 改回全部语言后, `locales` 被删除.
 - 在项目配置页或打包页保存时, 同一个键同时以两种写法出现 (例如同时有 `packageName` 与 `package`) 会报键名冲突, 需要先删去其中一个 (AutoJs6 6.7.0 起). 打包完成后写回打包信息时不报错, 保留原写法的那个.
 - 打包页保存时, [excludeDirs](#excludedirs) 总会加入 `build` 目录, [permissions](#permissions) 写成完整的权限名.
 - 反向别名 (例如 `hideLogs`) 在 AutoJs6 6.8.1 之前打包时与写法相反, 每保存一次值也翻转一次, 见 [反向别名](#反向别名).
@@ -109,7 +135,7 @@
 
 - 只有 `project.json` 中有上述键时, 菜单中才出现该项. [node](#node), [bun](#bun) 与 [agent](#agent) 段的键名没有别名, 不受影响.
 - 确认前的对话框按段列出将要改名的键, 反向别名同时列出改名前后的值.
-- 只改键名, 各项设置不变. 文件按正常保存的方式重新生成, 未知键同样会被删除, 有默认值的键同样会写出 (见上文). 同一个键以多种写法同时出现时, 按读取时生效的那个 (JSON 中最后出现的) 写出规范键.
+- 只改键名, 各项设置不变. 文件按正常保存的方式写出: 改名的键留在原来的位置, 未知键保留, 有默认值的键同样会写出 (见上文). 同一个键以多种写法同时出现时, 按读取时生效的那个 (JSON 中最后出现的) 写出规范键.
 - 改写的是已保存的 `project.json`. 页面中尚未保存的修改不会一并写入, 之后保存时同样写规范键名.
 - `project.json` 不是合法 JSON (需要修复或还原才能读取) 时不能改用, 会提示先修正文件. 修复与还原只是尽可能读出关键信息, 按它们的结果改写可能改动键名以外的内容.
 - 较早版本的 AutoJs6 以及 AutoJs4 与 AutoX 不识别部分规范键名. 例如 launchConfig 的 `logsVisible`, `slug` 与 build 段的 `id` 自 AutoJs6 6.6.2 起才能识别, [excludeDirs](#excludedirs) 自 6.7.0 起; AutoJs4 与 AutoX 只识别各自的写法 (见 [来自 AutoJs4 与 AutoX 的键](#来自-autojs4-与-autox-的键)). 需要与这些版本共用同一个项目时, 请保留原键名.
@@ -192,7 +218,7 @@
 - 默认值: `[]`
 - 别名: `ignoredDirs` (AutoJs4, AutoX), `ignore`, `excludedDirs`
 
-打包时排除的目录, 相对于项目目录, 末尾的 `/` 可以省略. 打包页保存时总会加入打包输出目录 `build`. 使用别名 `excludedDirs` 时项目配置无法解析的问题已于 AutoJs6 6.7.0 修复 _[`issue #428`](http://issues.autojs6.com/428)_.
+打包时排除的目录, 相对于项目目录, 末尾的 `/` 可以省略. 打包页保存时总会加入打包输出目录 `build`, 项目配置页的 "排除目录" 不自动加入. 使用别名 `excludedDirs` 时项目配置无法解析的问题已于 AutoJs6 6.7.0 修复 _[`issue #428`](http://issues.autojs6.com/428)_.
 
 ### launchConfig
 
@@ -221,7 +247,7 @@
 - 默认值: `[]`
 - 别名: `abi`, `abiList`
 
-打包应用包含的 ABI 架构, 可选 `arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86` 与 `armeabi`, 打包页也接受常见简写 (如 `arm64`). 未写或为空时, 打包页预选本机支持的 ABI. 无效的名称在打包页显示为不可用, 打包至少需要一个 ABI (AutoJs6 6.6.0 起).
+打包应用包含的 ABI 架构, 可选 `arm64-v8a`, `armeabi-v7a`, `x86_64`, `x86` 与 `armeabi`, 打包页与项目配置页也接受常见简写 (如 `v8a`, `arm64_v8a`, `armv7`; `arm64` 不在其中). 未写或为空时, 打包页预选本机支持的 ABI. 无效的名称在打包页显示为不可用, 打包至少需要一个 ABI (AutoJs6 6.6.0 起).
 
 ### libs
 
@@ -333,7 +359,7 @@ Bun 项目的运行配置, 见 [bun](#bun-1) 一节 (AutoJs6 6.8.0 起).
 
 APK 签名方案. 读取时提取其中的 `V1`, `V2`, `V3` 等 (不区分大小写), 去重并排序后以 `" + "` 连接, 例如 `"v2,v1"` 读作 `"V1 + V2"`; 没有可提取的内容时保留原值.
 
-打包页可选 `"V1 + V2"`, `"V1 + V3"`, `"V1 + V2 + V3"`, `"V1"`, `"V2 + V3"` (Android 7.0 及以上), `"V2"` (Android 7.0 及以上) 与 `"V3"` (Android 9.0 及以上). 不在这些选项中的值, 打包页显示并保存为 `"V1 + V2"`.
+打包页可选 `"V1 + V2"`, `"V1 + V3"`, `"V1 + V2 + V3"`, `"V1"`, `"V2 + V3"` (Android 7.0 及以上), `"V2"` (Android 7.0 及以上) 与 `"V3"` (Android 9.0 及以上). 不在这些选项中的值, 打包页显示并保存为 `"V1 + V2"`; 项目配置页则保留原值, 显示为选中的项.
 
 ### useFeatures
 
@@ -349,7 +375,7 @@ APK 签名方案. 读取时提取其中的 `V1`, `V2`, `V3` 等 (不区分大小
 
 ## launchConfig
 
-打包应用的启动配置. 只对打包应用起作用, 在 AutoJs6 中运行项目时不读取. 打包页 "运行配置" 一节可以编辑全部 8 项.
+打包应用的启动配置. 只对打包应用起作用, 在 AutoJs6 中运行项目时不读取. 打包页 "运行配置" 一节与 [项目配置页](#项目配置页) (AutoJs6 6.8.1 起) 都可以编辑全部 8 项.
 
 logsVisible 与 runOnBoot 在打包应用首次启动, 覆盖安装或 [build.id](#buildid) 变化时复制到打包应用自己的设置中 (分别对应打包应用设置页的 "不显示主界面" 与 "开机时"). 此后以打包应用设置页的开关为准, 直到下一次覆盖安装.
 
@@ -729,7 +755,7 @@ Screen capture foreground service not started: the manifest of this app does not
 - `android.permission.*` 可以只写最后一段, 且 `-` 与 `_` 等价, 例如 `"wake-lock"` 匹配 `android.permission.WAKE_LOCK`.
 - `"shizuku"` 匹配 `moe.shizuku.manager.permission.API_V23`, `"termux"` 匹配 `com.termux.permission.RUN_COMMAND`.
 
-在打包页保存后, 清单只含列表中勾选的项, 并写成完整的权限名. 列表之外的权限会被去掉, 需要它们时直接编辑 `project.json` 并且不在打包页中保存. 简写只在打包页中识别, 建议直接写完整的权限名.
+在打包页保存后, 清单只含列表中勾选的项, 并写成完整的权限名. 列表之外的权限会被去掉, 需要它们时直接编辑 `project.json` 并且不在打包页中保存. [项目配置页](#项目配置页) 保留列表之外的权限 (AutoJs6 6.8.1 起). 简写只在打包页中识别, 建议直接写完整的权限名.
 
 ---
 
@@ -807,7 +833,7 @@ AutoJs4 的 `scripts` (为单个脚本设置的配置) 不受支持, 保存后�
 
 ### 保存后 project.json 的内容变了
 
-保存时 AutoJs6 重新生成文件: 有默认值的键被写出, 未知键被删除, 打包页还会加入 `build` 排除目录与完整的权限名 (见 [保存时的行为](#保存时的行为)). 需要保留的自定义数据请放在其他文件中.
+保存时 AutoJs6 按当前配置写出各键: 有默认值的键被写出 (原文件没有的加在末尾), 值为空的键被删除, 打包页还会加入 `build` 排除目录与完整的权限名 (见 [保存时的行为](#保存时的行为)). 未知键自 AutoJs6 6.8.1 起保留原值与原位置, 此前在保存后被删除.
 
 ### hideLogs 等配置每次保存后都会反过来
 

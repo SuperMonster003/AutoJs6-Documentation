@@ -6,8 +6,8 @@
 | 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
 | --- | --- | --- | --- | --- |
 | 入口 | `xlsx` | `autojs6:xlsx`, `$autojs.xlsx` | `autojs6:xlsx`, `$autojs.xlsx` | `host.xlsx` |
-| 状态 | 已支持 42 项 | 已支持 42 项 | 已支持 42 项 | 需授权 42 项 |
-| 授权 | - | - | - | `xlsx.control` 42 项 |
+| 状态 | 已支持 46 项 | 已支持 46 项 | 已支持 46 项 | 需授权 46 项 |
+| 授权 | - | - | - | `xlsx.control` 46 项 |
 
 各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.
 

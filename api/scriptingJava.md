@@ -158,6 +158,31 @@ Apache Commons Lang3, Commons IO 与 Jackson 同样自 AutoJs6 6.8.0 起不再�
 
 打包的应用运行时先使用带入的副本: 首次使用时解出到应用的私有目录并设为只读, 设备上已安装的插件不会取代它; 要换用新版插件中的库, 用新版插件重新打包. 没有带入时, 如果所在设备安装并启用了对应插件, 则使用该插件. 两者都没有时, 脚本以错误结束, 其后的指引说明需要在该设备上安装并启用插件及其最低版本 (打包的应用没有插件中心, 指引不提插件中心), 例如 `The Java class org.apache.commons.lang3.StringUtils is provided by the official plugin "Java Libraries". Install and enable the plugin (1.0.0 or later) on this device.` 打包的应用用到 "已不再内置的库" 时, 只说明该库已不再内置, 不给出替代插件.
 
+### 打包应用不包含的库
+
+**`6.8.1`**
+
+下表的库只供 AutoJs6 自身的页面使用, 自 AutoJs6 6.8.1 起不再打进打包应用 (参阅 [打包应用中没有的 AutoJs6 页面与类](qa#打包应用中没有的-autojs6-页面与类)). 在 AutoJs6 中它们照常可用. 打包应用中的脚本用到其中的类并因此出错结束时, 错误消息之后说明该库只在 AutoJs6 中可用, 有替代办法时一并给出, 例如 `The Java class de.psdev.licensesdialog.LicensesDialog belongs to LicensesDialog, which is only available in AutoJs6, not in packaged applications.` 指引的文字随打包应用的语言变化.
+
+| 库 | Java 包 | AutoJs6 中的用途 |
+| --- | --- | --- |
+| ZXing (core) | `com.google.zxing` (下一行的两个子包除外) | 扫描二维码 (连接 VSCode 扩展) |
+| ZXing Android Embedded | `com.journeyapps.barcodescanner`, `com.google.zxing.client.android`, `com.google.zxing.integration.android` | 扫描二维码的页面 |
+| LicensesDialog | `de.psdev.licensesdialog` | 关于页的开源许可 |
+| JDeferred | `org.jdeferred` | 悬浮按钮的菜单 |
+| ColorPicker (jaredrummler) | `com.jaredrummler.android.colorpicker` | 主题色设置 |
+| AnimatedSvgView | `com.jaredrummler.android.widget`, `com.jaredrummler.android.animatedsvgview` | 关于页的动画图标 |
+
+需要在打包应用中使用 ZXing 时, 可以让项目自带它: 把 ZXing 的核心 jar (Maven 坐标 `com.google.zxing:core`, 例如 `core-3.4.1.jar`; 只含 Java 类, 不依赖 Android 资源) 放进项目, 脚本先用 [runtime.loadJar](runtime#m-loadjar) 加载再使用其中的类. 打包时项目内的 jar 转换为 DEX, 不需要勾选 "运行时 DEX 编译" (参阅 [项目配置 > 运行时 DEX 编译](projectConfig#运行时-dex-编译)).
+
+```js
+runtime.loadJar('./libs/core-3.4.1.jar');
+let matrix = new com.google.zxing.MultiFormatWriter().encode('AutoJs6', com.google.zxing.BarcodeFormat.QR_CODE, 240, 240);
+console.log(matrix.getWidth()); // 240
+```
+
+> 注: 表中其余的库带有 Android 资源 (布局, 字符串等) 或依赖 AutoJs6 的页面, [runtime.loadJar](runtime#m-loadjar) 不保留 jar 内的资源, 这些库不能用同样的办法带入打包应用.
+
 ## 与 Java 协作
 
 Rhino 提供了在 JavaScript 代码中 [ 创建 Java 类 / 调用 Java 方法 / 访问变量 ] 等能力.

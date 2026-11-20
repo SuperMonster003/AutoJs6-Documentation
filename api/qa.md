@@ -323,6 +323,8 @@ if (typeof MainActivity !== 'function') {
 - 布局分析 (参阅 [app.sendBroadcast](app#app-sendbroadcast-name)) 在打包应用中可用, 但菜单中没有 "生成代码", 该功能只在 AutoJs6 中提供.
 - 其他功能使用 AutoJs6 提供的脚本 API, 不调用 AutoJs6 的内部类.
 
+只供 AutoJs6 页面使用的几个库 (ZXing, LicensesDialog, JDeferred 等) 同样不在打包应用中, 用到时错误消息之后附带说明; 库的清单与 ZXing 的替代办法见 [打包应用不包含的库](scriptingJava#打包应用不包含的库).
+
 ## 代码转换
 
 AutoJs6 支持直接调用 [ Java / Android / 扩展库 ] 等 API.<br>

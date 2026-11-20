@@ -979,11 +979,12 @@ kill $$
 </ul>
 <p>将 Intent 转换为 <code>-n</code>, <code>-a</code>, <code>-c</code>, <code>-e</code>, <code>-f</code>, <code>-t</code> 和 <code>-d</code> 等参数组成的字符串. 返回值不包含 <code>am</code>, <code>start</code> 或其他命令前缀.</p>
 <p>此方法与 <a href="app.html#app_app_intenttoshell_options">app.intentToShell(options)</a> 使用相同的转换规则. 字符串形式的 Activity 简称不属于此方法的有效输入.</p>
+<p>下例以 Root 执行 <code>am start</code>, 打开 AutoJs6 的设置页. 不带 Root 时, 脚本执行的 <code>am start</code> 在 Android 11 及以上会被系统拒绝 (<code>Permission Denial: package=com.android.shell does not belong to uid=...</code>), 目标页面对外开放也是如此; 不需要 Root 时改用 <a href="app.html#app_m_startactivity">app.startActivity</a> 启动. 上例写明了 AutoJs6 的包名, 在打包应用中运行时打开的是设备上已安装的 AutoJs6 的设置页 (打包应用自身没有这个页面, 参阅 <a href="qa.html#qa_autojs6_7">打包应用中没有的 AutoJs6 页面与类</a>).</p>
 <pre><code class="lang-js">let intentArguments = shell.fromIntent({
-    packageName: autojs.packageName,
-    className: &#39;org.autojs.autojs.ui.settings.SettingsActivity_&#39;,
+    packageName: &#39;org.autojs.autojs6&#39;,
+    className: &#39;org.autojs.autojs.ui.settings.PreferencesActivity&#39;,
 });
-shell(`am start ${intentArguments}`);
+shell(`am start ${intentArguments}`, true);
 </code></pre>
 <h2>[m] kill<span><a class="mark" href="#shell_m_kill" id="shell_m_kill">#</a></span></h2>
 <h3>kill(app)<span><a class="mark" href="#shell_kill_app" id="shell_kill_app">#</a></span></h3>

@@ -871,10 +871,11 @@ context.startActivity(i);
 <p>但如果有 root 权限, 则在 intent 的参数加上 <code>&quot;root&quot;: true</code> 即可. 例如使用 root 权限跳转到 AutoJs6 的设置界面为:</p>
 <pre><code>app.startActivity({
     packageName: &quot;org.autojs.autojs6&quot;,
-    className: &quot;org.autojs.autojs.ui.settings.SettingsActivity_&quot;,
+    className: &quot;org.autojs.autojs.ui.settings.PreferencesActivity&quot;,
     root: true
 });
-</code></pre><p>另外, 关于 intent 的参数如何获取的问题, 一些 intent 是意外发现并且在网络中传播的 (例如跳转 QQ 聊天窗口是因为 QQ 给网页提供了跳转到客服 QQ 的方法), 如果要自己获取活动的 intent 的参数, 可以通过例如 &quot;intent 记录&quot;, &quot;隐式启动&quot; 等应用拦截内部 intent 或者查询暴露的 intent. 其中拦截内部 intent 需要 XPosed 框架, 或者可以通过反编译等手段获取参数. 总之, 没有简单直接的方法.</p>
+</code></pre><p>此例只为演示 <code>root</code> 的写法. AutoJs6 的设置页本身对外开放, 不用 root 也能打开; 在 AutoJs6 中直接使用 <code>app.startActivity(&#39;settings&#39;)</code> 即可. 打包应用自身没有这个页面 (参阅 <a href="qa.html#qa_autojs6_7">打包应用中没有的 AutoJs6 页面与类</a>); 上例写明了 AutoJs6 的包名, 在打包应用中运行时打开的是设备上已安装的 AutoJs6 的设置页.</p>
+<p>另外, 关于 intent 的参数如何获取的问题, 一些 intent 是意外发现并且在网络中传播的 (例如跳转 QQ 聊天窗口是因为 QQ 给网页提供了跳转到客服 QQ 的方法), 如果要自己获取活动的 intent 的参数, 可以通过例如 &quot;intent 记录&quot;, &quot;隐式启动&quot; 等应用拦截内部 intent 或者查询暴露的 intent. 其中拦截内部 intent 需要 XPosed 框架, 或者可以通过反编译等手段获取参数. 总之, 没有简单直接的方法.</p>
 <p>更多信息, 请百度 <a href="https://www.baidu.com/s?wd=android%20Intent">安卓 Intent</a> 或参考 <a href="https://developer.android.com/guide/components/intents-filters.html#Types">Android 指南: Intent</a>.</p>
 <h2>app.sendBroadcast(options)<span><a class="mark" href="#app_app_sendbroadcast_options" id="app_app_sendbroadcast_options">#</a></span></h2>
 <div class="signature"><ul>
@@ -916,9 +917,10 @@ context.startActivity(i);
 <p>例如:</p>
 <pre><code>shell(&quot;am start &quot; + app.intentToShell({
     packageName: &quot;org.autojs.autojs6&quot;,
-    className: &quot;org.autojs.autojs.ui.settings.SettingsActivity_&quot;
+    className: &quot;org.autojs.autojs.ui.settings.PreferencesActivity&quot;
 }), true);
-</code></pre><p>参见 <a href="https://developer.android.com/studio/command-line/adb#IntentSpec/">intent 参数的规范</a>.</p>
+</code></pre><p>上例以 root 执行 <code>am start</code>, 打开 AutoJs6 的设置页. 不带 root 时, 脚本执行的 <code>am start</code> 在 Android 11 及以上会被系统拒绝 (参阅 <a href="shell.html#shell_m_fromintent">shell.fromIntent</a>).</p>
+<p>参见 <a href="https://developer.android.com/studio/command-line/adb#IntentSpec/">intent 参数的规范</a>.</p>
 <h2>app.parseUri(uri)<span><a class="mark" href="#app_app_parseuri_uri" id="app_app_parseuri_uri">#</a></span></h2>
 <p><strong><code>[6.8.0]</code></strong></p>
 <ul>

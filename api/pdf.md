@@ -328,7 +328,7 @@ if (!items.truncated) {
 
 - 插件为 1.0.x, 或某条说明没有代码时, 对应的项为 `null`.
 - 以后的插件版本可能给出下表以外的代码; 遇到不认识的代码时, 改用 `warnings` 中同一下标的原文.
-- `warnings` 的内容不随代码改变. [PdfDocument](pdfDocumentType) 的同名方法 (包括 `save`) 给出相同的代码, Node.js 与 Bun 的结果也相同.
+- `warnings` 的内容不随代码改变. [PdfDocument](pdfDocumentType) 的同名方法与 [save](pdfDocumentType#m-save) 给出相同的代码, Node.js 与 Bun 的结果也相同.
 
 | 代码 | 方法 | 说明 |
 | --- | --- | --- |
@@ -336,8 +336,8 @@ if (!items.truncated) {
 | `IMAGES_TOO_LARGE` | [compress](#m-compress) | 有图片太大, 无法在设备上解码, 保持原样 |
 | `OBJECT_STREAMS_NOT_USED` | [compress](#m-compress) | 对象流的写法未通过检查或写出失败, 改用常规写法, 结果的 `objectStreams` 为 `false` |
 | `OUTPUT_NOT_SMALLER` | [compress](#m-compress) | 输出不比源文件小, 照样写出 |
-| `OUTLINE_DAMAGED` | [extract](#m-extract), [delete](#m-delete), [reorder](#m-reorder), [rotate](#m-rotate), [split](#m-split) | 源文件的目录已损坏, 输出不带目录 |
-| `OUTLINE_NOT_ADJUSTED` | [extract](#m-extract), [delete](#m-delete), [reorder](#m-reorder), [rotate](#m-rotate), [split](#m-split) | 目录无法对应到新的页面, 输出不带目录 |
+| `OUTLINE_DAMAGED` | [extract](#m-extract), [delete](#m-delete), [reorder](#m-reorder), [rotate](#m-rotate), [split](#m-split), [doc.save](pdfDocumentType#m-save) | 源文件的目录已损坏, 输出不带目录 |
+| `OUTLINE_NOT_ADJUSTED` | [extract](#m-extract), [delete](#m-delete), [reorder](#m-reorder), [rotate](#m-rotate), [split](#m-split), [doc.save](pdfDocumentType#m-save) | 目录无法对应到新的页面, 输出不带目录 |
 | `OWNER_PASSWORD_RANDOM` | [encrypt](#m-encrypt) | 没有给出 `ownerPassword` 而撤销了权限, 插件设置了随机的所有者密码; 此后无法解除这份文件的安全设置 |
 | `USER_PASSWORD_IS_OWNER` | [encrypt](#m-encrypt) | 两个密码相同, 用户密码以所有者身份打开, 权限不生效 |
 | `NOT_ENCRYPTED` | [decrypt](#m-decrypt) | 输入没有加密, 原样另存 |

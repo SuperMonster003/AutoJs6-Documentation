@@ -371,6 +371,7 @@
 <li><span class="stability_undefined"><a href="#qa_16">图片等资源共同打包及多脚本打包</a></span></li>
 <li><span class="stability_undefined"><a href="#qa_17">打包应用不显示主界面</a></span></li>
 <li><span class="stability_undefined"><a href="#qa_18">打包应用的共享存储权限</a></span></li>
+<li><span class="stability_undefined"><a href="#qa_autojs6_7">打包应用中没有的 AutoJs6 页面与类</a></span></li>
 </ul>
 </li>
 <li><span class="stability_undefined"><a href="#qa_19">代码转换</a></span></li>
@@ -699,6 +700,27 @@ AutoJs6 内置模块支持相对路径引用, 其他情况可能需借助 <code>
 <p>Android 11 及以上使用 &quot;所有文件访问&quot; 设置. Android 10 及以下申请旧存储运行时权限, 无法再次弹出授权框时进入应用设置. 旧安装仍具有可用的传统存储访问权限时, 可直接继续启动. &quot;所有文件访问&quot; 不允许访问其他应用的私有目录, 也不保证可访问不可用的卷或任意受限路径.</p>
 <p>如果自定义了打包权限列表, 跨系统支持需要保留 <code>READ_EXTERNAL_STORAGE</code>, <code>WRITE_EXTERNAL_STORAGE</code> 和 <code>MANAGE_EXTERNAL_STORAGE</code> 对应的 Android 权限声明. 勾选启动选项不会自动修改权限列表. 更新旧项目后, 作者应按其实际共享路径需求设置此字段, 并验证原有文件能否访问.</p>
 <p>同时关闭桌面入口时, 缺少必要存储权限期间会保留桌面入口供用户恢复. 授权后重新启动会应用原有隐藏设置; 也可从打包应用设置页点击 &quot;运行脚本&quot;. 开机入口缺少权限时记录停止原因, 保留恢复入口, 不自动弹出授权页面. 存储授权不会豁免开机启动, 后台服务或音频播放的其他系统限制.</p>
+<h3>打包应用中没有的 AutoJs6 页面与类<span><a class="mark" href="#qa_autojs6_7" id="qa_autojs6_7">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong></p>
+<p>打包应用只带运行脚本所需的部分. AutoJs6 自身的页面 (主页, 文件管理, 代码编辑器, 设置, 文档, 打包页等), 以及桌面小部件, 快捷方式, 快捷设置磁贴与 Tasker 插件, 都不在打包应用中. 打包应用有自己的日志页与设置页.</p>
+<p>AutoJs6 6.8.1 起, 这些页面与功能的代码, 资源与文字也不再打进打包应用 (此前虽然打进了打包应用, 但其中的页面没有在打包应用中声明, 无法打开), 模板因此约小 4.8 MiB (参阅 <a href="projectConfig.html#projectconfig_13">项目配置 &gt; 打包内容</a>). 对脚本的影响:</p>
+<ul>
+<li>按类名引用 AutoJs6 的界面类 (例如 <code>org.autojs.autojs.ui</code> 下的类) 时, 在打包应用中得到的是 Java 包对象而不是类: 用它创建对象或调用静态方法时抛出 TypeError, 传给 importClass 时抛出 &quot;must be called with a class&quot; 错误.</li>
+<li>这些类不是 AutoJs6 的公开 API, 在 AutoJs6 中也可能随版本变化, 脚本不应依赖它们.</li>
+<li>需要判断时, 可以检查 <code>typeof</code> 的结果: 类存在时为 <code>&quot;function&quot;</code>, 不存在时为 <code>&quot;object&quot;</code> (Java 包对象).</li>
+</ul>
+<pre><code class="lang-js">let MainActivity = Packages.org.autojs.autojs.ui.main.MainActivity;
+if (typeof MainActivity !== &#39;function&#39;) {
+    console.log(&#39;当前应用中没有这个类&#39;);
+}
+</code></pre>
+<p>替代做法:</p>
+<ul>
+<li>打开页面: <a href="app.html#app_m_startactivity">app.startActivity</a> 在打包应用中可以用 <code>settings</code> (<code>preferences</code>, <code>pref</code>) 与 <code>console</code> (<code>log</code>) 打开打包应用自己的设置页与日志页, 其他页面简称抛出错误. 打开系统页面或其他应用时使用 Intent (例如指定 action 与 data).</li>
+<li><a href="console.html#console_m_launch">console.launch</a> 在打包应用中没有效果, 改用 <code>app.startActivity(&#39;console&#39;)</code>.</li>
+<li>布局分析 (参阅 <a href="app.html#app_app_sendbroadcast_name">app.sendBroadcast</a>) 在打包应用中可用, 但菜单中没有 &quot;生成代码&quot;, 该功能只在 AutoJs6 中提供.</li>
+<li>其他功能使用 AutoJs6 提供的脚本 API, 不调用 AutoJs6 的内部类.</li>
+</ul>
 <h2>代码转换<span><a class="mark" href="#qa_19" id="qa_19">#</a></span></h2>
 <p>AutoJs6 支持直接调用 [ Java / Android / 扩展库 ] 等 API.<br>
 对于 AutoJs6 没有内置的功能, 可进行 Java 脚本化, 即直接参照 Java (或 Kotlin 等) 源码, 转换为 JavaScript 代码.<br>

@@ -212,12 +212,14 @@ kill $$
 
 此方法与 [app.intentToShell(options)](app#app-intenttoshell-options) 使用相同的转换规则. 字符串形式的 Activity 简称不属于此方法的有效输入.
 
+下例以 Root 执行 `am start`, 打开 AutoJs6 的设置页. 不带 Root 时, 脚本执行的 `am start` 在 Android 11 及以上会被系统拒绝 (`Permission Denial: package=com.android.shell does not belong to uid=...`), 目标页面对外开放也是如此; 不需要 Root 时改用 [app.startActivity](app#m-startactivity) 启动. 上例写明了 AutoJs6 的包名, 在打包应用中运行时打开的是设备上已安装的 AutoJs6 的设置页 (打包应用自身没有这个页面, 参阅 [打包应用中没有的 AutoJs6 页面与类](qa#打包应用中没有的-autojs6-页面与类)).
+
 ```js
 let intentArguments = shell.fromIntent({
-    packageName: autojs.packageName,
-    className: 'org.autojs.autojs.ui.settings.SettingsActivity_',
+    packageName: 'org.autojs.autojs6',
+    className: 'org.autojs.autojs.ui.settings.PreferencesActivity',
 });
-shell(`am start ${intentArguments}`);
+shell(`am start ${intentArguments}`, true);
 ```
 
 ## [m] kill

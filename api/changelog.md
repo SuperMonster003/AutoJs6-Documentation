@@ -94,6 +94,8 @@
 
 - `更新` [运行时 (Runtime)](runtime#m-loaddex): loadDex 补充在打包应用中照常可用, 与 "运行时 DEX 编译" 无关; loadJarWithR8 补充在打包应用中不可用 (调用时抛出异常, 改用 loadJar); [控制台 (Console)](console#m-launch): launch 补充在打包应用中没有效果, 改用 app.startActivity('console') (AutoJs6 6.8.1)
 
+- `修复` [通用应用 (App)](app#app-intent-options) 的 app.intent 与 [app.intentToShell](app#app-intenttoshell-options), [Shell](shell#m-fromintent) 的 shell.fromIntent: 打开 AutoJs6 设置页的示例改用实际存在的 org.autojs.autojs.ui.settings.PreferencesActivity (原写作已不存在的 SettingsActivity_, 照抄会启动失败); shell.fromIntent 的示例改为以 Root 执行, 并说明不带 Root 时脚本执行的 am start 在 Android 11 及以上会被系统拒绝, 不需要 Root 时改用 app.startActivity, 打包应用中没有此页面
+
 - `更新` [项目配置 (project.json)](projectConfig#项目配置页): 补充 "项目配置页" 一节, 列出页面中各项对应的键 (6.8.1 起新增项目类型, 续体, 启动选项, 启动页标语与默认折叠的 "打包选项"), 说明页面不认识的值保留并显示为选中项, 简写在确定后改写为完整名称, 前台服务 2 项权限总是选中, "排除目录" 不自动加入 build, 以及菜单中的 "编辑 project.json"; "保存时的行为" 改为与原文件合并: 未知键保留原值与原位置 (段内同样), 新键加在末尾, 值为空的键从文件中删除, "改用规范键名" 改名的键留在原位置, 常见问题 "保存后 project.json 的内容变了" 同步修改; "文件位置与作用" 补充项目文件夹行的运行与编辑按钮; abis 的简写示例补充 v8a 等, arm64 自 6.8.1 起识别为 arm64-v8a, excludeDirs, signatureScheme, launchConfig 与 "打包页的权限列表" 补充项目配置页的差别 (AutoJs6 6.8.1)
 
 - `更新` [AI](ai#aiagent): 说明 3-Stove Agent 1.4.1 起在任务台点 "连接 AutoJs6" 而请求因 AutoJs6 未在运行没有送达时会打开 AutoJs6 完成连接, 自动连接不切换 (AutoJs6 6.8.1)

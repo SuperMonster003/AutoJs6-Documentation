@@ -528,10 +528,12 @@ context.startActivity(i);
 ```
 app.startActivity({
     packageName: "org.autojs.autojs6",
-    className: "org.autojs.autojs.ui.settings.SettingsActivity_",
+    className: "org.autojs.autojs.ui.settings.PreferencesActivity",
     root: true
 });
 ```
+
+此例只为演示 `root` 的写法. AutoJs6 的设置页本身对外开放, 不用 root 也能打开; 在 AutoJs6 中直接使用 `app.startActivity('settings')` 即可. 打包应用自身没有这个页面 (参阅 [打包应用中没有的 AutoJs6 页面与类](qa#打包应用中没有的-autojs6-页面与类)); 上例写明了 AutoJs6 的包名, 在打包应用中运行时打开的是设备上已安装的 AutoJs6 的设置页.
 
 另外, 关于 intent 的参数如何获取的问题, 一些 intent 是意外发现并且在网络中传播的 (例如跳转 QQ 聊天窗口是因为 QQ 给网页提供了跳转到客服 QQ 的方法), 如果要自己获取活动的 intent 的参数, 可以通过例如 "intent 记录", "隐式启动" 等应用拦截内部 intent 或者查询暴露的 intent. 其中拦截内部 intent 需要 XPosed 框架, 或者可以通过反编译等手段获取参数. 总之, 没有简单直接的方法.
 
@@ -591,9 +593,11 @@ app.sendBroadcast("inspect_layout_bounds");
 ```
 shell("am start " + app.intentToShell({
     packageName: "org.autojs.autojs6",
-    className: "org.autojs.autojs.ui.settings.SettingsActivity_"
+    className: "org.autojs.autojs.ui.settings.PreferencesActivity"
 }), true);
 ```
+
+上例以 root 执行 `am start`, 打开 AutoJs6 的设置页. 不带 root 时, 脚本执行的 `am start` 在 Android 11 及以上会被系统拒绝 (参阅 [shell.fromIntent](shell#m-fromintent)).
 
 参见 [intent 参数的规范](https://developer.android.com/studio/command-line/adb#IntentSpec/).
 

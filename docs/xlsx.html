@@ -554,6 +554,7 @@
 <li><span class="stability_undefined"><a href="#xlsx_p_cause">[p#] cause</a></span></li>
 <li><span class="stability_undefined"><a href="#xlsx_p_sheet">[p#] sheet</a></span></li>
 <li><span class="stability_undefined"><a href="#xlsx_p_ref">[p#] ref</a></span></li>
+<li><span class="stability_undefined"><a href="#xlsx_p_maxscale">[p#] maxScale</a></span></li>
 <li><span class="stability_undefined"><a href="#xlsx_m_tostring">[m#] toString</a></span><ul>
 <li><span class="stability_undefined"><a href="#xlsx_tostring">toString()</a></span></li>
 </ul>
@@ -659,7 +660,7 @@ console.log(result.path, result.sheets[0].rows); // ./summary.xlsx 的绝对路�
 <h2>路径与输出<span><a class="mark" href="#xlsx_2" id="xlsx_2">#</a></span></h2>
 <p>输入文件以路径指定, 相对路径按脚本工作目录解析 (与 <a href="files.html#files_m_path">files.path</a> 相同), 也可使用绝对路径. 不接受 <code>content://</code> URI (失败于 <code>INVALID_ARGUMENT</code>, 消息形如 &quot;&#39;read path&#39; must be a file path; content:// URIs are not accepted&quot;). 路径不是已存在的普通文件时失败于 <code>FILE_NOT_FOUND</code>.</p>
 <p>文件格式由扩展名与文件头共同判断: <code>.xlsx</code>, <code>.xlsm</code>, <code>.xls</code>, <code>.ods</code>, <code>.csv</code> 与 <code>.tsv</code> 按扩展名识别, 内容与扩展名不符或无法识别时失败于 <code>INVALID_FILE</code>; 扩展名不常见时可用选项 <code>format</code> 指定 (<code>&#39;xlsx&#39;</code>, <code>&#39;xlsm&#39;</code>, <code>&#39;xls&#39;</code>, <code>&#39;ods&#39;</code>, <code>&#39;csv&#39;</code> 或 <code>&#39;tsv&#39;</code>, 不区分大小写, 其他值失败于 <code>UNSUPPORTED_FORMAT</code>). tsv 是以制表符分隔的 csv. ods 需要插件 1.1.0 及以上版本, 模板扩展名 <code>.ots</code> 不被识别, 见 <a href="#xlsx_ods">ods</a>.</p>
-<p><a href="#xlsx_m_write">write</a>, <a href="#xlsx_m_writeall">writeAll</a>, <a href="#xlsx_m_append">append</a>, <a href="#xlsx_m_createwriter">createWriter</a> 与 <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_save">Workbook#save</a> 的目标路径必须给出, 格式取选项 <code>format</code>, 其次取目标的扩展名, 都没有时失败于 <code>UNSUPPORTED_FORMAT</code>. <a href="#xlsx_m_fill">fill</a> 的输出格式取输出路径的扩展名, 输出为 <code>null</code> 时与模板相同, 见 <a href="#xlsx_10">模板填充</a>; <a href="#xlsx_m_renderimage">renderImage</a> 的输出是图片文件, 见 <a href="#xlsx_11">表格转图片</a>.</p>
+<p><a href="#xlsx_m_write">write</a>, <a href="#xlsx_m_writeall">writeAll</a>, <a href="#xlsx_m_append">append</a>, <a href="#xlsx_m_createwriter">createWriter</a> 与 <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_save">Workbook#save</a> 的目标路径必须给出, 格式取选项 <code>format</code>, 其次取目标的扩展名, 都没有时失败于 <code>UNSUPPORTED_FORMAT</code>. <a href="#xlsx_m_fill">fill</a> 的输出格式取选项 <code>format</code>, 其次取输出路径的扩展名, 都没有时 (输出为 <code>null</code>) 与模板相同, 见 <a href="#xlsx_10">模板填充</a>; <a href="#xlsx_m_renderimage">renderImage</a> 的输出是图片文件, 见 <a href="#xlsx_11">表格转图片</a>.</p>
 <p><a href="#xlsx_m_convert">convert</a>, <a href="#xlsx_m_tocsv">toCsv</a>, <a href="#xlsx_m_merge">merge</a>, <a href="#xlsx_m_split">split</a>, <a href="#xlsx_m_dedupe">dedupe</a>, <a href="#xlsx_m_encrypt">encrypt</a> 与 <a href="#xlsx_m_decrypt">decrypt</a> 的第二个参数是可选的输出路径 (split 为输出目录):</p>
 <ul>
 <li>字符串: 输出路径, 相对路径同样按脚本工作目录解析.</li>
@@ -1030,7 +1031,7 @@ let back = xlsx.convert(&#39;./budget.xlsx&#39;, &#39;./budget-copy.ods&#39;);
 back.warnings.filter(w =&gt; w.startsWith(&#39;ODS_&#39;)).forEach(w =&gt; console.log(w));
 </code></pre>
 <h2>模板填充<span><a class="mark" href="#xlsx_10" id="xlsx_10">#</a></span></h2>
-<p><a href="#xlsx_m_fill">fill</a> 把数据填入模板工作簿的占位符, 写出新文件 (需要插件 1.1.0 及以上版本). 模板为 xlsx, xlsm, xls 或 ods, 输出格式取输出路径的扩展名 (同样只能是这四种), 输出为 <code>null</code> 时与模板相同. 模板的样式, 合并区域, 图片, 图表, 条件格式与数据有效性都会保留并随数据展开.</p>
+<p><a href="#xlsx_m_fill">fill</a> 把数据填入模板工作簿的占位符, 写出新文件 (需要插件 1.1.0 及以上版本). 模板为 xlsx, xlsm, xls 或 ods, 输出格式取选项 <code>format</code>, 其次取输出路径的扩展名 (同样只能是这四种), 都没有时 (输出为 <code>null</code>) 与模板相同. 模板的样式, 合并区域, 图片, 图表, 条件格式与数据有效性都会保留并随数据展开.</p>
 <p>占位符写在单元格文本中, 路径用 <code>.</code> 访问属性, 用 <code>[n]</code> 访问数组元素 (例如 <code>list[0].id</code>), 用 <code>[&quot;...&quot;]</code> 访问含 <code>.</code> 的键 (例如 <code>map[&quot;a.b&quot;]</code>), 也可以用循环变量作下标 (例如 <code>items[$index]</code>).</p>
 <table>
 <thead>
@@ -1137,7 +1138,7 @@ console.log(r.path, r.warnings.length);
 <p>图片格式取选项 <code>format</code> (<code>&#39;png&#39;</code>, <code>&#39;jpg&#39;</code> 或 <code>&#39;webp&#39;</code>, <code>&#39;jpeg&#39;</code> 视为 <code>&#39;jpg&#39;</code>), 其次取输出路径的扩展名, 都没有时为 PNG. <code>quality</code> 为 JPEG 与 WebP 的质量, 0 至 100, 默认 90. JPEG 不透明, 透明的部分画在白色上; <code>background</code> 接受 <code>&#39;#RRGGBB&#39;</code> 或 <code>&#39;#AARRGGBB&#39;</code>, <code>&#39;#00000000&#39;</code> 在 JPEG 中为白色, 在 PNG 与 WebP 中透明. Android 11 及以上版本的 WebP 为有损压缩.</p>
 <p>尺寸上限与分页:</p>
 <ul>
-<li>一张图片至多 16,000,000 个像素, 每边至多 16,384 像素. 没有给出 <code>pages</code> 而超出时失败于 <code>LIMIT_EXCEEDED</code>, 消息给出能放下的最大 <code>scale</code> (形如 &quot;...; the largest scale that fits is 0.5&quot;), 缩到 0.25 仍放不下时说明 &quot;even scale 0.25 does not fit&quot;. 设备无法分配位图时同样失败于 <code>LIMIT_EXCEEDED</code> (消息形如 &quot;no memory for a bitmap of W x H pixels&quot;).</li>
+<li>一张图片至多 16,000,000 个像素, 每边至多 16,384 像素. 没有给出 <code>pages</code> 而超出时失败于 <code>LIMIT_EXCEEDED</code>, 错误的 <a href="#xlsx_p_maxscale">maxScale</a> 为能放下的最大 <code>scale</code> (精确到 0.01), 消息中也会给出 (形如 &quot;...; the largest scale that fits is 0.5&quot;); 缩到 0.25 仍放不下时没有 <code>maxScale</code>, 消息说明 &quot;even scale 0.25 does not fit&quot;. 设备无法分配位图时同样失败于 <code>LIMIT_EXCEEDED</code> (消息形如 &quot;no memory for a bitmap of W x H pixels&quot;).</li>
 <li><code>pages: true</code> 或 <code>{ maxRows, maxHeight, repeatRows }</code> 按行把范围分为多页, 每页都不超过上述上限. <code>maxRows</code> 为每页至多的行数 (至少 1), <code>maxHeight</code> 为每页至多的高度 (像素, 1 至 16,384). 分页只在行之间进行, 不会切开合并区域; 高于一页的合并区域失败于 <code>LIMIT_EXCEEDED</code>. 末尾隐藏的行并入最后一页.</li>
 <li><code>repeatRows</code> 为每页顶部重复的行数, 默认为冻结的行数 (冻结线落在合并区域中间时不重复). 显式给出时必须小于范围的行数, 且不能止于合并区域中间. 重复的行画在第 2 页起的顶部, 不计入该页的 <code>range</code>.</li>
 <li>分页的图片写在输出路径的目录中, 命名为 <code>主名-序号.扩展名</code> (序号从 1 计), 重名时改名; 全部页面画完后才移动到位, 失败时不留下任何页面. 至多 200 页, 超出时失败于 <code>LIMIT_EXCEEDED</code>.</li>
@@ -1946,7 +1947,7 @@ session.on(&#39;select&#39;, e =&gt; {
 <p><strong><code>6.8.1</code></strong></p>
 <ul>
 <li><strong>template</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 模板文件路径 (xlsx, xlsm, xls 或 ods)</li>
-<li><strong>output</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a></span> } - 输出路径 (xlsx, xlsm, xls 或 ods), <code>null</code> 或 <code>undefined</code> 时使用默认输出, 格式与模板相同</li>
+<li><strong>output</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a></span> } - 输出路径, <code>null</code> 或 <code>undefined</code> 时使用默认输出; 格式见下文</li>
 <li><strong>data</strong> { <span class="type"><a href="dataTypes.html#datatypes_object">object</a></span> } - 填入的数据</li>
 <li><strong>[ options ]</strong> {{<ul>
 <li>password?: <a href="dataTypes.html#datatypes_string">string</a>;</li>
@@ -1954,6 +1955,7 @@ session.on(&#39;select&#39;, e =&gt; {
 <li>missing?: <code>&#39;blank&#39;</code> | <code>&#39;keep&#39;</code> | <code>&#39;error&#39;</code>;</li>
 <li>evaluate?: <a href="dataTypes.html#datatypes_boolean">boolean</a>;</li>
 <li>dateFormat?: <a href="dataTypes.html#datatypes_string">string</a>;</li>
+<li>format?: <code>&#39;xlsx&#39;</code> | <code>&#39;xlsm&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;ods&#39;</code>;</li>
 <li>onProgress?: <a href="dataTypes.html#datatypes_function">Function</a>;</li>
 </ul>
 </li>
@@ -1963,7 +1965,7 @@ session.on(&#39;select&#39;, e =&gt; {
 <p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="#xlsx_1">插件版本</a>.</p>
 <p>把 <code>data</code> 填入模板的占位符, 写出到 <code>output</code>, 模板文件本身不变. 占位符的语法与规则见 <a href="#xlsx_10">模板填充</a>.</p>
 <ul>
-<li><code>output</code> 的格式取其扩展名, 必须是 xlsx, xlsm, xls 或 ods, 否则失败于 <code>UNSUPPORTED_FORMAT</code> (消息形如 &quot;&#39;fill output&#39; must be an xlsx, xlsm, xls or ods file, got &#39;csv&#39;&quot;); 模板同样如此. 默认输出见 <a href="#xlsx_2">路径与输出</a>, 文件名形如 <code>&lt;模板名&gt;-fill-&lt;yyyyMMdd-HHmmss&gt;.&lt;模板扩展名&gt;</code>.</li>
+<li>输出格式取 <code>format</code> (<code>&#39;xlsx&#39;</code>, <code>&#39;xlsm&#39;</code>, <code>&#39;xls&#39;</code> 或 <code>&#39;ods&#39;</code>, 不区分大小写; <code>&#39;csv&#39;</code>, <code>&#39;tsv&#39;</code> 与其他值失败于 <code>UNSUPPORTED_FORMAT</code>). <code>format</code> 优先于扩展名, 输出路径可以带其他扩展名或不带扩展名, 文件按 <code>format</code> 写出. 没有 <code>format</code> 时取 <code>output</code> 的扩展名, 必须是 xlsx, xlsm, xls 或 ods, 否则失败于 <code>UNSUPPORTED_FORMAT</code> (消息形如 &quot;&#39;fill output&#39; must be an xlsx, xlsm, xls or ods file, got &#39;csv&#39;&quot;); 模板的格式同样取其扩展名, 不受 <code>format</code> 影响. 输出为 <code>null</code> 时写到默认输出 (见 <a href="#xlsx_2">路径与输出</a>), 文件名形如 <code>&lt;模板名&gt;-fill-&lt;yyyyMMdd-HHmmss&gt;.&lt;扩展名&gt;</code>, 扩展名为 <code>format</code>, 没有时为模板的扩展名.</li>
 <li><code>data</code> 必须是对象, 序列化为 JSON 后至多 64 MiB. 其中能作为图片的字符串 (见 <a href="#xlsx_10">模板填充</a> 的图片一节) 至多 64 个.</li>
 <li><code>password</code> 打开加密的模板; <code>outputPassword</code> 省略时沿用模板的加密, 为 <code>null</code> 或 <code>&#39;&#39;</code> 时输出明文.</li>
 <li><code>missing</code> 决定缺失值的处理, 默认 <code>&#39;blank&#39;</code>. <code>evaluate</code> 默认 <code>true</code>. <code>dateFormat</code> 为日期单元格没有日期格式时使用的数字格式, 也是混排文本中日期的格式.</li>
@@ -2206,6 +2208,21 @@ console.log(r.path, r.width + &#39; x &#39; + r.height);
 <li>{ <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> }</li>
 </ul>
 </div><p>出错的单元格或范围 (A1 写法), 已知时才有.</p>
+<h2>[p#] maxScale<span><a class="mark" href="#xlsx_p_maxscale" id="xlsx_p_maxscale">#</a></span></h2>
+<div class="signature"><ul>
+<li>{ <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> }</li>
+</ul>
+</div><p><a href="#xlsx_m_renderimage">renderImage</a>, <a href="#xlsx_m_renderimageasync">renderImageAsync</a> 与 <a href="xlsxSheetType.html#xlsxsheettype_m_renderimage">Sheet#renderImage</a> 没有给出 <code>pages</code>, 图片超出单张的上限 (见 <a href="#xlsx_11">表格转图片</a>) 而失败于 <code>LIMIT_EXCEEDED</code> 时, 能放下的最大 <code>scale</code> (0.25 至 4, 精确到 0.01). 缩到 0.25 仍放不下, 或者是其他失败时, 没有该属性.</p>
+<pre><code class="lang-js">try {
+    xlsx.renderImage(&#39;./ledger.xlsx&#39;, &#39;./ledger.png&#39;, { scale: 2 });
+} catch (e) {
+    if (e instanceof xlsx.XlsxError &amp;&amp; e.maxScale !== undefined) {
+        xlsx.renderImage(&#39;./ledger.xlsx&#39;, &#39;./ledger.png&#39;, { scale: e.maxScale });
+    } else {
+        throw e;
+    }
+}
+</code></pre>
 <h2>[m#] toString<span><a class="mark" href="#xlsx_m_tostring" id="xlsx_m_tostring">#</a></span></h2>
 <h3>toString()<span><a class="mark" href="#xlsx_tostring" id="xlsx_tostring">#</a></span></h3>
 <p><strong><code>6.8.1</code></strong></p>

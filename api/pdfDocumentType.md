@@ -303,7 +303,7 @@ doc.close();
     - rotate?: [number](dataTypes#number) | {{ degrees: [number](dataTypes#number); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array) }};
     - onProgress?: [Function](dataTypes#function);
 - }} - 页面操作
-- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 在一次写出中组合多种页面操作. 所有页码都按这份文档原来的页码计, 依次执行:
 
@@ -370,7 +370,7 @@ doc.close();
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
 - **values** { [Object](dataTypes#object) } - 以字段名为键的值, 见 [表单](pdf#表单)
 - **[ options ]** {{ flatten?: [boolean](dataTypes#boolean) | [string](dataTypes#string)[[]](dataTypes#array); ignoreMissing?: [boolean](dataTypes#boolean); onProgress?: [Function](dataTypes#function) }} - 填写选项
-- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, filled }`
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes, filled }`
 
 填写这份文档的表单并写出副本, 同 [pdf.fillForm](pdf#m-fillform). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
 
@@ -393,7 +393,7 @@ doc.close();
 
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
 - **options** {{ text?: [string](dataTypes#string); image?: [string](dataTypes#string); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); position?: [string](dataTypes#string) | [number](dataTypes#number)[[]](dataTypes#array); offsetX?: [number](dataTypes#number); offsetY?: [number](dataTypes#number); rotation?: [number](dataTypes#number); opacity?: [number](dataTypes#number); tile?: [boolean](dataTypes#boolean); gapX?: [number](dataTypes#number); gapY?: [number](dataTypes#number); layer?: `'over'` \| `'under'`; margin?: [number](dataTypes#number); fontSize?: [number](dataTypes#number); color?: [string](dataTypes#string); bold?: [boolean](dataTypes#boolean); italic?: [boolean](dataTypes#boolean); fontPath?: [string](dataTypes#string); width?: [number](dataTypes#number); height?: [number](dataTypes#number); scale?: [number](dataTypes#number); onProgress?: [Function](dataTypes#function) }} - 水印选项
-- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 为这份文档加文字或图片水印并写出副本, 同 [pdf.watermark](pdf#m-watermark), 各键见 [水印与页码](pdf#水印与页码). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
 
@@ -415,7 +415,7 @@ doc.close();
 
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
 - **options** {{ pageNumbers?: [boolean](dataTypes#boolean) | [Object](dataTypes#object); header?: [string](dataTypes#string) | [Object](dataTypes#object); footer?: [string](dataTypes#string) | [Object](dataTypes#object); items?: [Object](dataTypes#object)[[]](dataTypes#array); fontSize?: [number](dataTypes#number); color?: [string](dataTypes#string); margin?: [number](dataTypes#number); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); fontPath?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 印章选项
-- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 为这份文档加页码, 页眉, 页脚与印章并写出副本, 同 [pdf.stamp](pdf#m-stamp), 各键见 [水印与页码](pdf#水印与页码). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
 
@@ -438,7 +438,7 @@ doc.close();
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
 - **layers** { [Object](dataTypes#object)[[]](dataTypes#array) } - 各页的文字与位置, 见 [可搜索 PDF](pdf#可搜索-pdf)
 - **[ options ]** {{ force?: [boolean](dataTypes#boolean); onProgress?: [Function](dataTypes#function) }} - 写入选项
-- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, layerPages, skippedPages, lines }`
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes, layerPages, skippedPages, lines }`
 
 把识别结果写为这份文档的不可见文本层并写出副本, 同 [pdf.addTextLayer](pdf#m-addtextlayer). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
 
@@ -461,7 +461,7 @@ doc.close();
 
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
 - **[ options ]** {{ preset?: `'low'` \| `'medium'` \| `'high'`; imageDpi?: [number](dataTypes#number); imageQuality?: [number](dataTypes#number); removeMetadata?: [boolean](dataTypes#boolean); objectStreams?: [boolean](dataTypes#boolean); onProgress?: [Function](dataTypes#function) }} - 压缩选项
-- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, sourceBytes, images, objectStreams }`
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes, sourceBytes, images, objectStreams }`
 
 压缩这份文档并写出副本, 同 [pdf.compress](pdf#m-compress), 规则见 [压缩](pdf#压缩). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
 
@@ -483,7 +483,7 @@ doc.close();
 
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
 - **info** {{ title?: [string](dataTypes#string) | [null](dataTypes#null); author?: [string](dataTypes#string) | [null](dataTypes#null); subject?: [string](dataTypes#string) | [null](dataTypes#null); keywords?: [string](dataTypes#string) | [null](dataTypes#null); creator?: [string](dataTypes#string) | [null](dataTypes#null) }} - 要修改的文档信息
-- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 修改这份文档的文档信息并写出副本, 同 [pdf.setInfo](pdf#m-setinfo), 但没有选项参数. 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
 
@@ -505,7 +505,7 @@ doc.close();
 
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
 - **items** { [PdfOutlineItem](pdf#pdfoutlineitem)[[]](dataTypes#array) | [null](dataTypes#null) } - 新的目录树, 空数组或 `null` 删除目录
-- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 以 `items` 替换这份文档的目录并写出副本, 同 [pdf.setOutline](pdf#m-setoutline), 但没有选项参数. 只有一个参数时 `doc.setOutline(null)` 的 `null` 是 `items`. 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
 
@@ -535,7 +535,7 @@ doc.close();
 
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](pdf#路径与输出)
 - **[ options ]** {{ pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); force?: [boolean](dataTypes#boolean); ocrDpi?: [number](dataTypes#number); ocrOptions?: [Object](dataTypes#object); onProgress?: [Function](dataTypes#function) }} - 识别选项
-- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, ocrPages, layerPages, skippedPages, lines }`
+- <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes, ocrPages, layerPages, skippedPages, lines }`
 
 识别这份文档的扫描页并写出带文本层的副本, 同 [pdf.makeSearchable](pdf#m-makesearchable). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
 

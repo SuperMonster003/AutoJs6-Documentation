@@ -46,7 +46,7 @@ console.log(pdf.extract(path, '1-3').path); // /sdcard/Documents/3-Paper PDF/rep
 - 压缩: [compress](#m-compress), 见 [压缩](#压缩)
 - 文档属性: [setInfo](#m-setinfo), [setOutline](#m-setoutline), 见 [文档属性](#文档属性)
 
-已安装的插件为 1.0.x 时, 这些方法失败于 `UNSUPPORTED`, 消息以 "需要 3-Paper PDF 1.1.0 或更高版本. 请在插件中心更新后重试." 开头 (随 AutoJs6 的界面语言), 不写出任何文件; 其他方法照常可用. [PdfInfo](#pdfinfo) 的 `formFieldCount` 与 `xfa` 也只在 1.1.0 及以上版本返回.
+已安装的插件为 1.0.x 时, 这些方法失败于 `UNSUPPORTED`, 消息以 "需要 3-Paper PDF 1.1.0 或更高版本. 请在插件中心更新后重试." 开头 (随 AutoJs6 的界面语言), 不写出任何文件; 其他方法照常可用. [PdfInfo](#pdfinfo) 的 `formFieldCount` 与 `xfa` 也只在 1.1.0 及以上版本返回; 写出文件的结果的 `warningCodes` 在 1.0.x 时各项为 `null`, 见 [提示代码](#提示代码).
 
 ## 路径与输出
 
@@ -320,6 +320,46 @@ if (!items.truncated) {
     items.push({ title: '附录', page: pdf.info(path).pageCount, children: [] });
     pdf.setOutline(path, path, items);
 }
+```
+
+## 提示代码
+
+写出文件的方法 (结果为 [PdfResult](#pdfresult) 或 [PdfPaths](#pdfpaths)) 用 `warnings` 说明跳过, 替换或改变了什么, 内容为插件给出的英文. 从 3-Paper PDF 1.1.0 起, 这些结果另有 `warningCodes`: 与 `warnings` 等长, 同一下标为同一条说明的固定代码, 便于脚本按代码显示自己的文字, 或据此决定后续处理.
+
+- 插件为 1.0.x, 或某条说明没有代码时, 对应的项为 `null`.
+- 以后的插件版本可能给出下表以外的代码; 遇到不认识的代码时, 改用 `warnings` 中同一下标的原文.
+- `warnings` 的内容不随代码改变. [PdfDocument](pdfDocumentType) 的同名方法 (包括 `save`) 给出相同的代码, Node.js 与 Bun 的结果也相同.
+
+| 代码 | 方法 | 说明 |
+| --- | --- | --- |
+| `IMAGES_UNDECODABLE` | [compress](#m-compress) | 有图片无法解码 (如 JPEG 2000, 损坏的数据流), 保持原样 |
+| `IMAGES_TOO_LARGE` | [compress](#m-compress) | 有图片太大, 无法在设备上解码, 保持原样 |
+| `OBJECT_STREAMS_NOT_USED` | [compress](#m-compress) | 对象流的写法未通过检查或写出失败, 改用常规写法, 结果的 `objectStreams` 为 `false` |
+| `OUTPUT_NOT_SMALLER` | [compress](#m-compress) | 输出不比源文件小, 照样写出 |
+| `OUTLINE_DAMAGED` | [extract](#m-extract), [delete](#m-delete), [reorder](#m-reorder), [rotate](#m-rotate), [split](#m-split) | 源文件的目录已损坏, 输出不带目录 |
+| `OUTLINE_NOT_ADJUSTED` | [extract](#m-extract), [delete](#m-delete), [reorder](#m-reorder), [rotate](#m-rotate), [split](#m-split) | 目录无法对应到新的页面, 输出不带目录 |
+| `OWNER_PASSWORD_RANDOM` | [encrypt](#m-encrypt) | 没有给出 `ownerPassword` 而撤销了权限, 插件设置了随机的所有者密码; 此后无法解除这份文件的安全设置 |
+| `USER_PASSWORD_IS_OWNER` | [encrypt](#m-encrypt) | 两个密码相同, 用户密码以所有者身份打开, 权限不生效 |
+| `NOT_ENCRYPTED` | [decrypt](#m-decrypt) | 输入没有加密, 原样另存 |
+| `FIELDS_IGNORED` | [fillForm](#m-fillform) | `ignoreMissing` 为 `true` 时忽略了文档中没有的字段名 |
+| `FORM_SCRIPTS_NOT_RUN` | [fillForm](#m-fillform) | 表单中的 JavaScript (格式化, 校验, 计算) 没有执行, 依赖它们的字段保持原值 |
+| `SIGNATURES_INVALIDATED` | [fillForm](#m-fillform) | 已签名的签名字段因填写而失效 |
+| `XFA_REMOVED` | [fillForm](#m-fillform) | 删除了静态 XFA 表单数据, 使阅读器显示填写的值 |
+| `REMOTE_RESOURCES_BLOCKED` | [fromHtml](#m-fromhtml) | 有外部网络内容没有加载 |
+| `FIT_PAGE_SIZE_USED_A4` | [fromText](#m-fromtext), [fromHtml](#m-fromhtml) | `pageSize` 为 `'fit'`, 按 A4 处理 |
+| `IMAGE_DOWNSAMPLED` | [fromImages](#m-fromimages) | 超过 16,000,000 像素的图片降采样后嵌入, 每张图片一条 |
+| `XMP_REMOVED` | [setInfo](#m-setinfo) | XMP 元数据无法解析, 已删除 |
+| `CHARACTERS_REPLACED` | [addTextLayer](#m-addtextlayer), [makeSearchable](#m-makesearchable) | 不同的补充平面字符 (如表情) 超过 2048 个, 其余写为 U+FFFD |
+
+```js
+let texts = {
+    OUTPUT_NOT_SMALLER: '压缩后没有变小',
+    IMAGES_UNDECODABLE: '有图片无法解码, 保持原样',
+};
+let result = pdf.compress('./photos.pdf');
+result.warnings.forEach((warning, i) => {
+    console.warn(texts[result.warningCodes[i]] || warning);
+});
 ```
 
 ---
@@ -629,7 +669,7 @@ list.forEach(i => console.log(i.page, i.index, i.width + 'x' + i.height, i.forma
     - onProgress?: [Function](dataTypes#function);
     - password?: [string](dataTypes#string);
 - }} - 导出选项
-- <ins>**returns**</ins> { [PdfPaths](#pdfpaths) } - `{ paths, warnings }`
+- <ins>**returns**</ins> { [PdfPaths](#pdfpaths) } - `{ paths, warnings, warningCodes }`
 
 把 [images](#m-images) 列出的图片写入输出目录, 每张一个文件. 以 JPEG (`DCTDecode`) 存储的图片原样写出为 `.jpg`, 其他图片解码后无损编码为 `.png`. `namePattern` 默认 `'{name}-p{page}-{index}'`, 其中 `{index}` 为页内序号加 1 (从 1 计), 规则见 [路径与输出](#路径与输出). 超过 16,000,000 像素的图片失败于 `LIMIT_EXCEEDED`, 无法解码的编码 (如 JPEG 2000) 失败于 `UNSUPPORTED`; 任一图片失败时整个调用失败, 已写出的文件被删除.
 
@@ -663,7 +703,7 @@ console.log(r.paths.length, r.paths[0]); // ./catalog-images/img-2-1.jpg
     - displayNames?: ([string](dataTypes#string) | [null](dataTypes#null))[[]](dataTypes#array);
     - onProgress?: [Function](dataTypes#function);
 - }} - 合并选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 按顺序合并多个 PDF. 只有一个输入时写出它的规范化副本.
 
@@ -705,7 +745,7 @@ console.log(r.path, r.pageCount);
     - onProgress?: [Function](dataTypes#function);
     - password?: [string](dataTypes#string);
 - }} - 拆分选项
-- <ins>**returns**</ins> { [PdfPaths](#pdfpaths) } - `{ paths, warnings }`
+- <ins>**returns**</ins> { [PdfPaths](#pdfpaths) } - `{ paths, warnings, warningCodes }`
 
 把文档拆分为多个 PDF 写入输出目录. `ranges` 与 `every` 必须且只能给出一个: `ranges` 每项为一个部分的 [页码范围](#页码与页码范围) (1 至 1000 项), `every` 为每个部分的页数. 部分数超过 1000 时失败于 `LIMIT_EXCEEDED`. `namePattern` 默认 `'{name}-{index}'`, `{index}` 为部分的序号 (从 1 计), `{page}` 展开为空, 规则见 [路径与输出](#路径与输出).
 
@@ -735,7 +775,7 @@ pdf.split('./scan.pdf', { every: 2 }); // 默认输出目录.
 - **path** { [string](dataTypes#string) } - PDF 文件路径
 - **pages** { [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array) } - 要保留的 [页码范围](#页码与页码范围)
 - **[ options ]** {{ onProgress?: [Function](dataTypes#function); password?: [string](dataTypes#string) }} - 选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 只保留 `pages` 中的页, 写到 [默认输出](#路径与输出).
 
@@ -789,7 +829,7 @@ pdf.extract('./report.pdf', './summary.pdf', '1-2');
 - **path** { [string](dataTypes#string) } - PDF 文件路径
 - **pages** { [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array) } - 要删除的 [页码范围](#页码与页码范围)
 - **[ options ]** {{ onProgress?: [Function](dataTypes#function); password?: [string](dataTypes#string) }} - 选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 删除 `pages` 中的页, 写到 [默认输出](#路径与输出). 删除全部页时失败于 `INVALID_ARGUMENT`.
 
@@ -844,7 +884,7 @@ pdf.delete('./scan.pdf', './scan.pdf', '1'); // 删除封面页并写回原文�
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
 - **order** { [number](dataTypes#number)[[]](dataTypes#array) } - 新的页序, 为全部页码的一个排列
 - **[ options ]** {{ onProgress?: [Function](dataTypes#function); password?: [string](dataTypes#string) }} - 选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 按 `order` 重排页面: 结果的第 i 页为原文档的第 `order[i - 1]` 页. `order` 不是全部页码的排列 (缺页, 重复或超出范围) 时失败于 `INVALID_ARGUMENT`.
 
@@ -874,7 +914,7 @@ pdf.reorder('./slides.pdf', './slides-reversed.pdf', [4, 3, 2, 1]);
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
 - **degrees** { [number](dataTypes#number) } - 顺时针旋转的角度, 90 的倍数, -36000 至 36000
 - **[ options ]** {{ pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); onProgress?: [Function](dataTypes#function); password?: [string](dataTypes#string) }} - 选项, `pages` 默认全部页
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 把 `pages` 中的页顺时针旋转 `degrees` 度 (负数为逆时针), 在页面原有的旋转上叠加. 角度不是 90 的倍数时失败于 `INVALID_ARGUMENT`.
 
@@ -911,7 +951,7 @@ pdf.rotate('./scan.pdf', './scan-fixed.pdf', -90);
     - quality?: [number](dataTypes#number) | `'lossless'`;
     - onProgress?: [Function](dataTypes#function);
 - }} - 版式选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 每张图片生成一页, 顺序同 `paths`. 图片为 Android 能解码的格式 (如 JPEG, PNG, WebP), 每张至多 64 MiB; 无法解码的输入失败于 `INVALID_PDF`.
 
@@ -957,7 +997,7 @@ console.log(r.pageCount, r.warnings);
     - title?: [string](dataTypes#string);
     - onProgress?: [Function](dataTypes#function);
 - }} - 版式选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 把纯文本排版为 PDF, 自动换行与分页. 正文的 UTF-8 编码至多 16 MiB, 超出时失败于 `LIMIT_EXCEEDED`.
 
@@ -998,7 +1038,7 @@ console.log(r.pageCount);
     - javaScript?: [boolean](dataTypes#boolean);
     - onProgress?: [Function](dataTypes#function);
 - }} - 版式选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 在插件的 WebView 中排版 HTML 并打印为 PDF. 参数含 `<` 时视为 HTML, 否则视为文件路径; HTML 的 UTF-8 编码至多 16 MiB. 文档标题取页面的 `<title>`.
 
@@ -1041,7 +1081,7 @@ console.log(r.path, r.pageCount, r.warnings);
     - password?: [string](dataTypes#string);
     - onProgress?: [Function](dataTypes#function);
 - }} - 加密选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 以 AES 加密文档. `userPassword` (打开文档所需的密码) 与 `ownerPassword` (所有者密码, 可解除限制) 至少给出一个, 各至多 127 个字符; `keyLength` 默认 256, 为 128 时使用 AES-128. 插件不支持 AES-256 (未声明 `crypto.aes256` 特性) 时 `keyLength: 256` 失败于 `UNSUPPORTED`.
 
@@ -1077,7 +1117,7 @@ pdf.encrypt('./contract.pdf', './contract-locked.pdf', {
 - **path** { [string](dataTypes#string) } - PDF 文件路径
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
 - **[ options ]** {{ password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 解密选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 去掉文档的加密, 写出不加密的副本. 需要所有者密码: 只给用户密码时失败于 `PERMISSION_DENIED`. 输入未加密时原样另存, 并在 `warnings` 中说明.
 
@@ -1139,7 +1179,7 @@ pdf.forms('./application.pdf').forEach(f => console.log(f.name, f.type, f.requir
     - password?: [string](dataTypes#string);
     - onProgress?: [Function](dataTypes#function);
 - }} - 填写选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, filled }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes, filled }`
 
 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
 
@@ -1202,7 +1242,7 @@ console.log(result.path, result.filled);
     - password?: [string](dataTypes#string);
     - onProgress?: [Function](dataTypes#function);
 - }} - 水印选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
 
@@ -1247,7 +1287,7 @@ pdf.watermark('./contract.pdf', null, { image: './seal.png', width: 120, positio
     - password?: [string](dataTypes#string);
     - onProgress?: [Function](dataTypes#function);
 - }} - 印章选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
 
@@ -1287,7 +1327,7 @@ pdf.stamp('./report.pdf', './report-numbered.pdf', {
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
 - **layers** { [Object](dataTypes#object)[[]](dataTypes#array) } - 各页的文字与位置, 见 [可搜索 PDF](#可搜索-pdf)
 - **[ options ]** {{ force?: [boolean](dataTypes#boolean); password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 写入选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, layerPages, skippedPages, lines }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes, layerPages, skippedPages, lines }`
 
 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
 
@@ -1331,7 +1371,7 @@ pdf.addTextLayer('./scanned.pdf', './scanned-text.pdf', [{
     - password?: [string](dataTypes#string);
     - onProgress?: [Function](dataTypes#function);
 - }} - 压缩选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, sourceBytes, images, objectStreams }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes, sourceBytes, images, objectStreams }`
 
 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
 
@@ -1365,7 +1405,7 @@ console.log(result.sourceBytes, result.sizeBytes, result.images.recompressed);
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
 - **info** {{ title?: [string](dataTypes#string) | [null](dataTypes#null); author?: [string](dataTypes#string) | [null](dataTypes#null); subject?: [string](dataTypes#string) | [null](dataTypes#null); keywords?: [string](dataTypes#string) | [null](dataTypes#null); creator?: [string](dataTypes#string) | [null](dataTypes#null) }} - 要修改的文档信息
 - **[ options ]** {{ password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 写出选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
 
@@ -1397,7 +1437,7 @@ pdf.setInfo('./report.pdf', './report.pdf', { title: '季度报告', subject: nu
 - **[ output ]** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, 省略时使用 [默认输出](#路径与输出)
 - **items** { [PdfOutlineItem](#pdfoutlineitem)[[]](dataTypes#array) | [null](dataTypes#null) } - 新的目录树, 空数组或 `null` 删除目录
 - **[ options ]** {{ password?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 写出选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
 
@@ -1438,7 +1478,7 @@ pdf.setOutline('./manual.pdf', './manual.pdf', [
     - password?: [string](dataTypes#string);
     - onProgress?: [Function](dataTypes#function);
 - }} - 识别选项
-- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, ocrPages, layerPages, skippedPages, lines }`
+- <ins>**returns**</ins> { [PdfResult](#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes, ocrPages, layerPages, skippedPages, lines }`
 
 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](#插件版本).
 
@@ -1666,7 +1706,8 @@ AutoJs6 先检查输入文件, 再判断插件是否可用: 输入文件不存�
 - **path** { [string](dataTypes#string) } - 输出文件路径
 - **pageCount** { [number](dataTypes#number) } - 输出的页数
 - **sizeBytes** { [number](dataTypes#number) | [null](dataTypes#null) } - 输出文件大小 (字节)
-- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 跳过或替换了某些内容时的说明, 没有时为空数组
+- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 跳过或替换了某些内容时的说明 (英文), 没有时为空数组
+- **warningCodes** { ([string](dataTypes#string) | [null](dataTypes#null))[[]](dataTypes#array) } - 与 `warnings` 等长, 每条说明的固定代码, 没有代码 (如插件为 1.0.x) 时为 `null`, 见 [提示代码](#提示代码)
 
 部分方法的结果另有以下属性:
 
@@ -1682,7 +1723,8 @@ AutoJs6 先检查输入文件, 再判断插件是否可用: 输入文件不存�
 [split](#m-split) 与 [extractImages](#m-extractimages) 的返回值.
 
 - **paths** { [string](dataTypes#string)[[]](dataTypes#array) } - 写出的文件路径, 按序号排列
-- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 说明, 没有时为空数组
+- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 说明 (英文), 没有时为空数组
+- **warningCodes** { ([string](dataTypes#string) | [null](dataTypes#null))[[]](dataTypes#array) } - 与 `warnings` 等长, 每条说明的固定代码, 没有代码时为 `null`, 见 [提示代码](#提示代码)
 
 ### PdfRenderResult
 

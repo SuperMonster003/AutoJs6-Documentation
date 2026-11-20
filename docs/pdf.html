@@ -852,17 +852,17 @@ console.log(result.filled, result.warnings);
 <p>每个水印或印章的放置方式:</p>
 <ul>
 <li><code>pages</code>: 加在哪些页, 见 <a href="#pdf_3">页码与页码范围</a>, 省略时为全部页.</li>
-<li><code>position</code>: 九个位置名 <code>&#39;top-left&#39;</code>, <code>&#39;top-center&#39;</code>, <code>&#39;top-right&#39;</code>, <code>&#39;center-left&#39;</code>, <code>&#39;center&#39;</code>, <code>&#39;center-right&#39;</code>, <code>&#39;bottom-left&#39;</code>, <code>&#39;bottom-center&#39;</code>, <code>&#39;bottom-right&#39;</code> 之一, 或 <code>[x, y]</code> (磅, 从页面显示时的左上角起算, 指印章方框的左上角). 默认为 <code>&#39;center&#39;</code>. 使用位置名时, 贴着页边的一侧向内缩进 <code>margin</code> (默认 36 磅, 即 0.5 英寸), 居中的行或列不缩进.</li>
-<li><code>offsetX</code> / <code>offsetY</code>: 在上述位置上再平移的磅数, 向右与向下为正.</li>
-<li><code>rotation</code>: 绕印章中心逆时针旋转的角度.</li>
+<li><code>position</code>: 九个位置名 <code>&#39;top-left&#39;</code>, <code>&#39;top-center&#39;</code>, <code>&#39;top-right&#39;</code>, <code>&#39;center-left&#39;</code>, <code>&#39;center&#39;</code>, <code>&#39;center-right&#39;</code>, <code>&#39;bottom-left&#39;</code>, <code>&#39;bottom-center&#39;</code>, <code>&#39;bottom-right&#39;</code> 之一, 或 <code>[x, y]</code> (磅, 从页面显示时的左上角起算, 指印章方框的左上角, 每个坐标 -14400 至 14400). 默认为 <code>&#39;center&#39;</code>. 使用位置名时, 贴着页边的一侧向内缩进 <code>margin</code> (默认 36 磅, 即 0.5 英寸, 0 至 14400), 居中的行或列不缩进.</li>
+<li><code>offsetX</code> / <code>offsetY</code>: 在上述位置上再平移的磅数, 向右与向下为正, -14400 至 14400.</li>
+<li><code>rotation</code>: 绕印章中心逆时针旋转的角度, -36000 至 36000.</li>
 <li><code>opacity</code>: 不透明度, 0 至 1.</li>
-<li><code>tile</code>: 为 <code>true</code> 时把印章 (旋转后) 铺满整页, 相邻两份相隔 <code>gapX</code> / <code>gapY</code> 磅 (默认 72). 每个印章在每页至多平铺 4096 份, 超出时失败于 <code>LIMIT_EXCEEDED</code>, 可加大印章或间距.</li>
+<li><code>tile</code>: 为 <code>true</code> 时把印章 (旋转后) 铺满整页, 相邻两份相隔 <code>gapX</code> / <code>gapY</code> 磅 (默认 72, 0 至 14400). 每个印章在每页至多平铺 4096 份, 超出时失败于 <code>LIMIT_EXCEEDED</code>, 可加大印章或间距.</li>
 <li><code>layer</code>: <code>&#39;over&#39;</code> (默认) 画在页面内容之上, <code>&#39;under&#39;</code> 画在页面内容之下. 扫描件的页面是整页图像, 画在下面会被完全遮住.</li>
 </ul>
 <p>文字印章:</p>
 <ul>
 <li><code>text</code>: 文字, 至多 4096 个字符. 可使用占位符 <code>{page}</code> (页码), <code>{total}</code> (总页数), <code>{date}</code> (写出时的日期, 格式 <code>yyyy-MM-dd</code>, 设备时区) 与 <code>{name}</code> (源文件名, 不含 <code>.pdf</code>).</li>
-<li><code>fontSize</code>: 字号 (磅). 水印与 <code>items</code> 中的文字省略时自动选择, 使最宽的一行为页面显示宽度的一半 (逐页计算).</li>
+<li><code>fontSize</code>: 字号 (磅), 大于 0, 至多 1000. 水印与 <code>items</code> 中的文字省略时自动选择, 使最宽的一行为页面显示宽度的一半 (逐页计算).</li>
 <li><code>color</code>: <code>&#39;#RRGGBB&#39;</code> 或 <code>&#39;#AARRGGBB&#39;</code>. 文字水印默认为灰色 <code>&#39;#808080&#39;</code>, 其他文字默认为黑色.</li>
 <li><code>bold</code> / <code>italic</code>: 粗体与斜体.</li>
 <li><code>fontPath</code>: TrueType 或 OpenType 字体文件的路径, 用于本次调用的全部文字; 省略时使用系统字体.</li>
@@ -870,16 +870,17 @@ console.log(result.filled, result.warnings);
 <p>图片印章:</p>
 <ul>
 <li><code>image</code>: 图片文件的路径. 支持 PNG, JPEG 与 WebP, 文件至多 64 MiB, 解码后至多 16,000,000 像素 (<code>LIMIT_EXCEEDED</code>); 系统无法解码时失败于 <code>INVALID_ARGUMENT</code>. 一次调用中路径相同的图片只嵌入一次.</li>
-<li>大小: <code>width</code> 与 <code>height</code> (磅) 都给出时照用; 只给出一个时按图片的宽高比算出另一个; 都没有时为 <code>scale</code> 乘以像素尺寸 (一像素一磅, 即 72 dpi); 三者都没有时为像素尺寸, 超出页面时等比缩小.</li>
+<li>大小: <code>width</code> 与 <code>height</code> (磅, 大于 0, 至多 14400) 都给出时照用; 只给出一个时按图片的宽高比算出另一个; 都没有时为 <code>scale</code> (大于 0, 至多 100) 乘以像素尺寸 (一像素一磅, 即 72 dpi); 三者都没有时为像素尺寸, 超出页面时等比缩小.</li>
 <li>JPEG 图片原样嵌入, 不重新编码; PNG 与 WebP 图片解码后以无损方式重新编码嵌入, 透明部分保留. 不处理照片的 EXIF 方向信息, 竖拍的照片可能显示为横向.</li>
 </ul>
+<p>长度的上限 14400 磅即 200 英寸. 以上数值超出范围时失败于 <code>INVALID_ARGUMENT</code>, 消息指出是哪个选项, 例如 <code>&#39;options.items[0].rotation&#39; must be -36000.0 to 36000.0</code>.</p>
 <p><a href="#pdf_m_watermark">watermark</a> 的默认值: 位于页面中央, 不透明度 0.3; 文字水印逆时针旋转 45 度, 图片水印不旋转.</p>
 <p><a href="#pdf_m_stamp">stamp</a> 的选项:</p>
 <ul>
 <li><code>pageNumbers</code>: <code>true</code> 在每页底部居中加 <code>&#39;{page} / {total}&#39;</code>. 也可以是对象, 键为 <code>format</code> (默认 <code>&#39;{page} / {total}&#39;</code>), <code>position</code> (默认 <code>&#39;bottom-center&#39;</code>), <code>start</code> 以及下述样式键. <code>start</code> 是加页码的第一页显示的数字 (1 至 1,000,000), 之后逐页递增; 例如封面不加页码, 正文从 1 开始编号: <code>{ pages: &#39;2-&#39;, start: 1 }</code>.</li>
 <li><code>header</code> / <code>footer</code>: 页眉与页脚. 字符串居中显示; 对象可分别给出 <code>left</code>, <code>center</code> 与 <code>right</code> 三段文字及下述样式键.</li>
-<li>样式键 (<code>pageNumbers</code>, <code>header</code> 与 <code>footer</code> 可用): <code>pages</code>, <code>fontSize</code>, <code>color</code>, <code>opacity</code>, <code>bold</code>, <code>italic</code>, <code>offsetX</code>, <code>offsetY</code>, <code>margin</code>, <code>layer</code>.</li>
-<li>顶层的 <code>fontSize</code> (默认 10), <code>color</code>, <code>margin</code> 与 <code>pages</code> 是 <code>pageNumbers</code>, <code>header</code> 与 <code>footer</code> 的默认值, 不作用于 <code>items</code>.</li>
+<li>样式键 (<code>pageNumbers</code>, <code>header</code> 与 <code>footer</code> 可用): <code>pages</code>, <code>fontSize</code>, <code>color</code>, <code>opacity</code>, <code>bold</code>, <code>italic</code>, <code>offsetX</code>, <code>offsetY</code>, <code>margin</code>, <code>layer</code>, 取值范围与上文的同名键相同.</li>
+<li>顶层的 <code>fontSize</code> (默认 10, 大于 0, 至多 1000), <code>color</code>, <code>margin</code> (0 至 14400) 与 <code>pages</code> 是 <code>pageNumbers</code>, <code>header</code> 与 <code>footer</code> 的默认值, 不作用于 <code>items</code>.</li>
 <li><code>items</code>: 印章数组. 每项的 <code>type</code> 为 <code>&#39;text&#39;</code> 或 <code>&#39;image&#39;</code>, 其余为上述放置方式与文字或图片的键; 文字印章另有 <code>pageOffset</code>, 加到它显示的 <code>{page}</code> 上. 文字的键用于图片印章 (或反之) 时失败于 <code>INVALID_ARGUMENT</code>.</li>
 <li>至少要给出 <code>pageNumbers</code>, <code>header</code>, <code>footer</code> 与非空 <code>items</code> 中的一项.</li>
 </ul>
@@ -1254,7 +1255,7 @@ if (items.truncated) {
 <p>把一页渲染为 <a href="imageWrapperType.html">ImageWrapper</a>. 尺寸最多指定一项, 同时给出多项时失败于 <code>INVALID_ARGUMENT</code>:</p>
 <ul>
 <li><code>dpi</code>: 分辨率, 1 至 2400. 都不指定时为 144 dpi.</li>
-<li><code>scale</code>: 相对 72 dpi 的倍数, 必须大于 0 (<code>1</code> 表示每磅一个像素).</li>
+<li><code>scale</code>: 相对 72 dpi 的倍数 (<code>1</code> 表示每磅一个像素), 乘以 72 后须在 <code>dpi</code> 的范围 1 至 2400 内, 即约 0.0139 至 33.33.</li>
 <li><code>width</code> 或 <code>height</code>: 目标宽度或高度 (像素), 另一边按页面比例计算.</li>
 </ul>
 <p>尺寸按页面显示时 (旋转之后) 的方向计算. 位图超过 16,000,000 像素时失败于 <code>LIMIT_EXCEEDED</code>, 消息给出不超限的最大 <code>dpi</code>; 内存放不下时同样为 <code>LIMIT_EXCEEDED</code>. 页面默认画在白色背景上, <code>transparent: true</code> 保留透明背景. 返回的图像使用完毕后应调用其 <code>recycle()</code>.</p>
@@ -1616,8 +1617,8 @@ console.log(r.pageCount, r.warnings);
 </ul>
 <p>把纯文本排版为 PDF, 自动换行与分页. 正文的 UTF-8 编码至多 16 MiB, 超出时失败于 <code>LIMIT_EXCEEDED</code>.</p>
 <ul>
-<li><code>pageSize</code> 默认 <code>&#39;A4&#39;</code>; 给出 <code>&#39;fit&#39;</code> 时按 A4 处理并在 <code>warnings</code> 中说明.</li>
-<li><code>margin</code> 默认 36 磅; <code>fontSize</code> 默认 12 磅, 至多 1000; <code>lineSpacing</code> 为行距倍数, 默认 1, 至多 10.</li>
+<li><code>pageSize</code> 默认 <code>&#39;A4&#39;</code>; 给出 <code>&#39;fit&#39;</code> 时按 A4 处理并在 <code>warnings</code> 中说明; <code>[宽, 高]</code> 的每边为 1 至 14400 磅.</li>
+<li><code>margin</code> 默认 36 磅, 0 至 10000; <code>fontSize</code> 默认 12 磅, 大于 0, 至多 1000; <code>lineSpacing</code> 为行距倍数, 默认 1, 大于 0, 至多 10.</li>
 <li><code>fontPath</code> 为 TrueType 或 OpenType 字体文件的路径; 省略时使用系统默认字体, 中日韩等文字由系统字体回退显示.</li>
 <li><code>title</code> 写入文档信息的标题.</li>
 </ul>
@@ -1653,7 +1654,7 @@ console.log(r.pageCount);
 </ul>
 <p>在插件的 WebView 中排版 HTML 并打印为 PDF. 参数含 <code>&lt;</code> 时视为 HTML, 否则视为文件路径; HTML 的 UTF-8 编码至多 16 MiB. 文档标题取页面的 <code>&lt;title&gt;</code>.</p>
 <ul>
-<li><code>pageSize</code> 默认 <code>&#39;A4&#39;</code>, 给出 <code>&#39;fit&#39;</code> 时按 A4 处理并在 <code>warnings</code> 中说明; <code>margin</code> 默认 36 磅.</li>
+<li><code>pageSize</code> 默认 <code>&#39;A4&#39;</code>, 给出 <code>&#39;fit&#39;</code> 时按 A4 处理并在 <code>warnings</code> 中说明; <code>[宽, 高]</code> 的每边为 1 至 14400 磅. <code>margin</code> 默认 36 磅, 0 至 10000.</li>
 <li><code>javaScript</code> 默认 <code>true</code>, 为 <code>false</code> 时不执行页面中的脚本.</li>
 <li><code>timeout</code> 为等待页面加载的毫秒数 (正整数), 超时失败于 <code>TIMEOUT</code>; 默认不限时.</li>
 <li>插件不加载任何外部内容: <code>http</code>, <code>https</code>, <code>ftp</code> 与 <code>ws</code> 请求以空内容应答并计入 <code>warnings</code>, <code>file</code> 与 <code>content</code> URL 被禁用, 页面也不能导航到其他地址. 图片, 样式与字体等资源请以 <code>data:</code> URL 内嵌. <code>baseUrl</code> 只用于解析页面中的相对引用.</li>

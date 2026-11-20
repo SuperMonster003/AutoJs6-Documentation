@@ -343,6 +343,7 @@
 <li><span class="stability_undefined"><a href="#pdf_pdf">可搜索 PDF</a></span></li>
 <li><span class="stability_undefined"><a href="#pdf_8">压缩</a></span></li>
 <li><span class="stability_undefined"><a href="#pdf_9">文档属性</a></span></li>
+<li><span class="stability_undefined"><a href="#pdf_10">提示代码</a></span></li>
 <li><span class="stability_undefined"><a href="#pdf_m_open">[m] open</a></span><ul>
 <li><span class="stability_undefined"><a href="#pdf_pdf_open_path_options">pdf.open(path, options?)</a></span></li>
 </ul>
@@ -606,7 +607,7 @@
 <li><span class="stability_undefined"><a href="#pdf_pdferror_tostring">pdfError.toString()</a></span></li>
 </ul>
 </li>
-<li><span class="stability_undefined"><a href="#pdf_10">返回对象</a></span><ul>
+<li><span class="stability_undefined"><a href="#pdf_11">返回对象</a></span><ul>
 <li><span class="stability_undefined"><a href="#pdf_pdfinfo">PdfInfo</a></span></li>
 <li><span class="stability_undefined"><a href="#pdf_pdfoutlineitem">PdfOutlineItem</a></span></li>
 <li><span class="stability_undefined"><a href="#pdf_pdfformfield">PdfFormField</a></span></li>
@@ -618,13 +619,13 @@
 <li><span class="stability_undefined"><a href="#pdf_pdfprogress">PdfProgress</a></span></li>
 </ul>
 </li>
-<li><span class="stability_undefined"><a href="#pdf_11">限制</a></span></li>
+<li><span class="stability_undefined"><a href="#pdf_12">限制</a></span></li>
 <li><span class="stability_undefined"><a href="#pdf_examples">示例 (Examples)</a></span><ul>
-<li><span class="stability_undefined"><a href="#pdf_12">读取信息与目录</a></span></li>
-<li><span class="stability_undefined"><a href="#pdf_13">多次读取同一文档</a></span></li>
-<li><span class="stability_undefined"><a href="#pdf_14">页面整理</a></span></li>
+<li><span class="stability_undefined"><a href="#pdf_13">读取信息与目录</a></span></li>
+<li><span class="stability_undefined"><a href="#pdf_14">多次读取同一文档</a></span></li>
+<li><span class="stability_undefined"><a href="#pdf_15">页面整理</a></span></li>
 <li><span class="stability_undefined"><a href="#pdf_pdf_1">截图转 PDF 并加密</a></span></li>
-<li><span class="stability_undefined"><a href="#pdf_15">异步调用与取消</a></span></li>
+<li><span class="stability_undefined"><a href="#pdf_16">异步调用与取消</a></span></li>
 </ul>
 </li>
 </ul>
@@ -699,7 +700,7 @@ console.log(pdf.extract(path, &#39;1-3&#39;).path); // /sdcard/Documents/3-Paper
 <li>压缩: <a href="#pdf_m_compress">compress</a>, 见 <a href="#pdf_8">压缩</a></li>
 <li>文档属性: <a href="#pdf_m_setinfo">setInfo</a>, <a href="#pdf_m_setoutline">setOutline</a>, 见 <a href="#pdf_9">文档属性</a></li>
 </ul>
-<p>已安装的插件为 1.0.x 时, 这些方法失败于 <code>UNSUPPORTED</code>, 消息以 &quot;需要 3-Paper PDF 1.1.0 或更高版本. 请在插件中心更新后重试.&quot; 开头 (随 AutoJs6 的界面语言), 不写出任何文件; 其他方法照常可用. <a href="#pdf_pdf_info_path_options">PdfInfo</a> 的 <code>formFieldCount</code> 与 <code>xfa</code> 也只在 1.1.0 及以上版本返回.</p>
+<p>已安装的插件为 1.0.x 时, 这些方法失败于 <code>UNSUPPORTED</code>, 消息以 &quot;需要 3-Paper PDF 1.1.0 或更高版本. 请在插件中心更新后重试.&quot; 开头 (随 AutoJs6 的界面语言), 不写出任何文件; 其他方法照常可用. <a href="#pdf_pdf_info_path_options">PdfInfo</a> 的 <code>formFieldCount</code> 与 <code>xfa</code> 也只在 1.1.0 及以上版本返回; 写出文件的结果的 <code>warningCodes</code> 在 1.0.x 时各项为 <code>null</code>, 见 <a href="#pdf_10">提示代码</a>.</p>
 <h2>路径与输出<span><a class="mark" href="#pdf_2" id="pdf_2">#</a></span></h2>
 <p>输入文件以路径指定, 相对路径按脚本工作目录解析 (与 <a href="files.html#files_m_path">files.path</a> 相同), 也可使用绝对路径. 不接受 <code>content://</code>, <code>file://</code> 等 URI (<code>INVALID_ARGUMENT</code>, 消息为 &quot;must be a file path, URIs are not accepted&quot;). 路径为空白, 是目录或不存在时, 调用分别失败于 <code>INVALID_ARGUMENT</code>, <code>INVALID_ARGUMENT</code> 与 <code>FILE_NOT_FOUND</code>.</p>
 <p>写出文件的方法有一个可选的输出参数 (<code>output</code> 或 <code>outputDir</code>), 按值的类型判断是否给出:</p>
@@ -967,6 +968,123 @@ if (!items.truncated) {
     pdf.setOutline(path, path, items);
 }
 </code></pre>
+<h2>提示代码<span><a class="mark" href="#pdf_10" id="pdf_10">#</a></span></h2>
+<p>写出文件的方法 (结果为 <a href="#pdf_pdfresult">PdfResult</a> 或 <a href="#pdf_pdfpaths">PdfPaths</a>) 用 <code>warnings</code> 说明跳过, 替换或改变了什么, 内容为插件给出的英文. 从 3-Paper PDF 1.1.0 起, 这些结果另有 <code>warningCodes</code>: 与 <code>warnings</code> 等长, 同一下标为同一条说明的固定代码, 便于脚本按代码显示自己的文字, 或据此决定后续处理.</p>
+<ul>
+<li>插件为 1.0.x, 或某条说明没有代码时, 对应的项为 <code>null</code>.</li>
+<li>以后的插件版本可能给出下表以外的代码; 遇到不认识的代码时, 改用 <code>warnings</code> 中同一下标的原文.</li>
+<li><code>warnings</code> 的内容不随代码改变. <a href="pdfDocumentType.html">PdfDocument</a> 的同名方法 (包括 <code>save</code>) 给出相同的代码, Node.js 与 Bun 的结果也相同.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>代码</th>
+<th>方法</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IMAGES_UNDECODABLE</code></td>
+<td><a href="#pdf_m_compress">compress</a></td>
+<td>有图片无法解码 (如 JPEG 2000, 损坏的数据流), 保持原样</td>
+</tr>
+<tr>
+<td><code>IMAGES_TOO_LARGE</code></td>
+<td><a href="#pdf_m_compress">compress</a></td>
+<td>有图片太大, 无法在设备上解码, 保持原样</td>
+</tr>
+<tr>
+<td><code>OBJECT_STREAMS_NOT_USED</code></td>
+<td><a href="#pdf_m_compress">compress</a></td>
+<td>对象流的写法未通过检查或写出失败, 改用常规写法, 结果的 <code>objectStreams</code> 为 <code>false</code></td>
+</tr>
+<tr>
+<td><code>OUTPUT_NOT_SMALLER</code></td>
+<td><a href="#pdf_m_compress">compress</a></td>
+<td>输出不比源文件小, 照样写出</td>
+</tr>
+<tr>
+<td><code>OUTLINE_DAMAGED</code></td>
+<td><a href="#pdf_m_extract">extract</a>, <a href="#pdf_m_delete">delete</a>, <a href="#pdf_m_reorder">reorder</a>, <a href="#pdf_m_rotate">rotate</a>, <a href="#pdf_m_split">split</a></td>
+<td>源文件的目录已损坏, 输出不带目录</td>
+</tr>
+<tr>
+<td><code>OUTLINE_NOT_ADJUSTED</code></td>
+<td><a href="#pdf_m_extract">extract</a>, <a href="#pdf_m_delete">delete</a>, <a href="#pdf_m_reorder">reorder</a>, <a href="#pdf_m_rotate">rotate</a>, <a href="#pdf_m_split">split</a></td>
+<td>目录无法对应到新的页面, 输出不带目录</td>
+</tr>
+<tr>
+<td><code>OWNER_PASSWORD_RANDOM</code></td>
+<td><a href="#pdf_m_encrypt">encrypt</a></td>
+<td>没有给出 <code>ownerPassword</code> 而撤销了权限, 插件设置了随机的所有者密码; 此后无法解除这份文件的安全设置</td>
+</tr>
+<tr>
+<td><code>USER_PASSWORD_IS_OWNER</code></td>
+<td><a href="#pdf_m_encrypt">encrypt</a></td>
+<td>两个密码相同, 用户密码以所有者身份打开, 权限不生效</td>
+</tr>
+<tr>
+<td><code>NOT_ENCRYPTED</code></td>
+<td><a href="#pdf_m_decrypt">decrypt</a></td>
+<td>输入没有加密, 原样另存</td>
+</tr>
+<tr>
+<td><code>FIELDS_IGNORED</code></td>
+<td><a href="#pdf_m_fillform">fillForm</a></td>
+<td><code>ignoreMissing</code> 为 <code>true</code> 时忽略了文档中没有的字段名</td>
+</tr>
+<tr>
+<td><code>FORM_SCRIPTS_NOT_RUN</code></td>
+<td><a href="#pdf_m_fillform">fillForm</a></td>
+<td>表单中的 JavaScript (格式化, 校验, 计算) 没有执行, 依赖它们的字段保持原值</td>
+</tr>
+<tr>
+<td><code>SIGNATURES_INVALIDATED</code></td>
+<td><a href="#pdf_m_fillform">fillForm</a></td>
+<td>已签名的签名字段因填写而失效</td>
+</tr>
+<tr>
+<td><code>XFA_REMOVED</code></td>
+<td><a href="#pdf_m_fillform">fillForm</a></td>
+<td>删除了静态 XFA 表单数据, 使阅读器显示填写的值</td>
+</tr>
+<tr>
+<td><code>REMOTE_RESOURCES_BLOCKED</code></td>
+<td><a href="#pdf_m_fromhtml">fromHtml</a></td>
+<td>有外部网络内容没有加载</td>
+</tr>
+<tr>
+<td><code>FIT_PAGE_SIZE_USED_A4</code></td>
+<td><a href="#pdf_m_fromtext">fromText</a>, <a href="#pdf_m_fromhtml">fromHtml</a></td>
+<td><code>pageSize</code> 为 <code>&#39;fit&#39;</code>, 按 A4 处理</td>
+</tr>
+<tr>
+<td><code>IMAGE_DOWNSAMPLED</code></td>
+<td><a href="#pdf_m_fromimages">fromImages</a></td>
+<td>超过 16,000,000 像素的图片降采样后嵌入, 每张图片一条</td>
+</tr>
+<tr>
+<td><code>XMP_REMOVED</code></td>
+<td><a href="#pdf_m_setinfo">setInfo</a></td>
+<td>XMP 元数据无法解析, 已删除</td>
+</tr>
+<tr>
+<td><code>CHARACTERS_REPLACED</code></td>
+<td><a href="#pdf_m_addtextlayer">addTextLayer</a>, <a href="#pdf_m_makesearchable">makeSearchable</a></td>
+<td>不同的补充平面字符 (如表情) 超过 2048 个, 其余写为 U+FFFD</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="lang-js">let texts = {
+    OUTPUT_NOT_SMALLER: &#39;压缩后没有变小&#39;,
+    IMAGES_UNDECODABLE: &#39;有图片无法解码, 保持原样&#39;,
+};
+let result = pdf.compress(&#39;./photos.pdf&#39;);
+result.warnings.forEach((warning, i) =&gt; {
+    console.warn(texts[result.warningCodes[i]] || warning);
+});
+</code></pre>
 <hr>
 <p style="font: bold 2em sans-serif; color: #FF7043">pdf</p>
 
@@ -1223,7 +1341,7 @@ list.forEach(i =&gt; console.log(i.page, i.index, i.width + &#39;x&#39; + i.heig
 </ul>
 </li>
 <li>}} - 导出选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfpaths">PdfPaths</a></span> } - <code>{ paths, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfpaths">PdfPaths</a></span> } - <code>{ paths, warnings, warningCodes }</code></li>
 </ul>
 <p>把 <a href="#pdf_m_images">images</a> 列出的图片写入输出目录, 每张一个文件. 以 JPEG (<code>DCTDecode</code>) 存储的图片原样写出为 <code>.jpg</code>, 其他图片解码后无损编码为 <code>.png</code>. <code>namePattern</code> 默认 <code>&#39;{name}-p{page}-{index}&#39;</code>, 其中 <code>{index}</code> 为页内序号加 1 (从 1 计), 规则见 <a href="#pdf_2">路径与输出</a>. 超过 16,000,000 像素的图片失败于 <code>LIMIT_EXCEEDED</code>, 无法解码的编码 (如 JPEG 2000) 失败于 <code>UNSUPPORTED</code>; 任一图片失败时整个调用失败, 已写出的文件被删除.</p>
 <pre><code class="lang-js">let r = pdf.extractImages(&#39;./catalog.pdf&#39;, &#39;./catalog-images&#39;, { pages: &#39;2-3&#39;, namePattern: &#39;img-{page}-{index}&#39; });
@@ -1252,7 +1370,7 @@ console.log(r.paths.length, r.paths[0]); // ./catalog-images/img-2-1.jpg
 </ul>
 </li>
 <li>}} - 合并选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>按顺序合并多个 PDF. 只有一个输入时写出它的规范化副本.</p>
 <ul>
@@ -1290,7 +1408,7 @@ console.log(r.path, r.pageCount);
 </ul>
 </li>
 <li>}} - 拆分选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfpaths">PdfPaths</a></span> } - <code>{ paths, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfpaths">PdfPaths</a></span> } - <code>{ paths, warnings, warningCodes }</code></li>
 </ul>
 <p>把文档拆分为多个 PDF 写入输出目录. <code>ranges</code> 与 <code>every</code> 必须且只能给出一个: <code>ranges</code> 每项为一个部分的 <a href="#pdf_3">页码范围</a> (1 至 1000 项), <code>every</code> 为每个部分的页数. 部分数超过 1000 时失败于 <code>LIMIT_EXCEEDED</code>. <code>namePattern</code> 默认 <code>&#39;{name}-{index}&#39;</code>, <code>{index}</code> 为部分的序号 (从 1 计), <code>{page}</code> 展开为空, 规则见 <a href="#pdf_2">路径与输出</a>.</p>
 <pre><code class="lang-js">let r = pdf.split(&#39;./book.pdf&#39;, &#39;./chapters&#39;, { ranges: [&#39;1-12&#39;, &#39;13-30&#39;, &#39;31-&#39;] });
@@ -1313,7 +1431,7 @@ pdf.split(&#39;./scan.pdf&#39;, { every: 2 }); // 默认输出目录.
 <li><strong>path</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - PDF 文件路径</li>
 <li><strong>pages</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> | <span class="type"><a href="dataTypes.html#datatypes_array">Array</a></span> } - 要保留的 <a href="#pdf_3">页码范围</a></li>
 <li><strong>[ options ]</strong> { <span class="type">{ onProgress?: <a href="dataTypes.html#datatypes_function">Function</a>; password?: <a href="dataTypes.html#datatypes_string">string</a></span> }} - 选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>只保留 <code>pages</code> 中的页, 写到 <a href="#pdf_2">默认输出</a>.</p>
 <pre><code class="lang-js">console.log(pdf.extract(&#39;./report.pdf&#39;, &#39;1-3,5&#39;).path);
@@ -1355,7 +1473,7 @@ pdf.split(&#39;./scan.pdf&#39;, { every: 2 }); // 默认输出目录.
 <li><strong>path</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - PDF 文件路径</li>
 <li><strong>pages</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> | <span class="type"><a href="dataTypes.html#datatypes_array">Array</a></span> } - 要删除的 <a href="#pdf_3">页码范围</a></li>
 <li><strong>[ options ]</strong> { <span class="type">{ onProgress?: <a href="dataTypes.html#datatypes_function">Function</a>; password?: <a href="dataTypes.html#datatypes_string">string</a></span> }} - 选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>删除 <code>pages</code> 中的页, 写到 <a href="#pdf_2">默认输出</a>. 删除全部页时失败于 <code>INVALID_ARGUMENT</code>.</p>
 <pre><code class="lang-js">console.log(pdf.delete(&#39;./scan.pdf&#39;, [2, 4]).pageCount);
@@ -1398,7 +1516,7 @@ pdf.split(&#39;./scan.pdf&#39;, { every: 2 }); // 默认输出目录.
 <li><strong>[ output ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a></span> } - 输出路径, 省略时使用 <a href="#pdf_2">默认输出</a></li>
 <li><strong>order</strong> { <span class="type"><a href="dataTypes.html#datatypes_number">number</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 新的页序, 为全部页码的一个排列</li>
 <li><strong>[ options ]</strong> { <span class="type">{ onProgress?: <a href="dataTypes.html#datatypes_function">Function</a>; password?: <a href="dataTypes.html#datatypes_string">string</a></span> }} - 选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>按 <code>order</code> 重排页面: 结果的第 i 页为原文档的第 <code>order[i - 1]</code> 页. <code>order</code> 不是全部页码的排列 (缺页, 重复或超出范围) 时失败于 <code>INVALID_ARGUMENT</code>.</p>
 <pre><code class="lang-js">pdf.reorder(&#39;./slides.pdf&#39;, &#39;./slides-reversed.pdf&#39;, [4, 3, 2, 1]);
@@ -1421,7 +1539,7 @@ pdf.split(&#39;./scan.pdf&#39;, { every: 2 }); // 默认输出目录.
 <li><strong>[ output ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a></span> } - 输出路径, 省略时使用 <a href="#pdf_2">默认输出</a></li>
 <li><strong>degrees</strong> { <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> } - 顺时针旋转的角度, 90 的倍数, -36000 至 36000</li>
 <li><strong>[ options ]</strong> { <span class="type">{ pages?: <a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> | <span class="type"><a href="dataTypes.html#datatypes_array">Array</a>; onProgress?: <a href="dataTypes.html#datatypes_function">Function</a>; password?: <a href="dataTypes.html#datatypes_string">string</a></span> }} - 选项, <code>pages</code> 默认全部页</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>把 <code>pages</code> 中的页顺时针旋转 <code>degrees</code> 度 (负数为逆时针), 在页面原有的旋转上叠加. 角度不是 90 的倍数时失败于 <code>INVALID_ARGUMENT</code>.</p>
 <pre><code class="lang-js">pdf.rotate(&#39;./scan.pdf&#39;, 90, { pages: &#39;2,4&#39; });
@@ -1453,7 +1571,7 @@ pdf.rotate(&#39;./scan.pdf&#39;, &#39;./scan-fixed.pdf&#39;, -90);
 </ul>
 </li>
 <li>}} - 版式选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>每张图片生成一页, 顺序同 <code>paths</code>. 图片为 Android 能解码的格式 (如 JPEG, PNG, WebP), 每张至多 64 MiB; 无法解码的输入失败于 <code>INVALID_PDF</code>.</p>
 <ul>
@@ -1494,7 +1612,7 @@ console.log(r.pageCount, r.warnings);
 </ul>
 </li>
 <li>}} - 版式选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>把纯文本排版为 PDF, 自动换行与分页. 正文的 UTF-8 编码至多 16 MiB, 超出时失败于 <code>LIMIT_EXCEEDED</code>.</p>
 <ul>
@@ -1531,7 +1649,7 @@ console.log(r.pageCount);
 </ul>
 </li>
 <li>}} - 版式选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>在插件的 WebView 中排版 HTML 并打印为 PDF. 参数含 <code>&lt;</code> 时视为 HTML, 否则视为文件路径; HTML 的 UTF-8 编码至多 16 MiB. 文档标题取页面的 <code>&lt;title&gt;</code>.</p>
 <ul>
@@ -1570,7 +1688,7 @@ console.log(r.path, r.pageCount, r.warnings);
 </ul>
 </li>
 <li>}} - 加密选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>以 AES 加密文档. <code>userPassword</code> (打开文档所需的密码) 与 <code>ownerPassword</code> (所有者密码, 可解除限制) 至少给出一个, 各至多 127 个字符; <code>keyLength</code> 默认 256, 为 128 时使用 AES-128. 插件不支持 AES-256 (未声明 <code>crypto.aes256</code> 特性) 时 <code>keyLength: 256</code> 失败于 <code>UNSUPPORTED</code>.</p>
 <ul>
@@ -1600,7 +1718,7 @@ console.log(r.path, r.pageCount, r.warnings);
 <li><strong>path</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - PDF 文件路径</li>
 <li><strong>[ output ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a></span> } - 输出路径, 省略时使用 <a href="#pdf_2">默认输出</a></li>
 <li><strong>[ options ]</strong> { <span class="type">{ password?: <a href="dataTypes.html#datatypes_string">string</a>; onProgress?: <a href="dataTypes.html#datatypes_function">Function</a></span> }} - 解密选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>去掉文档的加密, 写出不加密的副本. 需要所有者密码: 只给用户密码时失败于 <code>PERMISSION_DENIED</code>. 输入未加密时原样另存, 并在 <code>warnings</code> 中说明.</p>
 <pre><code class="lang-js">pdf.decrypt(&#39;./contract-locked.pdf&#39;, &#39;./contract-open.pdf&#39;, { password: &#39;owner-secret&#39; });
@@ -1649,7 +1767,7 @@ console.log(r.path, r.pageCount, r.warnings);
 </ul>
 </li>
 <li>}} - 填写选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, filled }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes, filled }</code></li>
 </ul>
 <p>需要 3-Paper PDF 1.1.0 及以上版本, 见 <a href="#pdf_1">插件版本</a>.</p>
 <p>按字段名填写表单并写出副本, 结果的 <code>filled</code> 为填写的字段数. 各类型接受的值, <code>null</code> 的含义, 外观, XFA 与签名的处理见 <a href="#pdf_6">表单</a>.</p>
@@ -1707,7 +1825,7 @@ console.log(result.path, result.filled);
 </ul>
 </li>
 <li>}} - 水印选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>需要 3-Paper PDF 1.1.0 及以上版本, 见 <a href="#pdf_1">插件版本</a>.</p>
 <p>在页面上加一个文字或图片水印并写出副本. <code>text</code> 与 <code>image</code> 必须给出其中之一. 文字的键 (<code>fontSize</code>, <code>color</code>, <code>bold</code>, <code>italic</code>, <code>fontPath</code>) 只用于文字水印, 图片的键 (<code>width</code>, <code>height</code>, <code>scale</code>) 只用于图片水印, 用错时失败于 <code>INVALID_ARGUMENT</code>.</p>
@@ -1745,7 +1863,7 @@ pdf.watermark(&#39;./contract.pdf&#39;, null, { image: &#39;./seal.png&#39;, wid
 </ul>
 </li>
 <li>}} - 印章选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>需要 3-Paper PDF 1.1.0 及以上版本, 见 <a href="#pdf_1">插件版本</a>.</p>
 <p>加页码, 页眉, 页脚与文字或图片印章并写出副本. 至少要给出 <code>pageNumbers</code>, <code>header</code>, <code>footer</code> 与非空 <code>items</code> 中的一项; <code>items</code> 至多 64 个, 其中图片至多 16 个.</p>
@@ -1777,7 +1895,7 @@ pdf.watermark(&#39;./contract.pdf&#39;, null, { image: &#39;./seal.png&#39;, wid
 <li><strong>[ output ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a></span> } - 输出路径, 省略时使用 <a href="#pdf_2">默认输出</a></li>
 <li><strong>layers</strong> { <span class="type"><a href="dataTypes.html#datatypes_object">Object</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 各页的文字与位置, 见 <a href="#pdf_pdf">可搜索 PDF</a></li>
 <li><strong>[ options ]</strong> { <span class="type">{ force?: <a href="dataTypes.html#datatypes_boolean">boolean</a>; password?: <a href="dataTypes.html#datatypes_string">string</a>; onProgress?: <a href="dataTypes.html#datatypes_function">Function</a></span> }} - 写入选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, layerPages, skippedPages, lines }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes, layerPages, skippedPages, lines }</code></li>
 </ul>
 <p>需要 3-Paper PDF 1.1.0 及以上版本, 见 <a href="#pdf_1">插件版本</a>.</p>
 <p>把已有的识别结果写为不可见的文本层并写出副本, 页面外观不变, 文字可以搜索与选中. <code>layers</code> 的每项为 <code>{ page, width, height, lines }</code>, <code>lines</code> 的每项为 <code>{ text, bounds }</code>, <code>bounds</code> 是行在 <code>width</code> x <code>height</code> 图像中的像素区域. 已有文字的页默认跳过 (计入 <code>skippedPages</code>), <code>force: true</code> 时照写. <code>layers</code> 可以是空数组, 此时照常写出副本.</p>
@@ -1814,7 +1932,7 @@ pdf.watermark(&#39;./contract.pdf&#39;, null, { image: &#39;./seal.png&#39;, wid
 </ul>
 </li>
 <li>}} - 压缩选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, sourceBytes, images, objectStreams }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes, sourceBytes, images, objectStreams }</code></li>
 </ul>
 <p>需要 3-Paper PDF 1.1.0 及以上版本, 见 <a href="#pdf_1">插件版本</a>.</p>
 <p>降低图片分辨率, 压缩数据流并写出副本. 预设 <code>preset</code> 默认 <code>&#39;medium&#39;</code> (150 dpi, 质量 75), <code>imageDpi</code> (36 至 1200) 与 <code>imageQuality</code> (1 至 100) 优先于预设. 处理的规则与跳过的图片见 <a href="#pdf_8">压缩</a>.</p>
@@ -1839,7 +1957,7 @@ console.log(result.sourceBytes, result.sizeBytes, result.images.recompressed);
 <li><strong>[ output ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a></span> } - 输出路径, 省略时使用 <a href="#pdf_2">默认输出</a></li>
 <li><strong>info</strong> { <span class="type">{ title?: <a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a>; author?: <a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a>; subject?: <a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a>; keywords?: <a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a>; creator?: <a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a></span> }} - 要修改的文档信息</li>
 <li><strong>[ options ]</strong> { <span class="type">{ password?: <a href="dataTypes.html#datatypes_string">string</a>; onProgress?: <a href="dataTypes.html#datatypes_function">Function</a></span> }} - 写出选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>需要 3-Paper PDF 1.1.0 及以上版本, 见 <a href="#pdf_1">插件版本</a>.</p>
 <p>修改文档信息并写出副本. 值为 <code>null</code> 时删除该项, 未给出的键保持不变, 其他键失败于 <code>INVALID_ARGUMENT</code>; 每个值至多 32,767 个字符. <code>producer</code> 与修改日期由插件设置. 文档带有 XMP 元数据时同步修改, 见 <a href="#pdf_9">文档属性</a>.</p>
@@ -1863,7 +1981,7 @@ console.log(result.sourceBytes, result.sizeBytes, result.images.recompressed);
 <li><strong>[ output ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a></span> } - 输出路径, 省略时使用 <a href="#pdf_2">默认输出</a></li>
 <li><strong>items</strong> { <span class="type"><a href="#pdf_pdfoutlineitem">PdfOutlineItem</a><a href="dataTypes.html#datatypes_array">[]</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a></span> } - 新的目录树, 空数组或 <code>null</code> 删除目录</li>
 <li><strong>[ options ]</strong> { <span class="type">{ password?: <a href="dataTypes.html#datatypes_string">string</a>; onProgress?: <a href="dataTypes.html#datatypes_function">Function</a></span> }} - 写出选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes }</code></li>
 </ul>
 <p>需要 3-Paper PDF 1.1.0 及以上版本, 见 <a href="#pdf_1">插件版本</a>.</p>
 <p>以 <code>items</code> 整体替换文档的目录 (书签) 并写出副本. 每项为 <code>{ title, page, children }</code>, 与 <a href="#pdf_m_outline">outline</a> 的返回值形状相同 (<code>level</code> 被忽略); <code>page</code> 为 <code>null</code>, <code>0</code> 或省略时该项没有目标页. 至多 10,000 项, 深度至多 32 层. 只有两个参数时 <code>pdf.setOutline(path, null)</code> 的 <code>null</code> 是 <code>items</code>.</p>
@@ -1898,7 +2016,7 @@ console.log(result.sourceBytes, result.sizeBytes, result.images.recompressed);
 </ul>
 </li>
 <li>}} - 识别选项</li>
-<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, ocrPages, layerPages, skippedPages, lines }</code></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#pdf_pdfresult">PdfResult</a></span> } - <code>{ path, pageCount, sizeBytes, warnings, warningCodes, ocrPages, layerPages, skippedPages, lines }</code></li>
 </ul>
 <p>需要 3-Paper PDF 1.1.0 及以上版本, 见 <a href="#pdf_1">插件版本</a>.</p>
 <p>用已安装的 OCR 插件识别扫描页, 写入不可见的文本层并写出副本. 默认只识别没有文字的页, <code>force: true</code> 识别范围内的每一页. <code>ocrDpi</code> 默认 300 (1 至 2400), <code>ocrOptions</code> 与 <a href="#pdf_m_text">text</a> 的同名选项相同. 没有可用的 OCR 引擎时失败于 <code>OCR_UNAVAILABLE</code>.</p>
@@ -2041,7 +2159,7 @@ session.on(&#39;close&#39;, e =&gt; console.log(&#39;closed:&#39;, e.reason));
 </tr>
 <tr>
 <td>LIMIT_EXCEEDED</td>
-<td>超出 <a href="#pdf_11">限制</a> 中的任一上限, 或位图内存不足</td>
+<td>超出 <a href="#pdf_12">限制</a> 中的任一上限, 或位图内存不足</td>
 </tr>
 <tr>
 <td>SESSION_CLOSED</td>
@@ -2094,7 +2212,7 @@ session.on(&#39;close&#39;, e =&gt; console.log(&#39;closed:&#39;, e.reason));
 <ul>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 形如 <code>PdfError [CODE]: message</code></li>
 </ul>
-<h2>返回对象<span><a class="mark" href="#pdf_10" id="pdf_10">#</a></span></h2>
+<h2>返回对象<span><a class="mark" href="#pdf_11" id="pdf_11">#</a></span></h2>
 <h3>PdfInfo<span><a class="mark" href="#pdf_pdfinfo" id="pdf_pdfinfo">#</a></span></h3>
 <p><a href="#pdf_m_info">pdf.info</a> 与 <a href="pdfDocumentType.html#pdfdocumenttype_m_info">PdfDocument#info</a> 的返回值.</p>
 <ul>
@@ -2155,7 +2273,8 @@ session.on(&#39;close&#39;, e =&gt; console.log(&#39;closed:&#39;, e.reason));
 <li><strong>path</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 输出文件路径</li>
 <li><strong>pageCount</strong> { <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> } - 输出的页数</li>
 <li><strong>sizeBytes</strong> { <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a></span> } - 输出文件大小 (字节)</li>
-<li><strong>warnings</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 跳过或替换了某些内容时的说明, 没有时为空数组</li>
+<li><strong>warnings</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 跳过或替换了某些内容时的说明 (英文), 没有时为空数组</li>
+<li><strong>warningCodes</strong> { <span class="type">(<a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a>)<a href="dataTypes.html#datatypes_array">[]</a></span> } - 与 <code>warnings</code> 等长, 每条说明的固定代码, 没有代码 (如插件为 1.0.x) 时为 <code>null</code>, 见 <a href="#pdf_10">提示代码</a></li>
 </ul>
 <p>部分方法的结果另有以下属性:</p>
 <ul>
@@ -2170,7 +2289,8 @@ session.on(&#39;close&#39;, e =&gt; console.log(&#39;closed:&#39;, e.reason));
 <p><a href="#pdf_m_split">split</a> 与 <a href="#pdf_m_extractimages">extractImages</a> 的返回值.</p>
 <ul>
 <li><strong>paths</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 写出的文件路径, 按序号排列</li>
-<li><strong>warnings</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 说明, 没有时为空数组</li>
+<li><strong>warnings</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 说明 (英文), 没有时为空数组</li>
+<li><strong>warningCodes</strong> { <span class="type">(<a href="dataTypes.html#datatypes_string">string</a></span> | <span class="type"><a href="dataTypes.html#datatypes_null">null</a>)<a href="dataTypes.html#datatypes_array">[]</a></span> } - 与 <code>warnings</code> 等长, 每条说明的固定代码, 没有代码时为 <code>null</code>, 见 <a href="#pdf_10">提示代码</a></li>
 </ul>
 <h3>PdfRenderResult<span><a class="mark" href="#pdf_pdfrenderresult" id="pdf_pdfrenderresult">#</a></span></h3>
 <p><a href="#pdf_m_rendertofile">renderToFile</a> 的返回值.</p>
@@ -2188,7 +2308,7 @@ session.on(&#39;close&#39;, e =&gt; console.log(&#39;closed:&#39;, e.reason));
 <li><strong>stage</strong> { <code>&#39;opening&#39;</code> | <code>&#39;processing&#39;</code> | <code>&#39;writing&#39;</code> | <code>&#39;verifying&#39;</code> | <code>&#39;ocr&#39;</code> } - 当前阶段</li>
 <li><strong>current</strong> / <strong>total</strong> { <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> } - 当前阶段已完成与总共的项数 (页, 输入或图片)</li>
 </ul>
-<h2>限制<span><a class="mark" href="#pdf_11" id="pdf_11">#</a></span></h2>
+<h2>限制<span><a class="mark" href="#pdf_12" id="pdf_12">#</a></span></h2>
 <table>
 <thead>
 <tr>
@@ -2292,14 +2412,14 @@ session.on(&#39;close&#39;, e =&gt; console.log(&#39;closed:&#39;, e.reason));
 </tbody>
 </table>
 <h2>示例 (Examples)<span><a class="mark" href="#pdf_examples" id="pdf_examples">#</a></span></h2>
-<h3>读取信息与目录<span><a class="mark" href="#pdf_12" id="pdf_12">#</a></span></h3>
+<h3>读取信息与目录<span><a class="mark" href="#pdf_13" id="pdf_13">#</a></span></h3>
 <pre><code class="lang-js">let path = &#39;./manual.pdf&#39;;
 let info = pdf.info(path);
 console.log(info.pageCount + &#39; 页, PDF &#39; + info.version + (info.encrypted ? &#39;, 已加密&#39; : &#39;&#39;));
 console.log(info.title || &#39;(无标题)&#39;, &#39;/&#39;, info.author || &#39;(无作者)&#39;);
 pdf.outline(path).forEach(item =&gt; console.log(item.title, item.page));
 </code></pre>
-<h3>多次读取同一文档<span><a class="mark" href="#pdf_13" id="pdf_13">#</a></span></h3>
+<h3>多次读取同一文档<span><a class="mark" href="#pdf_14" id="pdf_14">#</a></span></h3>
 <pre><code class="lang-js">let doc = pdf.open(&#39;./manual.pdf&#39;);
 try {
     for (let page = 1; page &lt;= doc.pageCount; page++) {
@@ -2312,7 +2432,7 @@ try {
     doc.close();
 }
 </code></pre>
-<h3>页面整理<span><a class="mark" href="#pdf_14" id="pdf_14">#</a></span></h3>
+<h3>页面整理<span><a class="mark" href="#pdf_15" id="pdf_15">#</a></span></h3>
 <pre><code class="lang-js">let src = &#39;./scan.pdf&#39;;
 let kept = pdf.delete(src, &#39;./work/1.pdf&#39;, &#39;1&#39;); // 删除第 1 页.
 let turned = pdf.rotate(kept.path, &#39;./work/2.pdf&#39;, 180, { pages: &#39;2-&#39; });
@@ -2325,7 +2445,7 @@ let made = pdf.fromImages(shots, &#39;./shots.pdf&#39;, { pageSize: &#39;A4&#39;
 pdf.encrypt(made.path, made.path, { userPassword: &#39;2468&#39;, permissions: [&#39;print&#39;] });
 console.log(pdf.info(made.path, { password: &#39;2468&#39; }).permissions);
 </code></pre>
-<h3>异步调用与取消<span><a class="mark" href="#pdf_15" id="pdf_15">#</a></span></h3>
+<h3>异步调用与取消<span><a class="mark" href="#pdf_16" id="pdf_16">#</a></span></h3>
 <pre><code class="lang-js">let job = pdf.splitAsync(&#39;./big.pdf&#39;, &#39;./parts&#39;, {
     every: 50,
     onProgress: p =&gt; console.log(p.stage, p.current + &#39;/&#39; + p.total),

@@ -251,6 +251,8 @@ AutoJs6 6.8.0 的通用加载实现只处理目录中的直接文件. **isRecurs
 
 加载过某个文件的脚本全部结束后, 该文件的类加载器随之释放, 之后启动的脚本需要使用其中的类时应再次加载该文件. 只要仍有加载过该文件的脚本在运行, 其中的类对所有脚本可见.
 
+在打包应用中照常可用: `.dex` 文件不需要转换, 与打包时是否勾选 "运行时 DEX 编译" 无关 (参阅 [项目配置 > 运行时 DEX 编译](projectConfig#运行时-dex-编译)).
+
 ### loadDex(directory, isRecursive)
 
 **`6.3.2`** **`Overload 2/2`**
@@ -317,6 +319,8 @@ console.log(document.text());
 通过用户显式选择的独立 R8 provider, 以 full-release 配置编译一个 JAR, 验证完整产物事务后将其中的 DEX 加入当前脚本类加载器.
 
 此方法会执行 shrinking, optimization 和 obfuscation. 调用前必须在开发者选项的 R8 编译器设置中选择一个与宿主同签名的精确 service 组件. R8 选择默认关闭, 且 **keepRules** 至少包含一个非空规则文件. 未选择 provider, provider 不可用, 协议或身份不匹配, 编译失败, 产物损坏, 缓存失败及 DEX 加载失败都会直接抛出异常. 此入口没有 D8/dx 语义回退.
+
+在打包应用中不可用: 打包应用没有 R8 编译器设置, 使用自己的签名, 也无法调用与 AutoJs6 同签名的 provider, 调用时抛出异常 (信息含 "Explicit R8 compiler is disabled or has no exact component selection"). 打包应用需要加载 jar 时使用 [runtime.loadJar](#m-loadjar): 项目内的 jar 在打包时已转换为 DEX, 运行时才得到的 class jar 需要打包时勾选 "运行时 DEX 编译" (参阅 [项目配置 > 运行时 DEX 编译](projectConfig#运行时-dex-编译)).
 
 ```js
 runtime.loadJarWithR8(

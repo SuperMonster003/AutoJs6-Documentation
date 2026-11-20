@@ -288,21 +288,22 @@
 
 | 值 | 语言 | 不保留时约减少 |
 | --- | --- | ---: |
-| `zh-Hans` | 简体中文 | 0.28 MiB |
-| `zh-Hant-HK` | 繁体中文 (香港) | 0.22 MiB |
-| `zh-Hant-TW` | 繁体中文 (台湾) | 0.23 MiB |
+| `zh-Hans` | 简体中文 | 0.14 MiB |
+| `zh-Hant-HK` | 繁体中文 (香港) | 0.11 MiB |
+| `zh-Hant-TW` | 繁体中文 (台湾) | 0.12 MiB |
 | `en` | 英文 | 始终保留 |
-| `fr` | 法文 | 0.38 MiB |
-| `es` | 西班牙文 | 0.37 MiB |
-| `ja` | 日文 | 0.42 MiB |
-| `ko` | 韩文 | 0.39 MiB |
-| `ru` | 俄文 | 0.53 MiB |
-| `ar` | 阿拉伯文 | 0.44 MiB |
+| `fr` | 法文 | 0.19 MiB |
+| `es` | 西班牙文 | 0.19 MiB |
+| `ja` | 日文 | 0.21 MiB |
+| `ko` | 韩文 | 0.19 MiB |
+| `ru` | 俄文 | 0.26 MiB |
+| `ar` | 阿拉伯文 | 0.21 MiB |
 
-- 打包时移除其余语言的界面文字与语言文件, 系统的应用语言列表只列出保留的语言, 安装包随之变小 (每种语言减少的体积见上表, 为 AutoJs6 6.8.1 的 arm64-v8a 模板上测得的约数; 只保留简体中文与英文时约小 3 MiB). 只影响打包应用自带的界面文字, 不影响脚本中的文字.
+- 打包时移除其余语言的界面文字与语言文件, 系统的应用语言列表只列出保留的语言, 安装包随之变小. 每种语言减少的体积见上表, 为 AutoJs6 6.8.1 模板中该语言界面文字的字节数, 与所选 ABI 无关; 只保留简体中文与英文时约小 1.5 MiB. AutoJs6 6.8.1 起打包应用不再带只供 AutoJs6 使用的文字, 各语言的体积因此约为此前的一半. 只影响打包应用自带的界面文字, 不影响脚本中的文字.
 - 英文与默认资源始终保留, 不写 `en` 也会保留. 设备语言不在保留的语言中时, 打包应用的界面显示英文.
 - 未设置或为空数组时保留全部语言. 打包页选中全部语言时不写此项, 因此保持默认的项目 `project.json` 不变.
-- 打包页载入时不区分大小写, 并识别 `zh-CN`, `zh-SG` (简体中文), `zh-HK`, `zh-MO` (繁体中文 (香港)) 与 `zh-TW` (繁体中文 (台湾)) 等写法, 保存时写成上表中的值. 不在上表中的语言 (例如 `pt`) 被忽略, 打包时在构建结果的警告中列出.
+- 打包页载入时不区分大小写, 把 `_` 视同 `-`, 并识别 `zh-CN`, `zh-SG` (简体中文), `zh-HK`, `zh-MO` (繁体中文 (香港)) 与 `zh-TW` (繁体中文 (台湾)) 等写法来显示勾选状态; 在 "保留语言" 对话框中确定后写成上表中的值.
+- 未经该对话框修改时按原文打包: 不在上表中的语言 (例如 `pt`) 被忽略, 打包成功的对话框中列出被忽略的语言; 每项须为 `语言[-文字][-地区]` 形式的语言标签且只用 `-` 连接, 写成 `zh_TW` 或 `zh-rTW` 等形式时打包失败 (错误信息为 "Project locales contains an invalid language tag.").
 
 ### node
 
@@ -763,9 +764,17 @@ Screen capture foreground service not started: the manifest of this app does not
 
 打包页 "支持库" 之后的 "打包内容" 一段 (AutoJs6 6.8.1 起) 包含 "保留语言", "系统服务" 与 "运行时 DEX 编译" 三项, 分别对应 [locales](#locales), [accessibilityService](#accessibilityservice) 与 [notificationListenerService](#notificationlistenerservice), 以及 [libs](#libs) 中的 `Runtime DEX Compilation`.
 
-- 各项只在已安装的 APK Builder Template 插件支持时显示 (插件 1.3.0 及以上). 插件不支持的项不显示, 三项都不支持时整段不显示.
+- 各项只在已安装的 APK Builder Template 插件支持时显示 (插件 1.3.0 及以上). 插件不支持的项不显示, 三项都不支持时整段不显示. 用早于 1.3.0 的插件打包时这几项不起作用: 保留全部语言, 声明两项服务, 并自带 DEX 编译器.
 - 三项都保持默认值时不写入 `project.json`, 已有项目的文件不变.
+- 已有项目 (`project.json` 中没有这几项) 用插件 1.3.0 及以上重新打包时, 保留全部语言并声明两项服务, 与此前相同; 但不再带 DEX 编译器, 加载运行时才得到的 class jar 的项目需要勾选 "运行时 DEX 编译" (见 [运行时 DEX 编译](#运行时-dex-编译)).
 - 打包配置的 "固定字段" 中有 "打包内容" 一项, 默认不固定: 套用配置时以 `project.json` 中的这几项为准.
+
+AutoJs6 6.8.1 的模板比此前约小 11 MiB (universal 模板由 38.6 MiB 减至 27.6 MiB), 节省的部分与所选 ABI 无关:
+
+- 默认不带 DEX 编译器, 约 6.4 MiB (见 [运行时 DEX 编译](#运行时-dex-编译)).
+- 不再带只供 AutoJs6 使用的界面代码, 资源与文字, 约 4.8 MiB (参阅 [疑难解答 > 打包应用中没有的 AutoJs6 页面与类](qa#打包应用中没有的-autojs6-页面与类)).
+
+再取消部分语言时还能减少更多, 见 [locales](#locales).
 
 ### 保留语言
 
@@ -773,17 +782,19 @@ Screen capture foreground service not started: the manifest of this app does not
 
 ### 系统服务
 
-摘要显示 "全部声明", "不声明: ..." 或 "均不声明". 点按后在原处展开 "无障碍服务" 与 "通知监听服务" 两个勾选项, 默认都勾选. 取消勾选的服务不会被打包应用声明: 打包应用不出现在系统的无障碍设置或通知使用权列表中, 脚本使用依赖它的功能时抛出错误 (见 [accessibilityService](#accessibilityservice) 与 [notificationListenerService](#notificationlistenerservice)).
+摘要显示 "全部声明", "不声明: ..." 或 "均不声明". 点按后在原处展开 "无障碍服务" 与 "通知监听服务" 两个勾选项, 默认都勾选. 取消勾选的服务不会被打包应用声明: 打包应用不出现在系统的无障碍设置或通知使用权列表中, 脚本使用依赖它的功能时抛出错误 (见 [accessibilityService](#accessibilityservice) 与 [notificationListenerService](#notificationlistenerservice)). 此项只删去应用清单中的服务声明, 对安装包体积几乎没有影响.
 
 ### 运行时 DEX 编译
 
-勾选后打包应用带上 DEX 编译器 (约 6 MiB), 使脚本能加载应用在运行时才得到的 class jar, 例如下载的或脚本写出的 jar. 勾选时在 [libs](#libs) 中写入 `Runtime DEX Compilation`, 默认不勾选.
+勾选后打包应用带上 DEX 编译器 (约 6.4 MiB, 与所选 ABI 无关), 使脚本能加载应用在运行时才得到的 class jar, 例如下载的或脚本写出的 jar. 勾选时在 [libs](#libs) 中写入 `Runtime DEX Compilation`, 默认不勾选.
 
-- 用 APK Builder Template 插件 1.3.0 及以上打包的应用默认不带 DEX 编译器 (R8 / D8), 因此比此前约小 6 MiB.
+- 用 APK Builder Template 插件 1.3.0 及以上打包的应用默认不带 DEX 编译器 (R8 / D8), 因此比此前约小 6.4 MiB.
 - 项目内的 `.jar` 与 `.aar` 在打包时已转换为 DEX (AutoJs6 6.8.1 起), 打包应用用 [runtime.loadJar](runtime#m-loadjar) 与 [runtime.loadAar](runtime#m-loadaar) 加载它们不需要勾选. 已含 DEX 的 jar 与 `.dex` 文件也不需要.
 - 未勾选时, 打包应用加载运行时才得到的 class jar 会抛出错误, 提示在打包页勾选 "运行时 DEX 编译" 后重新打包, 或把该 jar 放进项目随应用一起打包.
 - 项目源码中出现 `loadJar(`, `loadAar(` 或 `loadDex(` 而未勾选时, 该项下方提示调用所在的文件; 点按打包时再提示一次, 可以继续打包或返回勾选. 预检只提示, 不会自动勾选.
 - 已安装的插件早于 1.3.0 时打包页不显示此项, 打出的应用仍自带 DEX 编译器.
+- 勾选了此项但插件所带的运行时缺少 DEX 编译器时, 应用按未勾选打包, 打包成功的对话框中提示在插件中心更新模板插件后重新打包.
+- [runtime.loadDex](runtime#m-loaddex) 加载 `.dex` 文件不需要此项. [runtime.loadJarWithR8](runtime#m-loadjarwithr8) 在打包应用中不可用, 与此项无关.
 
 ---
 

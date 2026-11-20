@@ -297,6 +297,32 @@ Android 11 及以上使用 "所有文件访问" 设置. Android 10 及以下申�
 
 同时关闭桌面入口时, 缺少必要存储权限期间会保留桌面入口供用户恢复. 授权后重新启动会应用原有隐藏设置; 也可从打包应用设置页点击 "运行脚本". 开机入口缺少权限时记录停止原因, 保留恢复入口, 不自动弹出授权页面. 存储授权不会豁免开机启动, 后台服务或音频播放的其他系统限制.
 
+### 打包应用中没有的 AutoJs6 页面与类
+
+__`6.8.1`__
+
+打包应用只带运行脚本所需的部分. AutoJs6 自身的页面 (主页, 文件管理, 代码编辑器, 设置, 文档, 打包页等), 以及桌面小部件, 快捷方式, 快捷设置磁贴与 Tasker 插件, 都不在打包应用中. 打包应用有自己的日志页与设置页.
+
+AutoJs6 6.8.1 起, 这些页面与功能的代码, 资源与文字也不再打进打包应用 (此前虽然打进了打包应用, 但其中的页面没有在打包应用中声明, 无法打开), 模板因此约小 4.8 MiB (参阅 [项目配置 > 打包内容](projectConfig#打包内容)). 对脚本的影响:
+
+- 按类名引用 AutoJs6 的界面类 (例如 `org.autojs.autojs.ui` 下的类) 时, 在打包应用中得到的是 Java 包对象而不是类: 用它创建对象或调用静态方法时抛出 TypeError, 传给 importClass 时抛出 "must be called with a class" 错误.
+- 这些类不是 AutoJs6 的公开 API, 在 AutoJs6 中也可能随版本变化, 脚本不应依赖它们.
+- 需要判断时, 可以检查 `typeof` 的结果: 类存在时为 `"function"`, 不存在时为 `"object"` (Java 包对象).
+
+```js
+let MainActivity = Packages.org.autojs.autojs.ui.main.MainActivity;
+if (typeof MainActivity !== 'function') {
+    console.log('当前应用中没有这个类');
+}
+```
+
+替代做法:
+
+- 打开页面: [app.startActivity](app#m-startactivity) 在打包应用中可以用 `settings` (`preferences`, `pref`) 与 `console` (`log`) 打开打包应用自己的设置页与日志页, 其他页面简称抛出错误. 打开系统页面或其他应用时使用 Intent (例如指定 action 与 data).
+- [console.launch](console#m-launch) 在打包应用中没有效果, 改用 `app.startActivity('console')`.
+- 布局分析 (参阅 [app.sendBroadcast](app#app-sendbroadcast-name)) 在打包应用中可用, 但菜单中没有 "生成代码", 该功能只在 AutoJs6 中提供.
+- 其他功能使用 AutoJs6 提供的脚本 API, 不调用 AutoJs6 的内部类.
+
 ## 代码转换
 
 AutoJs6 支持直接调用 [ Java / Android / 扩展库 ] 等 API.<br>

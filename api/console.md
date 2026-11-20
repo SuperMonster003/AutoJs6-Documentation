@@ -366,6 +366,8 @@ setTimeout(console.reset, 2e3); /* 2 秒钟后重置. */
 
 此方法相当于是 AutoJs6 首页右上区域点击 "日志" 图标的代码实现.
 
+在打包应用中此方法没有效果, 也不抛出异常 (打包应用中没有 AutoJs6 的日志页). 需要打开打包应用自己的日志页时使用 `app.startActivity('console')` (参阅 [app.startActivity](app#m-startactivity)).
+
 ## [m] build
 
 ### build(options?)

@@ -796,7 +796,7 @@ xlsx.convert(&#39;./legacy.csv&#39;, &#39;./legacy-utf8.csv&#39;, { encoding: &#
 <p>写入公式有两种方式: 值为 <code>{ f: &#39;SUM(B2:B9)&#39; }</code> 对象 (<code>=</code> 可省略), 或者以 <code>=</code> 开头的字符串并给出选项 <code>formulas: true</code>. 公式有语法错误时失败于 <code>FORMULA_ERROR</code>, 错误的 <code>sheet</code> 与 <code>ref</code> 指出位置.</p>
 <p>Excel 2007 以后新增的函数按 Excel 的方式存储, 读回的公式文本带有 <code>_xlfn.</code> 前缀:</p>
 <ul>
-<li>xlsx 与 xlsm: Excel 2010 及以后新增的函数 (例如 <code>STDEV.S</code>, <code>IFS</code>, <code>CONCAT</code>, <code>XLOOKUP</code>) 写入时加上 <code>_xlfn.</code> 前缀 (<code>FILTER</code>, <code>SORT</code> 等动态数组函数为 <code>_xlfn._xlws.</code>), 读回为 <code>_xlfn.IFS(...)</code> 形式; Excel 2007 已有的函数 (例如 <code>IFERROR</code>, <code>SUMIFS</code>, <code>COUNTIFS</code>, <code>AVERAGEIF</code>, <code>AVERAGEIFS</code>) 不加前缀.</li>
+<li>xlsx 与 xlsm: Excel 2010 及以后新增的函数 (例如 <code>STDEV.S</code>, <code>IFS</code>, <code>CONCAT</code>, <code>XLOOKUP</code>) 写入时加上 <code>_xlfn.</code> 前缀 (<code>FILTER</code>, <code>SORT</code> 等动态数组函数为 <code>_xlfn._xlws.</code>), 读回为 <code>_xlfn.IFS(...)</code> 形式; Excel 2007 已有的函数 (例如 <code>IFERROR</code>, <code>SUMIFS</code>, <code>COUNTIFS</code>, <code>AVERAGEIF</code>, <code>AVERAGEIFS</code>) 不加前缀. 条件格式 (含色阶, 数据条与图标集的数值点) 与数据有效性中的公式同样如此; 3-Tally Sheet 1.0.x 写入 xlsx 的这些规则公式不加前缀.</li>
 <li>xls: Excel 2007 及以后新增的函数都以带 <code>_xlfn.</code> 的名称存储, 例如写入 <code>IFERROR(A1,0)</code> 后读回 <code>_xlfn.IFERROR(A1,0)</code>. 条件格式, 数据有效性与定义名称中的公式同样如此. Excel 2003 分析工具库的函数 (例如 <code>EOMONTH</code>) 在 xls 中仍为加载项函数.</li>
 <li>读回的带前缀公式可以原样写回, 插件按同一个函数识别; 写入时不必自己加前缀. Excel 打开文件时显示的公式不带前缀.</li>
 </ul>

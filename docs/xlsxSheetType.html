@@ -913,7 +913,7 @@ sheet.setRows(sheet.rows + 1, [[&#39;=NOW()&#39;, &#39;检查&#39;]], { formulas
 <li><strong>[ count = 1 ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> } - 插入的行数</li>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_void">void</a></span> }</li>
 </ul>
-<p>在第 <code>at</code> 行之前插入 <code>count</code> 个空行. 与 Excel 一样, 位置下方的单元格及其公式, 工作簿中对它们的引用, 合并区域, 批注, 超链接, 图片, 条件格式, 数据有效性, 以及 xlsx 工作表的自动筛选与表格随之下移; 跨越插入位置的合并区域, 表格或图片随之增大. xls 工作表的数据有效性从 3-Tally Sheet 1.1.0 起随之移动, 此前留在原处.</p>
+<p>在第 <code>at</code> 行之前插入 <code>count</code> 个空行. 与 Excel 一样, 位置下方的单元格及其公式, 工作簿中对它们的引用, 合并区域, 批注, 超链接, 图片, 条件格式, 数据有效性, 以及 xlsx 工作表的自动筛选与表格随之下移; 跨越插入位置的合并区域, 表格或图片随之增大. 条件格式与数据有效性公式中的引用像单元格公式一样随之调整, 其他工作表中指向本表的规则公式也随之更新. 以下行为从 3-Tally Sheet 1.1.0 起: xls 工作表的数据有效性随之移动, 此前留在原处; xlsx 工作表的数据有效性公式与其他工作表中指向本表的规则公式随之调整, 此前保持不变.</p>
 <p>插入会把有内容的单元格挤出工作表时失败于 <code>LIMIT_EXCEEDED</code>; 拆开数组公式时失败于 <code>INVALID_ARGUMENT</code>.</p>
 <h2>[m#] insertRowsAsync<span><a class="mark" href="#xlsxsheettype_m_insertrowsasync" id="xlsxsheettype_m_insertrowsasync">#</a></span></h2>
 <h3>sheet.insertRowsAsync(at, count?)<span><a class="mark" href="#xlsxsheettype_sheet_insertrowsasync_at_count" id="xlsxsheettype_sheet_insertrowsasync_at_count">#</a></span></h3>
@@ -949,7 +949,7 @@ sheet.setRows(sheet.rows + 1, [[&#39;=NOW()&#39;, &#39;检查&#39;]], { formulas
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_void">void</a></span> }</li>
 </ul>
 <p>在 <code>at</code> 列之前插入 <code>count</code> 个空列, 右侧的内容与列宽右移, 规则同 <a href="#xlsxsheettype_m_insertrows">insertRows</a>.</p>
-<p>xls 工作表的条件格式与数据有效性公式中的跨表引用像 Excel 那样保留列偏移: 在规则所在的工作表插入列时, D6:D8 上的 <code>D6&gt;Other!B6</code> 变为 E6:E8 上的 <code>E6&gt;Other!C6</code>, 所指的单元格随之改变; 插入行时所指的单元格不变.</p>
+<p>条件格式与数据有效性公式中的跨表引用像 Excel 那样保留列偏移 (xlsx 与 xls 相同): 在规则所在的工作表插入列时, D6:D8 上的 <code>D6&gt;Other!B6</code> 变为 E6:E8 上的 <code>E6&gt;Other!C6</code>, 所指的单元格随之改变; 插入或删除行以及删除列时所指的单元格不变; 在引用指向的工作表上插入或删除行列时, 引用跟随所指的单元格. 单元格公式中的跨表引用不受影响, 始终指向原来的单元格.</p>
 <h2>[m#] insertColumnsAsync<span><a class="mark" href="#xlsxsheettype_m_insertcolumnsasync" id="xlsxsheettype_m_insertcolumnsasync">#</a></span></h2>
 <h3>sheet.insertColumnsAsync(at, count?)<span><a class="mark" href="#xlsxsheettype_sheet_insertcolumnsasync_at_count" id="xlsxsheettype_sheet_insertcolumnsasync_at_count">#</a></span></h3>
 <p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>

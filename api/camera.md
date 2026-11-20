@@ -27,9 +27,10 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 // 实时扫码: 帧只在回调里有效
 let session = camera.open({ resolution: '1280x720' });
 session.analyze((img, meta) => {
-    let codes = barcode.detect(img);
-    if (codes.length > 0) {
-        toastLog(codes[0].rawValue);
+    // recognizeText 返回首个结果的原始文本, 没有结果时为 null
+    let text = barcode.recognizeText(img);
+    if (text !== null) {
+        toastLog(text);
         session.close();
     }
 });

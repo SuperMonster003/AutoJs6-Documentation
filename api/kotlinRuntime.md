@@ -10,7 +10,7 @@ Kotlin 运行时是一个独立安装的 AutoJs6 插件 ([AutoJs6-Plugin-Kotlin-
 
 ## 使用方式
 
-- 启用: JVM 源码运行目前是 AutoJs6 的实验性功能, 需在 AutoJs6 中开启该实验开关, 并为 Kotlin 语言选择本插件作为编译组件; 未开启或未选择时, 运行以错误码 `JVM_SOURCE_EXPERIMENT_DISABLED` 或 `JVM_SOURCE_PROVIDER_NOT_SELECTED` 结束.
+- 启用: 安装插件即可运行, 不需要开启开关或手动选择. AutoJs6 运行 `.kt` 文件时, 若只装有一个可用的 Kotlin 编译组件 (与 AutoJs6 签名相同, 导出并启用, 在独立的编译进程中运行), 自动选用它; 同时装有多个可用的 Kotlin 编译组件时不会自动选择, 运行以错误码 `JVM_SOURCE_PROVIDER_NOT_SELECTED` 结束, 只保留一个即可. 自行构建 AutoJs6 时若关闭了构建属性 `autojs.jvmSource.experimental` (发布构建自 6.8.0 起开启), 运行以 `JVM_SOURCE_EXPERIMENT_DISABLED` 结束.
 - 入口: 在编辑器中新建 `.kt` 文件并运行. 宿主把源码统一命名为 `Main.kt`, 入口类的简名固定为 `Main`, 须实现 AutoJsJvmEntry; 可以带普通 ASCII 包名与 import 语句.
 - 范围: 只支持单个源文件, 最大 4 MiB; 字节码目标为 JVM 1.8; 可用 Kotlin 标准库与 kotlinx-coroutines-core-jvm 1.11.0 (Dispatchers.Default / IO / Unconfined), 不解析 Maven 或其他第三方依赖.
 - 能力: JvmScriptContext 的宿主调用 (控制台输出, 应用启动, 休眠, toast) 都受本次会话协商的能力约束; 调用未授予的能力会终止本次执行.

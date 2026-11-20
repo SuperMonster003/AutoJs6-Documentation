@@ -192,17 +192,17 @@ console.log(result.filled, result.warnings);
 每个水印或印章的放置方式:
 
 - `pages`: 加在哪些页, 见 [页码与页码范围](#页码与页码范围), 省略时为全部页.
-- `position`: 九个位置名 `'top-left'`, `'top-center'`, `'top-right'`, `'center-left'`, `'center'`, `'center-right'`, `'bottom-left'`, `'bottom-center'`, `'bottom-right'` 之一, 或 `[x, y]` (磅, 从页面显示时的左上角起算, 指印章方框的左上角). 默认为 `'center'`. 使用位置名时, 贴着页边的一侧向内缩进 `margin` (默认 36 磅, 即 0.5 英寸), 居中的行或列不缩进.
-- `offsetX` / `offsetY`: 在上述位置上再平移的磅数, 向右与向下为正.
-- `rotation`: 绕印章中心逆时针旋转的角度.
+- `position`: 九个位置名 `'top-left'`, `'top-center'`, `'top-right'`, `'center-left'`, `'center'`, `'center-right'`, `'bottom-left'`, `'bottom-center'`, `'bottom-right'` 之一, 或 `[x, y]` (磅, 从页面显示时的左上角起算, 指印章方框的左上角, 每个坐标 -14400 至 14400). 默认为 `'center'`. 使用位置名时, 贴着页边的一侧向内缩进 `margin` (默认 36 磅, 即 0.5 英寸, 0 至 14400), 居中的行或列不缩进.
+- `offsetX` / `offsetY`: 在上述位置上再平移的磅数, 向右与向下为正, -14400 至 14400.
+- `rotation`: 绕印章中心逆时针旋转的角度, -36000 至 36000.
 - `opacity`: 不透明度, 0 至 1.
-- `tile`: 为 `true` 时把印章 (旋转后) 铺满整页, 相邻两份相隔 `gapX` / `gapY` 磅 (默认 72). 每个印章在每页至多平铺 4096 份, 超出时失败于 `LIMIT_EXCEEDED`, 可加大印章或间距.
+- `tile`: 为 `true` 时把印章 (旋转后) 铺满整页, 相邻两份相隔 `gapX` / `gapY` 磅 (默认 72, 0 至 14400). 每个印章在每页至多平铺 4096 份, 超出时失败于 `LIMIT_EXCEEDED`, 可加大印章或间距.
 - `layer`: `'over'` (默认) 画在页面内容之上, `'under'` 画在页面内容之下. 扫描件的页面是整页图像, 画在下面会被完全遮住.
 
 文字印章:
 
 - `text`: 文字, 至多 4096 个字符. 可使用占位符 `{page}` (页码), `{total}` (总页数), `{date}` (写出时的日期, 格式 `yyyy-MM-dd`, 设备时区) 与 `{name}` (源文件名, 不含 `.pdf`).
-- `fontSize`: 字号 (磅). 水印与 `items` 中的文字省略时自动选择, 使最宽的一行为页面显示宽度的一半 (逐页计算).
+- `fontSize`: 字号 (磅), 大于 0, 至多 1000. 水印与 `items` 中的文字省略时自动选择, 使最宽的一行为页面显示宽度的一半 (逐页计算).
 - `color`: `'#RRGGBB'` 或 `'#AARRGGBB'`. 文字水印默认为灰色 `'#808080'`, 其他文字默认为黑色.
 - `bold` / `italic`: 粗体与斜体.
 - `fontPath`: TrueType 或 OpenType 字体文件的路径, 用于本次调用的全部文字; 省略时使用系统字体.
@@ -210,8 +210,10 @@ console.log(result.filled, result.warnings);
 图片印章:
 
 - `image`: 图片文件的路径. 支持 PNG, JPEG 与 WebP, 文件至多 64 MiB, 解码后至多 16,000,000 像素 (`LIMIT_EXCEEDED`); 系统无法解码时失败于 `INVALID_ARGUMENT`. 一次调用中路径相同的图片只嵌入一次.
-- 大小: `width` 与 `height` (磅) 都给出时照用; 只给出一个时按图片的宽高比算出另一个; 都没有时为 `scale` 乘以像素尺寸 (一像素一磅, 即 72 dpi); 三者都没有时为像素尺寸, 超出页面时等比缩小.
+- 大小: `width` 与 `height` (磅, 大于 0, 至多 14400) 都给出时照用; 只给出一个时按图片的宽高比算出另一个; 都没有时为 `scale` (大于 0, 至多 100) 乘以像素尺寸 (一像素一磅, 即 72 dpi); 三者都没有时为像素尺寸, 超出页面时等比缩小.
 - JPEG 图片原样嵌入, 不重新编码; PNG 与 WebP 图片解码后以无损方式重新编码嵌入, 透明部分保留. 不处理照片的 EXIF 方向信息, 竖拍的照片可能显示为横向.
+
+长度的上限 14400 磅即 200 英寸. 以上数值超出范围时失败于 `INVALID_ARGUMENT`, 消息指出是哪个选项, 例如 `'options.items[0].rotation' must be -36000.0 to 36000.0`.
 
 [watermark](#m-watermark) 的默认值: 位于页面中央, 不透明度 0.3; 文字水印逆时针旋转 45 度, 图片水印不旋转.
 
@@ -219,8 +221,8 @@ console.log(result.filled, result.warnings);
 
 - `pageNumbers`: `true` 在每页底部居中加 `'{page} / {total}'`. 也可以是对象, 键为 `format` (默认 `'{page} / {total}'`), `position` (默认 `'bottom-center'`), `start` 以及下述样式键. `start` 是加页码的第一页显示的数字 (1 至 1,000,000), 之后逐页递增; 例如封面不加页码, 正文从 1 开始编号: `{ pages: '2-', start: 1 }`.
 - `header` / `footer`: 页眉与页脚. 字符串居中显示; 对象可分别给出 `left`, `center` 与 `right` 三段文字及下述样式键.
-- 样式键 (`pageNumbers`, `header` 与 `footer` 可用): `pages`, `fontSize`, `color`, `opacity`, `bold`, `italic`, `offsetX`, `offsetY`, `margin`, `layer`.
-- 顶层的 `fontSize` (默认 10), `color`, `margin` 与 `pages` 是 `pageNumbers`, `header` 与 `footer` 的默认值, 不作用于 `items`.
+- 样式键 (`pageNumbers`, `header` 与 `footer` 可用): `pages`, `fontSize`, `color`, `opacity`, `bold`, `italic`, `offsetX`, `offsetY`, `margin`, `layer`, 取值范围与上文的同名键相同.
+- 顶层的 `fontSize` (默认 10, 大于 0, 至多 1000), `color`, `margin` (0 至 14400) 与 `pages` 是 `pageNumbers`, `header` 与 `footer` 的默认值, 不作用于 `items`.
 - `items`: 印章数组. 每项的 `type` 为 `'text'` 或 `'image'`, 其余为上述放置方式与文字或图片的键; 文字印章另有 `pageOffset`, 加到它显示的 `{page}` 上. 文字的键用于图片印章 (或反之) 时失败于 `INVALID_ARGUMENT`.
 - 至少要给出 `pageNumbers`, `header`, `footer` 与非空 `items` 中的一项.
 
@@ -565,7 +567,7 @@ pdf.search('./report.pdf', 'revenue', { pages: '1-10', limit: 20 }).forEach((hit
 把一页渲染为 [ImageWrapper](imageWrapperType). 尺寸最多指定一项, 同时给出多项时失败于 `INVALID_ARGUMENT`:
 
 - `dpi`: 分辨率, 1 至 2400. 都不指定时为 144 dpi.
-- `scale`: 相对 72 dpi 的倍数, 必须大于 0 (`1` 表示每磅一个像素).
+- `scale`: 相对 72 dpi 的倍数 (`1` 表示每磅一个像素), 乘以 72 后须在 `dpi` 的范围 1 至 2400 内, 即约 0.0139 至 33.33.
 - `width` 或 `height`: 目标宽度或高度 (像素), 另一边按页面比例计算.
 
 尺寸按页面显示时 (旋转之后) 的方向计算. 位图超过 16,000,000 像素时失败于 `LIMIT_EXCEEDED`, 消息给出不超限的最大 `dpi`; 内存放不下时同样为 `LIMIT_EXCEEDED`. 页面默认画在白色背景上, `transparent: true` 保留透明背景. 返回的图像使用完毕后应调用其 `recycle()`.
@@ -1001,8 +1003,8 @@ console.log(r.pageCount, r.warnings);
 
 把纯文本排版为 PDF, 自动换行与分页. 正文的 UTF-8 编码至多 16 MiB, 超出时失败于 `LIMIT_EXCEEDED`.
 
-- `pageSize` 默认 `'A4'`; 给出 `'fit'` 时按 A4 处理并在 `warnings` 中说明.
-- `margin` 默认 36 磅; `fontSize` 默认 12 磅, 至多 1000; `lineSpacing` 为行距倍数, 默认 1, 至多 10.
+- `pageSize` 默认 `'A4'`; 给出 `'fit'` 时按 A4 处理并在 `warnings` 中说明; `[宽, 高]` 的每边为 1 至 14400 磅.
+- `margin` 默认 36 磅, 0 至 10000; `fontSize` 默认 12 磅, 大于 0, 至多 1000; `lineSpacing` 为行距倍数, 默认 1, 大于 0, 至多 10.
 - `fontPath` 为 TrueType 或 OpenType 字体文件的路径; 省略时使用系统默认字体, 中日韩等文字由系统字体回退显示.
 - `title` 写入文档信息的标题.
 
@@ -1042,7 +1044,7 @@ console.log(r.pageCount);
 
 在插件的 WebView 中排版 HTML 并打印为 PDF. 参数含 `<` 时视为 HTML, 否则视为文件路径; HTML 的 UTF-8 编码至多 16 MiB. 文档标题取页面的 `<title>`.
 
-- `pageSize` 默认 `'A4'`, 给出 `'fit'` 时按 A4 处理并在 `warnings` 中说明; `margin` 默认 36 磅.
+- `pageSize` 默认 `'A4'`, 给出 `'fit'` 时按 A4 处理并在 `warnings` 中说明; `[宽, 高]` 的每边为 1 至 14400 磅. `margin` 默认 36 磅, 0 至 10000.
 - `javaScript` 默认 `true`, 为 `false` 时不执行页面中的脚本.
 - `timeout` 为等待页面加载的毫秒数 (正整数), 超时失败于 `TIMEOUT`; 默认不限时.
 - 插件不加载任何外部内容: `http`, `https`, `ftp` 与 `ws` 请求以空内容应答并计入 `warnings`, `file` 与 `content` URL 被禁用, 页面也不能导航到其他地址. 图片, 样式与字体等资源请以 `data:` URL 内嵌. `baseUrl` 只用于解析页面中的相对引用.

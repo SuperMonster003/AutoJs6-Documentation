@@ -201,7 +201,7 @@ if (items.truncated) {
 - **[ options ]** {{ dpi?: [number](dataTypes#number); scale?: [number](dataTypes#number); width?: [number](dataTypes#number); height?: [number](dataTypes#number); transparent?: [boolean](dataTypes#boolean) }} - 渲染选项
 - <ins>**returns**</ins> { [ImageWrapper](imageWrapperType) }
 
-把一页渲染为图像, 同 [pdf.render](pdf#m-render). 返回的图像使用完毕后应调用其 `recycle()`.
+把一页渲染为图像, 选项及取值范围同 [pdf.render](pdf#m-render). 返回的图像使用完毕后应调用其 `recycle()`.
 
 ```js
 let doc = pdf.open('./slides.pdf');
@@ -395,7 +395,7 @@ doc.close();
 - **options** {{ text?: [string](dataTypes#string); image?: [string](dataTypes#string); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); position?: [string](dataTypes#string) | [number](dataTypes#number)[[]](dataTypes#array); offsetX?: [number](dataTypes#number); offsetY?: [number](dataTypes#number); rotation?: [number](dataTypes#number); opacity?: [number](dataTypes#number); tile?: [boolean](dataTypes#boolean); gapX?: [number](dataTypes#number); gapY?: [number](dataTypes#number); layer?: `'over'` \| `'under'`; margin?: [number](dataTypes#number); fontSize?: [number](dataTypes#number); color?: [string](dataTypes#string); bold?: [boolean](dataTypes#boolean); italic?: [boolean](dataTypes#boolean); fontPath?: [string](dataTypes#string); width?: [number](dataTypes#number); height?: [number](dataTypes#number); scale?: [number](dataTypes#number); onProgress?: [Function](dataTypes#function) }} - 水印选项
 - <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
-为这份文档加文字或图片水印并写出副本, 同 [pdf.watermark](pdf#m-watermark), 各键见 [水印与页码](pdf#水印与页码). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
+为这份文档加文字或图片水印并写出副本, 同 [pdf.watermark](pdf#m-watermark), 各键及取值范围见 [水印与页码](pdf#水印与页码). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
 
 ## [m#] watermarkAsync
 
@@ -417,7 +417,7 @@ doc.close();
 - **options** {{ pageNumbers?: [boolean](dataTypes#boolean) | [Object](dataTypes#object); header?: [string](dataTypes#string) | [Object](dataTypes#object); footer?: [string](dataTypes#string) | [Object](dataTypes#object); items?: [Object](dataTypes#object)[[]](dataTypes#array); fontSize?: [number](dataTypes#number); color?: [string](dataTypes#string); margin?: [number](dataTypes#number); pages?: [string](dataTypes#string) | [number](dataTypes#number) | [Array](dataTypes#array); fontPath?: [string](dataTypes#string); onProgress?: [Function](dataTypes#function) }} - 印章选项
 - <ins>**returns**</ins> { [PdfResult](pdf#pdfresult) } - `{ path, pageCount, sizeBytes, warnings, warningCodes }`
 
-为这份文档加页码, 页眉, 页脚与印章并写出副本, 同 [pdf.stamp](pdf#m-stamp), 各键见 [水印与页码](pdf#水印与页码). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
+为这份文档加页码, 页眉, 页脚与印章并写出副本, 同 [pdf.stamp](pdf#m-stamp), 各键及取值范围见 [水印与页码](pdf#水印与页码). 需要 3-Paper PDF 1.1.0 及以上版本, 见 [插件版本](pdf#插件版本).
 
 ## [m#] stampAsync
 

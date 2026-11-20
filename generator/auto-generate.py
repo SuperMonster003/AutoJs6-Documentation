@@ -34,6 +34,7 @@ MARKDOWN_NORMALIZER_PATH = GENERATOR_DIR / "normalize-markdown.py"
 DEFAULT_DOCUMENTATION_VERSION = "6.x"
 OFFLINE_DOCS_RELATIVE_PATH = Path("app/src/main/assets/docs")
 OFFLINE_SEARCH_INDEX_RELATIVE_PATH = Path("assets/offline-search-index.js")
+OFFLINE_README_GENERATOR_RELATIVE_PATH = Path(".python/generate_markdown.py")
 TEXT_ASSET_SUFFIXES = {".css", ".html", ".js"}
 MAX_ANDROID_VERSION_CODE = 2_100_000_000
 LEGACY_JSON_OUTPUTS = {
@@ -1114,6 +1115,17 @@ def replace_offline_tree(
             backup.rename(target)
 
 
+def refresh_offline_readme(project: Path) -> None:
+    # The plugin README carries content metadata of the bundled pages (totalBytes, contentSha256),
+    # so it goes stale after every asset change unless it is regenerated here.
+    generator = project / OFFLINE_README_GENERATOR_RELATIVE_PATH
+    if not generator.is_file():
+        raise AutomationError(f"Offline plugin README generator is missing: {generator}")
+    run_command([sys.executable, str(generator)], cwd=project)
+    run_command([sys.executable, str(generator), "--check"], cwd=project)
+    print("Offline plugin README regenerated and checked.")
+
+
 def sync_offline_site(
     source_docs: Path,
     offline_project: Path,
@@ -1136,6 +1148,7 @@ def sync_offline_site(
             return
         if not added and not changed and not removed:
             print("Offline plugin assets are already up to date.")
+            refresh_offline_readme(offline_project)
             if verify_offline:
                 run_command(
                     gradle_verification_command(offline_project),
@@ -1152,6 +1165,7 @@ def sync_offline_site(
             verify_offline,
         )
         print(f"Offline plugin assets synchronized: {target}")
+        refresh_offline_readme(offline_project)
 
 
 def run_automation(

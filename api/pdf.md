@@ -223,6 +223,7 @@ console.log(result.filled, result.warnings);
 - `header` / `footer`: 页眉与页脚. 字符串居中显示; 对象可分别给出 `left`, `center` 与 `right` 三段文字及下述样式键.
 - 样式键 (`pageNumbers`, `header` 与 `footer` 可用): `pages`, `fontSize`, `color`, `opacity`, `bold`, `italic`, `offsetX`, `offsetY`, `margin`, `layer`, 取值范围与上文的同名键相同.
 - 顶层的 `fontSize` (默认 10, 大于 0, 至多 1000), `color`, `margin` (0 至 14400) 与 `pages` 是 `pageNumbers`, `header` 与 `footer` 的默认值, 不作用于 `items`.
+- 印章的 `margin` 默认 36 磅, 与 [fromText](#m-fromtext) 和 [fromHtml](#m-fromhtml) 生成文档的默认页边距相同. 对这样生成的文档用默认值加页码, 页眉或页脚时, 文字会贴着每页的最后一行 (或第一行) 正文; 生成时加大 `margin` (例如 72), 或给印章较小的 `margin` 可以避免.
 - `items`: 印章数组. 每项的 `type` 为 `'text'` 或 `'image'`, 其余为上述放置方式与文字或图片的键; 文字印章另有 `pageOffset`, 加到它显示的 `{page}` 上. 文字的键用于图片印章 (或反之) 时失败于 `INVALID_ARGUMENT`.
 - 至少要给出 `pageNumbers`, `header`, `footer` 与非空 `items` 中的一项.
 

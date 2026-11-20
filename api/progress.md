@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-21 [运行时 API (Runtime APIs)](runtimeApis#大参数) 增补 (3-Paper PDF 路线图 Q320 (c), AutoJs6 6.8.1, Node.js Runtime 2.2.0, Bun Runtime 0.23.0): "Node.js / Bun / Worker 的 pdf" 新增 "大参数" 一节, 写明一次调用的参数超过 32 KiB 时运行时自动改经插件私有临时文件以只读文件描述符交给宿主, 脚本无须改写, 参数总上限 16,842,752 字节 (pdf 载荷上限 16 MiB 加选项上限 64 KiB) 与超限时 Node.js / Bun 的错误码, 宿主读出参数后照常检查能力与授权, 临时文件的清理, 以及任一方较旧时照旧内联发送.
+
 2026-11-21 [脚本化 Java](scriptingJava#打包应用不包含的库) 与 [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 增补 (宿主 inrt-slim 路线图 P6.9 / P6.10, D43 / D44 / D49, AutoJs6 6.8.1): scriptingJava 新增 "打包应用不包含的库" 一节, 列出自 AutoJs6 6.8.1 起不再打进打包应用的 ZXing, ZXing Android Embedded, LicensesDialog, JDeferred, ColorPicker 与 AnimatedSvgView 的 Java 包及其在 AutoJs6 中的用途, 打包应用中的脚本用到其中的类而出错时错误消息之后的说明 (只在 AutoJs6 中可用, 有替代办法时一并给出, 文字随打包应用的语言变化), 以及让项目自带 ZXing 核心 jar 并用 runtime.loadJar 加载的做法 (打包时项目内的 jar 转换为 DEX; 其余的库带有 Android 资源, 不能用同样的办法带入); qa 的 "打包应用中没有的 AutoJs6 页面与类" 一节加入指向它的一段. 依据为宿主 PluginJavaPackageCatalog (HOST_ONLY) / PluginJavaPackageMessages / PackagedAppUnavailable 与 app 模块的依赖配置. AutoJs6 6.8.1 尚未发布, 此条不表示官方发布.
 
 2026-11-21 [相机 (Camera)](camera), [Java 运行时 (Java Runtime)](javaRuntime#使用方式) 与 [Kotlin 运行时 (Kotlin Runtime)](kotlinRuntime#使用方式) 修订 (宿主 plugin-center 路线图 P22 收口, AutoJs6 6.8.1): camera 开头的实时扫码示例改用 barcode.recognizeText (此前对 barcode.detect 的返回值取 `length`, 而 detect 默认只返回首个结果或 `null`); 两个运行时页的 "启用" 一条改为实际行为: 不需要开启实验开关或手动选择, 只装有一个可用的编译组件时 AutoJs6 自动选用, 装有多个时运行以 `JVM_SOURCE_PROVIDER_NOT_SELECTED` 结束, 自行构建且关闭了构建属性 `autojs.jvmSource.experimental` 时以 `JVM_SOURCE_EXPERIMENT_DISABLED` 结束

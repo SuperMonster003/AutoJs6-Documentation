@@ -2558,6 +2558,15 @@ session.on('close', e => console.log('closed:', e.reason));
 
 Bun 的 pdf.control 在操作进行或查看器打开期间轮询宿主, 这些请求不计入普通能力的单次执行 1024 次调用额度; 授权, 请求与响应大小, 并发数和单次请求期限的检查仍然保留.
 
+### 大参数
+
+Node.js Runtime 2.2.0 与 Bun Runtime 0.23.0 在 AutoJs6 6.8.1 上自动处理较大的参数: 一次调用的参数 (UTF-8 JSON) 超过 32 KiB 时, 运行时把参数写入插件的私有临时文件, 以只读文件描述符交给宿主, 不再随请求内联发送, 脚本无须改写. 写回很长的大纲 (setOutline), fromText 与 fromHtml 的长文本, addTextLayer 与 fillForm 的大载荷都属于这种情况. Node.js 主线程, CommonJS, ESM, Worker 与 Bun 相同.
+
+- 参数总上限为 16,842,752 字节, 即 pdf 载荷上限 16 MiB 加选项上限 64 KiB. 超出时调用在发送前以 PdfError 拒绝, 消息写明上限; Node.js 的 code 为 `ERR_AUTOJS6_BRIDGE_RESOURCE_LIMIT`, Bun 为 `PAYLOAD_TOO_LARGE`.
+- 宿主读出参数后照常按参数内容检查能力与授权, 例如 `ocr` 为 true 的 text 仍需 Node 的 ocr 能力或 Bun 的 ocr.control 授权.
+- 临时文件只在插件的私有目录中, 调用结束 (成功, 失败, 取消, 超时或脚本停止) 后删除; 运行时进程被系统结束后留下的文件在之后的执行开始时清理. 不需要存储权限.
+- AutoJs6, Node.js Runtime 或 Bun Runtime 任一方较旧时参数照旧内联发送, 超过 32 KiB 仍以原来的错误拒绝.
+
 ## Flow 异步链与等待核心
 
 Node.js 1.30.0 与 Bun Runtime 0.19.0 提供显式的 flow 模块. Node 主线程与 CJS/ESM/嵌套 Worker 使用 `require('flow')`, `require('autojs6:flow')` 或对应 ESM 导入; `$autojs.flow` 也指向当前线程的 facade. Bun 使用 `host.flow`.

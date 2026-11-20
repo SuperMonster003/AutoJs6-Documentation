@@ -15,7 +15,7 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 <!-- runtime-support:end -->
 
-Writer 是 [xlsx.createWriter](xlsx#m-createwriter) 返回的写出器对象, 用于逐行生成很大的 xlsx, csv 或 tsv 文件. 插件只在内存中保留最近写出的 100 行, 内存占用与行数无关.
+Writer 是 [xlsx.createWriter](xlsx#m-createwriter) 返回的写出器对象, 用于逐行生成很大的 xlsx, csv 或 tsv 文件 (不能写出 ods, 见 [ods](xlsx#ods)). 插件只在内存中保留最近写出的 100 行, 内存占用与行数无关.
 
 每个方法都有同步形态与 `Async` 形态, 参数与结果一致, 规则同 [xlsx 模块](xlsx#同步-异步与进度); 其中只有 [closeAsync](#m-closeasync) 报告进度. 失败时抛出 (或拒绝为) [XlsxError](xlsx#c-xlsxerror), 与单元格有关时错误的 `sheet` 与 `ref` 指出位置.
 
@@ -170,6 +170,49 @@ w.addRows(batch);
 
 - **rows** { [any](dataTypes#any)[[]](dataTypes#array)[[]](dataTypes#array) | [object](dataTypes#object)[[]](dataTypes#array) } - 要添加的行
 - <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[void](dataTypes#void)&gt; }
+
+## [m#] addChart
+
+### w.addChart(spec)
+
+**`6.8.1`**
+
+- **spec** { [ChartSpec](xlsx#chartspec) } - 图表规格
+- <ins>**returns**</ins> {{ index: [number](dataTypes#number); name: [string](dataTypes#string) }} - 图表在当前工作表中的序号 (从 1 计) 与名称
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
+
+在当前工作表添加一个图表, 规格的写法与默认值见 [ChartSpec](xlsx#chartspec). 先发送缓冲中的行, 再添加图表.
+
+- 只有 xlsx 写出器能添加图表, csv 与 tsv 写出器失败于 `UNSUPPORTED`.
+- 已写出的行可能已离开插件的内存, 因此图表只保存范围引用, 不保存缓存的值, Excel 等程序打开文件时按单元格计算.
+- 省略 `anchor` 时, 本表的已用范围按已写出的列数计算.
+- 规格不合要求时失败于 `INVALID_ARGUMENT`.
+
+```js
+let w = xlsx.createWriter('./daily.xlsx', { header: ['日期', '访问量'] });
+try {
+    for (let d = 1; d <= 30; d++) {
+        w.addRow([new Date(2026, 10, d), 1000 + d * 17]);
+    }
+    w.addChart({ type: 'line', title: '十一月访问量', categories: 'A2:A31', series: [{ name: 'B1', values: 'B2:B31' }] });
+    w.close();
+} catch (e) {
+    w.abort();
+    throw e;
+}
+```
+
+## [m#] addChartAsync
+
+### w.addChartAsync(spec)
+
+**`6.8.1`** **`Async`**
+
+- **spec** { [ChartSpec](xlsx#chartspec) } - 图表规格
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;{{ index: [number](dataTypes#number); name: [string](dataTypes#string) }}&gt; }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
 
 ## [m#] close
 

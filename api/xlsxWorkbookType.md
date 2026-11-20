@@ -54,7 +54,7 @@ try {
 
 **`6.8.1`**
 
-- { `'xlsx'` | `'xlsm'` | `'xls'` | `'csv'` | `'tsv'` }
+- { `'xlsx'` | `'xlsm'` | `'xls'` | `'ods'` | `'csv'` | `'tsv'` }
 
 打开或新建时的文件格式. 以其他格式 [保存](#m-save) 不改变此属性.
 
@@ -355,7 +355,7 @@ wb.close();
 
 - **[ output ]** { [string](dataTypes#string) } - 输出路径, 省略时保存回打开的文件
 - **[ options ]** {{
-    - format?: `'xlsx'` | `'xlsm'` | `'xls'` | `'csv'` | `'tsv'`;
+    - format?: `'xlsx'` | `'xlsm'` | `'xls'` | `'ods'` | `'csv'` | `'tsv'`;
     - password?: [string](dataTypes#string) | [null](dataTypes#null);
     - evaluate?: [boolean](dataTypes#boolean);
 - }} - 保存选项
@@ -374,6 +374,7 @@ wb.close();
 
 - xlsx 与 xls 互存: 写出转换后的副本, 保留工作表 (顺序, 名称, 可见性, 活动工作表), 值, 公式与缓存结果, 富文本, 样式, 合并区域, 列宽, 行高, 冻结窗格, 自动筛选, 超链接, 批注, 图片, 数据有效性, 定义名称, 打印区域, 网格线, 从右到左与 1904 日期系统. 保存为 xls 时颜色换为调色板中最接近的颜色, 超出 65,536 行或 256 列, 或者需要超过 4,000 个样式时失败于 `LIMIT_EXCEEDED`; xls 无法容纳的公式 (较新的函数, 结构化引用) 保留缓存值; 条件格式, 表格 (单元格保留), 数据透视表, 图表等绘图, 工作表保护与宏不保留. 这些都在 `warnings` 中说明.
 - xlsm: 打开的 xlsm 保存为 xlsm 时保留宏; 保存为 xlsx 时去掉宏并给出警告. 不含宏的工作簿 (包括新建的) 保存为 xlsm 失败于 `UNSUPPORTED`.
+- ods (需要插件 1.1.0 及以上版本): 写出转换后的副本, 单元格数上限是 xlsx 整载上限的一半. 保留与丢弃的内容见 [ods](xlsx#ods), 丢弃的内容以一条 `ODS_LOSSY` 警告列出; 不能转换为 OpenFormula 的公式保留缓存值并给出 `ODS_FORMULA_KEPT_VALUE` 警告. ods 没有 "打开时重算" 的标记, 以 `evaluate: false` 保存时改动过的公式保留旧值并给出警告. 打开的 ods 保存为 xlsx 或 xls 时, 按内部模型写出, 载入时已丢弃的内容不会恢复.
 - csv 与 tsv: 只写出第一个可见的工作表, 有多个工作表时给出警告; 不保存样式与版式, 公式写出其计算结果. 打开的 csv 或 tsv 沿用文件的编码, BOM 与行尾 (同一格式时还沿用分隔符), 其他工作簿写出带 BOM 的 UTF-8. 只在最后一行之后追加了行时, 原有内容按字节保留, 新行按文件的编码与分隔符追加. 输出总是明文: 打开时的密码被去掉并在 `warnings` 中说明, 显式给出非空的 `password` 失败于 `UNSUPPORTED`.
 
 ```js

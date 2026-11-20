@@ -2394,7 +2394,7 @@ Bun 的 mail.control 分片和监听调用不计入普通能力的单次执行 1
 
 ## Node.js / Bun / Worker 的 xlsx
 
-Node.js Runtime 2.2.0 与 Bun Runtime 0.23.0 的本地开发版本提供与 AutoJs6 脚本相同的 [xlsx](xlsx) 模块, 读写 xlsx, xlsm, xls, csv 与 tsv 表格, 需要 AutoJs6 6.8.1 与 3-Tally Sheet 1.0.0 或以上. 此处描述开发版本, 不表示已公开发布. 表格的读写, 公式计算与查看器由 3-Tally Sheet 插件提供; 插件缺失, 停用或不兼容时 isAvailable 返回 false, 其他调用以 XlsxError `PLUGIN_UNAVAILABLE` 拒绝.
+Node.js Runtime 2.2.0 与 Bun Runtime 0.23.0 的本地开发版本提供与 AutoJs6 脚本相同的 [xlsx](xlsx) 模块, 读写 xlsx, xlsm, xls, csv 与 tsv 表格, 需要 AutoJs6 6.8.1 与 3-Tally Sheet 1.0.0 或以上; ods 表格, 模板填充 (fill), 表格转图片 (renderImage) 与图表的方法 (Sheet 的 addChart, charts, updateChart, removeChart 与 Writer 的 addChart) 需要 3-Tally Sheet 1.1.0 或以上, 插件为 1.0.x 时以 `UNSUPPORTED` 拒绝, 见 [插件版本](xlsx#插件版本). 此处描述开发版本, 不表示已公开发布. 表格的读写, 公式计算与查看器由 3-Tally Sheet 插件提供; 插件缺失, 停用或不兼容时 isAvailable 返回 false, 其他调用以 XlsxError `PLUGIN_UNAVAILABLE` 拒绝.
 
 Node.js 主线程与 CommonJS/ESM/嵌套 Worker 使用 `require('xlsx')`, `require('autojs6:xlsx')` 或对应的 ESM import, 主线程也可使用显式 `$autojs.xlsx` 与 `autojs6:compat` 的同名成员. Bun 通过 `createHostClient()` 返回的 `host.xlsx` 使用同一接口. 路径由宿主解析并打开, 规则同 [相对路径](#相对路径).
 
@@ -2419,26 +2419,27 @@ console.log(await host.xlsx.sheetNames('/sdcard/Documents/sales.xlsx'));
 
 ### 成员, 能力与授权
 
-成员与 AutoJs6 脚本的 xlsx 模块相同, 共 42 个: isAvailable, info, sheetNames, read, readAll, write, writeAll, append, convert, toCsv, merge, split, dedupe, recalc, encrypt, decrypt, sniff, open, create, createWriter, view, 除 isAvailable 外各带 Async 形态, 以及 XlsxError. 参数, 选项, 结果与错误码同 AutoJs6 脚本, 差别只有:
+成员与 AutoJs6 脚本的 xlsx 模块相同, 共 46 个: isAvailable, info, sheetNames, read, readAll, write, writeAll, append, convert, toCsv, merge, split, dedupe, recalc, encrypt, decrypt, sniff, fill, renderImage, open, create, createWriter, view, 除 isAvailable 外各带 Async 形态, 以及 XlsxError. 参数, 选项, 结果与错误码同 AutoJs6 脚本, 差别只有:
 
 - 全部成员返回 Promise. 不带后缀的名称与 Async 形态是同一个调用, 两者都接受选项中的 `onProgress`; 不提供阻塞式调用.
 - 参数个数或类型不符时 Promise 以 `INVALID_ARGUMENT` 拒绝, 不同步抛出. 参数须能表示为 JSON, NaN 与 Infinity 也是 `INVALID_ARGUMENT`; 日期以 Date 读写.
 - 返回的 Promise 带不可枚举的 `cancel()`: 调用进行中返回 true, 宿主取消任务, Promise 以 `CANCELLED` 拒绝.
-- `onProgress` 在调用方的 JS 线程运行, 收到 `{ opId, percent, stage, current, total }`, 只有报告进度的方法 (写文件的模块方法, sniff, Workbook.save 与 Writer.close) 调用它, TypeScript 声明也只在这些方法的选项中列出它. 它抛出错误或返回被拒绝的 Promise 时, 任务被取消, 调用以该错误拒绝.
+- `onProgress` 在调用方的 JS 线程运行, 收到 `{ opId, percent, stage, current, total }`, 只有报告进度的方法 (写文件的模块方法, sniff, Workbook.save, Sheet.renderImage 与 Writer.close) 调用它, TypeScript 声明也只在这些方法的选项中列出它. 它抛出错误或返回被拒绝的 Promise 时, 任务被取消, 调用以该错误拒绝.
+- renderImage 与 Sheet.renderImage 不给输出路径时, 结果不是 AutoJs6 脚本中的 ImageWrapper, 而是运行时的冻结图像句柄 (单页 PNG, 带 `id`, `width` 与 `height`), 与 Node.js 的 images 模块和 Bun 的 `host.images` 返回的图像相同, 可以直接交给这些模块的方法. 用 `images.recycle` (Bun 为 `host.images.recycle`) 回收, 或留到执行结束时由运行时回收.
 
 能力按每次调用声明, 与 AutoJs6 脚本相同:
 
 | 调用 | Node 能力 | Bun 授权 |
 | --- | --- | --- |
 | 全部调用 (含 isAvailable) | files | xlsx.control |
-| write, writeAll, append, convert, toCsv, merge, split, dedupe, recalc, encrypt, decrypt, createWriter 及其 Async 形态, Workbook.save, Writer 的全部方法 | 另需 files.write | xlsx.control |
+| write, writeAll, append, convert, toCsv, merge, split, dedupe, recalc, encrypt, decrypt, fill, renderImage, createWriter 及其 Async 形态, Workbook.save, Sheet.renderImage, Writer 的全部方法 | 另需 files.write | xlsx.control |
 | view 与查看器会话 | files 与 ui | xlsx.control |
 
 编辑打开的工作簿只改内存中的副本, 调用 save 之前只需 files. Node 项目在 nodeConfig.permissions 中声明能力, 缺少时调用被拒绝, 错误码为 `ERR_AUTOJS6_CAPABILITY_NOT_DECLARED`, 并带有 capability 与 missingCapabilities. Bun 的 xlsx.control 独立且默认关闭, 在插件中心的 Bun 运行时设置页开启, 打包应用在 bunConfig.hostCapabilities 中声明; 一项授权覆盖读取, 写文件与查看器, 未授权时以 XlsxError `NOT_GRANTED` 拒绝, 并带有 capability.
 
 ### Workbook, Sheet 与逐行读取
 
-open 与 create 返回冻结的 Workbook (format, mode, isClosed, 与 AutoJs6 脚本相同的 12 个方法及其 Async 形态, properties, close); sheet, addSheet 与 copySheet 返回冻结的 Sheet (name, index, rows, cols, dimension, 与 AutoJs6 脚本相同的 28 个方法, eachRow 及其 Async 形态, properties). index, rows, cols 与 dimension 与 AutoJs6 脚本相同, 是每次读取都向插件查询一次的实时属性, 区别是读取结果为 Promise (带 `cancel()`), 用 `await sheet.rows` 取得数值. 查询排在同一工作簿之前的调用之后执行, 所以反映这些调用的修改; 不等待的读取失败时不会作为未处理的拒绝结束脚本. 一次取得全部数值用 `properties()`. name 随 renameSheet 更新, 被 removeSheet 删除的工作表之后的调用与属性读取以 `SHEET_NOT_FOUND` 拒绝.
+open 与 create 返回冻结的 Workbook (format, mode, isClosed, 与 AutoJs6 脚本相同的 12 个方法及其 Async 形态, properties, close); sheet, addSheet 与 copySheet 返回冻结的 Sheet (name, index, rows, cols, dimension, 与 AutoJs6 脚本相同的 33 个方法, eachRow 及其 Async 形态, properties). index, rows, cols 与 dimension 与 AutoJs6 脚本相同, 是每次读取都向插件查询一次的实时属性, 区别是读取结果为 Promise (带 `cancel()`), 用 `await sheet.rows` 取得数值. 查询排在同一工作簿之前的调用之后执行, 所以反映这些调用的修改; 不等待的读取失败时不会作为未处理的拒绝结束脚本. 一次取得全部数值用 `properties()`. name 随 renameSheet 更新, 被 removeSheet 删除的工作表之后的调用与属性读取以 `SHEET_NOT_FOUND` 拒绝.
 
 同一工作簿 (含其工作表), 同一 Writer, 同一查看器会话上的调用按脚本发起的顺序执行, 前一个结束后才开始下一个. eachRow 开始读取后即放行后续调用, 所以回调里可以读写同一工作表; 在等待中被取消的调用只撤下它自己. close 重复调用安全, 排在之前的调用之后执行, 之后的调用以 `SESSION_CLOSED` 拒绝. 脚本或 Worker 结束时, 宿主关闭它未关闭的工作簿; 打开的工作簿不会让脚本保持运行.
 
@@ -2463,7 +2464,7 @@ try {
 
 ### Writer 与查看器
 
-createWriter 返回冻结的 Writer (format, rowCount, addSheet, addRow, addRows, close, abort 及其 Async 形态). 不带选项的 addRow 先缓存在当前 JS 线程, 每 1000 行作为一次 addRows 发给宿主; 其他调用会先发出缓存的行. rowCount 包括已发出, 正在发送与缓存中的行. 与 AutoJs6 脚本相同, 发送失败时只有插件未接收的行留在缓存, 显式调用的 addRows 失败时插件已接收的行计入 rowCount, 所以重试时只需再发其余的行, 不会重复写出. 不等待的调用也保持脚本中的顺序: 一次发送失败或被 `cancel()` 取消后, 之后的调用等宿主答复已接收的行数再执行, 留下的行先于之后加入的行发出, 并写入它们加入时的工作表. 被取消的发送在宿主答复后以 `CANCELLED` 拒绝, 插件在取消前已接收的行计入 rowCount, 不会再发. 较早的 AutoJs6 6.8.1 开发版本不报告接收的行数, 此时按全部未接收处理, 被取消的发送在 30 秒后结束. `close({ onProgress })` 发出余下的行并完成文件, 这些行写入失败时 Writer 中止, 与 AutoJs6 脚本相同. close (包括失败的 close), abort 或宿主报告 `SESSION_CLOSED` 之后, 除 abort 外的调用立即以 `SESSION_CLOSED` 拒绝, rowCount 不再变化; abort 重复调用安全. 脚本结束时宿主丢弃未完成的文件.
+createWriter 返回冻结的 Writer (format, rowCount, addSheet, addRow, addRows, addChart, close, abort 及其 Async 形态). 不带选项的 addRow 先缓存在当前 JS 线程, 每 1000 行作为一次 addRows 发给宿主; 其他调用会先发出缓存的行. rowCount 包括已发出, 正在发送与缓存中的行. 与 AutoJs6 脚本相同, 发送失败时只有插件未接收的行留在缓存, 显式调用的 addRows 失败时插件已接收的行计入 rowCount, 所以重试时只需再发其余的行, 不会重复写出. 不等待的调用也保持脚本中的顺序: 一次发送失败或被 `cancel()` 取消后, 之后的调用等宿主答复已接收的行数再执行, 留下的行先于之后加入的行发出, 并写入它们加入时的工作表. 被取消的发送在宿主答复后以 `CANCELLED` 拒绝, 插件在取消前已接收的行计入 rowCount, 不会再发. 较早的 AutoJs6 6.8.1 开发版本不报告接收的行数, 此时按全部未接收处理, 被取消的发送在 30 秒后结束. `close({ onProgress })` 发出余下的行并完成文件, 这些行写入失败时 Writer 中止, 与 AutoJs6 脚本相同. close (包括失败的 close), abort 或宿主报告 `SESSION_CLOSED` 之后, 除 abort 外的调用立即以 `SESSION_CLOSED` 拒绝, rowCount 不再变化; abort 重复调用安全. 脚本结束时宿主丢弃未完成的文件.
 
 view 返回冻结的 SheetViewSession, 有 isClosed, reason, update, select, state, close, 以及与 AutoJs6 脚本相同的 EventEmitter 成员: on/addListener, once, prependListener, prependOnceListener, off/removeListener, removeAllListeners, emit, emitSticky, eventNames, listenerCount, listeners, getMaxListeners, setMaxListeners 与 getTimer. 监听器按添加顺序调用, prepend 形态排在最前; emit 返回是否有监听器; emitSticky 保存的参数会立即交给之后用 on, addListener 或 once 添加的监听器 (此时 once 不再注册); 每个事件名最多 getMaxListeners() 个监听器 (默认 10, 0 为不限, 超出时抛出 RangeError); 添加与移除监听器时触发 newListener 与 removeListener 事件; getTimer 返回 null, 与 AutoJs6 脚本中的会话相同. select 事件的数据为 `{ sheet, row, col, values }`, close 事件为 `{ reason }`. 尚无监听器时查看器的每个事件名最多保留 32 条, 添加监听器后补发; 脚本自己 emit 的事件不保留. update 与 select 的结果为会话本身, state 返回 `{ sheet, row, col, rows, cols, token }`. `close()` 结束脚本会话并把查看器留给用户, `close({ finish: true })` 同时关闭查看器, 随后收到 reason 为 `finished` 的 close 事件; 其他 reason 为 `closed`, `replaced`, `timeout`, `overflow` (脚本不处理的事件积压过多) 与 `error`. 查看器打开期间脚本保持运行.
 

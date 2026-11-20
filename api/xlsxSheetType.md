@@ -15,13 +15,13 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 <!-- runtime-support:end -->
 
-Sheet 是 [Workbook#sheet](xlsxWorkbookType#m-sheet), [Workbook#addSheet](xlsxWorkbookType#m-addsheet) 与 [Workbook#copySheet](xlsxWorkbookType#m-copysheet) 返回的工作表对象, 指向打开的工作簿中的一个工作表. 用它读取行与单元格, 写入值与公式, 插入与删除行列, 排序, 设置样式与版式, 添加批注, 超链接, 图片, 条件格式与数据有效性.
+Sheet 是 [Workbook#sheet](xlsxWorkbookType#m-sheet), [Workbook#addSheet](xlsxWorkbookType#m-addsheet) 与 [Workbook#copySheet](xlsxWorkbookType#m-copysheet) 返回的工作表对象, 指向打开的工作簿中的一个工作表. 用它读取行与单元格, 写入值与公式, 插入与删除行列, 排序, 设置样式与版式, 添加批注, 超链接, 图片, 条件格式与数据有效性, 画成图片, 以及添加与修改图表.
 
-每个方法都有同步形态与 `Async` 形态, 参数与结果一致, 规则同 [xlsx 模块](xlsx#同步-异步与进度); 工作表的方法都不报告进度. 失败时抛出 (或拒绝为) [XlsxError](xlsx#c-xlsxerror), 与单元格有关时错误的 `sheet` 与 `ref` 指出位置.
+每个方法都有同步形态与 `Async` 形态, 参数与结果一致, 规则同 [xlsx 模块](xlsx#同步-异步与进度); 除 [renderImageAsync](#m-renderimageasync) 外, 工作表的方法都不报告进度. 失败时抛出 (或拒绝为) [XlsxError](xlsx#c-xlsxerror), 与单元格有关时错误的 `sheet` 与 `ref` 指出位置.
 
 修改作用于插件内存中的工作簿, 调用 [Workbook#save](xlsxWorkbookType#m-save) 后才写入文件. 行号与列号从 1 计, 列可以写作字母或数字, 范围为 A1 形式, 见 [行列编号与数据模型](xlsx#行列编号与数据模型). csv 与 tsv 工作簿也能设置样式与版式, 但保存为 csv 或 tsv 时只写出值, 见 [Workbook#save](xlsxWorkbookType#m-save).
 
-以 `stream` 模式打开的工作簿中, 属性与 [read](#m-read), [eachRow](#m-eachrow), [cell](#m-cell), [find](#m-find), [merges](#m-merges) 可用; 各修改方法失败于 `READ_ONLY`, [conditionalFormats](#m-conditionalformats) 与 [validations](#m-validations) 失败于 `UNSUPPORTED`. 见 [读取模式与大表](xlsx#读取模式与大表).
+以 `stream` 模式打开的工作簿中, 属性与 [read](#m-read), [eachRow](#m-eachrow), [cell](#m-cell), [find](#m-find), [merges](#m-merges) 与 [renderImage](#m-renderimage) 可用; 各修改方法 (包括 [addChart](#m-addchart), [updateChart](#m-updatechart) 与 [removeChart](#m-removechart)) 失败于 `READ_ONLY`, [conditionalFormats](#m-conditionalformats), [validations](#m-validations) 与 [charts](#m-charts) 失败于 `UNSUPPORTED`. 见 [读取模式与大表](xlsx#读取模式与大表).
 
 ```js
 let wb = xlsx.open('./scores.xlsx');
@@ -331,7 +331,7 @@ sheet.setRows(sheet.rows + 1, [['=NOW()', '检查']], { formulas: true });
 - **[ count = 1 ]** { [number](dataTypes#number) } - 插入的行数
 - <ins>**returns**</ins> { [void](dataTypes#void) }
 
-在第 `at` 行之前插入 `count` 个空行. 与 Excel 一样, 位置下方的单元格及其公式, 工作簿中对它们的引用, 合并区域, 批注, 超链接, 图片, 以及 xlsx 工作表的自动筛选, 表格与数据有效性随之下移; 跨越插入位置的合并区域, 表格或图片随之增大. xls 工作表的数据有效性不随之移动.
+在第 `at` 行之前插入 `count` 个空行. 与 Excel 一样, 位置下方的单元格及其公式, 工作簿中对它们的引用, 合并区域, 批注, 超链接, 图片, 条件格式, 数据有效性, 以及 xlsx 工作表的自动筛选与表格随之下移; 跨越插入位置的合并区域, 表格或图片随之增大. xls 工作表的数据有效性从 3-Tally Sheet 1.1.0 起随之移动, 此前留在原处.
 
 插入会把有内容的单元格挤出工作表时失败于 `LIMIT_EXCEEDED`; 拆开数组公式时失败于 `INVALID_ARGUMENT`.
 
@@ -378,6 +378,8 @@ sheet.setRows(sheet.rows + 1, [['=NOW()', '检查']], { formulas: true });
 - <ins>**returns**</ins> { [void](dataTypes#void) }
 
 在 `at` 列之前插入 `count` 个空列, 右侧的内容与列宽右移, 规则同 [insertRows](#m-insertrows).
+
+xls 工作表的条件格式与数据有效性公式中的跨表引用像 Excel 那样保留列偏移: 在规则所在的工作表插入列时, D6:D8 上的 `D6>Other!B6` 变为 E6:E8 上的 `E6>Other!C6`, 所指的单元格随之改变; 插入行时所指的单元格不变.
 
 ## [m#] insertColumnsAsync
 
@@ -902,6 +904,177 @@ let ids = sheet.find('^[A-Z]{2}[0-9]{4}$', { regex: true, caseSensitive: true, l
 - **keyword** { [string](dataTypes#string) } - 查找的文本或正则表达式, 不能为空
 - **[ options ]** { [object](dataTypes#object) } - 查找选项, 同 [find](#m-find)
 - <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[object](dataTypes#object)[[]](dataTypes#array)&gt; } - 匹配的单元格, 形态同 [find](#m-find)
+
+## [m#] renderImage
+
+### sheet.renderImage(output?, options?)
+
+**`6.8.1`**
+
+- **[ output ]** { [string](dataTypes#string) } - 图片的输出路径, 省略时返回图像对象
+- **[ options ]** {{
+    - range?: [string](dataTypes#string);
+    - scale?: [number](dataTypes#number);
+    - headers?: [boolean](dataTypes#boolean);
+    - gridLines?: [boolean](dataTypes#boolean);
+    - background?: [string](dataTypes#string);
+    - format?: `'png'` | `'jpg'` | `'jpeg'` | `'webp'`;
+    - quality?: [number](dataTypes#number);
+    - pages?: [boolean](dataTypes#boolean) | {{ maxRows?: [number](dataTypes#number); maxHeight?: [number](dataTypes#number); repeatRows?: [number](dataTypes#number) }};
+- }} - 绘制选项
+- <ins>**returns**</ins> { [RenderResult](xlsx#renderresult) | [PagedRenderResult](xlsx#pagedrenderresult) | [ImageWrapper](imageWrapperType) }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
+
+把本工作表在内存中的状态 (包括未保存的改动) 画成图片. 选项, 默认值, 尺寸上限, 分页与输出同 [xlsx.renderImage](xlsx#m-renderimage), 见 [表格转图片](xlsx#表格转图片); 没有 `sheet`, `password`, `title`, `columns` 与 `header` 选项, 给出时失败于 `INVALID_ARGUMENT`. 第一个参数是对象且没有第二个参数时, 它是选项.
+
+xls, csv, tsv 与 ods 工作簿同样可以画出. 以 `stream` 模式打开的工作簿只画出值.
+
+```js
+let wb = xlsx.open('./scores.xlsx');
+try {
+    let sheet = wb.sheet(1);
+    sheet.setStyle('A1:C1', { fill: '#FFF2CC' });
+    let r = sheet.renderImage('./preview.png', { range: 'A1:C20', headers: true });
+    console.log(r.width, r.height);
+} finally {
+    wb.close();
+}
+```
+
+## [m#] renderImageAsync
+
+### sheet.renderImageAsync(output?, options?)
+
+**`6.8.1`** **`Async`**
+
+- **[ output ]** { [string](dataTypes#string) } - 图片的输出路径
+- **[ options ]** { [object](dataTypes#object) } - 同 [renderImage](#m-renderimage), 另可给出 `onProgress`, 进度的阶段名为 `renderImage`, 按页报告
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[RenderResult](xlsx#renderresult) | [PagedRenderResult](xlsx#pagedrenderresult) | [ImageWrapper](imageWrapperType)&gt; }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
+
+## [m#] addChart
+
+### sheet.addChart(spec)
+
+**`6.8.1`**
+
+- **spec** { [ChartSpec](xlsx#chartspec) } - 图表规格
+- <ins>**returns**</ins> {{ index: [number](dataTypes#number); name: [string](dataTypes#string) }} - 新图表的序号 (从 1 计) 与名称
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
+
+在本工作表添加一个图表. 规格的写法与默认值见 [ChartSpec](xlsx#chartspec), 支持的格式与类型见 [图表](xlsx#图表). 规格不合要求, 包括范围写法不对或引用的工作表不存在, 都失败于 `INVALID_ARGUMENT`, 消息指出是哪个键; xls, csv 与 tsv 工作簿失败于 `UNSUPPORTED`.
+
+```js
+let ref = sheet.addChart({
+    type: 'line',
+    title: '每日访问',
+    categories: 'A2:A31',
+    series: [{ name: 'B1', values: 'B2:B31' }],
+    anchor: { from: 'D2', width: 640, height: 360 },
+    smooth: true,
+});
+console.log(ref.index, ref.name);
+```
+
+## [m#] addChartAsync
+
+### sheet.addChartAsync(spec)
+
+**`6.8.1`** **`Async`**
+
+- **spec** { [ChartSpec](xlsx#chartspec) } - 图表规格
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;{{ index: [number](dataTypes#number); name: [string](dataTypes#string) }}&gt; }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
+
+## [m#] charts
+
+### sheet.charts()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [ChartInfo](xlsx#chartinfo)[[]](dataTypes#array) } - 本工作表的图表, 按序号排列
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
+
+读取本工作表的全部图表. 没有图表时返回空数组. xls, csv 与 tsv 工作簿, 以及以 `stream` 模式打开的工作簿失败于 `UNSUPPORTED`.
+
+## [m#] chartsAsync
+
+### sheet.chartsAsync()
+
+**`6.8.1`** **`Async`**
+
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[ChartInfo](xlsx#chartinfo)[[]](dataTypes#array)&gt; }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
+
+## [m#] removeChart
+
+### sheet.removeChart(index)
+
+**`6.8.1`**
+
+- **index** { [number](dataTypes#number) } - 图表的序号, 从 1 计
+- <ins>**returns**</ins> { [void](dataTypes#void) }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
+
+删除一个图表, 其后的图表序号依次减一. 序号超出范围 (或工作表没有图表) 时失败于 `INVALID_ARGUMENT`.
+
+## [m#] removeChartAsync
+
+### sheet.removeChartAsync(index)
+
+**`6.8.1`** **`Async`**
+
+- **index** { [number](dataTypes#number) } - 图表的序号, 从 1 计
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[void](dataTypes#void)&gt; }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
+
+## [m#] updateChart
+
+### sheet.updateChart(index, spec)
+
+**`6.8.1`**
+
+- **index** { [number](dataTypes#number) } - 图表的序号, 从 1 计
+- **spec** { [object](dataTypes#object) } - 要改的键, 写法同 [ChartSpec](xlsx#chartspec), 所有键都可省略
+- <ins>**returns**</ins> {{ index: [number](dataTypes#number); name: [string](dataTypes#string) }} - 图表的序号与名称
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
+
+修改一个图表. 给出的键取代现值, 没有给出的保留:
+
+- `type`, `title`, `legend`, `dataLabels`, `stacked`, `smooth`, `holeSize` 与 `varyColors` 直接取代; `title: ''` 删除标题.
+- `series` 整体取代, 新系列沿用原来的分类 (或散点图的 `x`); `categories` 取代每个系列的分类.
+- `axes` 按坐标轴, 按字段合并, 例如 `{ y: { max: 100 } }` 只改纵轴的最大值.
+- `anchor` 移动图表或改变其大小.
+- 值为 `null` 的键恢复默认值.
+- 改变 `type` 时, 新类型不接受的原有选项 (例如改为饼图时的堆积与坐标轴) 自动去掉; 规格中显式给出新类型不接受的键时失败于 `INVALID_ARGUMENT`.
+
+序号超出范围时失败于 `INVALID_ARGUMENT`; 不支持的图表 ([ChartInfo](xlsx#chartinfo) 的 `supported` 为 `false`) 失败于 `UNSUPPORTED`.
+
+```js
+sheet.updateChart(1, { type: 'bar', legend: false, axes: { x: { min: 0 } } });
+sheet.updateChart(2, { title: '', anchor: 'H2:N18' });
+```
+
+## [m#] updateChartAsync
+
+### sheet.updateChartAsync(index, spec)
+
+**`6.8.1`** **`Async`**
+
+- **index** { [number](dataTypes#number) } - 图表的序号, 从 1 计
+- **spec** { [object](dataTypes#object) } - 要改的键, 同 [updateChart](#m-updatechart)
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;{{ index: [number](dataTypes#number); name: [string](dataTypes#string) }}&gt; }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](xlsx#插件版本).
 
 ## [m#] toString
 

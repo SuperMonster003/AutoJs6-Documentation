@@ -15,9 +15,9 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 <!-- runtime-support:end -->
 
-`xlsx` 模块用于在脚本中读写电子表格: 读取工作簿信息与单元格数据, 整体写出或在末尾追加行, 打开工作簿后编辑工作表, 行列, 单元格, 样式, 合并单元格, 超链接, 批注, 图片, 条件格式与数据有效性, 用流式写出器生成大表, 以及在格式之间转换, 合并, 拆分, 去重, 重算公式, 加密与解密, 探测 csv 的编码与分隔符, 打开插件的表格查看器并接收选中事件. 支持的格式为 xlsx, xlsm, xls, csv 与 tsv.
+`xlsx` 模块用于在脚本中读写电子表格: 读取工作簿信息与单元格数据, 整体写出或在末尾追加行, 打开工作簿后编辑工作表, 行列, 单元格, 样式, 合并单元格, 超链接, 批注, 图片, 条件格式与数据有效性, 用流式写出器生成大表, 以及在格式之间转换, 合并, 拆分, 去重, 重算公式, 加密与解密, 探测 csv 的编码与分隔符, 按模板填充数据, 把表格画成图片, 添加与读取图表, 打开插件的表格查看器并接收选中事件. 支持的格式为 xlsx, xlsm, xls, ods, csv 与 tsv.
 
-从 AutoJs6 6.8.1 起, 本模块由外置 3-Tally Sheet 插件 (AutoJs6-Plugin-Three-Tally-Sheet) 1.0.0 及以上版本提供. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失, 被禁用或版本不兼容时, 方法抛出 (或以 Promise 拒绝) `code` 为 `PLUGIN_UNAVAILABLE`, `PLUGIN_DISABLED` 或 `PLUGIN_INCOMPATIBLE` 的 [XlsxError](#c-xlsxerror), 消息以 "3-Tally Sheet 插件不可用. 请在插件中心安装, 启用或更新后重试." 开头. [xlsx.isAvailable](#m-isavailable) 可预先探测. 由 AutoJs6 打包的应用同样可以使用本模块, 前提是运行它的设备已安装 3-Tally Sheet 1.0.0 及以上版本, 应用由 AutoJs6 6.8.1 及以上版本打包, 且带有 `org.autojs.plugin.xlsx.permission.RUNTIME` 权限. 打包流程自动加入该权限: Rhino 项目总会加入, Node.js 项目 (声明了 `files` 能力或未强制能力) 与 Bun 项目 (授予了 `xlsx.control`) 也会加入, 无需在 `project.json` 的 [permissions](projectConfig#permissions) 中手动添加. 打包应用经插件单独的服务与查看器入口调用, 打开的工作簿, 写出器与查看器会话只允许创建它们的应用调用.
+从 AutoJs6 6.8.1 起, 本模块由外置 3-Tally Sheet 插件 (AutoJs6-Plugin-Three-Tally-Sheet) 1.0.0 及以上版本提供. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件; 模板填充, 表格转图片, 图表与 ods 需要插件 1.1.0 及以上版本, 见 [插件版本](#插件版本). 插件缺失, 被禁用或版本不兼容时, 方法抛出 (或以 Promise 拒绝) `code` 为 `PLUGIN_UNAVAILABLE`, `PLUGIN_DISABLED` 或 `PLUGIN_INCOMPATIBLE` 的 [XlsxError](#c-xlsxerror), 消息以 "3-Tally Sheet 插件不可用. 请在插件中心安装, 启用或更新后重试." 开头. [xlsx.isAvailable](#m-isavailable) 可预先探测. 由 AutoJs6 打包的应用同样可以使用本模块, 前提是运行它的设备已安装 3-Tally Sheet 1.0.0 及以上版本, 应用由 AutoJs6 6.8.1 及以上版本打包, 且带有 `org.autojs.plugin.xlsx.permission.RUNTIME` 权限. 打包流程自动加入该权限: Rhino 项目总会加入, Node.js 项目 (声明了 `files` 能力或未强制能力) 与 Bun 项目 (授予了 `xlsx.control`) 也会加入, 无需在 `project.json` 的 [permissions](projectConfig#permissions) 中手动添加. 打包应用经插件单独的服务与查看器入口调用, 打开的工作簿, 写出器与查看器会话只允许创建它们的应用调用.
 
 本模块在 Rhino 中注册为全局名称 `xlsx`, 并提供 `$xlsx` 别名, 二者指向同一对象. 本页的签名与同步返回值描述 Rhino. Node.js, Bun 与 Node.js Worker 提供显式导入的异步接口, 参阅 [Runtime APIs 的 xlsx](runtimeApis#nodejs-bun-worker-的-xlsx).
 
@@ -39,13 +39,24 @@ console.log(result.path, result.sheets[0].rows); // ./summary.xlsx 的绝对路�
 2. 授予 AutoJs6 存储权限. 输入与输出文件都由 AutoJs6 打开, 再以文件描述符交给插件, 插件不会得到任何路径, 也不需要自己的存储权限. AutoJs6 没有权限读写某个文件时调用失败于 `STORAGE_PERMISSION_DENIED`, 其他读写失败为 `IO_ERROR`.
 3. 使用 [view](#m-view) 时, AutoJs6 需要处于前台 (有可见的界面, 系统为 Android 10 以下, 或 AutoJs6 有悬浮窗权限).
 
+## 插件版本
+
+以下功能需要 3-Tally Sheet 1.1.0 及以上版本 (AutoJs6 6.8.1 起提供), 方法的 `Async` 形态同样如此:
+
+- 模板填充: [fill](#m-fill), 见 [模板填充](#模板填充)
+- 表格转图片: [renderImage](#m-renderimage) 与 [Sheet#renderImage](xlsxSheetType#m-renderimage), 见 [表格转图片](#表格转图片)
+- 图表: [Sheet#addChart](xlsxSheetType#m-addchart), [Sheet#charts](xlsxSheetType#m-charts), [Sheet#removeChart](xlsxSheetType#m-removechart), [Sheet#updateChart](xlsxSheetType#m-updatechart) 与 [Writer#addChart](xlsxWriterType#m-addchart), 见 [图表](#图表)
+- ods 文件: 读写, 转换, 加密与解密 ods 的各方法, 见 [ods](#ods)
+
+已安装的插件为 1.0.x 时, 这些调用在发给插件之前即失败于 `UNSUPPORTED`, 消息写明需要的插件版本 (形如 "xlsx.fill needs 3-Tally Sheet 1.1.0 or later (xlsx contract version 2); the installed plugin speaks contract version 1"), 不写出任何文件; 其他方法照常可用. 插件缺少某项能力时 (例如不能读写 ods, 或不能写出加密的 ods), 消息同样写明需要 1.1.0 及以上版本.
+
 ## 路径与输出
 
 输入文件以路径指定, 相对路径按脚本工作目录解析 (与 [files.path](files#m-path) 相同), 也可使用绝对路径. 不接受 `content://` URI (失败于 `INVALID_ARGUMENT`, 消息形如 "'read path' must be a file path; content:// URIs are not accepted"). 路径不是已存在的普通文件时失败于 `FILE_NOT_FOUND`.
 
-文件格式由扩展名与文件头共同判断: `.xlsx`, `.xlsm`, `.xls`, `.csv` 与 `.tsv` 按扩展名识别, 内容与扩展名不符或无法识别时失败于 `INVALID_FILE`; 扩展名不常见时可用选项 `format` 指定 (`'xlsx'`, `'xlsm'`, `'xls'`, `'csv'` 或 `'tsv'`, 不区分大小写, 其他值失败于 `UNSUPPORTED_FORMAT`). tsv 是以制表符分隔的 csv.
+文件格式由扩展名与文件头共同判断: `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.csv` 与 `.tsv` 按扩展名识别, 内容与扩展名不符或无法识别时失败于 `INVALID_FILE`; 扩展名不常见时可用选项 `format` 指定 (`'xlsx'`, `'xlsm'`, `'xls'`, `'ods'`, `'csv'` 或 `'tsv'`, 不区分大小写, 其他值失败于 `UNSUPPORTED_FORMAT`). tsv 是以制表符分隔的 csv. ods 需要插件 1.1.0 及以上版本, 模板扩展名 `.ots` 不被识别, 见 [ods](#ods).
 
-[write](#m-write), [writeAll](#m-writeall), [append](#m-append), [createWriter](#m-createwriter) 与 [Workbook#save](xlsxWorkbookType#m-save) 的目标路径必须给出, 格式取选项 `format`, 其次取目标的扩展名, 都没有时失败于 `UNSUPPORTED_FORMAT`.
+[write](#m-write), [writeAll](#m-writeall), [append](#m-append), [createWriter](#m-createwriter) 与 [Workbook#save](xlsxWorkbookType#m-save) 的目标路径必须给出, 格式取选项 `format`, 其次取目标的扩展名, 都没有时失败于 `UNSUPPORTED_FORMAT`. [fill](#m-fill) 的输出格式取输出路径的扩展名, 输出为 `null` 时与模板相同, 见 [模板填充](#模板填充); [renderImage](#m-renderimage) 的输出是图片文件, 见 [表格转图片](#表格转图片).
 
 [convert](#m-convert), [toCsv](#m-tocsv), [merge](#m-merge), [split](#m-split), [dedupe](#m-dedupe), [encrypt](#m-encrypt) 与 [decrypt](#m-decrypt) 的第二个参数是可选的输出路径 (split 为输出目录):
 
@@ -53,7 +64,7 @@ console.log(result.path, result.sheets[0].rows); // ./summary.xlsx 的绝对路�
 - `null` 或 `undefined`: 使用默认输出, 但占用这个参数位置, 后面可以继续传选项.
 - 对象且后面没有第三个参数: 视为省略输出, 该对象是选项. 例如 `xlsx.dedupe(path, { columns: [1] })` 与 `xlsx.dedupe(path, null, { columns: [1] })` 相同.
 
-[recalc](#m-recalc) 的输出由选项 `output` 给出. 默认输出位于 `/sdcard/Documents/3-Tally Sheet/` (外部存储的 Documents 目录), 文件名为 `<源名>-<操作>-<yyyyMMdd-HHmmss>.<扩展名>`, 重名时依次追加 `-2`, `-3` 等; split 的默认输出目录同样命名, 不带扩展名. 源名为输入文件名去掉扩展名 ([merge](#m-merge) 取第一个输入), 为空时为 `sheet`. 操作名为方法名 (`convert`, `toCsv`, `merge`, `split`, `dedupe`, `recalc`, `encrypt`, `decrypt`), 扩展名为输出格式.
+[recalc](#m-recalc) 的输出由选项 `output` 给出. [fill](#m-fill) 的输出是必需的第二个参数, 为 `null` 或 `undefined` 时使用默认输出. [renderImage](#m-renderimage) 的输出可以省略, 省略时返回图像对象而不写出文件. 默认输出位于 `/sdcard/Documents/3-Tally Sheet/` (外部存储的 Documents 目录), 文件名为 `<源名>-<操作>-<yyyyMMdd-HHmmss>.<扩展名>`, 重名时依次追加 `-2`, `-3` 等; split 的默认输出目录同样命名, 不带扩展名. 源名为输入文件名去掉扩展名 ([merge](#m-merge) 取第一个输入, fill 取模板), 为空时为 `sheet`. 操作名为方法名 (`convert`, `toCsv`, `merge`, `split`, `dedupe`, `recalc`, `encrypt`, `decrypt`, `fill`), 扩展名为输出格式.
 
 输出的写入方式:
 
@@ -102,12 +113,13 @@ console.log(result.path, result.sheets[0].rows); // ./summary.xlsx 的绝对路�
 - 1,000,000 个单元格.
 - 插件进程剩余 Java 堆的 90% 能容纳的单元格数 (按每个单元格约 750 字节估算). 剩余内存不足时, 较小的表也会改为流式读取; `mode: 'full'` 则失败于 `LIMIT_EXCEEDED`, 消息提到剩余的 Java 堆. 流式读取不受这一限制.
 
-csv 与 tsv 按开头 64 KB 的样本估算单元格数, 再按同样的规则选择模式.
+csv 与 tsv 按开头 64 KB 的样本估算单元格数, 再按同样的规则选择模式. ods 的整载上限是上述上限的一半, 流式读取见 [ods](#ods).
 
 流式打开的工作簿只能按行顺序读取:
 
 - [Sheet#read](xlsxSheetType#m-read), [Sheet#eachRow](xlsxSheetType#m-eachrow), [Sheet#cell](xlsxSheetType#m-cell), [Sheet#find](xlsxSheetType#m-find) 与信息查询可用.
 - 所有修改, [Workbook#save](xlsxWorkbookType#m-save) 与 [Workbook#recalc](xlsxWorkbookType#m-recalc) 失败于 `READ_ONLY`; 读取条件格式与数据有效性失败于 `UNSUPPORTED`.
+- [Sheet#charts](xlsxSheetType#m-charts) 失败于 `UNSUPPORTED`, 添加, 修改与删除图表失败于 `READ_ONLY`. [Sheet#renderImage](xlsxSheetType#m-renderimage) 可用, 只画出值, 不画样式, 图片与图表.
 - 共享公式的单元格在 `cells: true` 时不带 `f`.
 
 读取大表时, 使用 [Sheet#eachRow](xlsxSheetType#m-eachrow) 分批处理 (每批至多 1000 行), 或用 `range`, `from` / `to` 与 `limit` 只取需要的行; 生成大表时, 使用 [createWriter](#m-createwriter) 逐行写出 (插件只在内存中保留最近 100 行). 行数据在 AutoJs6 与插件之间分块传递, 每块至多 1000 行或 512 KiB, 单行超过 32 MiB 时失败于 `LIMIT_EXCEEDED`.
@@ -120,7 +132,7 @@ csv 与 tsv 按开头 64 KB 的样本估算单元格数, 再按同样的规则�
 - 异步形态立即返回 [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise), 回调在脚本线程执行. 参数错误同样以 Promise 拒绝体现, 不同步抛出. 返回的 Promise 带有不可枚举, 只读的 `cancel()` 方法: 调用仍在进行时返回 `true` 并取消任务, 之后 Promise 以 `CANCELLED` 拒绝; 调用已结束时返回 `false`.
 - `options` 必须是对象, 未知的选项键失败于 `INVALID_ARGUMENT` (消息形如 "read does not know the option 'x'; known: ..."). 参数个数不在签名范围内时同样失败于 `INVALID_ARGUMENT` (消息形如 "... takes at most 3 argument(s), got 4").
 
-报告进度的调用接受选项 `onProgress`, 它在脚本线程收到 [Progress](#progress) 对象, 至多每 100 毫秒一次. 报告进度的有 [write](#m-write), [writeAll](#m-writeall), [append](#m-append), [convert](#m-convert), [toCsv](#m-tocsv), [merge](#m-merge), [split](#m-split), [dedupe](#m-dedupe), [recalc](#m-recalc), [encrypt](#m-encrypt), [decrypt](#m-decrypt), [sniff](#m-sniff), [Workbook#saveAsync](xlsxWorkbookType#m-saveasync) 与 [Writer#closeAsync](xlsxWriterType#m-closeasync) 的 `Async` 形态; 其他 `Async` 方法接受但不使用 `onProgress`. 同步形态不接受 `onProgress` (失败于 `INVALID_ARGUMENT`, 消息形如 "'write' does not take 'onProgress'; writeAsync reports progress").
+报告进度的调用接受选项 `onProgress`, 它在脚本线程收到 [Progress](#progress) 对象, 至多每 100 毫秒一次. 报告进度的有 [write](#m-write), [writeAll](#m-writeall), [append](#m-append), [convert](#m-convert), [toCsv](#m-tocsv), [merge](#m-merge), [split](#m-split), [dedupe](#m-dedupe), [recalc](#m-recalc), [encrypt](#m-encrypt), [decrypt](#m-decrypt), [sniff](#m-sniff), [fill](#m-fill), [renderImage](#m-renderimage), [Workbook#saveAsync](xlsxWorkbookType#m-saveasync), [Sheet#renderImageAsync](xlsxSheetType#m-renderimageasync) 与 [Writer#closeAsync](xlsxWriterType#m-closeasync) 的 `Async` 形态; 其他 `Async` 方法接受但不使用 `onProgress`. 同步形态不接受 `onProgress` (失败于 `INVALID_ARGUMENT`, 消息形如 "'write' does not take 'onProgress'; writeAsync reports progress").
 
 ```js
 let job = xlsx.mergeAsync(['./a.xlsx', './b.xlsx'], './ab.xlsx', {
@@ -153,6 +165,8 @@ csv 与 tsv 按 RFC 4180 读写: 字段可用双引号包围, 引号内可以有
 
 写出时默认使用 UTF-8 并带 BOM (Excel 据此识别 UTF-8), 分隔符为 `,` (tsv 为制表符). 选项 `encoding`, `bom: false` 与 `delimiter` 可以改变; `'UTF-16'` 写出为带 BOM 的 UTF-16LE. 插件设置页的 "写出默认编码" 与 "写出时带 BOM" 只决定插件工具箱的初始选项, 不影响脚本. csv 与 tsv 只能保存一个工作表 (写入多个时失败于 `UNSUPPORTED`), 不保存样式, 公式与版式: [write](#m-write) 与 [writeAll](#m-writeall) 给出版式选项或 `password` 时, 以及 [append](#m-append) 给出版式选项时, 失败于 `INVALID_ARGUMENT`; [createWriter](#m-createwriter) 写入的样式与公式只在结果的 `warnings` 中说明.
 
+在 Excel 中打开 GB18030 (或 GBK) 编码的 csv 时需要注意: 较新的 Excel (16.0 build 16924 起) 双击打开不带 BOM 的 csv 时按 UTF-8 解码, GB18030 文件中的中文因此显示为乱码. 需要让 Excel 正确显示时, 在 Excel 中使用 "数据 > 从文本/CSV" 导入并把文件原始格式选为 "936: 简体中文 (GB2312)", 或者改为写出带 BOM 的 UTF-8 (写出的默认值).
+
 ```js
 let probe = xlsx.sniff('./legacy.csv');
 console.log(probe.encoding, JSON.stringify(probe.delimiter), probe.hasBom); // GB18030 "," false
@@ -166,6 +180,12 @@ xlsx.convert('./legacy.csv', './legacy-utf8.csv', { encoding: 'UTF-8', bom: true
 
 写入公式有两种方式: 值为 `{ f: 'SUM(B2:B9)' }` 对象 (`=` 可省略), 或者以 `=` 开头的字符串并给出选项 `formulas: true`. 公式有语法错误时失败于 `FORMULA_ERROR`, 错误的 `sheet` 与 `ref` 指出位置.
 
+Excel 2007 以后新增的函数按 Excel 的方式存储, 读回的公式文本带有 `_xlfn.` 前缀:
+
+- xlsx 与 xlsm: Excel 2010 及以后新增的函数 (例如 `STDEV.S`, `IFS`, `CONCAT`, `XLOOKUP`) 写入时加上 `_xlfn.` 前缀 (`FILTER`, `SORT` 等动态数组函数为 `_xlfn._xlws.`), 读回为 `_xlfn.IFS(...)` 形式; Excel 2007 已有的函数 (例如 `IFERROR`, `SUMIFS`, `COUNTIFS`, `AVERAGEIF`, `AVERAGEIFS`) 不加前缀.
+- xls: Excel 2007 及以后新增的函数都以带 `_xlfn.` 的名称存储, 例如写入 `IFERROR(A1,0)` 后读回 `_xlfn.IFERROR(A1,0)`. 条件格式, 数据有效性与定义名称中的公式同样如此. Excel 2003 分析工具库的函数 (例如 `EOMONTH`) 在 xls 中仍为加载项函数.
+- 读回的带前缀公式可以原样写回, 插件按同一个函数识别; 写入时不必自己加前缀. Excel 打开文件时显示的公式不带前缀.
+
 保存时的计算:
 
 - 有值的改动 (写入行, 设置单元格, 行列或工作表操作) 后保存时, 插件计算公式并写入缓存值, 使其他程序不必重算即可读到结果. 只改样式, 工作表属性, 规则或版式时不计算. 选项 `evaluate: false` 跳过计算, 并让 Excel 打开文件时重算.
@@ -178,11 +198,11 @@ xlsx.convert('./legacy.csv', './legacy-utf8.csv', { encoding: 'UTF-8', bom: true
 
 ## 加密与密码
 
-xlsx, xlsm 与 xls 可以加密, csv 与 tsv 不能.
+xlsx, xlsm, xls 与 ods 可以加密, csv 与 tsv 不能. ods 的加密见 [ods](#ods), Excel 不能打开任何加密的 ods.
 
 - 打开加密文件时用选项 `password` 传入密码. 未给密码时失败于 `PASSWORD_REQUIRED`, 密码错误时失败于 `WRONG_PASSWORD`. 对未加密的文件给出的密码被忽略.
 - [info](#m-info) 与 [Workbook#info](xlsxWorkbookType#m-info) 的 `encrypted` 只在以密码打开了加密文件时为 `true`.
-- 保存 ([Workbook#save](xlsxWorkbookType#m-save), [append](#m-append), [recalc](#m-recalc), [convert](#m-convert), [dedupe](#m-dedupe), [split](#m-split) 等) 时沿用打开时的密码. xlsx 与 xlsm 总是以 Agile 加密 (AES-256, SHA-512) 保存; xls 沿用原加密方式, 新加密的 xls 使用 RC4 CryptoAPI.
+- 保存 ([Workbook#save](xlsxWorkbookType#m-save), [append](#m-append), [recalc](#m-recalc), [convert](#m-convert), [dedupe](#m-dedupe), [split](#m-split) 等) 时沿用打开时的密码. xlsx 与 xlsm 总是以 Agile 加密 (AES-256, SHA-512) 保存; xls 沿用原加密方式, 新加密的 xls 使用 RC4 CryptoAPI; ods 以 AES-256-CBC 保存.
 - [Workbook#save](xlsxWorkbookType#m-save) 的 `password` 为非空字符串时以它重新加密, 为 `''` 或 `null` 时去掉加密.
 - 输出为 csv 或 tsv 时总是明文, 结果的 `warnings` 说明去掉了加密; 此时显式给出非空的输出密码失败于 `UNSUPPORTED` (save) 或 `INVALID_ARGUMENT` ([merge](#m-merge) 的 `outputPassword`).
 - [write](#m-write), [writeAll](#m-writeall) 与 [createWriter](#m-createwriter) 的 `password` 加密新文件. 写出器只能加密 xlsx.
@@ -249,7 +269,7 @@ xlsx.write('./report.xlsx', [
 
 ## 条件格式与数据有效性
 
-xlsx 与 xlsm 支持全部规则; xls 的条件格式只支持 `cellIs` 与 `expression` (其他类型与带 `numFmt` 的样式失败于 `UNSUPPORTED`), 规则读回时 `stopIfTrue` 总为 `true`, 数据有效性支持全部类型. csv 与 tsv 不含规则: 添加失败于 `UNSUPPORTED`, 读取返回空数组, 清除返回 0. 以 `stream` 模式打开的工作簿添加或清除规则失败于 `READ_ONLY`, 读取失败于 `UNSUPPORTED`.
+xlsx 与 xlsm 支持全部规则; xls 的条件格式只支持 `cellIs` 与 `expression` (其他类型与带 `numFmt` 的样式失败于 `UNSUPPORTED`), 规则读回时 `stopIfTrue` 总为 `true`, 数据有效性支持全部类型. ods 可以在工作簿中编辑全部规则, 但读入时只保留 `cellIs` 与 `expression` 两类条件格式, 不保留数据有效性, 保存为 ods 时其他类型的条件格式与全部数据有效性被舍弃, 见 [ods](#ods) 的有损清单. csv 与 tsv 不含规则: 添加失败于 `UNSUPPORTED`, 读取返回空数组, 清除返回 0. 以 `stream` 模式打开的工作簿添加或清除规则失败于 `READ_ONLY`, 读取失败于 `UNSUPPORTED`.
 
 [Sheet#addConditionalFormat](xlsxSheetType#m-addconditionalformat) 与 [Sheet#addValidation](xlsxSheetType#m-addvalidation) 的范围为一个 A1 范围. 读回的规则 ([Sheet#conditionalFormats](xlsxSheetType#m-conditionalformats), [Sheet#validations](xlsxSheetType#m-validations)) 形如 `{ range, rule }`, 其中 `range` 可以是以空格分隔的多个矩形 (例如经 [Sheet#clearRules](xlsxSheetType#m-clearrules) 拆分后, 或文件本来如此). 无法映射的规则读回为 `{ type: 'unknown', description }`.
 
@@ -308,6 +328,252 @@ try {
 }
 ```
 
+## ods
+
+ods (OpenDocument 电子表格, LibreOffice 等程序的默认格式) 需要插件 1.1.0 及以上版本. 文件按扩展名 `.ods` 与包内的 `mimetype` 条目识别, 模板扩展名 `.ots` 不被识别. 插件把 ods 转换为与 xlsx 相同的内部模型处理, 保存时再转换回 ods, 因此读取, [open](#m-open) 后编辑与保存, [create](#m-create), [write](#m-write), [writeAll](#m-writeall), [append](#m-append), [convert](#m-convert), [toCsv](#m-tocsv), [merge](#m-merge), [split](#m-split), [dedupe](#m-dedupe), [recalc](#m-recalc), [encrypt](#m-encrypt), [decrypt](#m-decrypt), [fill](#m-fill), [renderImage](#m-renderimage) 与 [view](#m-view) 都接受 ods. 只有 [createWriter](#m-createwriter) 不能写出 ods (失败于 `UNSUPPORTED`, 消息建议先写出 xlsx 再用 convert 转换).
+
+载入:
+
+- 整载上限是 xlsx 整载上限 (见 [读取模式与大表](#读取模式与大表)) 的一半, 因为转换期间 ods 的文档模型与内部模型同时占用内存. `mode: 'full'` 超过上限时失败于 `LIMIT_EXCEEDED`, 消息建议使用 `'stream'`; `'auto'` 超过上限或整载时内存不足会改为流式读取.
+- 流式读取只读出值, 公式的缓存结果与转换后的公式文本, 不读取样式. 工作表名称, 隐藏状态, 合并区域与冻结窗格与整载相同. ods 用一个元素表示连续重复的行, 列或单元格, 流式读取按实际次数展开有内容的重复; 整载时重复超过 10000 次的组被丢弃, 计入有损清单.
+- 载入时丢弃的内容在 [info](#m-info) 与 [Workbook#info](xlsxWorkbookType#m-info) 的 `warnings` 中以一条 `ODS_LOSSY` 警告列出. 流式读取的警告只会有改名的工作表 (`renamed sheets`).
+
+保存:
+
+- 保存为 ods 的单元格数上限同样是 xlsx 整载上限的一半, 超过时失败于 `LIMIT_EXCEEDED`, 消息建议保存为 xlsx.
+- 可以覆盖保存打开的 ods 文件. ods 存不下的内容被丢弃, 结果的 `warnings` 以一条 `ODS_LOSSY` 警告列出.
+- 公式以 OpenFormula 写出. 不能转换的公式保留其缓存值, 并给出 `ODS_FORMULA_KEPT_VALUE` 警告 (消息形如 "ODS_FORMULA_KEPT_VALUE: 2 formulas could not be converted and keep their cached values, the first at Sheet1!C5").
+- ods 没有 "打开时重算" 的标记. 改动公式后以 `evaluate: false` 保存时, 改动过的公式在文件中保留旧值, 结果的 `warnings` 给出一条以 "the formulas changed since they were last evaluated keep their old values in the ods file" 开头的警告, 建议以 `evaluate: true` 保存.
+
+警告以代码开头, 形如 `ODS_LOSSY: number formats 3, charts 1`, 其后是丢弃的种类与个数, 文字为英文.
+
+读入时保留的内容:
+
+- 值: 数字, 日期 (格式为 `yyyy-mm-dd`, 不是午夜时为 `yyyy-mm-dd hh:mm:ss`), 时间 (格式为 `[h]:mm:ss`), 百分比 (`0.00%`), 货币 (`#,##0.00`), 布尔值与文本.
+- 公式: OpenFormula 转换为 Excel 公式, 读回的规则与 xlsx 相同. 不能转换的公式保留缓存值, 并给出 `ODS_FORMULA_KEPT_VALUE` 警告.
+- 样式: 粗体, 斜体, 下划线, 删除线, 字体名称, 字号与颜色, 填充, 边框, 对齐, 自动换行, 列的默认样式.
+- 结构: 合并区域, 列宽与行高, 隐藏的工作表, 行与列, 冻结窗格, 标签颜色, 批注, 图片 (PNG 与 JPEG, 其他格式转为 PNG), `cellIs` 与 `expression` 条件格式, 以及图表 (见 [图表](#图表)).
+
+读入时丢弃的种类 (`ODS_LOSSY` 中的名称):
+
+| 名称 | 内容 |
+| --- | --- |
+| `number formats` | 值类型默认格式以外的数字格式 |
+| `hyperlinks` | 超链接 |
+| `data validations` | 数据有效性 |
+| `named ranges` | 命名范围 |
+| `auto filters` | 自动筛选 |
+| `conditional formats` | `cellIs` 与 `expression` 以外的条件格式 |
+| `pictures` | 无法读取的图片 |
+| `charts` | 无法读取的图表 (例如股价图, 曲面图) |
+| `chart details` | 图表中无法保留的部分 (例如填充的雷达图) |
+| `embedded objects` | 图片与图表以外的嵌入对象 |
+| `cells in groups repeated over 10000 times` | 重复超过 10000 次的行, 列与单元格组 |
+| `renamed sheets` | Excel 不允许的名称或重名而被改名的工作表 |
+
+保存为 ods 时保留的内容:
+
+- 值: 数字, 文本, 布尔值, 日期, 日期时间与时长, 百分比; 错误值写为其文本.
+- 样式: 字体, 纯色填充, 边框, 对齐, 自动换行, 文本格式 `@`.
+- 结构: 合并区域 (与之前的合并区域重叠的被丢弃), 批注, 列宽, 隐藏的行与列, 行高, 图片 (锚定在其左上角单元格), 冻结窗格, 标签颜色, 隐藏的工作表, `cellIs` 与 `expression` 条件格式, 以及图表.
+
+保存为 ods 时丢弃的种类: 值类型默认格式以外的数字格式 (`number formats`), 富文本分段 (`rich text`), 错误值的类型 (`error values`, 写为文本), 被合并区域覆盖的单元格中的值 (`values in cells covered by merges`), 重叠的合并区域 (`overlapping merges`), 超链接, 数据有效性, 命名范围, 自动筛选, 其他类型的条件格式, 图片以外的绘图 (`drawings other than pictures`), 无法写出的图表 (`charts`) 与部分内容 (`chart details`), 以及工作表保护 (`sheet protections`).
+
+加密:
+
+- 读取 ODF 1.1 的 Blowfish CFB (PBKDF2), ODF 1.2 / 1.3 的 AES-256-CBC (PBKDF2), 以及 AES-256-GCM (Argon2id). 未给密码时失败于 `PASSWORD_REQUIRED`, 密码错误时失败于 `WRONG_PASSWORD`, 不认识的算法失败于 `UNSUPPORTED`.
+- 加密写出使用 ODF 1.2 的 AES-256-CBC, 密钥由 PBKDF2 (SHA-256, 100,000 次迭代) 导出, LibreOffice 可以打开. Excel 不能打开任何加密的 ods.
+- [encrypt](#m-encrypt), [decrypt](#m-decrypt), `password` 与 `outputPassword` 对 ods 的用法与 xlsx 相同.
+
+```js
+let info = xlsx.info('./budget.ods');
+console.log(info.format, info.mode, JSON.stringify(info.warnings || []));
+let r = xlsx.convert('./budget.ods', './budget.xlsx');
+console.log(r.path, r.warnings.join('; '));
+let back = xlsx.convert('./budget.xlsx', './budget-copy.ods');
+back.warnings.filter(w => w.startsWith('ODS_')).forEach(w => console.log(w));
+```
+
+## 模板填充
+
+[fill](#m-fill) 把数据填入模板工作簿的占位符, 写出新文件 (需要插件 1.1.0 及以上版本). 模板为 xlsx, xlsm, xls 或 ods, 输出格式取输出路径的扩展名 (同样只能是这四种), 输出为 `null` 时与模板相同. 模板的样式, 合并区域, 图片, 图表, 条件格式与数据有效性都会保留并随数据展开.
+
+占位符写在单元格文本中, 路径用 `.` 访问属性, 用 `[n]` 访问数组元素 (例如 `list[0].id`), 用 `["..."]` 访问含 `.` 的键 (例如 `map["a.b"]`), 也可以用循环变量作下标 (例如 `items[$index]`).
+
+| 语法 | 作用 |
+| --- | --- |
+| `{{path}}` | 填入值 |
+| `{{#path}}` ... `{{/path}}` | 行块: 按数组的每一项复制若干行 |
+| `{{>path}}` ... `{{/path}}` | 列块: 按数组的每一项复制若干列 |
+| `{{?path}}` ... `{{/path}}` | 条件: 值为真时保留, 否则删除 |
+| `{{^path}}` ... `{{/path}}` | 反向条件: 值为假时保留 |
+| `{{?>path}}` / `{{^>path}}` ... `{{/path}}` | 列条件 |
+| `{{image:path}}` | 填入图片 |
+| `{{$index}}`, `{{$number}}`, `{{$first}}`, `{{$last}}`, `{{.}}` | 循环变量: 从 0 计与从 1 计的序号, 是否第一项与最后一项, 当前项本身 |
+| `\{{` | 字面的 `{{` |
+
+值:
+
+- 单元格中只有一个占位符时按值的类型写入: 数字, 布尔值, [Date](dataTypes#date) (保留单元格已有的日期格式, 没有时使用选项 `dateFormat`, 都没有时为 `yyyy-mm-dd hh:mm:ss`), `null` (清除值, 保留样式), `{ f: '...' }` (公式) 或文本.
+- 与其他文字混排时转为文本: 日期按 `dateFormat`, 默认在午夜时为 `yyyy-mm-dd`, 否则为 `yyyy-mm-dd hh:mm:ss`; 整数不带 `.0`; `null` 为空字符串. 单元格中的富文本分段保留.
+
+块与条件:
+
+- 结束标记重复开始标记的路径. 行块: 开始标记所在的行, 结束标记所在的行以及二者之间的行组成块, 两个标记在同一行时为单行块. 块可以嵌套, 至多 4 层; 同级的块不能共用一行. 块内的路径先在当前项中查找, 找不到时再到外层查找. 数组为空时删除块的行.
+- 列块: 两个标记在同一行, 不能嵌套或重叠. 写在行块之内时组成交叉表, 每行按各项中最多的个数展开, 多出的单元格被清空.
+- 条件: 两个标记在不同单元格时按行保留或删除 (`{{?>path}}` 与 `{{^>path}}` 按列); 在同一单元格时只保留或去掉其间的文字, 其中不能有块. 假值为 `false`, `null`, `0`, `''`, 空数组与缺失的值.
+- 工作表名称写作 `{{#path}}名称模板` 时, 按数组的每一项复制该工作表, 名称模板中的占位符用当前项填入. 名称中的 `[]:*?/\` 与首尾的 `'` 换成 `_`, 截断到 31 个字符, 重名时依次追加 " (2)", " (3)" 等; 数组为空时删除该工作表.
+
+图片:
+
+- 图片占位符独占一个单元格, 只能与块和条件的标记同处. 值为图片文件的路径, 或者 `{ path, width, height, fit }` 对象. 图片填满该单元格或它所在的合并区域; 给出 `width` 与 `height` (像素) 时从单元格左上角起占据该大小.
+- `fit` 为 `'contain'` (默认, 保持比例缩放并居中), `'cover'` (保持比例铺满并裁去溢出部分) 或 `'stretch'` (拉伸铺满). xls 不支持 `'cover'`, 按 `'contain'` 绘制并给出 `TEMPLATE_IMAGE_FAILED` 警告.
+- AutoJs6 在数据中查找以 png, jpg, jpeg, gif, bmp, webp, heic 或 heif 结尾且文件存在的字符串, 作为图片交给插件, 至多 64 个 (超出时失败于 `LIMIT_EXCEEDED`).
+- 图片读取失败时单元格留空, 并给出 `TEMPLATE_IMAGE_FAILED` 警告 (每个引用一次); `missing: 'error'` 时失败于 `INVALID_ARGUMENT`, `missing: 'keep'` 时保留占位符文本. 值为 `null` 时单元格留空.
+
+展开时的引用:
+
+- 引用块内单元格的公式, 图表系列, 命名范围, 条件格式与数据有效性随块展开; 块内的相对引用按每一项平移.
+- 引用整个落在被删除的行或列中时, 改为指向工作表的最后一行或最后一列, 因此空块的 `SUM` 结果为 0 而不是 `#REF!`.
+
+缺失的值由选项 `missing` 决定: `'blank'` (默认) 填入空值, `'keep'` 保留占位符文本, `'error'` 失败于 `INVALID_ARGUMENT` (消息形如 "template: the data has no 'x' (Sheet1!A1)"). `'blank'` 与 `'keep'` 时每个缺失的路径给出一次 `TEMPLATE_MISSING_VALUE` 警告. 模板警告至多 100 条, 其余合计为一条 "N more template warnings were dropped".
+
+其他规则:
+
+- 占位符写法有误 (例如 `{{` 没有对应的 `}}`, 块的标记不配对) 时失败于 `INVALID_ARGUMENT`, 错误的 `sheet` 与 `ref` 指出位置.
+- `evaluate` 默认为 `true`, 填充后计算公式, 规则同 [公式](#公式).
+- 加密的模板以 `password` 打开. `outputPassword` 省略时输出沿用模板的加密, 为 `null` 或 `''` 时输出为明文, 为非空字符串时以它加密.
+- 模板为 ods 时, 读入模板的 `ODS_LOSSY` 警告排在 `warnings` 最前; 输出为 ods 时另有保存的 `ODS_LOSSY` 警告.
+
+```js
+let data = {
+    title: '十一月销售',
+    rows: [
+        { name: '杭州', amount: 120, photo: '/sdcard/Pictures/hz.jpg' },
+        { name: '苏州', amount: 95, photo: '/sdcard/Pictures/sz.jpg' },
+    ],
+};
+// 模板的 A1 为 {{title}}.
+// 模板的 A3:D3 依次为 {{#rows}}{{$number}}, {{name}}, {{amount}}, {{image:photo}}{{/rows}}, 组成单行块.
+// 模板的 B4 为 合计, C4 为 =SUM(C3:C3), 填充后成为 =SUM(C3:C4).
+let r = xlsx.fill('./template.xlsx', './november.xlsx', data);
+console.log(r.path, r.warnings.length);
+```
+
+## 表格转图片
+
+[renderImage](#m-renderimage) 与 [Sheet#renderImage](xlsxSheetType#m-renderimage) 把工作表的一个范围画成 PNG, JPEG 或 WebP 图片 (需要插件 1.1.0 及以上版本). 文件来源画出保存在文件中的内容, Sheet#renderImage 画出工作簿在内存中的状态 (包括未保存的改动); renderImage 也可以直接画出脚本给出的行.
+
+默认值:
+
+- 范围: 从 A1 到最后一个有内容的单元格, 开头的空行与空列也画出. 整列范围 (如 `'A:C'`) 止于最后一个有内容的行, 整行范围 (如 `'1:5'`) 止于最后一个有内容的列; 只有显式给出的有限范围会画出已用范围以外的空白单元格. 范围写法不对时失败于 `RANGE_INVALID`, 工作表不存在时失败于 `SHEET_NOT_FOUND`.
+- `scale` 为 `1` (取值 0.25 至 4), 1 dp 对应 1 像素.
+- 不画行号与列标 (`headers: false`), 画网格线 (`gridLines: true`), 白色背景.
+- 画出图片与图表, 跳过隐藏的行与列. 未设置行高的行按 15 磅绘制.
+- 无法绘制的对象画为占位框, 并给出 `RENDER_PLACEHOLDER` 警告; 不支持的图表类型另给出 `CHART_UNSUPPORTED_TYPE` 警告.
+- 流式打开的工作簿只画出值, 不画样式, 图片与图表.
+
+图片格式取选项 `format` (`'png'`, `'jpg'` 或 `'webp'`, `'jpeg'` 视为 `'jpg'`), 其次取输出路径的扩展名, 都没有时为 PNG. `quality` 为 JPEG 与 WebP 的质量, 0 至 100, 默认 90. JPEG 不透明, 透明的部分画在白色上; `background` 接受 `'#RRGGBB'` 或 `'#AARRGGBB'`, `'#00000000'` 在 JPEG 中为白色, 在 PNG 与 WebP 中透明. Android 11 及以上版本的 WebP 为有损压缩.
+
+尺寸上限与分页:
+
+- 一张图片至多 16,000,000 个像素, 每边至多 16,384 像素. 没有给出 `pages` 而超出时失败于 `LIMIT_EXCEEDED`, 消息给出能放下的最大 `scale` (形如 "...; the largest scale that fits is 0.5"), 缩到 0.25 仍放不下时说明 "even scale 0.25 does not fit". 设备无法分配位图时同样失败于 `LIMIT_EXCEEDED` (消息形如 "no memory for a bitmap of W x H pixels").
+- `pages: true` 或 `{ maxRows, maxHeight, repeatRows }` 按行把范围分为多页, 每页都不超过上述上限. `maxRows` 为每页至多的行数 (至少 1), `maxHeight` 为每页至多的高度 (像素, 1 至 16,384). 分页只在行之间进行, 不会切开合并区域; 高于一页的合并区域失败于 `LIMIT_EXCEEDED`. 末尾隐藏的行并入最后一页.
+- `repeatRows` 为每页顶部重复的行数, 默认为冻结的行数 (冻结线落在合并区域中间时不重复). 显式给出时必须小于范围的行数, 且不能止于合并区域中间. 重复的行画在第 2 页起的顶部, 不计入该页的 `range`.
+- 分页的图片写在输出路径的目录中, 命名为 `主名-序号.扩展名` (序号从 1 计), 重名时改名; 全部页面画完后才移动到位, 失败时不留下任何页面. 至多 200 页, 超出时失败于 `LIMIT_EXCEEDED`.
+
+输出:
+
+- 给出输出路径时写出文件, 返回 [RenderResult](#renderresult), 分页时返回 [PagedRenderResult](#pagedrenderresult).
+- 省略输出时返回 [ImageWrapper](imageWrapperType) 图像对象, 只能是一页 PNG: 同时给出 `pages` 失败于 `INVALID_ARGUMENT` (消息为 "'pages' needs an output path; an Image holds one page"), `format` 不是 PNG 时同样失败于 `INVALID_ARGUMENT`. 用完后调用 `recycle()` 回收.
+
+画出脚本给出的行时, 行的写法同 [write](#m-write), 只画出值, 工作表名为 `Sheet1`. `columns` 的写法同 [view](#m-view) (列字母, 列号, 或 `{ key, title, width, align }`). 给出 `columns` 的 `title`, 或 `header: true` 时, 第一行以粗体画出, 并视为冻结的行. `title` 为画在表格上方的标题行, 高 28 dp 乘以 `scale`, 每页都画出. `sheet` 与 `password` 只用于文件, `title`, `columns` 与 `header` 只用于行, 用错时失败于 `INVALID_ARGUMENT`.
+
+进度的阶段名为 `renderImage`, 按页报告.
+
+```js
+let img = xlsx.renderImage('./report.xlsx', { range: 'A1:F20', scale: 2 });
+try {
+    console.log(img.width, img.height);
+    img.saveTo('./report.png');
+} finally {
+    img.recycle();
+}
+let paged = xlsx.renderImage('./big.xlsx', './big.png', { pages: { maxRows: 50 } });
+paged.pages.forEach(p => console.log(p.index, p.path, p.range));
+```
+
+## 图表
+
+图表需要插件 1.1.0 及以上版本. [Sheet#addChart](xlsxSheetType#m-addchart) 与 [Writer#addChart](xlsxWriterType#m-addchart) 按 [ChartSpec](#chartspec) 添加图表, [Sheet#charts](xlsxSheetType#m-charts) 返回 [ChartInfo](#chartinfo) 数组, [Sheet#updateChart](xlsxSheetType#m-updatechart) 修改图表, [Sheet#removeChart](xlsxSheetType#m-removechart) 删除图表.
+
+- 图表类型: `'column'` (柱形图), `'bar'` (条形图), `'line'` (折线图), `'pie'` (饼图), `'doughnut'` (圆环图), `'area'` (面积图), `'scatter'` (散点图), `'radar'` (雷达图) 与 `'bubble'` (气泡图).
+- 只有 xlsx, xlsm 与 ods 能保存图表. 在 xls, csv 与 tsv 上添加, 读取, 修改或删除图表失败于 `UNSUPPORTED`. 流式打开的工作簿读取图表失败于 `UNSUPPORTED`, 添加, 修改与删除失败于 `READ_ONLY`.
+- 不写出三维图表. 文件中已有的三维图表按平面读取与绘制, [ChartInfo](#chartinfo) 的 `threeD` 为 `true`. 股价图, 曲面图等其他类型读回为 `type: 'other'`, `supported: false`, 绘制为占位框并给出 `CHART_UNSUPPORTED_TYPE` 警告, 修改它们失败于 `UNSUPPORTED`.
+- 图表以从 1 计的序号指定, 按绘图顺序排列; 删除一个图表后, 其后的图表序号依次减一.
+- 一个图表至多 255 个系列. 未给出颜色时使用 Office 默认调色板 (或文件主题的强调色).
+
+[表格转图片](#表格转图片) 画出的内容: 标题, 图例, 坐标轴 (自动刻度与给出的最小值, 最大值), 网格线, 数据标签, 颜色, 堆积与百分比堆积, 平滑线与数据点标记, 圆环的内径, 气泡大小, 以及叠加的组合图. 不画三维效果, 渐变, 趋势线与误差线, 次坐标轴画在主坐标轴上. 系列的值优先取图表中缓存的值, 没有时取单元格的值.
+
+### ChartSpec
+
+添加或修改图表的规格.
+
+- **type** { `'column'` | `'bar'` | `'line'` | `'pie'` | `'doughnut'` | `'area'` | `'scatter'` | `'radar'` | `'bubble'` } - 图表类型, 必需
+- **[ title ]** { [string](dataTypes#string) } - 标题
+- **[ categories ]** { [string](dataTypes#string) } - 分类轴的 A1 范围. 散点图与气泡图使用系列的 `x`
+- **series** {{
+    - name?: [string](dataTypes#string);
+    - values: [string](dataTypes#string);
+    - x?: [string](dataTypes#string);
+    - size?: [string](dataTypes#string);
+    - color?: [string](dataTypes#string);
+- }}[[]](dataTypes#array) - 系列, 1 至 255 个. `name` 为单元格引用或文字, `values` 为值的 A1 范围 (可以带工作表名, 如 `'Sheet2!B2:B9'`), `x` 为散点图与气泡图的横坐标范围, `size` 为气泡大小的范围, `color` 为 `'#RRGGBB'`
+- **[ anchor ]** { [string](dataTypes#string) | {{ from: [string](dataTypes#string); width?: [number](dataTypes#number); height?: [number](dataTypes#number) }} } - 位置: 单元格范围 (如 `'E2:L20'`), 或左上角单元格与宽高 (像素, 默认 480 x 288). 省略时大小为 480 x 288 像素, 从第 2 行开始, 左边在规格引用的本表最右列再向右两列 (只引用其他工作表时按本表已用范围的最右列, 空表从 B 列开始), 与已有图表重叠时移到其下方
+- **[ stacked = false ]** { [boolean](dataTypes#boolean) | `'percent'` } - 堆积 (`true`) 或百分比堆积, 只用于柱形图, 条形图, 面积图与折线图
+- **[ legend = `'right'` ]** { `'right'` | `'top'` | `'bottom'` | `'left'` | `false` } - 图例位置, `false` 不显示
+- **[ dataLabels = false ]** { [boolean](dataTypes#boolean) } - 显示数据标签
+- **[ axes ]** {{ x?: {{ title?: [string](dataTypes#string); min?: [number](dataTypes#number); max?: [number](dataTypes#number) }}; y?: {{ title?: [string](dataTypes#string); min?: [number](dataTypes#number); max?: [number](dataTypes#number) }} }} - 坐标轴的标题与范围. 饼图与圆环图没有坐标轴
+- **[ smooth = false ]** { [boolean](dataTypes#boolean) } - 平滑线, 只用于折线图与散点图
+- **[ holeSize = 50 ]** { [number](dataTypes#number) } - 圆环图的内径百分比, 0 至 100
+- **[ varyColors ]** { [boolean](dataTypes#boolean) } - 各数据点使用不同颜色, 饼图与圆环图默认 `true`, 其他类型默认 `false`
+
+未知的键, 以及该类型不接受的键 (例如给饼图 `axes`, 给柱形图 `smooth: true`) 失败于 `INVALID_ARGUMENT`. [Sheet#updateChart](xlsxSheetType#m-updatechart) 的规格只含要改的键, 规则见该方法.
+
+### ChartInfo
+
+[Sheet#charts](xlsxSheetType#m-charts) 返回的图表信息.
+
+- **index** { [number](dataTypes#number) } - 从 1 计的序号
+- **name** { [string](dataTypes#string) } - 图表名称
+- **type** { [string](dataTypes#string) } - 图表类型, 同 [ChartSpec](#chartspec) 的 `type`, 不支持的类型为 `'other'`
+- **threeD** { [boolean](dataTypes#boolean) } - 文件中是否为三维图表
+- **title** { [string](dataTypes#string) | [null](dataTypes#null) } - 标题
+- **anchor** { [string](dataTypes#string) } - 所占的单元格范围 (A1 写法)
+- **categories** { [string](dataTypes#string) | [null](dataTypes#null) } - 分类轴的范围
+- **series** { [object](dataTypes#object)[[]](dataTypes#array) } - 系列, 每项含 `name`, `values`, `x` 与 `size`, 没有的为 `null`
+- **supported** { [boolean](dataTypes#boolean) } - 能否修改与完整绘制
+
+```js
+let wb = xlsx.open('./sales.xlsx');
+try {
+    let sheet = wb.sheet(1);
+    let ref = sheet.addChart({
+        type: 'column',
+        title: '月销量',
+        categories: 'A2:A13',
+        series: [{ name: 'B1', values: 'B2:B13' }, { name: 'C1', values: 'C2:C13', color: '#ED7D31' }],
+        anchor: 'E2:L20',
+        legend: 'bottom',
+    });
+    sheet.updateChart(ref.index, { stacked: true, dataLabels: true });
+    sheet.charts().forEach(c => console.log(c.index, c.type, c.anchor, c.series.length));
+    wb.save();
+} finally {
+    wb.close();
+}
+```
+
 ## 选项
 
 ### OpenOptions
@@ -315,7 +581,7 @@ try {
 打开表格文件的选项, 用于 [info](#m-info), [sheetNames](#m-sheetnames), [read](#m-read), [readAll](#m-readall) 与 [open](#m-open).
 
 - **[ password ]** { [string](dataTypes#string) } - 加密文件的密码, 见 [加密与密码](#加密与密码)
-- **[ format ]** { `'xlsx'` | `'xlsm'` | `'xls'` | `'csv'` | `'tsv'` } - 扩展名无法判断格式时指定
+- **[ format ]** { `'xlsx'` | `'xlsm'` | `'xls'` | `'ods'` | `'csv'` | `'tsv'` } - 扩展名无法判断格式时指定
 - **[ mode = `'auto'` ]** { `'auto'` | `'full'` | `'stream'` } - 载入方式, 见 [读取模式与大表](#读取模式与大表). [info](#m-info) 与 [sheetNames](#m-sheetnames) 不接受此键
 - **[ encoding ]** { [string](dataTypes#string) } - csv 的编码, 默认自动探测, 见 [csv 与编码](#csv-与编码)
 - **[ delimiter ]** { [string](dataTypes#string) } - csv 的分隔符 (一个字符), 默认自动探测
@@ -350,11 +616,11 @@ try {
 
 - **[ sheet ]** { [string](dataTypes#string) } - 工作表名称, 默认 `'Sheet1'`. 只用于 [write](#m-write) *
 - **[ header ]** { [boolean](dataTypes#boolean) | [string](dataTypes#string)[[]](dataTypes#array) } - 表头, 见下文 *
-- **[ format ]** { `'xlsx'` | `'xls'` | `'csv'` | `'tsv'` } - 目标格式, 默认按目标的扩展名. 不能新建 xlsm (失败于 `UNSUPPORTED`)
+- **[ format ]** { `'xlsx'` | `'xls'` | `'ods'` | `'csv'` | `'tsv'` } - 目标格式, 默认按目标的扩展名. 不能新建 xlsm (失败于 `UNSUPPORTED`)
 - **[ dateFormat = `'yyyy-mm-dd hh:mm:ss'` ]** { [string](dataTypes#string) } - 写入日期使用的数字格式 *
 - **[ formulas = false ]** { [boolean](dataTypes#boolean) } - 以 `=` 开头的字符串按公式写入 *
 - **[ evaluate ]** { [boolean](dataTypes#boolean) } - 保存前是否计算公式, 见 [公式](#公式)
-- **[ password ]** { [string](dataTypes#string) } - 加密输出 (只用于 xlsx, xlsm 与 xls) *
+- **[ password ]** { [string](dataTypes#string) } - 加密输出 (只用于 xlsx, xlsm, xls 与 ods) *
 - **[ encoding = `'UTF-8'` ]** { [string](dataTypes#string) } - csv 输出的编码 *
 - **[ delimiter ]** { [string](dataTypes#string) } - csv 输出的分隔符, csv 默认 `,`, tsv 为制表符 *
 - **[ bom = true ]** { [boolean](dataTypes#boolean) } - csv 输出是否写入 BOM
@@ -652,9 +918,9 @@ try {
 **`6.8.1`**
 
 - **[ options ]** {{
-    - format?: `'xlsx'` | `'xls'` | `'csv'` | `'tsv'`;
+    - format?: `'xlsx'` | `'xls'` | `'ods'` | `'csv'` | `'tsv'`;
     - sheet?: [string](dataTypes#string);
-- }} - `format` 为新工作簿的格式, 默认 `'xlsx'`; `sheet` 为第一个工作表的名称, 默认 `'Sheet1'`
+- }} - `format` 为新工作簿的格式, 默认 `'xlsx'` (`'ods'` 需要插件 1.1.0 及以上版本); `sheet` 为第一个工作表的名称, 默认 `'Sheet1'`
 - <ins>**returns**</ins> { [Workbook](xlsxWorkbookType) }
 
 在内存中新建一个只含一个工作表的工作簿 (`mode` 为 `'full'`), 占用一个句柄. 新工作簿没有路径, 调用 [Workbook#save](xlsxWorkbookType#m-save) 时必须给出输出路径. 新文件没有可保留的宏, `format: 'xlsm'` 失败于 `UNSUPPORTED`. csv 与 tsv 文件只容纳一个工作表, 以它们保存多工作表的工作簿时只写出一个工作表并给出警告.
@@ -739,8 +1005,8 @@ try {
 - **input** { [string](dataTypes#string) } - 源文件路径
 - **[ output ]** { [string](dataTypes#string) } - 输出路径, 省略时使用默认输出, 见 [路径与输出](#路径与输出)
 - **[ options ]** {{
-    - format?: `'xlsx'` | `'xlsm'` | `'xls'` | `'csv'` | `'tsv'`;
-    - sourceFormat?: `'xlsx'` | `'xlsm'` | `'xls'` | `'csv'` | `'tsv'`;
+    - format?: `'xlsx'` | `'xlsm'` | `'xls'` | `'ods'` | `'csv'` | `'tsv'`;
+    - sourceFormat?: `'xlsx'` | `'xlsm'` | `'xls'` | `'ods'` | `'csv'` | `'tsv'`;
     - sheet?: [string](dataTypes#string) | [number](dataTypes#number);
     - password?: [string](dataTypes#string);
     - encoding?: [string](dataTypes#string);
@@ -753,7 +1019,7 @@ try {
 - }} - 转换选项
 - <ins>**returns**</ins> { [SheetResult](#sheetresult) }
 
-在 xlsx, xlsm, xls, csv 与 tsv 之间转换. 输出格式取 `format`, 其次取输出路径的扩展名, 都没有时失败于 `UNSUPPORTED_FORMAT` (省略输出时必须给出 `format`). `sourceFormat` 用于源文件扩展名无法判断格式的情形.
+在 xlsx, xlsm, xls, ods, csv 与 tsv 之间转换 (ods 见 [ods](#ods)). 输出格式取 `format`, 其次取输出路径的扩展名, 都没有时失败于 `UNSUPPORTED_FORMAT` (省略输出时必须给出 `format`). `sourceFormat` 用于源文件扩展名无法判断格式的情形.
 
 - 工作簿之间: 能整载的工作簿连同样式, 合并, 公式与工作表设置一起转换; 超出整载上限时只复制值, 并给出警告. 只有 xlsm 能转为 xlsm (否则失败于 `UNSUPPORTED`), xlsm 转为其他格式时去掉宏.
 - 工作簿转 csv 或 tsv: 只写出 `sheet` 指定的工作表 (默认第一个可见的), 还有其他工作表时给出警告 (每个工作表一个文件请用 [split](#m-split)). 输出默认为带 BOM 的 UTF-8, `encoding`, `delimiter` 与 `bom` 可改变它; `formatted: true` 时写入显示文本而不是原始值.
@@ -831,7 +1097,7 @@ xlsx.toCsv('./report.xlsx', './report-gbk.csv', { encoding: 'GBK', bom: false })
     - sheetNames?: [string](dataTypes#string)[[]](dataTypes#array);
     - passwords?: ([string](dataTypes#string) | [null](dataTypes#null))[[]](dataTypes#array);
     - outputPassword?: [string](dataTypes#string) | [null](dataTypes#null);
-    - format?: `'xlsx'` | `'xlsm'` | `'xls'` | `'csv'` | `'tsv'`;
+    - format?: `'xlsx'` | `'xlsm'` | `'xls'` | `'ods'` | `'csv'` | `'tsv'`;
     - onProgress?: [Function](dataTypes#function);
 - }} - 合并选项
 - <ins>**returns**</ins> { [SheetResult](#sheetresult) }
@@ -1015,7 +1281,7 @@ r.warnings.forEach(w => console.warn(w));
 - }} - `password` 为新密码, 必须给出
 - <ins>**returns**</ins> { [SheetResult](#sheetresult) }
 
-为 xlsx, xlsm 或 xls 文件加上密码: xlsx 与 xlsm 使用 Agile 加密 (AES-256, SHA-512), xls 使用 RC4 CryptoAPI. 未给出 `password` 时失败于 `INVALID_ARGUMENT`; 文件已加密时失败于 `INVALID_ARGUMENT` (请先 [decrypt](#m-decrypt)); csv 与 tsv 失败于 `UNSUPPORTED`. xls 加密需要整载工作簿, 超出整载上限时失败于 `LIMIT_EXCEEDED`.
+为 xlsx, xlsm, xls 或 ods 文件加上密码: xlsx 与 xlsm 使用 Agile 加密 (AES-256, SHA-512), xls 使用 RC4 CryptoAPI, ods 使用 AES-256-CBC (见 [ods](#ods)). 未给出 `password` 时失败于 `INVALID_ARGUMENT`; 文件已加密时失败于 `INVALID_ARGUMENT` (请先 [decrypt](#m-decrypt)); csv 与 tsv 失败于 `UNSUPPORTED`. xls 加密需要整载工作簿, 超出整载上限时失败于 `LIMIT_EXCEEDED`.
 
 ## [m] encryptAsync
 
@@ -1042,7 +1308,7 @@ r.warnings.forEach(w => console.warn(w));
 - }} - `password` 为当前密码, 必须给出
 - <ins>**returns**</ins> { [SheetResult](#sheetresult) }
 
-去掉 xlsx, xlsm 或 xls 文件的密码, 写出明文副本. 未给出 `password` 时失败于 `INVALID_ARGUMENT`, 密码错误时失败于 `WRONG_PASSWORD`. 文件本来没有加密时原样复制, 并给出警告. csv 与 tsv 失败于 `UNSUPPORTED`.
+去掉 xlsx, xlsm, xls 或 ods 文件的密码, 写出明文副本. 未给出 `password` 时失败于 `INVALID_ARGUMENT`, 密码错误时失败于 `WRONG_PASSWORD`. 文件本来没有加密时原样复制, 并给出警告. csv 与 tsv 失败于 `UNSUPPORTED`.
 
 ```js
 xlsx.encrypt('./salary.xlsx', './salary-locked.xlsx', { password: 'p@ss' });
@@ -1104,7 +1370,7 @@ let rows = xlsx.read('./unknown.csv', { encoding: s.encoding, delimiter: s.delim
     - columns?: ([string](dataTypes#string) | [number](dataTypes#number))[[]](dataTypes#array) | ColumnSpec[[]](dataTypes#array);
     - selectable?: [boolean](dataTypes#boolean) | `'row'` | `'cell'` | `'none'`;
     - password?: [string](dataTypes#string);
-    - format?: `'xlsx'` | `'xlsm'` | `'xls'` | `'csv'` | `'tsv'`;
+    - format?: `'xlsx'` | `'xlsm'` | `'xls'` | `'ods'` | `'csv'` | `'tsv'`;
     - encoding?: [string](dataTypes#string);
     - delimiter?: [string](dataTypes#string);
 - }} - 查看器选项
@@ -1138,6 +1404,118 @@ session.on('select', e => {
 - **pathOrRows** { [string](dataTypes#string) | [any](dataTypes#any)[[]](dataTypes#array)[[]](dataTypes#array) | [object](dataTypes#object)[[]](dataTypes#array) } - 文件路径, 或要显示的行
 - **[ options ]** { [object](dataTypes#object) } - 同 [view](#m-view)
 - <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[SheetViewSession](xlsxViewSessionType)&gt; }
+
+## [m] fill
+
+### xlsx.fill(template, output, data, options?)
+
+**`6.8.1`**
+
+- **template** { [string](dataTypes#string) } - 模板文件路径 (xlsx, xlsm, xls 或 ods)
+- **output** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径 (xlsx, xlsm, xls 或 ods), `null` 或 `undefined` 时使用默认输出, 格式与模板相同
+- **data** { [object](dataTypes#object) } - 填入的数据
+- **[ options ]** {{
+    - password?: [string](dataTypes#string);
+    - outputPassword?: [string](dataTypes#string) | [null](dataTypes#null);
+    - missing?: `'blank'` | `'keep'` | `'error'`;
+    - evaluate?: [boolean](dataTypes#boolean);
+    - dateFormat?: [string](dataTypes#string);
+    - onProgress?: [Function](dataTypes#function);
+- }} - 填充选项
+- <ins>**returns**</ins> { [SheetResult](#sheetresult) }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+把 `data` 填入模板的占位符, 写出到 `output`, 模板文件本身不变. 占位符的语法与规则见 [模板填充](#模板填充).
+
+- `output` 的格式取其扩展名, 必须是 xlsx, xlsm, xls 或 ods, 否则失败于 `UNSUPPORTED_FORMAT` (消息形如 "'fill output' must be an xlsx, xlsm, xls or ods file, got 'csv'"); 模板同样如此. 默认输出见 [路径与输出](#路径与输出), 文件名形如 `<模板名>-fill-<yyyyMMdd-HHmmss>.<模板扩展名>`.
+- `data` 必须是对象, 序列化为 JSON 后至多 64 MiB. 其中能作为图片的字符串 (见 [模板填充](#模板填充) 的图片一节) 至多 64 个.
+- `password` 打开加密的模板; `outputPassword` 省略时沿用模板的加密, 为 `null` 或 `''` 时输出明文.
+- `missing` 决定缺失值的处理, 默认 `'blank'`. `evaluate` 默认 `true`. `dateFormat` 为日期单元格没有日期格式时使用的数字格式, 也是混排文本中日期的格式.
+- 结果的 `warnings` 含 `TEMPLATE_MISSING_VALUE`, `TEMPLATE_IMAGE_FAILED`, 公式计算与 ods 的警告.
+
+```js
+let r = xlsx.fill('./invoice-template.xlsx', null, {
+    no: 'A-1024',
+    date: new Date(),
+    items: [
+        { name: '键盘', qty: 2, price: 199 },
+        { name: '鼠标', qty: 1, price: 89 },
+    ],
+});
+console.log(r.path);
+r.warnings.forEach(w => console.warn(w));
+```
+
+## [m] fillAsync
+
+### xlsx.fillAsync(template, output, data, options?)
+
+**`6.8.1`** **`Async`**
+
+- **template** { [string](dataTypes#string) } - 模板文件路径
+- **output** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径
+- **data** { [object](dataTypes#object) } - 填入的数据
+- **[ options ]** { [object](dataTypes#object) } - 同 [fill](#m-fill), 进度按工作表报告
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[SheetResult](#sheetresult)&gt; }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+## [m] renderImage
+
+### xlsx.renderImage(pathOrRows, output?, options?)
+
+**`6.8.1`**
+
+- **pathOrRows** { [string](dataTypes#string) | [any](dataTypes#any)[[]](dataTypes#array)[[]](dataTypes#array) | [object](dataTypes#object)[[]](dataTypes#array) } - 文件路径, 或要画出的行
+- **[ output ]** { [string](dataTypes#string) } - 图片的输出路径, 省略时返回图像对象
+- **[ options ]** {{
+    - range?: [string](dataTypes#string);
+    - scale?: [number](dataTypes#number);
+    - headers?: [boolean](dataTypes#boolean);
+    - gridLines?: [boolean](dataTypes#boolean);
+    - background?: [string](dataTypes#string);
+    - format?: `'png'` | `'jpg'` | `'jpeg'` | `'webp'`;
+    - quality?: [number](dataTypes#number);
+    - pages?: [boolean](dataTypes#boolean) | {{ maxRows?: [number](dataTypes#number); maxHeight?: [number](dataTypes#number); repeatRows?: [number](dataTypes#number) }};
+    - sheet?: [string](dataTypes#string) | [number](dataTypes#number);
+    - password?: [string](dataTypes#string);
+    - title?: [string](dataTypes#string);
+    - columns?: ([string](dataTypes#string) | [number](dataTypes#number))[[]](dataTypes#array) | ColumnSpec[[]](dataTypes#array);
+    - header?: [boolean](dataTypes#boolean);
+    - onProgress?: [Function](dataTypes#function);
+- }} - 绘制选项
+- <ins>**returns**</ins> { [RenderResult](#renderresult) | [PagedRenderResult](#pagedrenderresult) | [ImageWrapper](imageWrapperType) }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](#插件版本).
+
+把文件的一个工作表范围, 或脚本给出的行, 画成图片. 默认值, 尺寸上限, 分页与格式见 [表格转图片](#表格转图片).
+
+- `output` 与 `options` 的省略规则同 [convert](#m-convert): 第二个参数是对象且没有第三个参数时, 它是选项.
+- `range` 为要画出的 A1 范围, 默认从 A1 到最后一个有内容的单元格. `scale` 为缩放倍数 (0.25 至 4, 默认 `1`). `headers` 画出行号与列标, `gridLines` 画出网格线 (默认 `true`), `background` 为背景色 (默认白色).
+- `format` 与 `quality` 决定图片格式与质量; `pages` 按行分页.
+- `sheet` 与 `password` 只用于文件; `title`, `columns` 与 `header` 只用于行.
+- 给出 `output` 时返回 [RenderResult](#renderresult) (分页时为 [PagedRenderResult](#pagedrenderresult)); 省略时返回一页 PNG 的 [ImageWrapper](imageWrapperType), 用完后调用 `recycle()`.
+
+```js
+let r = xlsx.renderImage([['城市', '销量'], ['杭州', 120], ['苏州', 95]], './sales.png', {
+    title: '十一月销量', header: true, scale: 2,
+});
+console.log(r.path, r.width + ' x ' + r.height);
+```
+
+## [m] renderImageAsync
+
+### xlsx.renderImageAsync(pathOrRows, output?, options?)
+
+**`6.8.1`** **`Async`**
+
+- **pathOrRows** { [string](dataTypes#string) | [any](dataTypes#any)[[]](dataTypes#array)[[]](dataTypes#array) | [object](dataTypes#object)[[]](dataTypes#array) } - 文件路径, 或要画出的行
+- **[ output ]** { [string](dataTypes#string) } - 图片的输出路径
+- **[ options ]** { [object](dataTypes#object) } - 同 [renderImage](#m-renderimage), 进度按页报告
+- <ins>**returns**</ins> { [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise)&lt;[RenderResult](#renderresult) | [PagedRenderResult](#pagedrenderresult) | [ImageWrapper](imageWrapperType)&gt; }
+
+需要 3-Tally Sheet 1.1.0 及以上版本, 见 [插件版本](#插件版本).
 
 ## [m] isAvailable
 
@@ -1214,16 +1592,16 @@ try {
 | `WRONG_PASSWORD` | 密码错误 |
 | `SHEET_NOT_FOUND` | 工作表不存在 |
 | `RANGE_INVALID` | 单元格引用或范围的写法不对, 或超出格式的行列上限 |
-| `LIMIT_EXCEEDED` | 超出整载上限, 剩余内存, 拆分输出数, 合并输入数, 单行大小等限制, 见 [限制](#限制) |
+| `LIMIT_EXCEEDED` | 超出整载上限, 剩余内存, 拆分输出数, 合并输入数, 单行大小, 图片的像素与页数, 填充的图片数等限制, 见 [限制](#限制) |
 | `TOO_MANY_HANDLES` | 当前脚本已持有 16 个打开的工作簿与写出器 |
-| `READ_ONLY` | 修改或保存以流式方式打开的工作簿 |
+| `READ_ONLY` | 修改或保存以流式方式打开的工作簿 (包括添加, 修改与删除图表) |
 | `FORMULA_ERROR` | 公式语法错误, 或计算时引用链过深 |
 | `SESSION_CLOSED` | 工作簿, 写出器或查看器会话已经关闭 (包括空闲 30 分钟后被插件关闭) |
 | `UI_REQUIRES_FOREGROUND` | 调用 [view](#m-view) 时 AutoJs6 不在前台 |
 | `STORAGE_PERMISSION_DENIED` | AutoJs6 没有读写该文件的权限 |
 | `CANCELLED` | 被 `cancel()` 取消, 或脚本停止 |
 | `TIMEOUT` | 契约保留, 脚本的调用没有超时, 不会遇到 |
-| `UNSUPPORTED` | 操作不适用于这类文件, 例如新建 xlsm, 加密 csv, 以 csv 输出合并的多个工作表 |
+| `UNSUPPORTED` | 操作不适用于这类文件, 例如新建 xlsm, 加密 csv, 以 csv 输出合并的多个工作表, 写出器写 ods, 在 xls 上使用图表; 或者已安装的插件为 1.0.x 而调用了需要 1.1.0 的功能, 见 [插件版本](#插件版本) |
 | `IO_ERROR` | 读写文件失败, 或无法创建输出目录 |
 | `INTERNAL` | 其他未归类的错误 |
 
@@ -1261,7 +1639,7 @@ try {
 
 [info](#m-info) 与 [Workbook#info](xlsxWorkbookType#m-info) 的结果.
 
-- **format** { `'xlsx'` | `'xlsm'` | `'xls'` | `'csv'` | `'tsv'` } - 文件格式
+- **format** { `'xlsx'` | `'xlsm'` | `'xls'` | `'ods'` | `'csv'` | `'tsv'` } - 文件格式
 - **mode** { `'full'` | `'stream'` } - 载入方式. [info](#m-info) 按 `'auto'` 的规则判断, [Workbook#info](xlsxWorkbookType#m-info) 为打开时实际采用的方式
 - **sheets** { [object](dataTypes#object)[[]](dataTypes#array) } - 工作表清单, 每项含:
     - **name** { [string](dataTypes#string) } - 名称
@@ -1276,16 +1654,17 @@ try {
 - **encoding** { [string](dataTypes#string) } - 只用于 csv 与 tsv: 编码
 - **delimiter** { [string](dataTypes#string) } - 只用于 csv 与 tsv: 分隔符
 - **hasBom** { [boolean](dataTypes#boolean) } - 只用于 csv 与 tsv: 是否带 BOM
+- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 载入时的警告, 例如读入 ods 时的 `ODS_LOSSY` (见 [ods](#ods)). 没有警告时没有此键
 
 ### SheetResult
 
-写入与文件工具 ([write](#m-write), [convert](#m-convert), [merge](#m-merge), [Workbook#save](xlsxWorkbookType#m-save), [Writer#close](xlsxWriterType#m-close) 等) 的结果.
+写入与文件工具 ([write](#m-write), [convert](#m-convert), [merge](#m-merge), [fill](#m-fill), [Workbook#save](xlsxWorkbookType#m-save), [Writer#close](xlsxWriterType#m-close) 等) 的结果.
 
 - **path** { [string](dataTypes#string) } - 输出文件的绝对路径
 - **format** { [string](dataTypes#string) } - 输出格式
 - **sheets** { [object](dataTypes#object)[[]](dataTypes#array) } - 输出的工作表, 每项含 `name`, `rows` 与 `cols`
 - **sizeBytes** { [number](dataTypes#number) } - 输出文件的大小 (字节)
-- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 警告 (英文), 例如只写了一个工作表, 丢弃了不能保留的内容
+- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 警告 (英文), 例如只写了一个工作表, 丢弃了不能保留的内容. 插件 1.1.0 起新增的警告以代码开头, 形如 `ODS_LOSSY: charts 1`, 代码有 `ODS_LOSSY`, `ODS_FORMULA_KEPT_VALUE`, `CHART_UNSUPPORTED_TYPE`, `TEMPLATE_MISSING_VALUE`, `TEMPLATE_IMAGE_FAILED` 与 `RENDER_PLACEHOLDER`
 - **removed** { [number](dataTypes#number) } - 只用于 [dedupe](#m-dedupe): 删除的重复行数
 
 ### SplitResult
@@ -1305,6 +1684,27 @@ try {
 - **delimiter** { [string](dataTypes#string) | [null](dataTypes#null) } - 文本文件的分隔符, 工作簿为 `null`
 - **hasBom** { [boolean](dataTypes#boolean) } - 是否带 BOM
 - **confidence** { [number](dataTypes#number) } - 编码判断的可信度, `0` 到 `1`, 工作簿为 `1`
+
+### RenderResult
+
+[renderImage](#m-renderimage) 与 [Sheet#renderImage](xlsxSheetType#m-renderimage) 写出一张图片时的结果.
+
+- **path** { [string](dataTypes#string) } - 图片的绝对路径
+- **format** { `'png'` | `'jpg'` | `'webp'` } - 图片格式
+- **range** { [string](dataTypes#string) } - 画出的范围 (A1 写法)
+- **width** { [number](dataTypes#number) } - 宽度 (像素)
+- **height** { [number](dataTypes#number) } - 高度 (像素)
+- **sizeBytes** { [number](dataTypes#number) } - 文件大小 (字节)
+- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 警告, 例如 `RENDER_PLACEHOLDER` 与 `CHART_UNSUPPORTED_TYPE`
+
+### PagedRenderResult
+
+给出 `pages` 时 [renderImage](#m-renderimage) 与 [Sheet#renderImage](xlsxSheetType#m-renderimage) 的结果.
+
+- **paths** { [string](dataTypes#string)[[]](dataTypes#array) } - 各页图片的绝对路径, 按页序
+- **format** { `'png'` | `'jpg'` | `'webp'` } - 图片格式
+- **pages** { [object](dataTypes#object)[[]](dataTypes#array) } - 各页的信息, 每项含 `index` (从 1 计), `path`, `range` (不含顶部重复的行), `width`, `height` 与 `sizeBytes`
+- **warnings** { [string](dataTypes#string)[[]](dataTypes#array) } - 警告
 
 ### CellDetail
 
@@ -1346,6 +1746,15 @@ try {
 | 工作表名称 | 31 个字符 |
 | xlsx / xlsm 的行列 | 1,048,576 行, 16,384 列 (XFD) |
 | xls 的行列 | 65,536 行, 256 列 (IV) |
+| 模板填充的数据 | 序列化后 64 MiB |
+| 模板填充的图片 | 64 个 |
+| 模板块的嵌套 | 4 层 |
+| 模板警告 | 100 条, 其余合计为一条 |
+| 图片的像素 (一张或一页) | 16,000,000 个, 每边 16,384 像素 |
+| 图片的页数 | 200 页 |
+| 图片的缩放倍数 | 0.25 至 4 |
+| 图表的系列 | 255 个 |
+| ods 的整载与保存 | xlsx 整载上限的一半 |
 | 查看器显示等待 | 60 秒 |
 | 进度回调间隔 | 至少 100 毫秒 |
 | 调用超时 | 无 |
@@ -1434,6 +1843,15 @@ job.then(r => {
     clearTimeout(timer);
     console.error(e.code === 'CANCELLED' ? '已取消' : e.toString());
 });
+```
+
+### 填充模板后转为图片
+
+```js
+if (!xlsx.isAvailable()) exit();
+let filled = xlsx.fill('./weekly-template.xlsx', './weekly.xlsx', { week: 47, rows: [{ item: '巡检', done: true }] });
+let shot = xlsx.renderImage(filled.path, './weekly.png', { scale: 2, gridLines: false });
+console.log(shot.path, shot.width, shot.height, shot.warnings.length);
 ```
 
 ### 在查看器中选择一行

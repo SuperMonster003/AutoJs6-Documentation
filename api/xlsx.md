@@ -56,7 +56,7 @@ console.log(result.path, result.sheets[0].rows); // ./summary.xlsx 的绝对路�
 
 文件格式由扩展名与文件头共同判断: `.xlsx`, `.xlsm`, `.xls`, `.ods`, `.csv` 与 `.tsv` 按扩展名识别, 内容与扩展名不符或无法识别时失败于 `INVALID_FILE`; 扩展名不常见时可用选项 `format` 指定 (`'xlsx'`, `'xlsm'`, `'xls'`, `'ods'`, `'csv'` 或 `'tsv'`, 不区分大小写, 其他值失败于 `UNSUPPORTED_FORMAT`). tsv 是以制表符分隔的 csv. ods 需要插件 1.1.0 及以上版本, 模板扩展名 `.ots` 不被识别, 见 [ods](#ods).
 
-[write](#m-write), [writeAll](#m-writeall), [append](#m-append), [createWriter](#m-createwriter) 与 [Workbook#save](xlsxWorkbookType#m-save) 的目标路径必须给出, 格式取选项 `format`, 其次取目标的扩展名, 都没有时失败于 `UNSUPPORTED_FORMAT`. [fill](#m-fill) 的输出格式取输出路径的扩展名, 输出为 `null` 时与模板相同, 见 [模板填充](#模板填充); [renderImage](#m-renderimage) 的输出是图片文件, 见 [表格转图片](#表格转图片).
+[write](#m-write), [writeAll](#m-writeall), [append](#m-append), [createWriter](#m-createwriter) 与 [Workbook#save](xlsxWorkbookType#m-save) 的目标路径必须给出, 格式取选项 `format`, 其次取目标的扩展名, 都没有时失败于 `UNSUPPORTED_FORMAT`. [fill](#m-fill) 的输出格式取选项 `format`, 其次取输出路径的扩展名, 都没有时 (输出为 `null`) 与模板相同, 见 [模板填充](#模板填充); [renderImage](#m-renderimage) 的输出是图片文件, 见 [表格转图片](#表格转图片).
 
 [convert](#m-convert), [toCsv](#m-tocsv), [merge](#m-merge), [split](#m-split), [dedupe](#m-dedupe), [encrypt](#m-encrypt) 与 [decrypt](#m-decrypt) 的第二个参数是可选的输出路径 (split 为输出目录):
 
@@ -396,7 +396,7 @@ back.warnings.filter(w => w.startsWith('ODS_')).forEach(w => console.log(w));
 
 ## 模板填充
 
-[fill](#m-fill) 把数据填入模板工作簿的占位符, 写出新文件 (需要插件 1.1.0 及以上版本). 模板为 xlsx, xlsm, xls 或 ods, 输出格式取输出路径的扩展名 (同样只能是这四种), 输出为 `null` 时与模板相同. 模板的样式, 合并区域, 图片, 图表, 条件格式与数据有效性都会保留并随数据展开.
+[fill](#m-fill) 把数据填入模板工作簿的占位符, 写出新文件 (需要插件 1.1.0 及以上版本). 模板为 xlsx, xlsm, xls 或 ods, 输出格式取选项 `format`, 其次取输出路径的扩展名 (同样只能是这四种), 都没有时 (输出为 `null`) 与模板相同. 模板的样式, 合并区域, 图片, 图表, 条件格式与数据有效性都会保留并随数据展开.
 
 占位符写在单元格文本中, 路径用 `.` 访问属性, 用 `[n]` 访问数组元素 (例如 `list[0].id`), 用 `["..."]` 访问含 `.` 的键 (例如 `map["a.b"]`), 也可以用循环变量作下标 (例如 `items[$index]`).
 
@@ -477,7 +477,7 @@ console.log(r.path, r.warnings.length);
 
 尺寸上限与分页:
 
-- 一张图片至多 16,000,000 个像素, 每边至多 16,384 像素. 没有给出 `pages` 而超出时失败于 `LIMIT_EXCEEDED`, 消息给出能放下的最大 `scale` (形如 "...; the largest scale that fits is 0.5"), 缩到 0.25 仍放不下时说明 "even scale 0.25 does not fit". 设备无法分配位图时同样失败于 `LIMIT_EXCEEDED` (消息形如 "no memory for a bitmap of W x H pixels").
+- 一张图片至多 16,000,000 个像素, 每边至多 16,384 像素. 没有给出 `pages` 而超出时失败于 `LIMIT_EXCEEDED`, 错误的 [maxScale](#p-maxscale) 为能放下的最大 `scale` (精确到 0.01), 消息中也会给出 (形如 "...; the largest scale that fits is 0.5"); 缩到 0.25 仍放不下时没有 `maxScale`, 消息说明 "even scale 0.25 does not fit". 设备无法分配位图时同样失败于 `LIMIT_EXCEEDED` (消息形如 "no memory for a bitmap of W x H pixels").
 - `pages: true` 或 `{ maxRows, maxHeight, repeatRows }` 按行把范围分为多页, 每页都不超过上述上限. `maxRows` 为每页至多的行数 (至少 1), `maxHeight` 为每页至多的高度 (像素, 1 至 16,384). 分页只在行之间进行, 不会切开合并区域; 高于一页的合并区域失败于 `LIMIT_EXCEEDED`. 末尾隐藏的行并入最后一页.
 - `repeatRows` 为每页顶部重复的行数, 默认为冻结的行数 (冻结线落在合并区域中间时不重复). 显式给出时必须小于范围的行数, 且不能止于合并区域中间. 重复的行画在第 2 页起的顶部, 不计入该页的 `range`.
 - 分页的图片写在输出路径的目录中, 命名为 `主名-序号.扩展名` (序号从 1 计), 重名时改名; 全部页面画完后才移动到位, 失败时不留下任何页面. 至多 200 页, 超出时失败于 `LIMIT_EXCEEDED`.
@@ -1412,7 +1412,7 @@ session.on('select', e => {
 **`6.8.1`**
 
 - **template** { [string](dataTypes#string) } - 模板文件路径 (xlsx, xlsm, xls 或 ods)
-- **output** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径 (xlsx, xlsm, xls 或 ods), `null` 或 `undefined` 时使用默认输出, 格式与模板相同
+- **output** { [string](dataTypes#string) | [null](dataTypes#null) } - 输出路径, `null` 或 `undefined` 时使用默认输出; 格式见下文
 - **data** { [object](dataTypes#object) } - 填入的数据
 - **[ options ]** {{
     - password?: [string](dataTypes#string);
@@ -1420,6 +1420,7 @@ session.on('select', e => {
     - missing?: `'blank'` | `'keep'` | `'error'`;
     - evaluate?: [boolean](dataTypes#boolean);
     - dateFormat?: [string](dataTypes#string);
+    - format?: `'xlsx'` | `'xlsm'` | `'xls'` | `'ods'`;
     - onProgress?: [Function](dataTypes#function);
 - }} - 填充选项
 - <ins>**returns**</ins> { [SheetResult](#sheetresult) }
@@ -1428,7 +1429,7 @@ session.on('select', e => {
 
 把 `data` 填入模板的占位符, 写出到 `output`, 模板文件本身不变. 占位符的语法与规则见 [模板填充](#模板填充).
 
-- `output` 的格式取其扩展名, 必须是 xlsx, xlsm, xls 或 ods, 否则失败于 `UNSUPPORTED_FORMAT` (消息形如 "'fill output' must be an xlsx, xlsm, xls or ods file, got 'csv'"); 模板同样如此. 默认输出见 [路径与输出](#路径与输出), 文件名形如 `<模板名>-fill-<yyyyMMdd-HHmmss>.<模板扩展名>`.
+- 输出格式取 `format` (`'xlsx'`, `'xlsm'`, `'xls'` 或 `'ods'`, 不区分大小写; `'csv'`, `'tsv'` 与其他值失败于 `UNSUPPORTED_FORMAT`). `format` 优先于扩展名, 输出路径可以带其他扩展名或不带扩展名, 文件按 `format` 写出. 没有 `format` 时取 `output` 的扩展名, 必须是 xlsx, xlsm, xls 或 ods, 否则失败于 `UNSUPPORTED_FORMAT` (消息形如 "'fill output' must be an xlsx, xlsm, xls or ods file, got 'csv'"); 模板的格式同样取其扩展名, 不受 `format` 影响. 输出为 `null` 时写到默认输出 (见 [路径与输出](#路径与输出)), 文件名形如 `<模板名>-fill-<yyyyMMdd-HHmmss>.<扩展名>`, 扩展名为 `format`, 没有时为模板的扩展名.
 - `data` 必须是对象, 序列化为 JSON 后至多 64 MiB. 其中能作为图片的字符串 (见 [模板填充](#模板填充) 的图片一节) 至多 64 个.
 - `password` 打开加密的模板; `outputPassword` 省略时沿用模板的加密, 为 `null` 或 `''` 时输出明文.
 - `missing` 决定缺失值的处理, 默认 `'blank'`. `evaluate` 默认 `true`. `dateFormat` 为日期单元格没有日期格式时使用的数字格式, 也是混排文本中日期的格式.
@@ -1622,6 +1623,24 @@ try {
 - { [string](dataTypes#string) }
 
 出错的单元格或范围 (A1 写法), 已知时才有.
+
+## [p#] maxScale
+
+- { [number](dataTypes#number) }
+
+[renderImage](#m-renderimage), [renderImageAsync](#m-renderimageasync) 与 [Sheet#renderImage](xlsxSheetType#m-renderimage) 没有给出 `pages`, 图片超出单张的上限 (见 [表格转图片](#表格转图片)) 而失败于 `LIMIT_EXCEEDED` 时, 能放下的最大 `scale` (0.25 至 4, 精确到 0.01). 缩到 0.25 仍放不下, 或者是其他失败时, 没有该属性.
+
+```js
+try {
+    xlsx.renderImage('./ledger.xlsx', './ledger.png', { scale: 2 });
+} catch (e) {
+    if (e instanceof xlsx.XlsxError && e.maxScale !== undefined) {
+        xlsx.renderImage('./ledger.xlsx', './ledger.png', { scale: e.maxScale });
+    } else {
+        throw e;
+    }
+}
+```
 
 ## [m#] toString
 

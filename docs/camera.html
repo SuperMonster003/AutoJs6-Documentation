@@ -507,9 +507,10 @@
 <pre><code class="lang-js">// 实时扫码: 帧只在回调里有效
 let session = camera.open({ resolution: &#39;1280x720&#39; });
 session.analyze((img, meta) =&gt; {
-    let codes = barcode.detect(img);
-    if (codes.length &gt; 0) {
-        toastLog(codes[0].rawValue);
+    // recognizeText 返回首个结果的原始文本, 没有结果时为 null
+    let text = barcode.recognizeText(img);
+    if (text !== null) {
+        toastLog(text);
         session.close();
     }
 });

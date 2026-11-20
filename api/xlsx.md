@@ -182,7 +182,7 @@ xlsx.convert('./legacy.csv', './legacy-utf8.csv', { encoding: 'UTF-8', bom: true
 
 Excel 2007 以后新增的函数按 Excel 的方式存储, 读回的公式文本带有 `_xlfn.` 前缀:
 
-- xlsx 与 xlsm: Excel 2010 及以后新增的函数 (例如 `STDEV.S`, `IFS`, `CONCAT`, `XLOOKUP`) 写入时加上 `_xlfn.` 前缀 (`FILTER`, `SORT` 等动态数组函数为 `_xlfn._xlws.`), 读回为 `_xlfn.IFS(...)` 形式; Excel 2007 已有的函数 (例如 `IFERROR`, `SUMIFS`, `COUNTIFS`, `AVERAGEIF`, `AVERAGEIFS`) 不加前缀.
+- xlsx 与 xlsm: Excel 2010 及以后新增的函数 (例如 `STDEV.S`, `IFS`, `CONCAT`, `XLOOKUP`) 写入时加上 `_xlfn.` 前缀 (`FILTER`, `SORT` 等动态数组函数为 `_xlfn._xlws.`), 读回为 `_xlfn.IFS(...)` 形式; Excel 2007 已有的函数 (例如 `IFERROR`, `SUMIFS`, `COUNTIFS`, `AVERAGEIF`, `AVERAGEIFS`) 不加前缀. 条件格式 (含色阶, 数据条与图标集的数值点) 与数据有效性中的公式同样如此; 3-Tally Sheet 1.0.x 写入 xlsx 的这些规则公式不加前缀.
 - xls: Excel 2007 及以后新增的函数都以带 `_xlfn.` 的名称存储, 例如写入 `IFERROR(A1,0)` 后读回 `_xlfn.IFERROR(A1,0)`. 条件格式, 数据有效性与定义名称中的公式同样如此. Excel 2003 分析工具库的函数 (例如 `EOMONTH`) 在 xls 中仍为加载项函数.
 - 读回的带前缀公式可以原样写回, 插件按同一个函数识别; 写入时不必自己加前缀. Excel 打开文件时显示的公式不带前缀.
 

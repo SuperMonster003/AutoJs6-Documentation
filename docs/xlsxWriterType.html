@@ -358,6 +358,14 @@
 <li><span class="stability_undefined"><a href="#xlsxwritertype_w_addrowsasync_rows">w.addRowsAsync(rows)</a></span></li>
 </ul>
 </li>
+<li><span class="stability_undefined"><a href="#xlsxwritertype_m_addchart">[m#] addChart</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxwritertype_w_addchart_spec">w.addChart(spec)</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#xlsxwritertype_m_addchartasync">[m#] addChartAsync</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxwritertype_w_addchartasync_spec">w.addChartAsync(spec)</a></span></li>
+</ul>
+</li>
 <li><span class="stability_undefined"><a href="#xlsxwritertype_m_close">[m#] close</a></span><ul>
 <li><span class="stability_undefined"><a href="#xlsxwritertype_w_close">w.close()</a></span></li>
 </ul>
@@ -425,14 +433,14 @@
 <p>各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.</p>
 <p>Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 <a href="runtimeApis.html#runtimeapis">运行时 API</a>.</p>
 <!-- runtime-support:end -->
-<p>Writer 是 <a href="xlsx.html#xlsx_m_createwriter">xlsx.createWriter</a> 返回的写出器对象, 用于逐行生成很大的 xlsx, csv 或 tsv 文件. 插件只在内存中保留最近写出的 100 行, 内存占用与行数无关.</p>
-<p>每个方法都有同步形态与 <code>Async</code> 形态, 参数与结果一致, 规则同 <a href="xlsx.html#xlsx_4">xlsx 模块</a>; 其中只有 <a href="#xlsxwritertype_m_closeasync">closeAsync</a> 报告进度. 失败时抛出 (或拒绝为) <a href="xlsx.html#xlsx_c_xlsxerror">XlsxError</a>, 与单元格有关时错误的 <code>sheet</code> 与 <code>ref</code> 指出位置.</p>
+<p>Writer 是 <a href="xlsx.html#xlsx_m_createwriter">xlsx.createWriter</a> 返回的写出器对象, 用于逐行生成很大的 xlsx, csv 或 tsv 文件 (不能写出 ods, 见 <a href="xlsx.html#xlsx_ods">ods</a>). 插件只在内存中保留最近写出的 100 行, 内存占用与行数无关.</p>
+<p>每个方法都有同步形态与 <code>Async</code> 形态, 参数与结果一致, 规则同 <a href="xlsx.html#xlsx_5">xlsx 模块</a>; 其中只有 <a href="#xlsxwritertype_m_closeasync">closeAsync</a> 报告进度. 失败时抛出 (或拒绝为) <a href="xlsx.html#xlsx_c_xlsxerror">XlsxError</a>, 与单元格有关时错误的 <code>sheet</code> 与 <code>ref</code> 指出位置.</p>
 <p>写出的内容先进入临时文件, 调用 <a href="#xlsxwritertype_m_close">close</a> 成功后文件才出现在目标路径, 目标路径上已有的文件被替换. 调用 <a href="#xlsxwritertype_m_abort">abort</a>, <code>close</code> 失败或脚本结束 (含被停止) 时丢弃已写的内容, 目标路径上已有的文件保持不变.</p>
 <p>行的写法:</p>
 <ul>
 <li>数组行从第 1 列开始写.</li>
 <li>对象行按工作表的表头列名取值, 没有对应键的列留空, 表头里没有的键被忽略. 工作表没有给出表头列名时, 按第一个对象行的键的顺序取值; 此时工作表仍为空, 并且 <code>header</code> 不为 <code>false</code> 的, 这些键先写为表头行.</li>
-<li>单元格的值与日期见 <a href="xlsx.html#xlsx_2">行列编号与数据模型</a>, 单元格对象 <code>{ v, f, style }</code> 的 <code>style</code> 只接受 <a href="xlsx.html#xlsx_stylespec">StyleSpec</a>. 写出器不接受 <code>formulas</code> 与 <code>dateFormat</code> 选项: 以 <code>=</code> 开头的字符串写为文本, 公式写作 <code>{ f: &#39;...&#39; }</code> 对象; 日期的数字格式为 <code>yyyy-mm-dd hh:mm:ss</code>.</li>
+<li>单元格的值与日期见 <a href="xlsx.html#xlsx_3">行列编号与数据模型</a>, 单元格对象 <code>{ v, f, style }</code> 的 <code>style</code> 只接受 <a href="xlsx.html#xlsx_stylespec">StyleSpec</a>. 写出器不接受 <code>formulas</code> 与 <code>dateFormat</code> 选项: 以 <code>=</code> 开头的字符串写为文本, 公式写作 <code>{ f: &#39;...&#39; }</code> 对象; 日期的数字格式为 <code>yyyy-mm-dd hh:mm:ss</code>.</li>
 <li>公式在写出时检查语法 (错误时失败于 <code>FORMULA_ERROR</code>), 但不计算, 文件被设置为打开时重算.</li>
 <li>csv 与 tsv 没有样式与公式: 样式被忽略, 公式对象写出其 <code>v</code>, 并在结果的 <code>warnings</code> 中说明.</li>
 </ul>
@@ -550,6 +558,41 @@ w.addRows(batch);
 <li><strong>rows</strong> { <span class="type"><a href="dataTypes.html#datatypes_any">any</a><a href="dataTypes.html#datatypes_array">[]</a><a href="dataTypes.html#datatypes_array">[]</a></span> | <span class="type"><a href="dataTypes.html#datatypes_object">object</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 要添加的行</li>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise">Promise</a>&lt;<a href="dataTypes.html#datatypes_void">void</a>&gt;</span> }</li>
 </ul>
+<h2>[m#] addChart<span><a class="mark" href="#xlsxwritertype_m_addchart" id="xlsxwritertype_m_addchart">#</a></span></h2>
+<h3>w.addChart(spec)<span><a class="mark" href="#xlsxwritertype_w_addchart_spec" id="xlsxwritertype_w_addchart_spec">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong></p>
+<ul>
+<li><strong>spec</strong> { <span class="type"><a href="xlsx.html#xlsx_chartspec">ChartSpec</a></span> } - 图表规格</li>
+<li><ins><strong>returns</strong></ins> { <span class="type">{ index: <a href="dataTypes.html#datatypes_number">number</a>; name: <a href="dataTypes.html#datatypes_string">string</a></span> }} - 图表在当前工作表中的序号 (从 1 计) 与名称</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
+<p>在当前工作表添加一个图表, 规格的写法与默认值见 <a href="xlsx.html#xlsx_chartspec">ChartSpec</a>. 先发送缓冲中的行, 再添加图表.</p>
+<ul>
+<li>只有 xlsx 写出器能添加图表, csv 与 tsv 写出器失败于 <code>UNSUPPORTED</code>.</li>
+<li>已写出的行可能已离开插件的内存, 因此图表只保存范围引用, 不保存缓存的值, Excel 等程序打开文件时按单元格计算.</li>
+<li>省略 <code>anchor</code> 时, 本表的已用范围按已写出的列数计算.</li>
+<li>规格不合要求时失败于 <code>INVALID_ARGUMENT</code>.</li>
+</ul>
+<pre><code class="lang-js">let w = xlsx.createWriter(&#39;./daily.xlsx&#39;, { header: [&#39;日期&#39;, &#39;访问量&#39;] });
+try {
+    for (let d = 1; d &lt;= 30; d++) {
+        w.addRow([new Date(2026, 10, d), 1000 + d * 17]);
+    }
+    w.addChart({ type: &#39;line&#39;, title: &#39;十一月访问量&#39;, categories: &#39;A2:A31&#39;, series: [{ name: &#39;B1&#39;, values: &#39;B2:B31&#39; }] });
+    w.close();
+} catch (e) {
+    w.abort();
+    throw e;
+}
+</code></pre>
+<h2>[m#] addChartAsync<span><a class="mark" href="#xlsxwritertype_m_addchartasync" id="xlsxwritertype_m_addchartasync">#</a></span></h2>
+<h3>w.addChartAsync(spec)<span><a class="mark" href="#xlsxwritertype_w_addchartasync_spec" id="xlsxwritertype_w_addchartasync_spec">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>
+<ul>
+<li><strong>spec</strong> { <span class="type"><a href="xlsx.html#xlsx_chartspec">ChartSpec</a></span> } - 图表规格</li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise">Promise</a>&lt;{{ index: <a href="dataTypes.html#datatypes_number">number</a>; name: <a href="dataTypes.html#datatypes_string">string</a></span> }}&gt; }</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
 <h2>[m#] close<span><a class="mark" href="#xlsxwritertype_m_close" id="xlsxwritertype_m_close">#</a></span></h2>
 <h3>w.close()<span><a class="mark" href="#xlsxwritertype_w_close" id="xlsxwritertype_w_close">#</a></span></h3>
 <p><strong><code>6.8.1</code></strong></p>

@@ -4,7 +4,7 @@
     {
       "textRaw": "写出器对象 (Writer)",
       "name": "写出器对象_(writer)",
-      "desc": "<!-- runtime-support:begin Writer# -->\n<!-- 本段由 generator/runtime-support.js 根据 AutoJs6 运行时覆盖矩阵生成, 不要手动修改; 数据源 ksp -->\n<table>\n<thead>\n<tr>\n<th>运行时支持</th>\n<th>Rhino</th>\n<th>Node.js 主线程</th>\n<th>Node.js Worker</th>\n<th>Bun</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>入口</td>\n<td><code>Writer</code> 对象</td>\n<td><code>autojs6:xlsx</code></td>\n<td><code>autojs6:xlsx</code></td>\n<td><code>host.xlsx</code></td>\n</tr>\n<tr>\n<td>状态</td>\n<td>已支持 13 项</td>\n<td>已支持 13 项</td>\n<td>已支持 13 项</td>\n<td>需授权 13 项</td>\n</tr>\n<tr>\n<td>授权</td>\n<td>-</td>\n<td>-</td>\n<td>-</td>\n<td><code>xlsx.control</code> 13 项</td>\n</tr>\n</tbody>\n</table>\n<p>各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.</p>\n<p>Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 <a href=\"runtimeApis#执行方式\">运行时 API</a>.</p>\n<!-- runtime-support:end -->\n<p>Writer 是 <a href=\"xlsx#m-createwriter\">xlsx.createWriter</a> 返回的写出器对象, 用于逐行生成很大的 xlsx, csv 或 tsv 文件. 插件只在内存中保留最近写出的 100 行, 内存占用与行数无关.</p>\n<p>每个方法都有同步形态与 <code>Async</code> 形态, 参数与结果一致, 规则同 <a href=\"xlsx#同步-异步与进度\">xlsx 模块</a>; 其中只有 <a href=\"#m-closeasync\">closeAsync</a> 报告进度. 失败时抛出 (或拒绝为) <a href=\"xlsx#c-xlsxerror\">XlsxError</a>, 与单元格有关时错误的 <code>sheet</code> 与 <code>ref</code> 指出位置.</p>\n<p>写出的内容先进入临时文件, 调用 <a href=\"#m-close\">close</a> 成功后文件才出现在目标路径, 目标路径上已有的文件被替换. 调用 <a href=\"#m-abort\">abort</a>, <code>close</code> 失败或脚本结束 (含被停止) 时丢弃已写的内容, 目标路径上已有的文件保持不变.</p>\n<p>行的写法:</p>\n<ul>\n<li>数组行从第 1 列开始写.</li>\n<li>对象行按工作表的表头列名取值, 没有对应键的列留空, 表头里没有的键被忽略. 工作表没有给出表头列名时, 按第一个对象行的键的顺序取值; 此时工作表仍为空, 并且 <code>header</code> 不为 <code>false</code> 的, 这些键先写为表头行.</li>\n<li>单元格的值与日期见 <a href=\"xlsx#行列编号与数据模型\">行列编号与数据模型</a>, 单元格对象 <code>{ v, f, style }</code> 的 <code>style</code> 只接受 <a href=\"xlsx#stylespec\">StyleSpec</a>. 写出器不接受 <code>formulas</code> 与 <code>dateFormat</code> 选项: 以 <code>=</code> 开头的字符串写为文本, 公式写作 <code>{ f: &#39;...&#39; }</code> 对象; 日期的数字格式为 <code>yyyy-mm-dd hh:mm:ss</code>.</li>\n<li>公式在写出时检查语法 (错误时失败于 <code>FORMULA_ERROR</code>), 但不计算, 文件被设置为打开时重算.</li>\n<li>csv 与 tsv 没有样式与公式: 样式被忽略, 公式对象写出其 <code>v</code>, 并在结果的 <code>warnings</code> 中说明.</li>\n</ul>\n<pre><code class=\"lang-js\">let w = xlsx.createWriter(&#39;./report.xlsx&#39;, { sheet: &#39;一月&#39;, header: [&#39;日期&#39;, &#39;金额&#39;] });\ntry {\n    w.addRows([[new Date(2026, 0, 1), 120], [new Date(2026, 0, 2), 98]]);\n    w.addSheet(&#39;二月&#39;, { header: [&#39;日期&#39;, &#39;金额&#39;], freeze: { rows: 1 } });\n    w.addRow([new Date(2026, 1, 1), 133]);\n    w.addRow([&#39;合计&#39;, { f: &#39;SUM(B2:B2)&#39; }], { style: { font: { bold: true } } });\n    console.log(w.toString()); // Writer { format: xlsx, rowCount: 4 }\n    let r = w.close();\n    console.log(r.sheets.map(s =&gt; s.name + &#39;: &#39; + s.rows).join(&#39;, &#39;)); // 一月: 3, 二月: 3\n} catch (e) {\n    w.abort();\n    throw e;\n}\n</code></pre>\n<hr>\n<p style=\"font: bold 2em sans-serif; color: #FF7043\">Writer</p>\n\n<hr>\n",
+      "desc": "<!-- runtime-support:begin Writer# -->\n<!-- 本段由 generator/runtime-support.js 根据 AutoJs6 运行时覆盖矩阵生成, 不要手动修改; 数据源 ksp -->\n<table>\n<thead>\n<tr>\n<th>运行时支持</th>\n<th>Rhino</th>\n<th>Node.js 主线程</th>\n<th>Node.js Worker</th>\n<th>Bun</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>入口</td>\n<td><code>Writer</code> 对象</td>\n<td><code>autojs6:xlsx</code></td>\n<td><code>autojs6:xlsx</code></td>\n<td><code>host.xlsx</code></td>\n</tr>\n<tr>\n<td>状态</td>\n<td>已支持 13 项</td>\n<td>已支持 13 项</td>\n<td>已支持 13 项</td>\n<td>需授权 13 项</td>\n</tr>\n<tr>\n<td>授权</td>\n<td>-</td>\n<td>-</td>\n<td>-</td>\n<td><code>xlsx.control</code> 13 项</td>\n</tr>\n</tbody>\n</table>\n<p>各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.</p>\n<p>Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 <a href=\"runtimeApis#执行方式\">运行时 API</a>.</p>\n<!-- runtime-support:end -->\n<p>Writer 是 <a href=\"xlsx#m-createwriter\">xlsx.createWriter</a> 返回的写出器对象, 用于逐行生成很大的 xlsx, csv 或 tsv 文件 (不能写出 ods, 见 <a href=\"xlsx#ods\">ods</a>). 插件只在内存中保留最近写出的 100 行, 内存占用与行数无关.</p>\n<p>每个方法都有同步形态与 <code>Async</code> 形态, 参数与结果一致, 规则同 <a href=\"xlsx#同步-异步与进度\">xlsx 模块</a>; 其中只有 <a href=\"#m-closeasync\">closeAsync</a> 报告进度. 失败时抛出 (或拒绝为) <a href=\"xlsx#c-xlsxerror\">XlsxError</a>, 与单元格有关时错误的 <code>sheet</code> 与 <code>ref</code> 指出位置.</p>\n<p>写出的内容先进入临时文件, 调用 <a href=\"#m-close\">close</a> 成功后文件才出现在目标路径, 目标路径上已有的文件被替换. 调用 <a href=\"#m-abort\">abort</a>, <code>close</code> 失败或脚本结束 (含被停止) 时丢弃已写的内容, 目标路径上已有的文件保持不变.</p>\n<p>行的写法:</p>\n<ul>\n<li>数组行从第 1 列开始写.</li>\n<li>对象行按工作表的表头列名取值, 没有对应键的列留空, 表头里没有的键被忽略. 工作表没有给出表头列名时, 按第一个对象行的键的顺序取值; 此时工作表仍为空, 并且 <code>header</code> 不为 <code>false</code> 的, 这些键先写为表头行.</li>\n<li>单元格的值与日期见 <a href=\"xlsx#行列编号与数据模型\">行列编号与数据模型</a>, 单元格对象 <code>{ v, f, style }</code> 的 <code>style</code> 只接受 <a href=\"xlsx#stylespec\">StyleSpec</a>. 写出器不接受 <code>formulas</code> 与 <code>dateFormat</code> 选项: 以 <code>=</code> 开头的字符串写为文本, 公式写作 <code>{ f: &#39;...&#39; }</code> 对象; 日期的数字格式为 <code>yyyy-mm-dd hh:mm:ss</code>.</li>\n<li>公式在写出时检查语法 (错误时失败于 <code>FORMULA_ERROR</code>), 但不计算, 文件被设置为打开时重算.</li>\n<li>csv 与 tsv 没有样式与公式: 样式被忽略, 公式对象写出其 <code>v</code>, 并在结果的 <code>warnings</code> 中说明.</li>\n</ul>\n<pre><code class=\"lang-js\">let w = xlsx.createWriter(&#39;./report.xlsx&#39;, { sheet: &#39;一月&#39;, header: [&#39;日期&#39;, &#39;金额&#39;] });\ntry {\n    w.addRows([[new Date(2026, 0, 1), 120], [new Date(2026, 0, 2), 98]]);\n    w.addSheet(&#39;二月&#39;, { header: [&#39;日期&#39;, &#39;金额&#39;], freeze: { rows: 1 } });\n    w.addRow([new Date(2026, 1, 1), 133]);\n    w.addRow([&#39;合计&#39;, { f: &#39;SUM(B2:B2)&#39; }], { style: { font: { bold: true } } });\n    console.log(w.toString()); // Writer { format: xlsx, rowCount: 4 }\n    let r = w.close();\n    console.log(r.sheets.map(s =&gt; s.name + &#39;: &#39; + s.rows).join(&#39;, &#39;)); // 一月: 3, 二月: 3\n} catch (e) {\n    w.abort();\n    throw e;\n}\n</code></pre>\n<hr>\n<p style=\"font: bold 2em sans-serif; color: #FF7043\">Writer</p>\n\n<hr>\n",
       "modules": [
         {
           "textRaw": "[@] Writer",
@@ -176,6 +176,52 @@
           ],
           "type": "module",
           "displayName": "[m#] addRowsAsync"
+        },
+        {
+          "textRaw": "[m#] addChart",
+          "name": "[m#]_addchart",
+          "methods": [
+            {
+              "textRaw": "w.addChart(spec)",
+              "type": "method",
+              "name": "addChart",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><strong>spec</strong> { <a href=\"xlsx#chartspec\">ChartSpec</a> } - 图表规格</li>\n<li><ins><strong>returns</strong></ins> {{ index: <a href=\"dataTypes#number\">number</a>; name: <a href=\"dataTypes#string\">string</a> }} - 图表在当前工作表中的序号 (从 1 计) 与名称</li>\n</ul>\n<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href=\"xlsx#插件版本\">插件版本</a>.</p>\n<p>在当前工作表添加一个图表, 规格的写法与默认值见 <a href=\"xlsx#chartspec\">ChartSpec</a>. 先发送缓冲中的行, 再添加图表.</p>\n<ul>\n<li>只有 xlsx 写出器能添加图表, csv 与 tsv 写出器失败于 <code>UNSUPPORTED</code>.</li>\n<li>已写出的行可能已离开插件的内存, 因此图表只保存范围引用, 不保存缓存的值, Excel 等程序打开文件时按单元格计算.</li>\n<li>省略 <code>anchor</code> 时, 本表的已用范围按已写出的列数计算.</li>\n<li>规格不合要求时失败于 <code>INVALID_ARGUMENT</code>.</li>\n</ul>\n<pre><code class=\"lang-js\">let w = xlsx.createWriter(&#39;./daily.xlsx&#39;, { header: [&#39;日期&#39;, &#39;访问量&#39;] });\ntry {\n    for (let d = 1; d &lt;= 30; d++) {\n        w.addRow([new Date(2026, 10, d), 1000 + d * 17]);\n    }\n    w.addChart({ type: &#39;line&#39;, title: &#39;十一月访问量&#39;, categories: &#39;A2:A31&#39;, series: [{ name: &#39;B1&#39;, values: &#39;B2:B31&#39; }] });\n    w.close();\n} catch (e) {\n    w.abort();\n    throw e;\n}\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "spec"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] addChart"
+        },
+        {
+          "textRaw": "[m#] addChartAsync",
+          "name": "[m#]_addchartasync",
+          "methods": [
+            {
+              "textRaw": "w.addChartAsync(spec)",
+              "type": "method",
+              "name": "addChartAsync",
+              "desc": "<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>\n<ul>\n<li><strong>spec</strong> { <a href=\"xlsx#chartspec\">ChartSpec</a> } - 图表规格</li>\n<li><ins><strong>returns</strong></ins> { <a href=\"https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise\">Promise</a>&lt;{{ index: <a href=\"dataTypes#number\">number</a>; name: <a href=\"dataTypes#string\">string</a> }}&gt; }</li>\n</ul>\n<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href=\"xlsx#插件版本\">插件版本</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": [
+                    {
+                      "name": "spec"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] addChartAsync"
         },
         {
           "textRaw": "[m#] close",

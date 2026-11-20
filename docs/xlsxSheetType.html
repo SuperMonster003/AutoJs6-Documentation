@@ -571,6 +571,46 @@
 <li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_findasync_keyword_options">sheet.findAsync(keyword, options?)</a></span></li>
 </ul>
 </li>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_m_renderimage">[m#] renderImage</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_renderimage_output_options">sheet.renderImage(output?, options?)</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_m_renderimageasync">[m#] renderImageAsync</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_renderimageasync_output_options">sheet.renderImageAsync(output?, options?)</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_m_addchart">[m#] addChart</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_addchart_spec">sheet.addChart(spec)</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_m_addchartasync">[m#] addChartAsync</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_addchartasync_spec">sheet.addChartAsync(spec)</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_m_charts">[m#] charts</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_charts">sheet.charts()</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_m_chartsasync">[m#] chartsAsync</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_chartsasync">sheet.chartsAsync()</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_m_removechart">[m#] removeChart</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_removechart_index">sheet.removeChart(index)</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_m_removechartasync">[m#] removeChartAsync</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_removechartasync_index">sheet.removeChartAsync(index)</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_m_updatechart">[m#] updateChart</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_updatechart_index_spec">sheet.updateChart(index, spec)</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_m_updatechartasync">[m#] updateChartAsync</a></span><ul>
+<li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_updatechartasync_index_spec">sheet.updateChartAsync(index, spec)</a></span></li>
+</ul>
+</li>
 <li><span class="stability_undefined"><a href="#xlsxsheettype_m_tostring">[m#] toString</a></span><ul>
 <li><span class="stability_undefined"><a href="#xlsxsheettype_sheet_tostring">sheet.toString()</a></span></li>
 </ul>
@@ -622,10 +662,10 @@
 <p>各 API 在同一运行时中的入口, 状态与授权一致, 没有差异项.</p>
 <p>Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 <a href="runtimeApis.html#runtimeapis">运行时 API</a>.</p>
 <!-- runtime-support:end -->
-<p>Sheet 是 <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_sheet">Workbook#sheet</a>, <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_addsheet">Workbook#addSheet</a> 与 <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_copysheet">Workbook#copySheet</a> 返回的工作表对象, 指向打开的工作簿中的一个工作表. 用它读取行与单元格, 写入值与公式, 插入与删除行列, 排序, 设置样式与版式, 添加批注, 超链接, 图片, 条件格式与数据有效性.</p>
-<p>每个方法都有同步形态与 <code>Async</code> 形态, 参数与结果一致, 规则同 <a href="xlsx.html#xlsx_4">xlsx 模块</a>; 工作表的方法都不报告进度. 失败时抛出 (或拒绝为) <a href="xlsx.html#xlsx_c_xlsxerror">XlsxError</a>, 与单元格有关时错误的 <code>sheet</code> 与 <code>ref</code> 指出位置.</p>
-<p>修改作用于插件内存中的工作簿, 调用 <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_save">Workbook#save</a> 后才写入文件. 行号与列号从 1 计, 列可以写作字母或数字, 范围为 A1 形式, 见 <a href="xlsx.html#xlsx_2">行列编号与数据模型</a>. csv 与 tsv 工作簿也能设置样式与版式, 但保存为 csv 或 tsv 时只写出值, 见 <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_save">Workbook#save</a>.</p>
-<p>以 <code>stream</code> 模式打开的工作簿中, 属性与 <a href="#xlsxsheettype_m_read">read</a>, <a href="#xlsxsheettype_m_eachrow">eachRow</a>, <a href="#xlsxsheettype_m_cell">cell</a>, <a href="#xlsxsheettype_m_find">find</a>, <a href="#xlsxsheettype_m_merges">merges</a> 可用; 各修改方法失败于 <code>READ_ONLY</code>, <a href="#xlsxsheettype_m_conditionalformats">conditionalFormats</a> 与 <a href="#xlsxsheettype_m_validations">validations</a> 失败于 <code>UNSUPPORTED</code>. 见 <a href="xlsx.html#xlsx_3">读取模式与大表</a>.</p>
+<p>Sheet 是 <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_sheet">Workbook#sheet</a>, <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_addsheet">Workbook#addSheet</a> 与 <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_copysheet">Workbook#copySheet</a> 返回的工作表对象, 指向打开的工作簿中的一个工作表. 用它读取行与单元格, 写入值与公式, 插入与删除行列, 排序, 设置样式与版式, 添加批注, 超链接, 图片, 条件格式与数据有效性, 画成图片, 以及添加与修改图表.</p>
+<p>每个方法都有同步形态与 <code>Async</code> 形态, 参数与结果一致, 规则同 <a href="xlsx.html#xlsx_5">xlsx 模块</a>; 除 <a href="#xlsxsheettype_m_renderimageasync">renderImageAsync</a> 外, 工作表的方法都不报告进度. 失败时抛出 (或拒绝为) <a href="xlsx.html#xlsx_c_xlsxerror">XlsxError</a>, 与单元格有关时错误的 <code>sheet</code> 与 <code>ref</code> 指出位置.</p>
+<p>修改作用于插件内存中的工作簿, 调用 <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_save">Workbook#save</a> 后才写入文件. 行号与列号从 1 计, 列可以写作字母或数字, 范围为 A1 形式, 见 <a href="xlsx.html#xlsx_3">行列编号与数据模型</a>. csv 与 tsv 工作簿也能设置样式与版式, 但保存为 csv 或 tsv 时只写出值, 见 <a href="xlsxWorkbookType.html#xlsxworkbooktype_m_save">Workbook#save</a>.</p>
+<p>以 <code>stream</code> 模式打开的工作簿中, 属性与 <a href="#xlsxsheettype_m_read">read</a>, <a href="#xlsxsheettype_m_eachrow">eachRow</a>, <a href="#xlsxsheettype_m_cell">cell</a>, <a href="#xlsxsheettype_m_find">find</a>, <a href="#xlsxsheettype_m_merges">merges</a> 与 <a href="#xlsxsheettype_m_renderimage">renderImage</a> 可用; 各修改方法 (包括 <a href="#xlsxsheettype_m_addchart">addChart</a>, <a href="#xlsxsheettype_m_updatechart">updateChart</a> 与 <a href="#xlsxsheettype_m_removechart">removeChart</a>) 失败于 <code>READ_ONLY</code>, <a href="#xlsxsheettype_m_conditionalformats">conditionalFormats</a>, <a href="#xlsxsheettype_m_validations">validations</a> 与 <a href="#xlsxsheettype_m_charts">charts</a> 失败于 <code>UNSUPPORTED</code>. 见 <a href="xlsx.html#xlsx_4">读取模式与大表</a>.</p>
 <pre><code class="lang-js">let wb = xlsx.open(&#39;./scores.xlsx&#39;);
 try {
     let sheet = wb.sheet(&#39;成绩&#39;);
@@ -748,7 +788,7 @@ console.log(count, total);
 <li><strong>[ options ]</strong> { <span class="type">{ cells?: <a href="dataTypes.html#datatypes_boolean">boolean</a>; formatted?: <a href="dataTypes.html#datatypes_boolean">boolean</a></span> }} - 读取选项</li>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_any">any</a></span> | <span class="type"><a href="xlsx.html#xlsx_celldetail">CellDetail</a></span> } - 单元格的值</li>
 </ul>
-<p>读取一个单元格. 默认返回值 (规则同 <a href="xlsx.html#xlsx_2">行列编号与数据模型</a>), 空单元格为 <code>null</code>; <code>formatted: true</code> 返回显示文本; <code>cells: true</code> 返回 <a href="xlsx.html#xlsx_celldetail">CellDetail</a>, 单元格在合并区域内时带 <code>merged</code>. <code>cells</code> 与 <code>formatted</code> 不能同时为 <code>true</code>.</p>
+<p>读取一个单元格. 默认返回值 (规则同 <a href="xlsx.html#xlsx_3">行列编号与数据模型</a>), 空单元格为 <code>null</code>; <code>formatted: true</code> 返回显示文本; <code>cells: true</code> 返回 <a href="xlsx.html#xlsx_celldetail">CellDetail</a>, 单元格在合并区域内时带 <code>merged</code>. <code>cells</code> 与 <code>formatted</code> 不能同时为 <code>true</code>.</p>
 <pre><code class="lang-js">console.log(sheet.cell(&#39;B2&#39;)); // 3
 console.log(sheet.cell(2, &#39;C&#39;, { formatted: true })); // 1.50
 let detail = sheet.cell(&#39;A1&#39;, { cells: true });
@@ -789,9 +829,9 @@ console.log(detail.t, detail.style, detail.merged);
 </ul>
 <p>写入一个单元格.</p>
 <ul>
-<li><code>value</code> 为数字, 字符串, 布尔值, <a href="dataTypes.html#datatypes_date">Date</a> 或 <code>null</code> 时按字面写入, 规则同 <a href="xlsx.html#xlsx_2">行列编号与数据模型</a>. 字符串总是写为文本, 以 <code>=</code> 开头也不作为公式. <code>null</code> 与 <code>undefined</code> 清除值, 保留样式.</li>
+<li><code>value</code> 为数字, 字符串, 布尔值, <a href="dataTypes.html#datatypes_date">Date</a> 或 <code>null</code> 时按字面写入, 规则同 <a href="xlsx.html#xlsx_3">行列编号与数据模型</a>. 字符串总是写为文本, 以 <code>=</code> 开头也不作为公式. <code>null</code> 与 <code>undefined</code> 清除值, 保留样式.</li>
 <li><code>value</code> 为对象时只接受 <code>v</code>, <code>f</code> 与 <code>style</code> 三个键 (其他键失败于 <code>INVALID_ARGUMENT</code>): <code>f</code> 写入公式 (<code>=</code> 可省略), 同时给出的 <code>v</code> 作为公式的缓存结果; <code>style</code> 为样式 id 或 <a href="xlsx.html#xlsx_stylespec">StyleSpec</a>, 效果同 <a href="#xlsxsheettype_m_setstyle">setStyle</a>.</li>
-<li>公式为空或无法解析时失败于 <code>FORMULA_ERROR</code>. 公式在保存时按 <code>evaluate</code> 计算, 见 <a href="xlsx.html#xlsx_5">公式</a>.</li>
+<li>公式为空或无法解析时失败于 <code>FORMULA_ERROR</code>. 公式在保存时按 <code>evaluate</code> 计算, 见 <a href="xlsx.html#xlsx_6">公式</a>.</li>
 </ul>
 <pre><code class="lang-js">sheet.set(&#39;A1&#39;, &#39;标题&#39;);
 sheet.set(&#39;B2&#39;, new Date());
@@ -873,7 +913,7 @@ sheet.setRows(sheet.rows + 1, [[&#39;=NOW()&#39;, &#39;检查&#39;]], { formulas
 <li><strong>[ count = 1 ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> } - 插入的行数</li>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_void">void</a></span> }</li>
 </ul>
-<p>在第 <code>at</code> 行之前插入 <code>count</code> 个空行. 与 Excel 一样, 位置下方的单元格及其公式, 工作簿中对它们的引用, 合并区域, 批注, 超链接, 图片, 以及 xlsx 工作表的自动筛选, 表格与数据有效性随之下移; 跨越插入位置的合并区域, 表格或图片随之增大. xls 工作表的数据有效性不随之移动.</p>
+<p>在第 <code>at</code> 行之前插入 <code>count</code> 个空行. 与 Excel 一样, 位置下方的单元格及其公式, 工作簿中对它们的引用, 合并区域, 批注, 超链接, 图片, 条件格式, 数据有效性, 以及 xlsx 工作表的自动筛选与表格随之下移; 跨越插入位置的合并区域, 表格或图片随之增大. xls 工作表的数据有效性从 3-Tally Sheet 1.1.0 起随之移动, 此前留在原处.</p>
 <p>插入会把有内容的单元格挤出工作表时失败于 <code>LIMIT_EXCEEDED</code>; 拆开数组公式时失败于 <code>INVALID_ARGUMENT</code>.</p>
 <h2>[m#] insertRowsAsync<span><a class="mark" href="#xlsxsheettype_m_insertrowsasync" id="xlsxsheettype_m_insertrowsasync">#</a></span></h2>
 <h3>sheet.insertRowsAsync(at, count?)<span><a class="mark" href="#xlsxsheettype_sheet_insertrowsasync_at_count" id="xlsxsheettype_sheet_insertrowsasync_at_count">#</a></span></h3>
@@ -909,6 +949,7 @@ sheet.setRows(sheet.rows + 1, [[&#39;=NOW()&#39;, &#39;检查&#39;]], { formulas
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_void">void</a></span> }</li>
 </ul>
 <p>在 <code>at</code> 列之前插入 <code>count</code> 个空列, 右侧的内容与列宽右移, 规则同 <a href="#xlsxsheettype_m_insertrows">insertRows</a>.</p>
+<p>xls 工作表的条件格式与数据有效性公式中的跨表引用像 Excel 那样保留列偏移: 在规则所在的工作表插入列时, D6:D8 上的 <code>D6&gt;Other!B6</code> 变为 E6:E8 上的 <code>E6&gt;Other!C6</code>, 所指的单元格随之改变; 插入行时所指的单元格不变.</p>
 <h2>[m#] insertColumnsAsync<span><a class="mark" href="#xlsxsheettype_m_insertcolumnsasync" id="xlsxsheettype_m_insertcolumnsasync">#</a></span></h2>
 <h3>sheet.insertColumnsAsync(at, count?)<span><a class="mark" href="#xlsxsheettype_sheet_insertcolumnsasync_at_count" id="xlsxsheettype_sheet_insertcolumnsasync_at_count">#</a></span></h3>
 <p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>
@@ -1175,7 +1216,7 @@ sheet.setHyperlink(&#39;B2&#39;, &quot;#&#39;汇总&#39;!A1&quot;, { label: &#39
 <h3>sheet.addImage(path, options)<span><a class="mark" href="#xlsxsheettype_sheet_addimage_path_options" id="xlsxsheettype_sheet_addimage_path_options">#</a></span></h3>
 <p><strong><code>6.8.1</code></strong></p>
 <ul>
-<li><strong>path</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 图片文件路径, 规则同 <a href="xlsx.html#xlsx_1">路径与输出</a></li>
+<li><strong>path</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 图片文件路径, 规则同 <a href="xlsx.html#xlsx_2">路径与输出</a></li>
 <li><strong>options</strong> {{<ul>
 <li>from: <a href="dataTypes.html#datatypes_string">string</a>;</li>
 <li>to?: <a href="dataTypes.html#datatypes_string">string</a>;</li>
@@ -1211,7 +1252,7 @@ sheet.addImage(&#39;./chart.jpg&#39;, { from: &#39;A10&#39;, to: &#39;H30&#39; }
 <li><strong>rule</strong> { <span class="type"><a href="xlsx.html#xlsx_conditionalformatrule">ConditionalFormatRule</a></span> } - 条件格式规则</li>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_void">void</a></span> }</li>
 </ul>
-<p>添加一条条件格式. 各格式支持的规则见 <a href="xlsx.html#xlsx_8">条件格式与数据有效性</a>.</p>
+<p>添加一条条件格式. 各格式支持的规则见 <a href="xlsx.html#xlsx_9">条件格式与数据有效性</a>.</p>
 <pre><code class="lang-js">sheet.addConditionalFormat(&#39;C2:C100&#39;, { type: &#39;cellIs&#39;, operator: &#39;lt&#39;, value: 60, style: { font: { color: &#39;#C00000&#39; } } });
 </code></pre>
 <h2>[m#] addConditionalFormatAsync<span><a class="mark" href="#xlsxsheettype_m_addconditionalformatasync" id="xlsxsheettype_m_addconditionalformatasync">#</a></span></h2>
@@ -1319,6 +1360,137 @@ let ids = sheet.find(&#39;^[A-Z]{2}[0-9]{4}$&#39;, { regex: true, caseSensitive:
 <li><strong>[ options ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_object">object</a></span> } - 查找选项, 同 <a href="#xlsxsheettype_m_find">find</a></li>
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise">Promise</a>&lt;<a href="dataTypes.html#datatypes_object">object</a><a href="dataTypes.html#datatypes_array">[]</a>&gt;</span> } - 匹配的单元格, 形态同 <a href="#xlsxsheettype_m_find">find</a></li>
 </ul>
+<h2>[m#] renderImage<span><a class="mark" href="#xlsxsheettype_m_renderimage" id="xlsxsheettype_m_renderimage">#</a></span></h2>
+<h3>sheet.renderImage(output?, options?)<span><a class="mark" href="#xlsxsheettype_sheet_renderimage_output_options" id="xlsxsheettype_sheet_renderimage_output_options">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong></p>
+<ul>
+<li><strong>[ output ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 图片的输出路径, 省略时返回图像对象</li>
+<li><strong>[ options ]</strong> {{<ul>
+<li>range?: <a href="dataTypes.html#datatypes_string">string</a>;</li>
+<li>scale?: <a href="dataTypes.html#datatypes_number">number</a>;</li>
+<li>headers?: <a href="dataTypes.html#datatypes_boolean">boolean</a>;</li>
+<li>gridLines?: <a href="dataTypes.html#datatypes_boolean">boolean</a>;</li>
+<li>background?: <a href="dataTypes.html#datatypes_string">string</a>;</li>
+<li>format?: <code>&#39;png&#39;</code> | <code>&#39;jpg&#39;</code> | <code>&#39;jpeg&#39;</code> | <code>&#39;webp&#39;</code>;</li>
+<li>quality?: <a href="dataTypes.html#datatypes_number">number</a>;</li>
+<li>pages?: <a href="dataTypes.html#datatypes_boolean">boolean</a> | { <span class="type">{ maxRows?: <a href="dataTypes.html#datatypes_number">number</a>; maxHeight?: <a href="dataTypes.html#datatypes_number">number</a>; repeatRows?: <a href="dataTypes.html#datatypes_number">number</a></span> }};</li>
+</ul>
+</li>
+<li>}} - 绘制选项</li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="xlsx.html#xlsx_renderresult">RenderResult</a></span> | <span class="type"><a href="xlsx.html#xlsx_pagedrenderresult">PagedRenderResult</a></span> | <span class="type"><a href="imageWrapperType.html">ImageWrapper</a></span> }</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
+<p>把本工作表在内存中的状态 (包括未保存的改动) 画成图片. 选项, 默认值, 尺寸上限, 分页与输出同 <a href="xlsx.html#xlsx_m_renderimage">xlsx.renderImage</a>, 见 <a href="xlsx.html#xlsx_11">表格转图片</a>; 没有 <code>sheet</code>, <code>password</code>, <code>title</code>, <code>columns</code> 与 <code>header</code> 选项, 给出时失败于 <code>INVALID_ARGUMENT</code>. 第一个参数是对象且没有第二个参数时, 它是选项.</p>
+<p>xls, csv, tsv 与 ods 工作簿同样可以画出. 以 <code>stream</code> 模式打开的工作簿只画出值.</p>
+<pre><code class="lang-js">let wb = xlsx.open(&#39;./scores.xlsx&#39;);
+try {
+    let sheet = wb.sheet(1);
+    sheet.setStyle(&#39;A1:C1&#39;, { fill: &#39;#FFF2CC&#39; });
+    let r = sheet.renderImage(&#39;./preview.png&#39;, { range: &#39;A1:C20&#39;, headers: true });
+    console.log(r.width, r.height);
+} finally {
+    wb.close();
+}
+</code></pre>
+<h2>[m#] renderImageAsync<span><a class="mark" href="#xlsxsheettype_m_renderimageasync" id="xlsxsheettype_m_renderimageasync">#</a></span></h2>
+<h3>sheet.renderImageAsync(output?, options?)<span><a class="mark" href="#xlsxsheettype_sheet_renderimageasync_output_options" id="xlsxsheettype_sheet_renderimageasync_output_options">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>
+<ul>
+<li><strong>[ output ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 图片的输出路径</li>
+<li><strong>[ options ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_object">object</a></span> } - 同 <a href="#xlsxsheettype_m_renderimage">renderImage</a>, 另可给出 <code>onProgress</code>, 进度的阶段名为 <code>renderImage</code>, 按页报告</li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise">Promise</a>&lt;<a href="xlsx.html#xlsx_renderresult">RenderResult</a></span> | <span class="type"><a href="xlsx.html#xlsx_pagedrenderresult">PagedRenderResult</a></span> | <span class="type"><a href="imageWrapperType.html">ImageWrapper</a>&gt;</span> }</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
+<h2>[m#] addChart<span><a class="mark" href="#xlsxsheettype_m_addchart" id="xlsxsheettype_m_addchart">#</a></span></h2>
+<h3>sheet.addChart(spec)<span><a class="mark" href="#xlsxsheettype_sheet_addchart_spec" id="xlsxsheettype_sheet_addchart_spec">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong></p>
+<ul>
+<li><strong>spec</strong> { <span class="type"><a href="xlsx.html#xlsx_chartspec">ChartSpec</a></span> } - 图表规格</li>
+<li><ins><strong>returns</strong></ins> { <span class="type">{ index: <a href="dataTypes.html#datatypes_number">number</a>; name: <a href="dataTypes.html#datatypes_string">string</a></span> }} - 新图表的序号 (从 1 计) 与名称</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
+<p>在本工作表添加一个图表. 规格的写法与默认值见 <a href="xlsx.html#xlsx_chartspec">ChartSpec</a>, 支持的格式与类型见 <a href="xlsx.html#xlsx_12">图表</a>. 规格不合要求, 包括范围写法不对或引用的工作表不存在, 都失败于 <code>INVALID_ARGUMENT</code>, 消息指出是哪个键; xls, csv 与 tsv 工作簿失败于 <code>UNSUPPORTED</code>.</p>
+<pre><code class="lang-js">let ref = sheet.addChart({
+    type: &#39;line&#39;,
+    title: &#39;每日访问&#39;,
+    categories: &#39;A2:A31&#39;,
+    series: [{ name: &#39;B1&#39;, values: &#39;B2:B31&#39; }],
+    anchor: { from: &#39;D2&#39;, width: 640, height: 360 },
+    smooth: true,
+});
+console.log(ref.index, ref.name);
+</code></pre>
+<h2>[m#] addChartAsync<span><a class="mark" href="#xlsxsheettype_m_addchartasync" id="xlsxsheettype_m_addchartasync">#</a></span></h2>
+<h3>sheet.addChartAsync(spec)<span><a class="mark" href="#xlsxsheettype_sheet_addchartasync_spec" id="xlsxsheettype_sheet_addchartasync_spec">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>
+<ul>
+<li><strong>spec</strong> { <span class="type"><a href="xlsx.html#xlsx_chartspec">ChartSpec</a></span> } - 图表规格</li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise">Promise</a>&lt;{{ index: <a href="dataTypes.html#datatypes_number">number</a>; name: <a href="dataTypes.html#datatypes_string">string</a></span> }}&gt; }</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
+<h2>[m#] charts<span><a class="mark" href="#xlsxsheettype_m_charts" id="xlsxsheettype_m_charts">#</a></span></h2>
+<h3>sheet.charts()<span><a class="mark" href="#xlsxsheettype_sheet_charts" id="xlsxsheettype_sheet_charts">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong></p>
+<ul>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="xlsx.html#xlsx_chartinfo">ChartInfo</a><a href="dataTypes.html#datatypes_array">[]</a></span> } - 本工作表的图表, 按序号排列</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
+<p>读取本工作表的全部图表. 没有图表时返回空数组. xls, csv 与 tsv 工作簿, 以及以 <code>stream</code> 模式打开的工作簿失败于 <code>UNSUPPORTED</code>.</p>
+<h2>[m#] chartsAsync<span><a class="mark" href="#xlsxsheettype_m_chartsasync" id="xlsxsheettype_m_chartsasync">#</a></span></h2>
+<h3>sheet.chartsAsync()<span><a class="mark" href="#xlsxsheettype_sheet_chartsasync" id="xlsxsheettype_sheet_chartsasync">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>
+<ul>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise">Promise</a>&lt;<a href="xlsx.html#xlsx_chartinfo">ChartInfo</a><a href="dataTypes.html#datatypes_array">[]</a>&gt;</span> }</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
+<h2>[m#] removeChart<span><a class="mark" href="#xlsxsheettype_m_removechart" id="xlsxsheettype_m_removechart">#</a></span></h2>
+<h3>sheet.removeChart(index)<span><a class="mark" href="#xlsxsheettype_sheet_removechart_index" id="xlsxsheettype_sheet_removechart_index">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong></p>
+<ul>
+<li><strong>index</strong> { <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> } - 图表的序号, 从 1 计</li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="dataTypes.html#datatypes_void">void</a></span> }</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
+<p>删除一个图表, 其后的图表序号依次减一. 序号超出范围 (或工作表没有图表) 时失败于 <code>INVALID_ARGUMENT</code>.</p>
+<h2>[m#] removeChartAsync<span><a class="mark" href="#xlsxsheettype_m_removechartasync" id="xlsxsheettype_m_removechartasync">#</a></span></h2>
+<h3>sheet.removeChartAsync(index)<span><a class="mark" href="#xlsxsheettype_sheet_removechartasync_index" id="xlsxsheettype_sheet_removechartasync_index">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>
+<ul>
+<li><strong>index</strong> { <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> } - 图表的序号, 从 1 计</li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise">Promise</a>&lt;<a href="dataTypes.html#datatypes_void">void</a>&gt;</span> }</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
+<h2>[m#] updateChart<span><a class="mark" href="#xlsxsheettype_m_updatechart" id="xlsxsheettype_m_updatechart">#</a></span></h2>
+<h3>sheet.updateChart(index, spec)<span><a class="mark" href="#xlsxsheettype_sheet_updatechart_index_spec" id="xlsxsheettype_sheet_updatechart_index_spec">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong></p>
+<ul>
+<li><strong>index</strong> { <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> } - 图表的序号, 从 1 计</li>
+<li><strong>spec</strong> { <span class="type"><a href="dataTypes.html#datatypes_object">object</a></span> } - 要改的键, 写法同 <a href="xlsx.html#xlsx_chartspec">ChartSpec</a>, 所有键都可省略</li>
+<li><ins><strong>returns</strong></ins> { <span class="type">{ index: <a href="dataTypes.html#datatypes_number">number</a>; name: <a href="dataTypes.html#datatypes_string">string</a></span> }} - 图表的序号与名称</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
+<p>修改一个图表. 给出的键取代现值, 没有给出的保留:</p>
+<ul>
+<li><code>type</code>, <code>title</code>, <code>legend</code>, <code>dataLabels</code>, <code>stacked</code>, <code>smooth</code>, <code>holeSize</code> 与 <code>varyColors</code> 直接取代; <code>title: &#39;&#39;</code> 删除标题.</li>
+<li><code>series</code> 整体取代, 新系列沿用原来的分类 (或散点图的 <code>x</code>); <code>categories</code> 取代每个系列的分类.</li>
+<li><code>axes</code> 按坐标轴, 按字段合并, 例如 <code>{ y: { max: 100 } }</code> 只改纵轴的最大值.</li>
+<li><code>anchor</code> 移动图表或改变其大小.</li>
+<li>值为 <code>null</code> 的键恢复默认值.</li>
+<li>改变 <code>type</code> 时, 新类型不接受的原有选项 (例如改为饼图时的堆积与坐标轴) 自动去掉; 规格中显式给出新类型不接受的键时失败于 <code>INVALID_ARGUMENT</code>.</li>
+</ul>
+<p>序号超出范围时失败于 <code>INVALID_ARGUMENT</code>; 不支持的图表 (<a href="xlsx.html#xlsx_chartinfo">ChartInfo</a> 的 <code>supported</code> 为 <code>false</code>) 失败于 <code>UNSUPPORTED</code>.</p>
+<pre><code class="lang-js">sheet.updateChart(1, { type: &#39;bar&#39;, legend: false, axes: { x: { min: 0 } } });
+sheet.updateChart(2, { title: &#39;&#39;, anchor: &#39;H2:N18&#39; });
+</code></pre>
+<h2>[m#] updateChartAsync<span><a class="mark" href="#xlsxsheettype_m_updatechartasync" id="xlsxsheettype_m_updatechartasync">#</a></span></h2>
+<h3>sheet.updateChartAsync(index, spec)<span><a class="mark" href="#xlsxsheettype_sheet_updatechartasync_index_spec" id="xlsxsheettype_sheet_updatechartasync_index_spec">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong> <strong><code>Async</code></strong></p>
+<ul>
+<li><strong>index</strong> { <span class="type"><a href="dataTypes.html#datatypes_number">number</a></span> } - 图表的序号, 从 1 计</li>
+<li><strong>spec</strong> { <span class="type"><a href="dataTypes.html#datatypes_object">object</a></span> } - 要改的键, 同 <a href="#xlsxsheettype_m_updatechart">updateChart</a></li>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise">Promise</a>&lt;{{ index: <a href="dataTypes.html#datatypes_number">number</a>; name: <a href="dataTypes.html#datatypes_string">string</a></span> }}&gt; }</li>
+</ul>
+<p>需要 3-Tally Sheet 1.1.0 及以上版本, 见 <a href="xlsx.html#xlsx_1">插件版本</a>.</p>
 <h2>[m#] toString<span><a class="mark" href="#xlsxsheettype_m_tostring" id="xlsxsheettype_m_tostring">#</a></span></h2>
 <h3>sheet.toString()<span><a class="mark" href="#xlsxsheettype_sheet_tostring" id="xlsxsheettype_sheet_tostring">#</a></span></h3>
 <p><strong><code>6.8.1</code></strong></p>

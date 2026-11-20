@@ -491,9 +491,9 @@
 <p>Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 <a href="runtimeApis.html#runtimeapis">运行时 API</a>.</p>
 <!-- runtime-support:end -->
 <p>Workbook 是 <a href="xlsx.html#xlsx_m_open">xlsx.open</a> 与 <a href="xlsx.html#xlsx_m_create">xlsx.create</a> 返回的工作簿对象, 对应插件进程中一个打开的工作簿. 用它取得 <a href="xlsxSheetType.html">工作表</a>, 管理工作表, 注册样式, 重算公式并保存到文件.</p>
-<p>每个方法都有同步形态与 <code>Async</code> 形态, 参数与结果一致, 规则同 <a href="xlsx.html#xlsx_4">xlsx 模块</a>: 同步形态阻塞当前脚本线程, <code>Async</code> 形态返回带 <code>cancel()</code> 的 <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise">Promise</a>. 失败时抛出 (或拒绝为) <a href="xlsx.html#xlsx_c_xlsxerror">XlsxError</a>. 只有 <a href="#xlsxworkbooktype_m_saveasync">saveAsync</a> 报告进度.</p>
+<p>每个方法都有同步形态与 <code>Async</code> 形态, 参数与结果一致, 规则同 <a href="xlsx.html#xlsx_5">xlsx 模块</a>: 同步形态阻塞当前脚本线程, <code>Async</code> 形态返回带 <code>cancel()</code> 的 <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise">Promise</a>. 失败时抛出 (或拒绝为) <a href="xlsx.html#xlsx_c_xlsxerror">XlsxError</a>. 只有 <a href="#xlsxworkbooktype_m_saveasync">saveAsync</a> 报告进度.</p>
 <p>修改都作用于插件内存中的工作簿, 调用 <a href="#xlsxworkbooktype_m_save">save</a> 后才写入文件; 不保存就 <a href="#xlsxworkbooktype_m_close">close</a> 时丢弃全部修改. 同一工作簿的调用在插件中依次执行.</p>
-<p>以 <code>stream</code> 模式打开的工作簿 (<a href="#xlsxworkbooktype_p_mode">mode</a> 为 <code>&#39;stream&#39;</code>) 只能读取: <a href="#xlsxworkbooktype_m_info">info</a>, <a href="#xlsxworkbooktype_m_sheetnames">sheetNames</a>, <a href="#xlsxworkbooktype_m_sheet">sheet</a> 与工作表的读取方法可用, 工作表操作, <a href="#xlsxworkbooktype_m_createstyle">createStyle</a>, <a href="#xlsxworkbooktype_m_recalc">recalc</a> 与 <a href="#xlsxworkbooktype_m_save">save</a> 失败于 <code>READ_ONLY</code>. 见 <a href="xlsx.html#xlsx_3">读取模式与大表</a>.</p>
+<p>以 <code>stream</code> 模式打开的工作簿 (<a href="#xlsxworkbooktype_p_mode">mode</a> 为 <code>&#39;stream&#39;</code>) 只能读取: <a href="#xlsxworkbooktype_m_info">info</a>, <a href="#xlsxworkbooktype_m_sheetnames">sheetNames</a>, <a href="#xlsxworkbooktype_m_sheet">sheet</a> 与工作表的读取方法可用, 工作表操作, <a href="#xlsxworkbooktype_m_createstyle">createStyle</a>, <a href="#xlsxworkbooktype_m_recalc">recalc</a> 与 <a href="#xlsxworkbooktype_m_save">save</a> 失败于 <code>READ_ONLY</code>. 见 <a href="xlsx.html#xlsx_4">读取模式与大表</a>.</p>
 <pre><code class="lang-js">let wb = xlsx.open(&#39;./sales.xlsx&#39;);
 try {
     console.log(wb.toString()); // Workbook { format: xlsx, mode: full }
@@ -516,7 +516,7 @@ try {
 <h2>[p#] format<span><a class="mark" href="#xlsxworkbooktype_p_format" id="xlsxworkbooktype_p_format">#</a></span></h2>
 <p><strong><code>6.8.1</code></strong></p>
 <ul>
-<li>{ <code>&#39;xlsx&#39;</code> | <code>&#39;xlsm&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code> }</li>
+<li>{ <code>&#39;xlsx&#39;</code> | <code>&#39;xlsm&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;ods&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code> }</li>
 </ul>
 <p>打开或新建时的文件格式. 以其他格式 <a href="#xlsxworkbooktype_m_save">保存</a> 不改变此属性.</p>
 <h2>[p#] mode<span><a class="mark" href="#xlsxworkbooktype_p_mode" id="xlsxworkbooktype_p_mode">#</a></span></h2>
@@ -524,7 +524,7 @@ try {
 <ul>
 <li>{ <code>&#39;full&#39;</code> | <code>&#39;stream&#39;</code> }</li>
 </ul>
-<p>打开时实际采用的载入方式. 选项 <code>mode</code> 为 <code>&#39;auto&#39;</code> 时为插件按表的大小选定的方式, <a href="xlsx.html#xlsx_m_create">xlsx.create</a> 新建的工作簿为 <code>&#39;full&#39;</code>. 见 <a href="xlsx.html#xlsx_3">读取模式与大表</a>.</p>
+<p>打开时实际采用的载入方式. 选项 <code>mode</code> 为 <code>&#39;auto&#39;</code> 时为插件按表的大小选定的方式, <a href="xlsx.html#xlsx_m_create">xlsx.create</a> 新建的工作簿为 <code>&#39;full&#39;</code>. 见 <a href="xlsx.html#xlsx_4">读取模式与大表</a>.</p>
 <h2>[p#] isClosed<span><a class="mark" href="#xlsxworkbooktype_p_isclosed" id="xlsxworkbooktype_p_isclosed">#</a></span></h2>
 <p><strong><code>6.8.1</code></strong></p>
 <ul>
@@ -718,7 +718,7 @@ wb.close();
 <ul>
 <li><ins><strong>returns</strong></ins> { <span class="type">{ formulas: <a href="dataTypes.html#datatypes_number">number</a>; evaluated: <a href="dataTypes.html#datatypes_number">number</a>; warnings: <a href="dataTypes.html#datatypes_string">string</a><a href="dataTypes.html#datatypes_array">[]</a></span> }} - 公式单元格数, 得到新计算结果的个数, 警告 (英文)</li>
 </ul>
-<p>重算全部工作表的全部公式, 更新缓存的计算结果, 之后读取公式单元格得到新的结果. 不论有无改动都计算. 不能计算的公式按 <a href="xlsx.html#xlsx_5">公式</a> 中的规则处理并记入 <code>warnings</code>, 它们不计入 <code>evaluated</code>.</p>
+<p>重算全部工作表的全部公式, 更新缓存的计算结果, 之后读取公式单元格得到新的结果. 不论有无改动都计算. 不能计算的公式按 <a href="xlsx.html#xlsx_6">公式</a> 中的规则处理并记入 <code>warnings</code>, 它们不计入 <code>evaluated</code>.</p>
 <p>重算只改变内存中的工作簿, 需要 <a href="#xlsxworkbooktype_m_save">save</a> 才写入文件. 保存时插件本来就会在有值的改动后计算公式, 所以 <code>recalc</code> 主要用于在保存前读取计算结果, 或用于修正其他程序留下的缓存值.</p>
 <pre><code class="lang-js">let wb = xlsx.open(&#39;./budget.xlsx&#39;);
 let sheet = wb.sheet(&#39;明细&#39;);
@@ -741,7 +741,7 @@ wb.close();
 <ul>
 <li><strong>[ output ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - 输出路径, 省略时保存回打开的文件</li>
 <li><strong>[ options ]</strong> {{<ul>
-<li>format?: <code>&#39;xlsx&#39;</code> | <code>&#39;xlsm&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code>;</li>
+<li>format?: <code>&#39;xlsx&#39;</code> | <code>&#39;xlsm&#39;</code> | <code>&#39;xls&#39;</code> | <code>&#39;ods&#39;</code> | <code>&#39;csv&#39;</code> | <code>&#39;tsv&#39;</code>;</li>
 <li>password?: <a href="dataTypes.html#datatypes_string">string</a> | <a href="dataTypes.html#datatypes_null">null</a>;</li>
 <li>evaluate?: <a href="dataTypes.html#datatypes_boolean">boolean</a>;</li>
 </ul>
@@ -753,14 +753,15 @@ wb.close();
 <ul>
 <li>输出: 省略 <code>output</code> 时保存回打开的文件. <a href="xlsx.html#xlsx_m_create">xlsx.create</a> 新建的工作簿没有文件, 必须给出 <code>output</code>, 否则失败于 <code>INVALID_ARGUMENT</code> (消息为 &quot;save needs an output path for a workbook made by xlsx.create&quot;). 文件先写到临时文件, 成功后才替换目标, 失败或取消时目标保持原样.</li>
 <li>格式: 依次取 <code>format</code>, <code>output</code> 的扩展名, 工作簿打开时的格式, 最后为 <code>&#39;xlsx&#39;</code>.</li>
-<li>密码: 省略 <code>password</code> 时沿用打开时的密码 (未加密的仍不加密); 为非空字符串时以它加密; 为 <code>&#39;&#39;</code> 或 <code>null</code> 时去掉加密. 加密方式见 <a href="xlsx.html#xlsx_6">加密与密码</a>.</li>
-<li>计算: <code>evaluate</code> 默认 <code>true</code>, 有值的改动后保存时计算公式并写入缓存值; 为 <code>false</code> 时跳过计算, 并设置打开时重算. 见 <a href="xlsx.html#xlsx_5">公式</a>.</li>
+<li>密码: 省略 <code>password</code> 时沿用打开时的密码 (未加密的仍不加密); 为非空字符串时以它加密; 为 <code>&#39;&#39;</code> 或 <code>null</code> 时去掉加密. 加密方式见 <a href="xlsx.html#xlsx_7">加密与密码</a>.</li>
+<li>计算: <code>evaluate</code> 默认 <code>true</code>, 有值的改动后保存时计算公式并写入缓存值; 为 <code>false</code> 时跳过计算, 并设置打开时重算. 见 <a href="xlsx.html#xlsx_6">公式</a>.</li>
 </ul>
 <p>保存不改变工作簿本身: 之后的修改与保存仍基于内存中的工作簿, <a href="#xlsxworkbooktype_p_format">format</a> 也不变.</p>
 <p>以其他格式保存:</p>
 <ul>
 <li>xlsx 与 xls 互存: 写出转换后的副本, 保留工作表 (顺序, 名称, 可见性, 活动工作表), 值, 公式与缓存结果, 富文本, 样式, 合并区域, 列宽, 行高, 冻结窗格, 自动筛选, 超链接, 批注, 图片, 数据有效性, 定义名称, 打印区域, 网格线, 从右到左与 1904 日期系统. 保存为 xls 时颜色换为调色板中最接近的颜色, 超出 65,536 行或 256 列, 或者需要超过 4,000 个样式时失败于 <code>LIMIT_EXCEEDED</code>; xls 无法容纳的公式 (较新的函数, 结构化引用) 保留缓存值; 条件格式, 表格 (单元格保留), 数据透视表, 图表等绘图, 工作表保护与宏不保留. 这些都在 <code>warnings</code> 中说明.</li>
 <li>xlsm: 打开的 xlsm 保存为 xlsm 时保留宏; 保存为 xlsx 时去掉宏并给出警告. 不含宏的工作簿 (包括新建的) 保存为 xlsm 失败于 <code>UNSUPPORTED</code>.</li>
+<li>ods (需要插件 1.1.0 及以上版本): 写出转换后的副本, 单元格数上限是 xlsx 整载上限的一半. 保留与丢弃的内容见 <a href="xlsx.html#xlsx_ods">ods</a>, 丢弃的内容以一条 <code>ODS_LOSSY</code> 警告列出; 不能转换为 OpenFormula 的公式保留缓存值并给出 <code>ODS_FORMULA_KEPT_VALUE</code> 警告. ods 没有 &quot;打开时重算&quot; 的标记, 以 <code>evaluate: false</code> 保存时改动过的公式保留旧值并给出警告. 打开的 ods 保存为 xlsx 或 xls 时, 按内部模型写出, 载入时已丢弃的内容不会恢复.</li>
 <li>csv 与 tsv: 只写出第一个可见的工作表, 有多个工作表时给出警告; 不保存样式与版式, 公式写出其计算结果. 打开的 csv 或 tsv 沿用文件的编码, BOM 与行尾 (同一格式时还沿用分隔符), 其他工作簿写出带 BOM 的 UTF-8. 只在最后一行之后追加了行时, 原有内容按字节保留, 新行按文件的编码与分隔符追加. 输出总是明文: 打开时的密码被去掉并在 <code>warnings</code> 中说明, 显式给出非空的 <code>password</code> 失败于 <code>UNSUPPORTED</code>.</li>
 </ul>
 <pre><code class="lang-js">let wb = xlsx.open(&#39;./data.xlsx&#39;, { password: &#39;old&#39; });

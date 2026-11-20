@@ -165,7 +165,7 @@ gallery.viewAsync('./out/a.jpg').then((session) => {
 - 默认保存在原图旁, 文件名为 `名称_edited.扩展名`, 扩展名随写出的格式而定; 同名文件已存在时加序号, 如 `photo_edited (1).jpg`.
 - `output` 指定输出路径 (相对路径按工作目录解析, 缺少的父文件夹会被创建); 该文件已存在时失败于 `OUTPUT_EXISTS`, 除非 `overwrite` 为 `true`.
 - 只有 `overwrite: true` 而没有 `output` 时, 结果替换原图.
-- `format`, `quality` (1 到 100), `keepExif` 与 `keepLocation` 是编辑器保存对话框的初始值, 用户在对话框中仍可更改. `keepLocation` 只在同时保留 EXIF 且插件设置中开启了 "显示位置" 时可用.
+- `format`, `quality` (1 到 100), `keepExif` 与 `keepLocation` 是编辑器保存对话框的初始值, 用户在对话框中仍可更改. `keepLocation` 只在同时保留 EXIF 且插件设置中开启了 "显示位置信息" 时可用.
 - 保存为 PNG 时, 指定了 `quality` 则对话框中的 "有损压缩" 开关初始为开 (含义见 [convert](#m-convert)), 未指定则为关, 即无损; 这需要 3-Maple Image 3.5.0 及以上版本, 更早版本保存 PNG 时忽略 `quality`.
 
 ```js

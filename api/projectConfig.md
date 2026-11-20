@@ -15,7 +15,7 @@
 - 项目文件夹所在的行也有运行与编辑按钮, 不必进入目录即可运行项目或打开项目配置页 (AutoJs6 6.8.1 起). Python 项目只有运行按钮; 行较窄时两个按钮收进该行的 "更多" 菜单.
 - 运行项目时读取 [main](#main), [type](#type), [useFeatures](#usefeatures), [node](#node) 与 [bun](#bun) 的部分键; [agent](#agent) 段用于把项目登记为 Agent 可调用的脚本.
 - 打包应用时读取 [name](#name), [packageName](#packagename), [versionName](#versionname), [versionCode](#versioncode), [icon](#icon), [abis](#abis), [libs](#libs), [locales](#locales), [permissions](#permissions), [accessibilityService](#accessibilityservice), [notificationListenerService](#notificationlistenerservice), [signatureScheme](#signaturescheme), [excludeDirs](#excludedirs), [launchConfig](#launchconfig) 与 [build](#build). [launchConfig](#launchconfig) 只对打包应用起作用. 打包应用运行时还读取 [useFeatures](#usefeatures) (AutoJs6 6.8.1 起, 条件见该条).
-- 运行项目只要求 [name](#name) 与 [main](#main) 两项 (AutoJs6 6.8.1 起; 此前通过 VSCode 插件运行缺少 packageName, versionName 或 versionCode 的项目时, 项目会被判定为无效). 读不到有效配置 (例如缺少 name) 时, 普通 JavaScript 项目按默认的 `main.js` 运行, useFeatures 也不生效.
+- 运行项目只要求 [name](#name) 与 [main](#main) 两项 (AutoJs6 6.8.1 起; 此前通过 VSCode 插件或 JetBrains 插件运行缺少 packageName, versionName 或 versionCode 的项目时, 项目会被判定为无效). 读不到有效配置 (例如缺少 name) 时, 普通 JavaScript 项目按默认的 `main.js` 运行, useFeatures 也不生效.
 - 打包还要求 [packageName](#packagename), [versionName](#versionname) 与大于 0 的 [versionCode](#versioncode). 缺少 packageName 或 versionName 时, 项目工具栏不显示打包按钮.
 
 ---

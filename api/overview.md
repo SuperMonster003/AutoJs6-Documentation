@@ -19,6 +19,7 @@
   - [Rhino ES2015 Support](https://mozilla.github.io/rhino/compat/engines.html)
 - 使用 PC (个人计算机) 开发
   - [AutoJs6 VSCode Extension](http://vscext-project.autojs6.com)
+  - [AutoJs6 JetBrains Plugin](https://github.com/SuperMonster003/AutoJs6-JetBrains-Plugin) (IntelliJ IDEA, WebStorm, PyCharm, Android Studio 等)
 - 使用 Node.js 开发
   - [Node.js / Bun 运行时 API](runtimeApis)
 - 使用 TypeScript 开发

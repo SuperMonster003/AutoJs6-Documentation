@@ -33,7 +33,7 @@
 
 写出过程中可以取消, 取消或失败时不会留下不完整的文件.
 
-也可以不经设备, 在电脑上用命令行制作伴生包, 见 [在电脑上制作](#在电脑上制作); 或在 VSCode 中制作, 见 [在 VSCode 中使用](#在-vscode-中使用).
+也可以不经设备, 在电脑上用命令行制作伴生包, 见 [在电脑上制作](#在电脑上制作); 或在 VSCode 与 JetBrains IDE 中制作, 见 [在 VSCode 中使用](#在-vscode-中使用) 与 [在 JetBrains IDE 中使用](#在-jetbrains-ide-中使用).
 
 ---
 
@@ -81,7 +81,7 @@
 
 ## 从电脑部署
 
-电脑端命令行工具 `autojs6-companion` (npm 包, 源码在 [AutoJs6-Companion-CLI](https://github.com/SuperMonster003/AutoJs6-Companion-CLI)) 经 adb 把伴生包部署到一台或多台设备: 安装 AutoJs6 与插件, 预先授予权限, 导入设置并写入文件, 设备上通常不需要点按 (ColorOS 的例外见 [实测](#实测)). 适合一次配置多台设备, 或给没有人在旁操作的设备部署. 同样的部署也可以在 VSCode 中进行, 见 [在 VSCode 中使用](#在-vscode-中使用).
+电脑端命令行工具 `autojs6-companion` (npm 包, 源码在 [AutoJs6-Companion-CLI](https://github.com/SuperMonster003/AutoJs6-Companion-CLI)) 经 adb 把伴生包部署到一台或多台设备: 安装 AutoJs6 与插件, 预先授予权限, 导入设置并写入文件, 设备上通常不需要点按 (ColorOS 的例外见 [实测](#实测)). 适合一次配置多台设备, 或给没有人在旁操作的设备部署. 同样的部署也可以在 VSCode 或 JetBrains IDE 中进行, 见 [在 VSCode 中使用](#在-vscode-中使用) 与 [在 JetBrains IDE 中使用](#在-jetbrains-ide-中使用).
 
 ### 准备
 
@@ -238,6 +238,27 @@ AutoJs6 VSCode 扩展 1.3.0 起提供三条伴生包命令, 与电脑端命令�
 - 使用与扩展的 ADB 连接相同的 adb (可在设置 `autojs6.adb.path` 中指定).
 - 读取官方插件索引 (制作, 以及部署时下载插件) 需要 VS Code 1.82 或更新版本; 更早的版本只能检查伴生包与不联网部署.
 - 同一时间只运行一个伴生包任务. 通知上的 "取消" 只停止等待, 设备上的部署会继续到结束, 结果照常写入输出面板.
+
+---
+
+## 在 JetBrains IDE 中使用
+
+[AutoJs6 JetBrains 插件](https://github.com/SuperMonster003/AutoJs6-JetBrains-Plugin) 1.0.0 起提供三条伴生包命令, 可在 IntelliJ IDEA, WebStorm, PyCharm, Android Studio 等基于 IntelliJ 平台 2024.2 或更新版本的 IDE 中使用. 插件调用电脑端命令行 `autojs6-companion` 完成检查, 部署与制作, 规则与 [从电脑部署](#从电脑部署) 及 [在电脑上制作](#在电脑上制作) 相同.
+
+| 命令 | 作用 |
+| --- | --- |
+| "伴生包: 检查" (Companion Pack: Inspect) | 核对伴生包的结构, 校验值与安装包签名, 并与官方插件索引比对 (标出有新版本或已改名的插件), 相当于 `inspect` |
+| "伴生包: 部署到设备" (Companion Pack: Deploy to Devices) | 先检查伴生包, 通过后勾选 ADB 设备 (可多台) 部署, 相当于 `deploy`. 另有 "演练" (Dry Run, 只列出计划, 不做改动); "选项" (Options) 中可选择部署哪些部分, 插件版本, 设置分类, 插件设置, 同名文件与 AutoJs6 安装包, 对应命令行的同名选项 |
+| "伴生包: 制作" (Companion Pack: Make) | 输入插件的名称或包名, 可再加入设置 (设备上导出的设置归档或伴生包), 权限, 文件夹, AutoJs6 安装包与名称, 选择保存位置后写出并自动检查, 相当于 `build` |
+
+说明:
+
+- 准备: 电脑上需要 Node.js 22 或更新版本, 以及用 `npm install -g autojs6-companion` 安装的命令行 (1.1.0 或更新版本). 插件默认在 PATH 中查找命令行, 也可以在 IDE 设置的 AutoJs6 页中指定它的路径. 部署的目标设备上需要 AutoJs6 6.8.1 或更新版本, 较旧时该设备失败并提示升级.
+- 三条命令在菜单 "工具" (Tools) > "AutoJs6" > "伴生包" (Companion Pack) 中; 项目视图与编辑器标签上 `.aj6pack` 文件的右键菜单也有 "检查" 与 "部署到设备".
+- 输出写入 "AutoJs6 Log" 工具窗口的 "伴生包" (Companion Pack) 标签.
+- 伴生包含加密部分时询问密码, 留空则跳过加密部分. 密码只用于本次部署, 经环境变量交给命令行, 不显示, 不记录, 也不保存.
+- 命令行为 1.1.0 时, 制作需要手动输入插件的名称或包名, 部署的进度行原样显示, 不显示百分比与按设备的进度; 从列表中挑选插件与按设备显示进度需要命令行 1.2.0.
+- 同一时间只运行一个伴生包任务. "取消" 只停止等待, 设备上的部署会继续到结束, 结果照常写入输出标签.
 
 ---
 

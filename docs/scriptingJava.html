@@ -337,6 +337,7 @@
 <li><span class="stability_undefined"><a href="#scriptingjava_1">插件不可用时</a></span></li>
 <li><span class="stability_undefined"><a href="#scriptingjava_2">已不再内置的库</a></span></li>
 <li><span class="stability_undefined"><a href="#scriptingjava_3">打包的应用</a></span></li>
+<li><span class="stability_undefined"><a href="#scriptingjava_4">打包应用不包含的库</a></span></li>
 </ul>
 </li>
 <li><span class="stability_undefined"><a href="#scriptingjava_java_3">与 Java 协作</a></span><ul>
@@ -347,8 +348,8 @@
 </ul>
 </li>
 <li><span class="stability_undefined"><a href="#scriptingjava_java_7">实现 Java 接口</a></span><ul>
-<li><span class="stability_undefined"><a href="#scriptingjava_4">函数转换</a></span></li>
-<li><span class="stability_undefined"><a href="#scriptingjava_5">对象转换</a></span></li>
+<li><span class="stability_undefined"><a href="#scriptingjava_5">函数转换</a></span></li>
+<li><span class="stability_undefined"><a href="#scriptingjava_6">对象转换</a></span></li>
 </ul>
 </li>
 <li><span class="stability_undefined"><a href="#scriptingjava_javaadapter">JavaAdapter 构造器</a></span><ul>
@@ -601,6 +602,58 @@ console.log(PinyinHelper.toHanyuPinyinStringArray(&#39;汉&#39;.charCodeAt(0))[0
 <li>带入要求打包所用的设备上已安装并启用对应插件 (版本不低于上表). 插件未安装, 未授权, 被关闭或版本没有导出时打包照常完成, 打包成功的对话框列出未打包的 Java 包, 原因与做法, 处理后重新打包即可.</li>
 </ul>
 <p>打包的应用运行时先使用带入的副本: 首次使用时解出到应用的私有目录并设为只读, 设备上已安装的插件不会取代它; 要换用新版插件中的库, 用新版插件重新打包. 没有带入时, 如果所在设备安装并启用了对应插件, 则使用该插件. 两者都没有时, 脚本以错误结束, 其后的指引说明需要在该设备上安装并启用插件及其最低版本 (打包的应用没有插件中心, 指引不提插件中心), 例如 <code>The Java class org.apache.commons.lang3.StringUtils is provided by the official plugin &quot;Java Libraries&quot;. Install and enable the plugin (1.0.0 or later) on this device.</code> 打包的应用用到 &quot;已不再内置的库&quot; 时, 只说明该库已不再内置, 不给出替代插件.</p>
+<h3>打包应用不包含的库<span><a class="mark" href="#scriptingjava_4" id="scriptingjava_4">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong></p>
+<p>下表的库只供 AutoJs6 自身的页面使用, 自 AutoJs6 6.8.1 起不再打进打包应用 (参阅 <a href="qa.html#qa_autojs6_7">打包应用中没有的 AutoJs6 页面与类</a>). 在 AutoJs6 中它们照常可用. 打包应用中的脚本用到其中的类并因此出错结束时, 错误消息之后说明该库只在 AutoJs6 中可用, 有替代办法时一并给出, 例如 <code>The Java class de.psdev.licensesdialog.LicensesDialog belongs to LicensesDialog, which is only available in AutoJs6, not in packaged applications.</code> 指引的文字随打包应用的语言变化.</p>
+<table>
+<thead>
+<tr>
+<th>库</th>
+<th>Java 包</th>
+<th>AutoJs6 中的用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ZXing (core)</td>
+<td><code>com.google.zxing</code> (下一行的两个子包除外)</td>
+<td>扫描二维码 (连接 VSCode 扩展)</td>
+</tr>
+<tr>
+<td>ZXing Android Embedded</td>
+<td><code>com.journeyapps.barcodescanner</code>, <code>com.google.zxing.client.android</code>, <code>com.google.zxing.integration.android</code></td>
+<td>扫描二维码的页面</td>
+</tr>
+<tr>
+<td>LicensesDialog</td>
+<td><code>de.psdev.licensesdialog</code></td>
+<td>关于页的开源许可</td>
+</tr>
+<tr>
+<td>JDeferred</td>
+<td><code>org.jdeferred</code></td>
+<td>悬浮按钮的菜单</td>
+</tr>
+<tr>
+<td>ColorPicker (jaredrummler)</td>
+<td><code>com.jaredrummler.android.colorpicker</code></td>
+<td>主题色设置</td>
+</tr>
+<tr>
+<td>AnimatedSvgView</td>
+<td><code>com.jaredrummler.android.widget</code>, <code>com.jaredrummler.android.animatedsvgview</code></td>
+<td>关于页的动画图标</td>
+</tr>
+</tbody>
+</table>
+<p>需要在打包应用中使用 ZXing 时, 可以让项目自带它: 把 ZXing 的核心 jar (Maven 坐标 <code>com.google.zxing:core</code>, 例如 <code>core-3.4.1.jar</code>; 只含 Java 类, 不依赖 Android 资源) 放进项目, 脚本先用 <a href="runtime.html#runtime_m_loadjar">runtime.loadJar</a> 加载再使用其中的类. 打包时项目内的 jar 转换为 DEX, 不需要勾选 &quot;运行时 DEX 编译&quot; (参阅 <a href="projectConfig.html#projectconfig_dex">项目配置 &gt; 运行时 DEX 编译</a>).</p>
+<pre><code class="lang-js">runtime.loadJar(&#39;./libs/core-3.4.1.jar&#39;);
+let matrix = new com.google.zxing.MultiFormatWriter().encode(&#39;AutoJs6&#39;, com.google.zxing.BarcodeFormat.QR_CODE, 240, 240);
+console.log(matrix.getWidth()); // 240
+</code></pre>
+<blockquote>
+<p>注: 表中其余的库带有 Android 资源 (布局, 字符串等) 或依赖 AutoJs6 的页面, <a href="runtime.html#runtime_m_loadjar">runtime.loadJar</a> 不保留 jar 内的资源, 这些库不能用同样的办法带入打包应用.</p>
+</blockquote>
 <h2>与 Java 协作<span><a class="mark" href="#scriptingjava_java_3" id="scriptingjava_java_3">#</a></span></h2>
 <p>Rhino 提供了在 JavaScript 代码中 [ 创建 Java 类 / 调用 Java 方法 / 访问变量 ] 等能力.</p>
 <h3>Java 类及方法<span><a class="mark" href="#scriptingjava_java_4" id="scriptingjava_java_4">#</a></span></h3>
@@ -669,7 +722,7 @@ stu.male; // true
 stu.isMale(); // true
 </code></pre>
 <h2>实现 Java 接口<span><a class="mark" href="#scriptingjava_java_7" id="scriptingjava_java_7">#</a></span></h2>
-<h3>函数转换<span><a class="mark" href="#scriptingjava_4" id="scriptingjava_4">#</a></span></h3>
+<h3>函数转换<span><a class="mark" href="#scriptingjava_5" id="scriptingjava_5">#</a></span></h3>
 <pre><code class="lang-js">&quot;ui&quot;;
 
 ui.layout(
@@ -685,7 +738,7 @@ ui.btn.setOnClickListener(listener);
 </code></pre>
 <p>上述示例将 JavaScript 函数作为 Java 接口传入 <code>OnClickListener</code> 方法.<br>
 将函数作为接口使用的条件: 接口只有一个方法 (不可为 0 或多于 1 个) 且参数类型依次匹配.</p>
-<h3>对象转换<span><a class="mark" href="#scriptingjava_5" id="scriptingjava_5">#</a></span></h3>
+<h3>对象转换<span><a class="mark" href="#scriptingjava_6" id="scriptingjava_6">#</a></span></h3>
 <p>若 Java 接口有多个方法, 则可传入一个 JavaScript 对象:</p>
 <pre><code class="lang-java">public interface OnAttachStateChangeListener {
     public void onViewAttachedToWindow(View v);

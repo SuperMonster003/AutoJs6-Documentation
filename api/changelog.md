@@ -65,7 +65,7 @@
 - `更新` [伴生包 (Companion Pack)](companionPack#在电脑上制作): 新增 "在电脑上制作" 一节, 说明命令行 autojs6-companion 1.1.0 的 build 命令 (从官方插件索引取插件, 可放入设备上导出的设置, 权限配置, 文件与 AutoJs6 安装包; 各选项, 权限 id 与校验); "从电脑部署" 的选项表补充 --plugin-settings 与 --no-plugin-settings, 用于选择导入哪些插件的设置 (AutoJs6 6.8.1)
 
 - `更新` [伴生包 (Companion Pack)](companionPack#在-vscode-中使用): 新增 "在 VSCode 中使用" 一节, 说明 AutoJs6 VSCode 扩展 1.3.0 的三条伴生包命令 (部署到设备, 检查, 制作, 分别对应命令行的 deploy, inspect 与 build), 右键菜单, 密码输入, 进度与输出面板, 读取官方插件索引需要 VS Code 1.82, 同一时间只运行一个任务, 以及 "取消" 只停止等待; "制作伴生包" 与 "从电脑部署" 加指向它的链接; "从电脑部署" 的 "安全" 一节更正为设备上的密码文件在 AutoJs6 读取后立即删除
-- `更新` [伴生包 (Companion Pack)](companionPack#在-jetbrains-ide-中使用): 新增 "在 JetBrains IDE 中使用" 一节, 说明 AutoJs6 JetBrains 插件 1.0.0 的三条伴生包命令 (检查, 部署到设备, 制作, 分别对应命令行的 inspect, deploy 与 build), 菜单与右键菜单入口, 需要另装 Node.js 22 与命令行 autojs6-companion 1.1.0, 输出写入 AutoJs6 Log 的 "伴生包" 标签, 密码输入, 命令行为 1.1.0 时须手动输入插件名称且不显示按设备的进度, 同一时间只运行一个任务, 以及 "取消" 只停止等待; "制作伴生包" 与 "从电脑部署" 加指向它的链接; [综述 (Overview)](overview) 的 "使用 PC 开发" 加入 AutoJs6 JetBrains 插件, [项目配置 (project.json)](projectConfig) 的运行要求同时提及 JetBrains 插件
+- `更新` [伴生包 (Companion Pack)](companionPack#在-jetbrains-ide-中使用): 新增 "在 JetBrains IDE 中使用" 一节, 说明 AutoJs6 JetBrains 插件 1.0.0 的三条伴生包命令 (检查, 部署到设备, 制作, 分别对应命令行的 inspect, deploy 与 build), 菜单与右键菜单入口, 需要另装 Node.js 22 与命令行 autojs6-companion 1.1.0, 输出写入 AutoJs6 Log 的 "伴生包" 标签, 密码输入, 制作时须手动输入插件名称且部署时不显示按设备的进度 (两者计划在插件以后的版本提供), 同一时间只运行一个任务, 以及 "取消" 只停止等待; "制作伴生包" 与 "从电脑部署" 加指向它的链接; [综述 (Overview)](overview) 的 "使用 PC 开发" 加入 AutoJs6 JetBrains 插件, [项目配置 (project.json)](projectConfig) 的运行要求同时提及 JetBrains 插件
 
 - `更新` [控制台 (Console)](console#p-restoredentrycount): 补充 restoredEntryCount 属性, 即日志页从 AutoJs6 上一个进程恢复的日志条目数 (读取期间为 null), 脚本中的 console 读取始终为 0 (AutoJs6 6.8.1)
 

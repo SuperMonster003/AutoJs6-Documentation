@@ -1263,6 +1263,7 @@ android.permission.FOREGROUND_SERVICE_SPECIAL_USE
 <li><code>FOREGROUND_SERVICE_MEDIA_PROJECTION</code> 在默认清单中, 但不属于 <a href="#projectconfig_10">始终保留的前台服务权限</a>: 自定义清单中没有它时, 打包应用在 Android 14 及以上版本不能截图. 此前这种情况下仍会弹出截图授权, 同意后系统拒绝启动截图所需的前台服务, images.requestScreenCapture 抛出系统的 SecurityException <em><a href="http://issues.autojs6.com/594"><code>issue #594</code></a></em>.</li>
 <li>相机与麦克风的前台服务权限不在默认清单中. 清单含 <code>CAMERA</code> / <code>RECORD_AUDIO</code> 时, APK Builder Template 插件同时保留对应的 <code>FOREGROUND_SERVICE_CAMERA</code> / <code>FOREGROUND_SERVICE_MICROPHONE</code> (见 <a href="runtimeApis.html#runtimeapis_23">打包权限与平台边界</a>), 一般不会遇到表中后两行的情况.</li>
 <li>打包应用未声明 <code>RECEIVE_BOOT_COMPLETED</code> 时, 设置页中的 &quot;开机时&quot; 开关不可用并说明原因, 见 <a href="#projectconfig_launchconfig_runonboot">launchConfig.runOnBoot</a>.</li>
+<li>脚本要从后台启动其他应用时 (<a href="app.html#app_launch_failures">app.launch</a> 等) 需要 <code>SYSTEM_ALERT_WINDOW</code> (在默认清单中), 并由用户在系统设置中授予 &quot;显示在其他应用的上层&quot;; 自定义清单中没有它时打包应用无法获得这项授权, 控制台警告写明缺少的权限并提示在打包页勾选后重新打包.</li>
 <li>上述检查属于打包应用的运行时, 随 APK Builder Template 插件内含的 Runtime Kit 进入打包应用, 需要该 Runtime Kit 来自 AutoJs6 6.8.1 或更高版本, 已经打包好的应用需要重新打包. runOnBoot 为 <code>true</code> 时保留 <code>RECEIVE_BOOT_COMPLETED</code> 是打包时的处理, 在 AutoJs6 (宿主) 中, 与 APK Builder Template 插件的版本无关.</li>
 </ul>
 <h3>打包页的权限列表<span><a class="mark" href="#projectconfig_12" id="projectconfig_12">#</a></span></h3>

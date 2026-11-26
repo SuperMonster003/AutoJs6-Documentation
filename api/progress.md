@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-26 [疑难解答 (Q & A)](qa#前台服务启动超时) 增补 (宿主 issues 路线图 P18, Q49, AutoJs6 issue #592): "无响应与自动重启" 中新增 "前台服务启动超时" 一节. 开启 "前台服务" (AutoJs6 主页侧拉菜单或打包应用设置页) 约 10 秒后因 ForegroundServiceDidNotStartInTimeException 崩溃, 原因是第三方启动管理或冻结工具 (如 Shizuku Next 的 "禁止启动", 绿色守护, 冰箱, 小黑屋) 或厂商省电策略在系统时限内冻结或拦截了进程, 来不及调用 startForeground(); 异常由系统在主线程消息中抛出, 应用无法捕获. 处理办法是在这些工具与省电设置中把 AutoJs6 或打包应用加入例外. 该节注明与缺少前台服务权限 (issue #594) 无关, 链接到 [项目配置 > 始终保留的前台服务权限](projectConfig#始终保留的前台服务权限); 该节开头的总述加入该节的链接. 适用于所有版本, 不标版本号.
+
 2026-11-26 [运行时 (Runtime)](runtime#m-loadjarwithr8), [脚本化 Java](scriptingJava#打包应用不包含的库) 与 [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 增补 (宿主 inrt-slim 路线图 P6.11 / P6.13, D38 / D39, AutoJs6 6.8.1): 打包应用不再带 R8 编译器, TypeScript 编译器与打包功能的接入代码. loadJarWithR8 在打包应用中的异常信息改为 "只在 AutoJs6 中可用" 并附替代做法 (此前打包的应用仍是 "Explicit R8 compiler is disabled ..."), retraceR8Stack 补充在打包应用中不可用; "打包应用不包含的库" 的表格加入 apksig (`com.android.apksig`, 打包时校验生成的 APK 的签名) 与 ApkSigner keystore reader (`com.mcal.apksigner`, 打包时读取签名所用的密钥库), 表后的注写明二者只服务于打包功能; "打包应用中没有的 AutoJs6 页面与类" 的替代做法加入运行时编译 (项目中的 TypeScript 在打包时已编译, 运行时编译与 R8 抛出异常, "运行时 DEX 编译" 照旧) 与打包 (ApkBuilder 类抛出异常). changelog 中这三节的条目同样补充.
 
 2026-11-26 [脚本化 Java](scriptingJava#打包应用不包含的库) 增补 (宿主 inrt-slim 路线图 P6.17, D45, AutoJs6 6.8.1): "打包应用不包含的库" 的表格加入 Material Date Time Picker (wdullaer), Java 包 `com.wdullaer.materialdatetimepicker`, 在 AutoJs6 中用于定时任务设置页的日期与时间选择器; 自 AutoJs6 6.8.1 起它也不再打进打包应用, 打包应用中的脚本用到其中的类时同样在错误消息之后说明该库只在 AutoJs6 中可用. 表后的注 (带 Android 资源的库不能用 runtime.loadJar 带入) 同样适用于它.

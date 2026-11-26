@@ -79,6 +79,8 @@
 
 - `更新` [疑难解答 (Q & A)](qa#无响应与自动重启): 补充 "无响应与自动重启" 一节, 说明主线程无响应时写入的无响应报告与自动重启 (默认 60 秒, 10 分钟内最多 2 次, 可关闭; 重启后重新运行由 "AutoJs6 启动时" 触发的任务), 以及 AutoJs6 被系统冻结时的冻结记录与保持后台运行的系统设置 (AutoJs6 6.8.1)
 
+- `更新` [疑难解答 (Q & A)](qa#前台服务启动超时): 补充 "前台服务启动超时" 一节, 说明开启 "前台服务" 约 10 秒后应用因 ForegroundServiceDidNotStartInTimeException 崩溃的原因 (第三方启动管理或冻结工具, 厂商的省电策略在系统时限内冻结或拦截了进程, 应用无法捕获此异常) 与处理办法 (在这些工具与省电设置中把 AutoJs6 或打包应用加入例外), 并与缺少前台服务权限的情况区分 (AutoJs6 issue #592)
+
 - `更新` [运行时 API (Runtime APIs)](runtimeApis#nodejs-录屏与音频): 说明 Node.js 的 images.requestScreenCapture 受桥接调用 30 秒等待上限约束 (超时以 ERR_AUTOJS6_BRIDGE_TIMEOUT 失败, 授权对话框随之关闭), 并给出 video 与 audio 模块在 Node.js 与 Bun 中的入口
 
 - `更新` [自动化 (Automator)](automator#受限设置-restricted-settings): "受限设置" 一节补充 AutoJs6 已获得 Shizuku 或 Root 权限时经其 Shell 核实实际受限状态, 以及说明对话框中的 "用 Shizuku 解除" / "用 Root 解除" 按钮 (解除后直接启用无障碍服务) (AutoJs6 6.8.1)

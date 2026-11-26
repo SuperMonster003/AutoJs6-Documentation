@@ -11,6 +11,7 @@ Python 运行时是一个独立安装的 AutoJs6 插件 ([AutoJs6-Plugin-Python-
 ## 使用方式
 
 - 运行: 在 AutoJs6 中运行 `.py` 文件, 或使用 [engines.execScriptFile](engines#m-execscriptfile) 启动. 插件未安装或被禁用时, 启动以失败结束, 不会回退到 JavaScript 引擎.
+- 打包应用: Python 项目不能打包 (参阅 [项目配置 > type](projectConfig#type)), 打包应用也不能使用本插件. AutoJs6 6.8.1 起打包应用不再带本插件的接入代码, 打包应用中的脚本运行 `.py` 文件 (例如用 [engines.execScriptFile](engines#m-execscriptfile)) 时立即抛出异常, 说明该功能只在 AutoJs6 中可用, 例如 `Python scripts: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化).
 - 导入: `import autojs6` 或 `from autojs6 import app, toast`. 包只在由插件执行的脚本中可用.
 - 宿主调用: 除三个快照函数 (app.snapshot, device.snapshot, execution.snapshot) 外, 函数都经插件与宿主之间的能力代理 (capability broker) 调用 AutoJs6, 按本次执行获得的授权与配额检查, 每次执行最多 1024 次宿主调用; 执行结束后全部授权失效.
 - 错误: 本次执行未获得某项能力时抛出 CapabilityUnavailableError, 宿主以稳定错误码拒绝时抛出 HostCapabilityError, 参数超出上限时抛出 `ValueError` 或 `TypeError`. 各项上限见对应模块的常量表.

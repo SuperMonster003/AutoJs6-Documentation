@@ -15,6 +15,7 @@ Lua 运行时是一个独立安装的 AutoJs6 插件 ([AutoJs6-Plugin-Lua-Runtim
 - 模块: 入口为 `job.lua` 时, `require("helper")` 加载同级目录 `job.modules/` 中的 `helper.lua` (UTF-8 文本, 最多 64 KiB; 模块名为最长 64 个字符的 ASCII 标识符, 不接受路径与点号).
 - 结果: 脚本的返回值作为标量结果交给宿主.
 - 能力: device, storage 与 ui 的调用需要宿主为本次执行授予对应能力; 未授予时执行以 `HOST_CAPABILITY` 结束, 没有本地回退或重试.
+- 打包应用: 打包应用不能使用本插件. AutoJs6 6.8.1 起打包应用不再带本插件的接入代码, 打包应用中的脚本运行 `.lua` 文件 (例如用 [engines.execScriptFile](engines#m-execscriptfile)) 时, 该脚本以错误结束, 控制台显示该功能只在 AutoJs6 中可用, 例如 `Lua scripts: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化), 不再提示安装本插件.
 
 ```lua
 local autojs = require("autojs")

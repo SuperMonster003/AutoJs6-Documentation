@@ -97,7 +97,9 @@
 
 - `更新` [项目配置 (project.json)](projectConfig#打包内容): "打包内容" 一节补充 AutoJs6 6.8.1 的模板比此前约小 11 MiB 及其构成 (默认不带 DEX 编译器约 6.4 MiB, 不再带只供 AutoJs6 使用的界面代码, 资源与文字约 4.8 MiB), 已有项目重新打包时的结果 (保留全部语言并声明两项服务, 但不再带 DEX 编译器), 用早于 1.3.0 的插件打包时这几项不起作用, 以及插件所带的运行时缺少 DEX 编译器时的提示; locales 的体积表改为当前模板的数值 (各语言 0.11 - 0.26 MiB, 只保留简体中文与英文时约小 1.5 MiB), 并说明语言标签写错时打包失败 (AutoJs6 6.8.1)
 
-- `更新` [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类): 补充 "打包应用中没有的 AutoJs6 页面与类" 一节: 打包应用不含 AutoJs6 自身的页面, 桌面小部件, 快捷方式, 快捷设置磁贴与 Tasker 插件, AutoJs6 6.8.1 起这些功能的代码, 资源与文字也不再打进打包应用, 按类名引用 AutoJs6 的界面类时得到的是 Java 包对象 (可用 typeof 判断), 以及打开页面, console.launch, 布局分析, 运行时编译 (TypeScript 与 R8) 和打包的替代做法 (AutoJs6 6.8.1)
+- `更新` [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类): 补充 "打包应用中没有的 AutoJs6 页面与类" 一节: 打包应用不含 AutoJs6 自身的页面, 桌面小部件, 快捷方式, 快捷设置磁贴与 Tasker 插件, AutoJs6 6.8.1 起这些功能的代码, 资源与文字也不再打进打包应用, 按类名引用 AutoJs6 的界面类时得到的是 Java 包对象 (可用 typeof 判断), 以及打开页面, console.launch, 布局分析, 运行时编译 (TypeScript 与 R8), 打包与其他语言脚本引擎 (Python, Lua 与 QuickJS) 的替代做法 (AutoJs6 6.8.1)
+
+- `更新` [Python 运行时 (Python Runtime)](pythonRuntime#使用方式), [Lua 运行时 (Lua Runtime)](luaRuntime#使用方式) 与 [AutoJs4 运行时 (AutoJs4 Runtime)](autojs4Runtime#限制): 补充在打包应用中不可用: AutoJs6 6.8.1 起打包应用不再带这些插件的接入代码, 打包应用中的脚本运行 .py 或 .lua 文件时报错, 说明该功能只在 AutoJs6 中可用 (AutoJs6 6.8.1)
 
 - `更新` [脚本化 Java](scriptingJava#打包应用不包含的库): 补充 "打包应用不包含的库" 一节: AutoJs6 6.8.1 起 ZXing, ZXing Android Embedded, LicensesDialog, JDeferred, ColorPicker, AnimatedSvgView, Material Date Time Picker, apksig 与 ApkSigner keystore reader 不再打进打包应用, 各库的 Java 包与在 AutoJs6 中的用途, 脚本用到时错误消息之后的说明, 以及在打包应用中让项目自带 ZXing 核心 jar 并用 runtime.loadJar 加载的做法; [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 的 "打包应用中没有的 AutoJs6 页面与类" 一节加入该节的链接 (AutoJs6 6.8.1)
 

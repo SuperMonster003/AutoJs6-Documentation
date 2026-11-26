@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-26 [脚本化 Java](scriptingJava#打包应用不包含的库) 增补 (宿主 inrt-slim 路线图 P6.15 / P6.16, D35, AutoJs6 6.8.1): 打包应用不再带插件中心 (插件列表, 插件安装向导与插件设置页等) 与版本更新检查. "打包应用不包含的库" 的表格加入 Markwon (`io.noties.markwon`, 插件中心中插件说明, 发行历史等页面的 Markdown 显示), Prism4j (`io.noties.prism4j`, 其中代码块的语法高亮), Retrofit (`retrofit2`, 版本更新检查) 与 CommonMark (`org.commonmark`, 版本更新对话框的 Markdown 显示); 表后的注把 Prism4j, Retrofit 与 CommonMark 列入不带 Android 资源的库 (可以用 runtime.loadJar 由项目自带). changelog 中该节的条目同样补充.
+
 2026-11-26 [图像 (Image)](image#m-images-capturescreen) 增补 (宿主 issues 路线图 P23, D22 / D23, AutoJs6 6.8.1): captureScreen 补充在后台线程自动申请屏幕捕获被拒绝 (如在授权窗口中点按 "取消") 或超时后, 同一次执行中之后的调用不再弹出授权窗口, 直接抛出说明原因 (被拒绝或超时) 的异常, 显式调用 `requestScreenCapture()` 不受此限制, 申请成功后自动申请恢复, 再次运行脚本时也重新允许自动申请; "屏幕捕获会话共享" 一节补充 "屏幕捕获器前台服务" 通知的正文写明当前的捕获者 (脚本文件名, 网页标题, MCP 客户端名或插件名, 多个时写第一个与总数), 参与者加入或离开时更新通知内容, 不再次提醒. 更新日志加一条.
 
 2026-11-26 [项目配置 (project.json)](projectConfig#键名与读取规则) 修订 (宿主 issues 路线图 P26, D27, AutoJs6 6.8.1): "键名与读取规则" 中 project.json 无法解析时的还原, "列表项仍须加引号" 改为一条新的子条目: 列表项同样可以不加引号, 也可以与加引号的项混写 (例如 `assets: [a.js, "b c.js"]`), 按未加引号的值的规则识别, 含 `/` 的路径仍须加引号; 项之间可以用逗号或分号分隔并带注释, 空项, `null` 项与末尾多余的逗号被忽略; 嵌套的列表或对象, 项后紧跟冒号或等号, 缺少分隔符或没有闭合的列表与正常读取一样不读取. 更新日志中 useFeatures 那一条随之改写.

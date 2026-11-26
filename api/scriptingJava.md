@@ -173,6 +173,10 @@ Apache Commons Lang3, Commons IO 与 Jackson 同样自 AutoJs6 6.8.0 起不再�
 | ColorPicker (jaredrummler) | `com.jaredrummler.android.colorpicker` | 主题色设置 |
 | AnimatedSvgView | `com.jaredrummler.android.widget`, `com.jaredrummler.android.animatedsvgview` | 关于页的动画图标 |
 | Material Date Time Picker (wdullaer) | `com.wdullaer.materialdatetimepicker` | 定时任务设置页的日期与时间选择器 |
+| Markwon | `io.noties.markwon` | 插件中心中插件说明, 发行历史等页面的 Markdown 显示 |
+| Prism4j | `io.noties.prism4j` | 上述 Markdown 中代码块的语法高亮 |
+| Retrofit | `retrofit2` | 版本更新检查 (查询 GitHub 上的发行版) |
+| CommonMark (commonmark-java) | `org.commonmark` | 版本更新对话框中更新说明的 Markdown 显示 |
 | apksig | `com.android.apksig` | 打包时校验生成的 APK 的签名 |
 | ApkSigner keystore reader | `com.mcal.apksigner` | 打包时读取签名所用的密钥库 |
 
@@ -184,7 +188,7 @@ let matrix = new com.google.zxing.MultiFormatWriter().encode('AutoJs6', com.goog
 console.log(matrix.getWidth()); // 240
 ```
 
-> 注: 除 ZXing (core), apksig 与 ApkSigner keystore reader 外, 表中的库带有 Android 资源 (布局, 字符串等) 或依赖 AutoJs6 的页面, [runtime.loadJar](runtime#m-loadjar) 不保留 jar 内的资源, 这些库不能用同样的办法带入打包应用. apksig 与 ApkSigner keystore reader 只服务于 AutoJs6 的打包功能, 打包应用中没有打包功能, 请在 AutoJs6 中打包.
+> 注: 除 ZXing (core), Prism4j, Retrofit, CommonMark, apksig 与 ApkSigner keystore reader 外, 表中的库带有 Android 资源 (布局, 字符串等) 或依赖 AutoJs6 的页面, [runtime.loadJar](runtime#m-loadjar) 不保留 jar 内的资源, 这些库不能用同样的办法带入打包应用. apksig 与 ApkSigner keystore reader 只服务于 AutoJs6 的打包功能, 打包应用中没有打包功能, 请在 AutoJs6 中打包.
 
 ## 与 Java 协作
 

@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-26 [通用应用 (App)](app#启动失败或界面未打开-launch-failures) 与 [项目配置 (project.json)](projectConfig#缺少权限时的表现) 修订 (宿主 feedback-680 路线图 P25.5, AutoJs6 6.8.1): "启动失败或界面未打开" 的后台启动限制补充控制台警告写明缺少的权限 ("显示在其他应用的上层", MIUI / HyperOS 的 "后台弹出界面") 与授予位置, 打包应用没有声明 SYSTEM_ALERT_WINDOW 时提示在打包页勾选后重新打包, "后台弹出界面" 与 Android 版本无关; "缺少权限时的表现" 补充脚本从后台启动其他应用需要 SYSTEM_ALERT_WINDOW.
+
 2026-11-26 [全局对象 (Global)](global#m-currentpackage) 修订 (宿主 feedback-680 路线图 P28, T9, AutoJs6 6.8.1): currentPackage 的 auto 模式补充某个来源出错时 (如 Shizuku 用户服务已意外结束) 跳过该来源继续尝试下一个, 全部失败时返回空字符串, 不抛出异常; 显式指定的模式出错时仍抛出异常. currentActivity 与 currentComponent 沿用同一说明.
 
 2026-11-26 [Python 运行时 (Python Runtime)](pythonRuntime#使用方式), [Lua 运行时 (Lua Runtime)](luaRuntime#使用方式), [AutoJs4 运行时 (AutoJs4 Runtime)](autojs4Runtime#限制) 与 [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 增补 (宿主 inrt-slim 路线图 P6.12 / P6.23, D40 / D53, AutoJs6 6.8.1): 打包应用不再带 Python, Lua, QuickJS 与 AutoJs4 Runtime 插件的接入代码. Python 与 Lua 页面的 "使用方式" 补充打包应用中的行为: 运行 `.py` 文件时立即抛出异常, 运行 `.lua` 文件时该脚本以错误结束, 消息都说明该功能只在 AutoJs6 中可用 (例如 `Lua scripts: only available in AutoJs6, not in packaged applications.`); AutoJs4 页面 "限制" 中的 "不用于打包" 补充 6.8.1 起也不再带接入代码; "打包应用中没有的 AutoJs6 页面与类" 的替代做法加入其他语言的脚本引擎 (含以 `"quickjs";` 指令开头的脚本). changelog 中该节的条目同样补充, 并新增三个运行时页面的条目.

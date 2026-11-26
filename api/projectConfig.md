@@ -746,6 +746,7 @@ Screen capture foreground service not started: the manifest of this app does not
 - `FOREGROUND_SERVICE_MEDIA_PROJECTION` 在默认清单中, 但不属于 [始终保留的前台服务权限](#始终保留的前台服务权限): 自定义清单中没有它时, 打包应用在 Android 14 及以上版本不能截图. 此前这种情况下仍会弹出截图授权, 同意后系统拒绝启动截图所需的前台服务, images.requestScreenCapture 抛出系统的 SecurityException _[`issue #594`](http://issues.autojs6.com/594)_.
 - 相机与麦克风的前台服务权限不在默认清单中. 清单含 `CAMERA` / `RECORD_AUDIO` 时, APK Builder Template 插件同时保留对应的 `FOREGROUND_SERVICE_CAMERA` / `FOREGROUND_SERVICE_MICROPHONE` (见 [打包权限与平台边界](runtimeApis#打包权限与平台边界)), 一般不会遇到表中后两行的情况.
 - 打包应用未声明 `RECEIVE_BOOT_COMPLETED` 时, 设置页中的 "开机时" 开关不可用并说明原因, 见 [launchConfig.runOnBoot](#launchconfigrunonboot).
+- 脚本要从后台启动其他应用时 ([app.launch](app#启动失败或界面未打开-launch-failures) 等) 需要 `SYSTEM_ALERT_WINDOW` (在默认清单中), 并由用户在系统设置中授予 "显示在其他应用的上层"; 自定义清单中没有它时打包应用无法获得这项授权, 控制台警告写明缺少的权限并提示在打包页勾选后重新打包.
 - 上述检查属于打包应用的运行时, 随 APK Builder Template 插件内含的 Runtime Kit 进入打包应用, 需要该 Runtime Kit 来自 AutoJs6 6.8.1 或更高版本, 已经打包好的应用需要重新打包. runOnBoot 为 `true` 时保留 `RECEIVE_BOOT_COMPLETED` 是打包时的处理, 在 AutoJs6 (宿主) 中, 与 APK Builder Template 插件的版本无关.
 
 ### 打包页的权限列表

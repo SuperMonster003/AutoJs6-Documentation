@@ -110,7 +110,7 @@ launch("com.tencent.mm");
 [app.launch](#app-launch-packagename), [app.launchPackage](#app-launchpackage-packagename) 与 [app.launchApp](#app-launchapp-appname) 在以下情况下返回 `false`, 或返回 `true` 但界面没有打开. **`6.8.1`** 起, 这些情况会在控制台输出警告, 说明原因与处理办法, 返回值不变.
 
 - 包可见性 (Android 11 及以上): 应用只能看到声明过的应用. AutoJs6 声明了 QUERY_ALL_PACKAGES, 能看到所有应用; 打包应用只有在打包页勾选 QUERY_ALL_PACKAGES 时才能看到所有应用, **`6.8.1`** 起不勾选也能看到有桌面图标的应用. 看不到的应用如同未安装: 启动返回 `false`, [app.isInstalled](#m-isinstalled) 返回 `false`, [app.getPackageName](#app-getpackagename-name) 返回 `null`. 需要操作没有桌面图标的应用, 或使用 6.8.0 及之前版本打包时, 在打包页勾选 QUERY_ALL_PACKAGES 后重新打包.
-- 后台启动限制 (Android 10 及以上): 应用在后台时, 系统可能拦截它打开界面的请求, 此时返回 `true` 但界面不打开. 授予 "显示在其他应用的上层" 权限或开启该应用的无障碍服务后可从后台启动; MIUI / HyperOS 还需要允许 "后台弹出界面".
+- 后台启动限制 (Android 10 及以上): 应用在后台时, 系统可能拦截它打开界面的请求, 此时返回 `true` 但界面不打开. 授予 "显示在其他应用的上层" 权限或开启该应用的无障碍服务后可从后台启动; MIUI / HyperOS 还需要允许 "后台弹出界面" (与 Android 版本无关). **`6.8.1`** 起, 缺少这些权限时控制台警告写明缺少哪一项与在系统设置中的授予位置; 打包应用没有声明 SYSTEM_ALERT_WINDOW 时系统设置中无法授予, 警告提示在打包页勾选后重新打包, 参阅 [缺少权限时的表现](projectConfig#缺少权限时的表现).
 - 脚本已停止: 首行调用的 [auto()](automator#automode) 在无障碍服务未开启时会停止脚本, 之后的启动语句不会执行. 打包应用使用它自己的无障碍服务, 参阅 [auto.waitFor](automator#auto-waitfor).
 
 ## [m] launchDual

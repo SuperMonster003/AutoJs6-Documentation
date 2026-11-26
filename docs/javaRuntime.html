@@ -389,6 +389,7 @@
 <li>能力: JvmScriptContext 的每项宿主调用都受本次会话协商的能力约束 (控制台输出, 应用启动, 休眠, toast, 剪贴板读与写各自独立); 调用未授予的能力会终止本次执行, 不会静默降级.</li>
 <li>返回值: run 的返回值按 JSON 编码后交给宿主, 支持 <code>null</code>, <code>Boolean</code>, 整数与有限小数, <code>CharSequence</code> / <code>Character</code>, 键为 <code>String</code> 的 <code>Map</code>, <code>Iterable</code> 与数组 (元素递归遵守同一规则), 编码后最多 64 KiB, 嵌套最多 64 层.</li>
 <li>时限: 会话默认 30 秒, 最长 120 秒, 包括编译, DEX 转换与执行; 同一时间只运行一个会话.</li>
+<li>打包应用: 打包应用不能使用本插件. AutoJs6 6.8.1 起打包应用不再带 JVM 源码引擎 (本插件与 <a href="kotlinRuntime.html">Kotlin 运行时</a> 插件的接入代码), 打包应用中的脚本运行 <code>.java</code> 文件 (例如用 <a href="engines.html#engines_m_execscriptfile">engines.execScriptFile</a>) 时, 该脚本以错误结束, 控制台显示该功能只在 AutoJs6 中可用, 例如 <code>Java/Kotlin source code (.java, .kt): only available in AutoJs6, not in packaged applications.</code> (文字随打包应用的语言变化), 不再提示安装本插件.</li>
 </ul>
 </div><pre><code class="lang-java">import org.autojs.plugin.jvmsource.api.AutoJsJvmEntry;
 import org.autojs.plugin.jvmsource.api.JvmScriptContext;

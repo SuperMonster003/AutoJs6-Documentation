@@ -172,6 +172,7 @@ Apache Commons Lang3, Commons IO 与 Jackson 同样自 AutoJs6 6.8.0 起不再�
 | JDeferred | `org.jdeferred` | 悬浮按钮的菜单 |
 | ColorPicker (jaredrummler) | `com.jaredrummler.android.colorpicker` | 主题色设置 |
 | AnimatedSvgView | `com.jaredrummler.android.widget`, `com.jaredrummler.android.animatedsvgview` | 关于页的动画图标 |
+| Material Date Time Picker (wdullaer) | `com.wdullaer.materialdatetimepicker` | 定时任务设置页的日期与时间选择器 |
 
 需要在打包应用中使用 ZXing 时, 可以让项目自带它: 把 ZXing 的核心 jar (Maven 坐标 `com.google.zxing:core`, 例如 `core-3.4.1.jar`; 只含 Java 类, 不依赖 Android 资源) 放进项目, 脚本先用 [runtime.loadJar](runtime#m-loadjar) 加载再使用其中的类. 打包时项目内的 jar 转换为 DEX, 不需要勾选 "运行时 DEX 编译" (参阅 [项目配置 > 运行时 DEX 编译](projectConfig#运行时-dex-编译)).
 

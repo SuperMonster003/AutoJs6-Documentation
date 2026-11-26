@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-26 [脚本化 Java](scriptingJava#打包应用不包含的库) 增补 (宿主 inrt-slim 路线图 P6.17, D45, AutoJs6 6.8.1): "打包应用不包含的库" 的表格加入 Material Date Time Picker (wdullaer), Java 包 `com.wdullaer.materialdatetimepicker`, 在 AutoJs6 中用于定时任务设置页的日期与时间选择器; 自 AutoJs6 6.8.1 起它也不再打进打包应用, 打包应用中的脚本用到其中的类时同样在错误消息之后说明该库只在 AutoJs6 中可用. 表后的注 (带 Android 资源的库不能用 runtime.loadJar 带入) 同样适用于它.
+
 2026-11-23 [伴生包 (Companion Pack)](companionPack#在-jetbrains-ide-中使用) 修订 (AutoJs6 JetBrains 插件路线图 P10, 插件 1.0.0): "在 JetBrains IDE 中使用" 一节的限制改按插件 1.0.0 写: 制作时须手动输入插件的名称或包名, 部署的进度行原样显示, 不显示百分比与按设备的进度; 从官方插件索引的列表中挑选插件与按设备显示进度计划在插件以后的版本提供. 此前写的是 "需要命令行 1.2.0", 但插件 1.0.0 在命令行升级后并不会多出这两项. changelog 中该节的条目同样改写. 插件 1.0.0 尚未发布, 此条不表示官方发布.
 
 2026-11-21 [运行时 API (Runtime APIs)](runtimeApis#大参数) 增补 (3-Paper PDF 路线图 Q320 (c), AutoJs6 6.8.1, Node.js Runtime 2.2.0, Bun Runtime 0.23.0): "Node.js / Bun / Worker 的 pdf" 新增 "大参数" 一节, 写明一次调用的参数超过 32 KiB 时运行时自动改经插件私有临时文件以只读文件描述符交给宿主, 脚本无须改写, 参数总上限 16,842,752 字节 (pdf 载荷上限 16 MiB 加选项上限 64 KiB) 与超限时 Node.js / Bun 的错误码, 宿主读出参数后照常检查能力与授权, 临时文件的清理, 以及任一方较旧时照旧内联发送.

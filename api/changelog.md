@@ -97,7 +97,7 @@
 
 - `更新` [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类): 补充 "打包应用中没有的 AutoJs6 页面与类" 一节: 打包应用不含 AutoJs6 自身的页面, 桌面小部件, 快捷方式, 快捷设置磁贴与 Tasker 插件, AutoJs6 6.8.1 起这些功能的代码, 资源与文字也不再打进打包应用, 按类名引用 AutoJs6 的界面类时得到的是 Java 包对象 (可用 typeof 判断), 以及打开页面, console.launch 与布局分析的替代做法 (AutoJs6 6.8.1)
 
-- `更新` [脚本化 Java](scriptingJava#打包应用不包含的库): 补充 "打包应用不包含的库" 一节: AutoJs6 6.8.1 起 ZXing, ZXing Android Embedded, LicensesDialog, JDeferred, ColorPicker 与 AnimatedSvgView 不再打进打包应用, 各库的 Java 包与在 AutoJs6 中的用途, 脚本用到时错误消息之后的说明, 以及在打包应用中让项目自带 ZXing 核心 jar 并用 runtime.loadJar 加载的做法; [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 的 "打包应用中没有的 AutoJs6 页面与类" 一节加入该节的链接 (AutoJs6 6.8.1)
+- `更新` [脚本化 Java](scriptingJava#打包应用不包含的库): 补充 "打包应用不包含的库" 一节: AutoJs6 6.8.1 起 ZXing, ZXing Android Embedded, LicensesDialog, JDeferred, ColorPicker, AnimatedSvgView 与 Material Date Time Picker 不再打进打包应用, 各库的 Java 包与在 AutoJs6 中的用途, 脚本用到时错误消息之后的说明, 以及在打包应用中让项目自带 ZXing 核心 jar 并用 runtime.loadJar 加载的做法; [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 的 "打包应用中没有的 AutoJs6 页面与类" 一节加入该节的链接 (AutoJs6 6.8.1)
 
 - `更新` [运行时 (Runtime)](runtime#m-loaddex): loadDex 补充在打包应用中照常可用, 与 "运行时 DEX 编译" 无关; loadJarWithR8 补充在打包应用中不可用 (调用时抛出异常, 改用 loadJar); [控制台 (Console)](console#m-launch): launch 补充在打包应用中没有效果, 改用 app.startActivity('console') (AutoJs6 6.8.1)
 

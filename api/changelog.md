@@ -95,11 +95,11 @@
 
 - `更新` [项目配置 (project.json)](projectConfig#打包内容): "打包内容" 一节补充 AutoJs6 6.8.1 的模板比此前约小 11 MiB 及其构成 (默认不带 DEX 编译器约 6.4 MiB, 不再带只供 AutoJs6 使用的界面代码, 资源与文字约 4.8 MiB), 已有项目重新打包时的结果 (保留全部语言并声明两项服务, 但不再带 DEX 编译器), 用早于 1.3.0 的插件打包时这几项不起作用, 以及插件所带的运行时缺少 DEX 编译器时的提示; locales 的体积表改为当前模板的数值 (各语言 0.11 - 0.26 MiB, 只保留简体中文与英文时约小 1.5 MiB), 并说明语言标签写错时打包失败 (AutoJs6 6.8.1)
 
-- `更新` [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类): 补充 "打包应用中没有的 AutoJs6 页面与类" 一节: 打包应用不含 AutoJs6 自身的页面, 桌面小部件, 快捷方式, 快捷设置磁贴与 Tasker 插件, AutoJs6 6.8.1 起这些功能的代码, 资源与文字也不再打进打包应用, 按类名引用 AutoJs6 的界面类时得到的是 Java 包对象 (可用 typeof 判断), 以及打开页面, console.launch 与布局分析的替代做法 (AutoJs6 6.8.1)
+- `更新` [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类): 补充 "打包应用中没有的 AutoJs6 页面与类" 一节: 打包应用不含 AutoJs6 自身的页面, 桌面小部件, 快捷方式, 快捷设置磁贴与 Tasker 插件, AutoJs6 6.8.1 起这些功能的代码, 资源与文字也不再打进打包应用, 按类名引用 AutoJs6 的界面类时得到的是 Java 包对象 (可用 typeof 判断), 以及打开页面, console.launch, 布局分析, 运行时编译 (TypeScript 与 R8) 和打包的替代做法 (AutoJs6 6.8.1)
 
-- `更新` [脚本化 Java](scriptingJava#打包应用不包含的库): 补充 "打包应用不包含的库" 一节: AutoJs6 6.8.1 起 ZXing, ZXing Android Embedded, LicensesDialog, JDeferred, ColorPicker, AnimatedSvgView 与 Material Date Time Picker 不再打进打包应用, 各库的 Java 包与在 AutoJs6 中的用途, 脚本用到时错误消息之后的说明, 以及在打包应用中让项目自带 ZXing 核心 jar 并用 runtime.loadJar 加载的做法; [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 的 "打包应用中没有的 AutoJs6 页面与类" 一节加入该节的链接 (AutoJs6 6.8.1)
+- `更新` [脚本化 Java](scriptingJava#打包应用不包含的库): 补充 "打包应用不包含的库" 一节: AutoJs6 6.8.1 起 ZXing, ZXing Android Embedded, LicensesDialog, JDeferred, ColorPicker, AnimatedSvgView, Material Date Time Picker, apksig 与 ApkSigner keystore reader 不再打进打包应用, 各库的 Java 包与在 AutoJs6 中的用途, 脚本用到时错误消息之后的说明, 以及在打包应用中让项目自带 ZXing 核心 jar 并用 runtime.loadJar 加载的做法; [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 的 "打包应用中没有的 AutoJs6 页面与类" 一节加入该节的链接 (AutoJs6 6.8.1)
 
-- `更新` [运行时 (Runtime)](runtime#m-loaddex): loadDex 补充在打包应用中照常可用, 与 "运行时 DEX 编译" 无关; loadJarWithR8 补充在打包应用中不可用 (调用时抛出异常, 改用 loadJar); [控制台 (Console)](console#m-launch): launch 补充在打包应用中没有效果, 改用 app.startActivity('console') (AutoJs6 6.8.1)
+- `更新` [运行时 (Runtime)](runtime#m-loaddex): loadDex 补充在打包应用中照常可用, 与 "运行时 DEX 编译" 无关; loadJarWithR8 与 retraceR8Stack 补充在打包应用中不可用 (调用时抛出异常, 说明该功能只在 AutoJs6 中可用; 加载 jar 改用 loadJar); [控制台 (Console)](console#m-launch): launch 补充在打包应用中没有效果, 改用 app.startActivity('console') (AutoJs6 6.8.1)
 
 - `修复` [通用应用 (App)](app#app-intent-options) 的 app.intent 与 [app.intentToShell](app#app-intenttoshell-options), [Shell](shell#m-fromintent) 的 shell.fromIntent: 打开 AutoJs6 设置页的示例改用实际存在的 org.autojs.autojs.ui.settings.PreferencesActivity (原写作已不存在的 SettingsActivity_, 照抄会启动失败); shell.fromIntent 的示例改为以 Root 执行, 并说明不带 Root 时脚本执行的 am start 在 Android 11 及以上会被系统拒绝, 不需要 Root 时改用 app.startActivity, 打包应用中没有此页面
 

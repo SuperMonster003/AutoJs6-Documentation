@@ -321,6 +321,8 @@ if (typeof MainActivity !== 'function') {
 - 打开页面: [app.startActivity](app#m-startactivity) 在打包应用中可以用 `settings` (`preferences`, `pref`) 与 `console` (`log`) 打开打包应用自己的设置页与日志页, 其他页面简称抛出错误. 打开系统页面或其他应用时使用 Intent (例如指定 action 与 data).
 - [console.launch](console#m-launch) 在打包应用中没有效果, 改用 `app.startActivity('console')`.
 - 布局分析 (参阅 [app.sendBroadcast](app#app-sendbroadcast-name)) 在打包应用中可用, 但菜单中没有 "生成代码", 该功能只在 AutoJs6 中提供.
+- 运行时编译: 打包应用不带 TypeScript 编译器与 R8 编译器的接入代码, 脚本在运行时编译 TypeScript, 调用 [runtime.loadJarWithR8](runtime#m-loadjarwithr8) 或 [runtime.retraceR8Stack](runtime#m-retracer8stack) 时抛出异常, 说明该功能只在 AutoJs6 中可用. 项目中的 TypeScript 在打包时已编译为 JavaScript, 打包应用直接运行编译结果. 加载运行时才得到的 class jar 照旧由打包时的 "运行时 DEX 编译" 决定 (参阅 [项目配置 > 运行时 DEX 编译](projectConfig#运行时-dex-编译)).
+- 打包: 打包应用中没有打包功能, 用 AutoJs6 的 ApkBuilder 类打包时抛出异常, 请在 AutoJs6 中打包.
 - 其他功能使用 AutoJs6 提供的脚本 API, 不调用 AutoJs6 的内部类.
 
 只供 AutoJs6 页面使用的几个库 (ZXing, LicensesDialog, JDeferred 等) 同样不在打包应用中, 用到时错误消息之后附带说明; 库的清单与 ZXing 的替代办法见 [打包应用不包含的库](scriptingJava#打包应用不包含的库).

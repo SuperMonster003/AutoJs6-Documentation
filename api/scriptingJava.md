@@ -173,6 +173,8 @@ Apache Commons Lang3, Commons IO 与 Jackson 同样自 AutoJs6 6.8.0 起不再�
 | ColorPicker (jaredrummler) | `com.jaredrummler.android.colorpicker` | 主题色设置 |
 | AnimatedSvgView | `com.jaredrummler.android.widget`, `com.jaredrummler.android.animatedsvgview` | 关于页的动画图标 |
 | Material Date Time Picker (wdullaer) | `com.wdullaer.materialdatetimepicker` | 定时任务设置页的日期与时间选择器 |
+| apksig | `com.android.apksig` | 打包时校验生成的 APK 的签名 |
+| ApkSigner keystore reader | `com.mcal.apksigner` | 打包时读取签名所用的密钥库 |
 
 需要在打包应用中使用 ZXing 时, 可以让项目自带它: 把 ZXing 的核心 jar (Maven 坐标 `com.google.zxing:core`, 例如 `core-3.4.1.jar`; 只含 Java 类, 不依赖 Android 资源) 放进项目, 脚本先用 [runtime.loadJar](runtime#m-loadjar) 加载再使用其中的类. 打包时项目内的 jar 转换为 DEX, 不需要勾选 "运行时 DEX 编译" (参阅 [项目配置 > 运行时 DEX 编译](projectConfig#运行时-dex-编译)).
 
@@ -182,7 +184,7 @@ let matrix = new com.google.zxing.MultiFormatWriter().encode('AutoJs6', com.goog
 console.log(matrix.getWidth()); // 240
 ```
 
-> 注: 表中其余的库带有 Android 资源 (布局, 字符串等) 或依赖 AutoJs6 的页面, [runtime.loadJar](runtime#m-loadjar) 不保留 jar 内的资源, 这些库不能用同样的办法带入打包应用.
+> 注: 除 ZXing (core), apksig 与 ApkSigner keystore reader 外, 表中的库带有 Android 资源 (布局, 字符串等) 或依赖 AutoJs6 的页面, [runtime.loadJar](runtime#m-loadjar) 不保留 jar 内的资源, 这些库不能用同样的办法带入打包应用. apksig 与 ApkSigner keystore reader 只服务于 AutoJs6 的打包功能, 打包应用中没有打包功能, 请在 AutoJs6 中打包.
 
 ## 与 Java 协作
 

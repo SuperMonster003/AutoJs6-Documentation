@@ -320,7 +320,7 @@ console.log(document.text());
 
 此方法会执行 shrinking, optimization 和 obfuscation. 调用前必须在开发者选项的 R8 编译器设置中选择一个与宿主同签名的精确 service 组件. R8 选择默认关闭, 且 **keepRules** 至少包含一个非空规则文件. 未选择 provider, provider 不可用, 协议或身份不匹配, 编译失败, 产物损坏, 缓存失败及 DEX 加载失败都会直接抛出异常. 此入口没有 D8/dx 语义回退.
 
-在打包应用中不可用: 打包应用没有 R8 编译器设置, 使用自己的签名, 也无法调用与 AutoJs6 同签名的 provider, 调用时抛出异常 (信息含 "Explicit R8 compiler is disabled or has no exact component selection"). 打包应用需要加载 jar 时使用 [runtime.loadJar](#m-loadjar): 项目内的 jar 在打包时已转换为 DEX, 运行时才得到的 class jar 需要打包时勾选 "运行时 DEX 编译" (参阅 [项目配置 > 运行时 DEX 编译](projectConfig#运行时-dex-编译)).
+在打包应用中不可用: 打包应用没有 R8 编译器设置, 使用自己的签名, 也无法调用与 AutoJs6 同签名的 provider, 调用时抛出异常. AutoJs6 6.8.1 起打包应用不再带 R8 编译器的接入代码, 异常信息说明此功能只在 AutoJs6 中可用并给出替代做法, 例如 `Loading jars with R8 (runtime.loadJarWithR8, runtime.retraceR8Stack): only available in AutoJs6, not in packaged applications. Put the jar in the project and load it with runtime.loadJar: jars in the project are converted to DEX when the app is packaged.` (文字随打包应用的语言变化; 此前打包的应用信息含 "Explicit R8 compiler is disabled or has no exact component selection"). 打包应用需要加载 jar 时使用 [runtime.loadJar](#m-loadjar): 项目内的 jar 在打包时已转换为 DEX, 运行时才得到的 class jar 需要打包时勾选 "运行时 DEX 编译" (参阅 [项目配置 > 运行时 DEX 编译](projectConfig#运行时-dex-编译)).
 
 ```js
 runtime.loadJarWithR8(
@@ -433,6 +433,8 @@ runtime.loadJarWithR8(
 通过显式选择的独立 R8 provider 执行协议 1.1 retrace. 此方法只接受同一次已验证 R8 编译导出的 mapping 和 retrace metadata. 宿主会快照两个文件和堆栈文本, 验证 mapping SHA-256, 编译器版本, mapping 格式, capability fingerprint 及完整来源 ID, 然后才把无路径输入包发送给 provider.
 
 未选择 provider, provider 只支持协议 1.0, mapping 与 metadata 不匹配, 输入或输出超限, retrace 失败, 超时及输出摘要漂移都会直接抛出异常. 此入口不会尝试本地 retrace, 其他 provider 或任何语义回退. 该调用是阻塞操作, 不能在 Android 主线程执行.
+
+在打包应用中不可用, 原因与异常信息同 [loadJarWithR8](#m-loadjarwithr8): 调用时抛出异常, 说明此功能只在 AutoJs6 中可用 (AutoJs6 6.8.1 起). 需要还原 R8 混淆堆栈时, 在 AutoJs6 中调用此方法.
 
 ```js
 let reportDirectory = "./build/r8-reports-1720000000000";

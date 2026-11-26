@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-26 [运行时 (Runtime)](runtime#m-loadjarwithr8), [脚本化 Java](scriptingJava#打包应用不包含的库) 与 [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 增补 (宿主 inrt-slim 路线图 P6.11 / P6.13, D38 / D39, AutoJs6 6.8.1): 打包应用不再带 R8 编译器, TypeScript 编译器与打包功能的接入代码. loadJarWithR8 在打包应用中的异常信息改为 "只在 AutoJs6 中可用" 并附替代做法 (此前打包的应用仍是 "Explicit R8 compiler is disabled ..."), retraceR8Stack 补充在打包应用中不可用; "打包应用不包含的库" 的表格加入 apksig (`com.android.apksig`, 打包时校验生成的 APK 的签名) 与 ApkSigner keystore reader (`com.mcal.apksigner`, 打包时读取签名所用的密钥库), 表后的注写明二者只服务于打包功能; "打包应用中没有的 AutoJs6 页面与类" 的替代做法加入运行时编译 (项目中的 TypeScript 在打包时已编译, 运行时编译与 R8 抛出异常, "运行时 DEX 编译" 照旧) 与打包 (ApkBuilder 类抛出异常). changelog 中这三节的条目同样补充.
+
 2026-11-26 [脚本化 Java](scriptingJava#打包应用不包含的库) 增补 (宿主 inrt-slim 路线图 P6.17, D45, AutoJs6 6.8.1): "打包应用不包含的库" 的表格加入 Material Date Time Picker (wdullaer), Java 包 `com.wdullaer.materialdatetimepicker`, 在 AutoJs6 中用于定时任务设置页的日期与时间选择器; 自 AutoJs6 6.8.1 起它也不再打进打包应用, 打包应用中的脚本用到其中的类时同样在错误消息之后说明该库只在 AutoJs6 中可用. 表后的注 (带 Android 资源的库不能用 runtime.loadJar 带入) 同样适用于它.
 
 2026-11-23 [伴生包 (Companion Pack)](companionPack#在-jetbrains-ide-中使用) 修订 (AutoJs6 JetBrains 插件路线图 P10, 插件 1.0.0): "在 JetBrains IDE 中使用" 一节的限制改按插件 1.0.0 写: 制作时须手动输入插件的名称或包名, 部署的进度行原样显示, 不显示百分比与按设备的进度; 从官方插件索引的列表中挑选插件与按设备显示进度计划在插件以后的版本提供. 此前写的是 "需要命令行 1.2.0", 但插件 1.0.0 在命令行升级后并不会多出这两项. changelog 中该节的条目同样改写. 插件 1.0.0 尚未发布, 此条不表示官方发布.

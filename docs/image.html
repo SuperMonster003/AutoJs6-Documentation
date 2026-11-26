@@ -1251,6 +1251,7 @@ console.log(&quot;bytes=&quot; + result.size);
 <li>多个参与者同时截图时不相互排队: 各自取用会话中最新的一帧并同时复制, 同一时刻截图的参与者得到同一帧画面, 但每个参与者得到各自独立的图片, 回收其中一张不影响其他参与者. 画面持续变化时, 同时连续截图的参与者越多, 每张截图的耗时越高 (多份复制同时进行, 争用内存带宽, 视设备而定); 画面静止时与单个参与者基本相同.</li>
 <li>参与者退出 (<a href="#image_m_images_stopscreencapture">stopScreenCapture()</a>, 脚本或执行结束, 网页关闭) 只离开会话, 其他参与者继续使用; 最后一个参与者离开后会话立即释放 (投影, 虚拟显示与前台服务一并停止), 之后的申请会再次弹出授权窗口.</li>
 <li>截图期间 AutoJs6 的 &quot;屏幕捕获器前台服务&quot; 通知带有 &quot;停止&quot; 按钮: 点按后结束全部屏幕捕获会话, 效果与系统停止投影相同. 各参与者 (包括 Node.js / Bun 执行) 的控制台提示截图已从通知栏停止, 其下一次 <code>captureScreen()</code> 重新申请 (已授予 &quot;投影媒体权限&quot; 时不弹出授权窗口). 部分系统 (如 HyperOS) 没有停止屏幕捕获的系统入口, 可用此按钮停止.</li>
+<li>&quot;屏幕捕获器前台服务&quot; 通知的正文写明当前的捕获者: 脚本文件名, 网页标题, MCP 客户端名或插件名 (如 &quot;当前捕获者: main.js&quot;); 多个时写第一个与总数 (如 &quot;当前捕获者: main.js 等 3 个&quot;). 参与者加入或离开时更新通知内容, 不再次提醒. 已授予 &quot;投影媒体权限&quot; (不弹出授权窗口) 时, 可据此看出是谁在截图.</li>
 <li>Node.js 与 Bun 脚本以 <code>requireExistingPermission: true</code> 申请时加入其他脚本已有的兼容会话, 不弹窗; 没有会话, 会话是 isAsync 独占会话, 或共享已关闭时以 permission-denied 失败. 另建会话的原因与会话被替换的提示同样写入 Node.js / Bun 执行的控制台; 网页 (getDisplayMedia) 的原因只写入 logcat (标签 <code>ScreenCaptureSessions</code>).</li>
 <li>MCP Server / 3-Stove Agent 仍优先使用无障碍截图; 回退到屏幕捕获时加入已有会话, 不再弹出第二次授权窗口.</li>
 <li>设置 &gt; 脚本运行 &gt; &quot;屏幕捕获会话共享&quot; (默认开启) 关闭后, 每个申请者各自申请权限并建立会话, 与 6.8.0 及之前版本相同 (多个申请者会相互打断). 更改对下一次申请生效, 不影响已有会话.</li>
@@ -1370,6 +1371,7 @@ console.log(`shared: ${options.shared}, participants: ${options.participants()}`
 <li><ins><strong>returns</strong></ins> { <span class="type"><a href="imageWrapperType.html">ImageWrapper</a></span> } - 当前屏幕图片</li>
 </ul>
 <p>在后台脚本线程中, 若尚未请求权限, 此方法会先同步调用 <code>requestScreenCapture()</code>. UI 线程不会自动请求权限.</p>
+<p>AutoJs6 6.8.1 起, 同一次执行中这样的自动申请被拒绝 (如在授权窗口中点按 &quot;取消&quot;) 或超时后, 之后的 <code>captureScreen()</code> 不再弹出授权窗口, 直接抛出异常, 异常消息说明原因 (被拒绝或超时) 以及可以显式调用 <code>requestScreenCapture()</code> 重新申请. 显式申请不受此限制, 申请成功后自动申请恢复; 再次运行脚本 (新的一次执行) 时也重新允许自动申请.</p>
 <p>截图模块会管理返回图片的缓存和更新, 通常不需要手动回收该对象. 若暂时取不到画面 (如屏幕关闭) 且已有可用的上一帧, 方法约 2.4 秒后返回上一帧的副本; 无任何有效帧时抛出异常.</p>
 <p>AutoJs6 6.8.1 起, 此方法返回调用时屏幕的最新画面: 屏幕捕获会话保留最近的一帧, 画面持续变化时立即取用最新一帧; 画面静止 (系统没有产生新帧) 时最多只等待约两个刷新周期 (20 - 50 毫秒), 仍无新帧即返回最近一帧的副本, 不再每次等待新的一帧. 因此执行点击, 滑动或启动应用等操作后立即截图, 可能得到操作生效之前的画面; 需要某个操作之后的画面时, 先自行等待界面更新 (例如 <code>sleep()</code> 适当的时长, 或循环截图直到画面出现预期的变化) 再截图. 屏幕方向或尺寸改变, 开始或结束录屏, 以及屏幕点亮或熄灭之后的第一次截图会等待新的一帧, 不返回此前保留的画面. Node.js 与 Bun 脚本的 <code>images.captureScreen()</code> 同样如此. 多个脚本同时截图的行为见 <a href="#image_screen_capture_session_sharing">屏幕捕获会话共享</a>.</p>
 <pre><code class="lang-js">requestScreenCapture();

@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-26 [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68#autojs6-安装包怎么选) 增补 (宿主 feedback-680 路线图 P31, D38 - D40, AutoJs6 6.8.1): "AutoJs6 安装包怎么选" 一节补充两段: 在 AutoJs6 进程内加载的插件 (如 OpenCV, ImageQuant 与 3-Block Compose) 需与 AutoJs6 进程的 ABI 一致 (例如在支持 ARM 转译的 x86_64 模拟器上安装了 `arm64-v8a` 的 AutoJs6 时), AutoJs6 6.8.1 起插件中心按进程的 ABI 为这类插件选择安装包, 插件的 ABI 与进程的 ABI 都不一致时在下载或开启前提示; 插件详情菜单中的 "选择 ABI 下载安装" 可以手动指定 ABI (列出各 ABI 的安装包与通用包, 不可用的项置灰并写明原因, 所选 ABI 按插件记住, 之后的更新与 "全部更新" 沿用, 新版本没有所选 ABI 的安装包时本次按自动选择, 可以改回 "自动"). 更新日志加一条.
+
 2026-11-26 [脚本化 Java](scriptingJava#打包应用不包含的库) 增补 (宿主 inrt-slim 路线图 P6.15 / P6.16, D35, AutoJs6 6.8.1): 打包应用不再带插件中心 (插件列表, 插件安装向导与插件设置页等) 与版本更新检查. "打包应用不包含的库" 的表格加入 Markwon (`io.noties.markwon`, 插件中心中插件说明, 发行历史等页面的 Markdown 显示), Prism4j (`io.noties.prism4j`, 其中代码块的语法高亮), Retrofit (`retrofit2`, 版本更新检查) 与 CommonMark (`org.commonmark`, 版本更新对话框的 Markdown 显示); 表后的注把 Prism4j, Retrofit 与 CommonMark 列入不带 Android 资源的库 (可以用 runtime.loadJar 由项目自带). changelog 中该节的条目同样补充.
 
 2026-11-26 [图像 (Image)](image#m-images-capturescreen) 增补 (宿主 issues 路线图 P23, D22 / D23, AutoJs6 6.8.1): captureScreen 补充在后台线程自动申请屏幕捕获被拒绝 (如在授权窗口中点按 "取消") 或超时后, 同一次执行中之后的调用不再弹出授权窗口, 直接抛出说明原因 (被拒绝或超时) 的异常, 显式调用 `requestScreenCapture()` 不受此限制, 申请成功后自动申请恢复, 再次运行脚本时也重新允许自动申请; "屏幕捕获会话共享" 一节补充 "屏幕捕获器前台服务" 通知的正文写明当前的捕获者 (脚本文件名, 网页标题, MCP 客户端名或插件名, 多个时写第一个与总数), 参与者加入或离开时更新通知内容, 不再次提醒. 更新日志加一条.

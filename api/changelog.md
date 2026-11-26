@@ -74,6 +74,7 @@
 
 - `更新` [伴生包 (Companion Pack)](companionPack#在-vscode-中使用): 新增 "在 VSCode 中使用" 一节, 说明 AutoJs6 VSCode 扩展 1.3.0 的三条伴生包命令 (部署到设备, 检查, 制作, 分别对应命令行的 deploy, inspect 与 build), 右键菜单, 密码输入, 进度与输出面板, 读取官方插件索引需要 VS Code 1.82, 同一时间只运行一个任务, 以及 "取消" 只停止等待; "制作伴生包" 与 "从电脑部署" 加指向它的链接; "从电脑部署" 的 "安全" 一节更正为设备上的密码文件在 AutoJs6 读取后立即删除
 - `更新` [伴生包 (Companion Pack)](companionPack#在-jetbrains-ide-中使用): 新增 "在 JetBrains IDE 中使用" 一节, 说明 AutoJs6 JetBrains 插件 1.0.0 的三条伴生包命令 (检查, 部署到设备, 制作, 分别对应命令行的 inspect, deploy 与 build), 菜单与右键菜单入口, 需要另装 Node.js 22 与命令行 autojs6-companion 1.1.0, 输出写入 AutoJs6 Log 的 "伴生包" 标签, 密码输入, 制作时须手动输入插件名称且部署时不显示按设备的进度 (两者计划在插件以后的版本提供), 同一时间只运行一个任务, 以及 "取消" 只停止等待; "制作伴生包" 与 "从电脑部署" 加指向它的链接; [综述 (Overview)](overview) 的 "使用 PC 开发" 加入 AutoJs6 JetBrains 插件, [项目配置 (project.json)](projectConfig) 的运行要求同时提及 JetBrains 插件
+- `更新` [伴生包 (Companion Pack)](companionPack#取消部署): 按命令行 autojs6-companion 1.2.0 补充: 新增 "取消部署" 一节 (按 Ctrl+C 或向标准输入写入 cancel 后, 正在进行的步骤做完即停止, 未开始的部分列为已取消, 退出码 32, 再次部署可补齐其余部分, 再按一次 Ctrl+C 立即退出); "从电脑部署" 与 "在电脑上制作" 的选项表补充 --events, 用于以 JSON 行输出进度与结果 (此时密码只经环境变量 AUTOJS6_COMPANION_PASSWORD 提供); "在电脑上制作" 补充 plugins 命令, 用于列出官方插件索引中可用的插件名称, 以及制作时的取消
 
 - `更新` [控制台 (Console)](console#p-restoredentrycount): 补充 restoredEntryCount 属性, 即日志页从 AutoJs6 上一个进程恢复的日志条目数 (读取期间为 null), 脚本中的 console 读取始终为 0 (AutoJs6 6.8.1)
 

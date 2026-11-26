@@ -339,7 +339,7 @@ if (typeof MainActivity !== 'function') {
 - 布局分析 (参阅 [app.sendBroadcast](app#app-sendbroadcast-name)) 在打包应用中可用, 但菜单中没有 "生成代码", 该功能只在 AutoJs6 中提供.
 - 运行时编译: 打包应用不带 TypeScript 编译器与 R8 编译器的接入代码, 脚本在运行时编译 TypeScript, 调用 [runtime.loadJarWithR8](runtime#m-loadjarwithr8) 或 [runtime.retraceR8Stack](runtime#m-retracer8stack) 时抛出异常, 说明该功能只在 AutoJs6 中可用. 项目中的 TypeScript 在打包时已编译为 JavaScript, 打包应用直接运行编译结果. 加载运行时才得到的 class jar 照旧由打包时的 "运行时 DEX 编译" 决定 (参阅 [项目配置 > 运行时 DEX 编译](projectConfig#运行时-dex-编译)).
 - 打包: 打包应用中没有打包功能, 用 AutoJs6 的 ApkBuilder 类打包时抛出异常, 请在 AutoJs6 中打包.
-- 其他语言的脚本引擎: Python, Lua 与 QuickJS 脚本由各自的运行时插件执行, 打包应用不能使用这些插件, AutoJs6 6.8.1 起也不再带它们 (以及 AutoJs4 Runtime 插件) 的接入代码. 打包应用中的脚本运行 `.py` 文件时立即抛出异常, 运行 `.lua` 文件或以 `"quickjs";` 指令开头的脚本时, 该脚本以错误结束; 消息都说明该功能只在 AutoJs6 中可用, 例如 `Lua scripts: only available in AutoJs6, not in packaged applications.`. Python 项目与类型为 `"quickjs"` 的项目不能打包 (参阅 [项目配置 > type](projectConfig#type)), 打包应用中的脚本请使用 JavaScript (Rhino).
+- 其他语言的脚本引擎: Python, Lua, QuickJS, Java 与 Kotlin 脚本由各自的运行时插件执行, 打包应用不能使用这些插件, AutoJs6 6.8.1 起也不再带它们 (以及 AutoJs4 Runtime 插件) 的接入代码. 打包应用中的脚本运行 `.py` 文件时立即抛出异常, 运行 `.lua`, `.java` 或 `.kt` 文件或以 `"quickjs";` 指令开头的脚本时, 该脚本以错误结束; 消息都说明该功能只在 AutoJs6 中可用, 例如 `Lua scripts: only available in AutoJs6, not in packaged applications.`. Python 项目与类型为 `"quickjs"` 的项目不能打包 (参阅 [项目配置 > type](projectConfig#type)), 打包应用中的脚本请使用 JavaScript (Rhino).
 - 其他功能使用 AutoJs6 提供的脚本 API, 不调用 AutoJs6 的内部类.
 
 只供 AutoJs6 页面使用的几个库 (ZXing, LicensesDialog, JDeferred 等) 同样不在打包应用中, 用到时错误消息之后附带说明; 库的清单与 ZXing 的替代办法见 [打包应用不包含的库](scriptingJava#打包应用不包含的库).

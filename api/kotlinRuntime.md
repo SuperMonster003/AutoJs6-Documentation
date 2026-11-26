@@ -15,6 +15,7 @@ Kotlin 运行时是一个独立安装的 AutoJs6 插件 ([AutoJs6-Plugin-Kotlin-
 - 范围: 只支持单个源文件, 最大 4 MiB; 字节码目标为 JVM 1.8; 可用 Kotlin 标准库与 kotlinx-coroutines-core-jvm 1.11.0 (Dispatchers.Default / IO / Unconfined), 不解析 Maven 或其他第三方依赖.
 - 能力: JvmScriptContext 的宿主调用 (控制台输出, 应用启动, 休眠, toast) 都受本次会话协商的能力约束; 调用未授予的能力会终止本次执行.
 - 生命周期: 每次执行在全新的 worker 进程中进行, 结束即回收; 协程等后台任务不会在 run 返回后继续存活, 不要使用 GlobalScope. 在 AutoJs6 中停止脚本会立即中断休眠与协程.
+- 打包应用: 打包应用不能使用本插件. AutoJs6 6.8.1 起打包应用不再带 JVM 源码引擎 (本插件与 [Java 运行时](javaRuntime) 插件的接入代码), 打包应用中的脚本运行 `.kt` 文件 (例如用 [engines.execScriptFile](engines#m-execscriptfile)) 时, 该脚本以错误结束, 控制台显示该功能只在 AutoJs6 中可用, 例如 `Java/Kotlin source code (.java, .kt): only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化), 不再提示安装本插件.
 
 ```kotlin
 import org.autojs.plugin.jvmsource.api.AutoJsJvmEntry

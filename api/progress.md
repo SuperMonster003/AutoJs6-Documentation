@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-26 [Java 运行时 (Java Runtime)](javaRuntime#使用方式), [Kotlin 运行时 (Kotlin Runtime)](kotlinRuntime#使用方式) 与 [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 增补 (宿主 inrt-slim 路线图 P6.27, D58, AutoJs6 6.8.1): 打包应用不再带 JVM 源码引擎 (Java Runtime 与 Kotlin Runtime 插件的接入代码). 两个页面的 "使用方式" 补充打包应用中的行为: 打包应用中的脚本运行 `.java` 或 `.kt` 文件时, 该脚本以错误结束, 控制台显示该功能只在 AutoJs6 中可用 (例如 `Java/Kotlin source code (.java, .kt): only available in AutoJs6, not in packaged applications.`), 不再提示安装插件; "打包应用中没有的 AutoJs6 页面与类" 的替代做法中, 其他语言的脚本引擎加入 Java 与 Kotlin. changelog 中该节的条目与三个运行时页面的条目同样补充, 后者加入两个页面.
+
 2026-11-26 [通用应用 (App)](app#启动失败或界面未打开-launch-failures) 与 [项目配置 (project.json)](projectConfig#缺少权限时的表现) 修订 (宿主 feedback-680 路线图 P25.5, AutoJs6 6.8.1): "启动失败或界面未打开" 的后台启动限制补充控制台警告写明缺少的权限 ("显示在其他应用的上层", MIUI / HyperOS 的 "后台弹出界面") 与授予位置, 打包应用没有声明 SYSTEM_ALERT_WINDOW 时提示在打包页勾选后重新打包, "后台弹出界面" 与 Android 版本无关; "缺少权限时的表现" 补充脚本从后台启动其他应用需要 SYSTEM_ALERT_WINDOW.
 
 2026-11-26 [全局对象 (Global)](global#m-currentpackage) 修订 (宿主 feedback-680 路线图 P28, T9, AutoJs6 6.8.1): currentPackage 的 auto 模式补充某个来源出错时 (如 Shizuku 用户服务已意外结束) 跳过该来源继续尝试下一个, 全部失败时返回空字符串, 不抛出异常; 显式指定的模式出错时仍抛出异常. currentActivity 与 currentComponent 沿用同一说明.

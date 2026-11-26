@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-26 [项目配置 (project.json)](projectConfig#键名与读取规则) 修订 (宿主 issues 路线图 P26, D27, AutoJs6 6.8.1): "键名与读取规则" 中 project.json 无法解析时的还原, "列表项仍须加引号" 改为一条新的子条目: 列表项同样可以不加引号, 也可以与加引号的项混写 (例如 `assets: [a.js, "b c.js"]`), 按未加引号的值的规则识别, 含 `/` 的路径仍须加引号; 项之间可以用逗号或分号分隔并带注释, 空项, `null` 项与末尾多余的逗号被忽略; 嵌套的列表或对象, 项后紧跟冒号或等号, 缺少分隔符或没有闭合的列表与正常读取一样不读取. 更新日志中 useFeatures 那一条随之改写.
+
 2026-11-26 [项目配置 (project.json)](projectConfig#signaturescheme) 增补 (宿主 feedback-680 路线图 Q152 B, AutoJs6 6.8.1): signatureScheme 一节补充单独的 "V1" 只适合 targetSdk 低于 30 的应用, 打包应用选择它时因 Android 11 及以上不能安装只有 V1 签名的 APK 而打包失败; 6.8.1 起打包页的失败对话框说明这一原因并提示改选含 V2 的方案 (如 "V1 + V2"), 此前只显示笼统的签名校验失败.
 
 2026-11-26 [Java 运行时 (Java Runtime)](javaRuntime#使用方式), [Kotlin 运行时 (Kotlin Runtime)](kotlinRuntime#使用方式) 与 [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 增补 (宿主 inrt-slim 路线图 P6.27, D58, AutoJs6 6.8.1): 打包应用不再带 JVM 源码引擎 (Java Runtime 与 Kotlin Runtime 插件的接入代码). 两个页面的 "使用方式" 补充打包应用中的行为: 打包应用中的脚本运行 `.java` 或 `.kt` 文件时, 该脚本以错误结束, 控制台显示该功能只在 AutoJs6 中可用 (例如 `Java/Kotlin source code (.java, .kt): only available in AutoJs6, not in packaged applications.`), 不再提示安装插件; "打包应用中没有的 AutoJs6 页面与类" 的替代做法中, 其他语言的脚本引擎加入 Java 与 Kotlin. changelog 中该节的条目与三个运行时页面的条目同样补充, 后者加入两个页面.

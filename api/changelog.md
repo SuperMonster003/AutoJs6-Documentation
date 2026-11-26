@@ -47,7 +47,7 @@
 
 - `更新` [全局对象 (Global)](global#m-currentpackage): currentPackage 的 auto 模式补充某个来源出错时 (如 Shizuku 用户服务已意外结束) 跳过该来源继续尝试下一个, 全部失败时返回空字符串, 不抛出异常 (AutoJs6 6.8.1), 显式指定的模式出错时仍抛出异常; currentActivity 与 currentComponent 相同
 
-- `更新` [项目配置 (project.json)](projectConfig#usefeatures): useFeatures 一节与常见问题 "打包应用中 continuation 不可用" 改为打包应用也读取 useFeatures, 需要用 6.8.1 或更高版本的 APK Builder Template 插件打包, 更早版本打包的应用不读取, 重新打包后生效; "键名与读取规则" 补充 project.json 无法解析时的还原能识别顶层, launchConfig 与 build 段的全部键与别名, 不读取 node, bun 与 agent 段, 接受单引号与未加引号的键和值, 还原字符串与键名中的转义, 用段名别名写的段保存后保留原写法, 以及与正常读取的其他差别 (AutoJs6 6.8.1)
+- `更新` [项目配置 (project.json)](projectConfig#usefeatures): useFeatures 一节与常见问题 "打包应用中 continuation 不可用" 改为打包应用也读取 useFeatures, 需要用 6.8.1 或更高版本的 APK Builder Template 插件打包, 更早版本打包的应用不读取, 重新打包后生效; "键名与读取规则" 补充 project.json 无法解析时的还原能识别顶层, launchConfig 与 build 段的全部键与别名, 不读取 node, bun 与 agent 段, 接受单引号与未加引号的键, 值与列表项, 还原字符串与键名中的转义, 用段名别名写的段保存后保留原写法, 以及与正常读取的其他差别 (AutoJs6 6.8.1)
 
 - `更新` [项目配置 (project.json)](projectConfig#缺少权限时的表现): 补充 "缺少权限时的表现" 一节, 说明打包应用缺少对应的前台服务权限时, 截图 (images.requestScreenCapture), 网页的后台录音与后台录像, 以及 recorder 模块的录音不再启动前台服务, 改为报错并写明所缺的权限, 打包应用设置页的 "开机时" 开关在缺少 RECEIVE_BOOT_COMPLETED 时不可用; launchConfig.runOnBoot 一节补充该项为 true 时打包始终保留 RECEIVE_BOOT_COMPLETED, 常见问题增加 "打包应用同意截图授权后仍无法截图"; [运行时 API (Runtime APIs)](runtimeApis#打包权限与平台边界) 的 "打包权限与平台边界" 增加该节的链接 (AutoJs6 6.8.1)
 

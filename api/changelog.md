@@ -41,7 +41,7 @@
 
 - `新增` [调试脚本 (Debug Scripts)](debugScripts#数据断点): 数据断点 (值改变时暂停) (AutoJs6 6.8.1, 远程调试需要 3-Probe Debugger 1.1.0), 包括在代码编辑器的调试面板与 VS Code 中添加和管理, 能监视的位置 (对象属性, 数组元素, 局部, 闭包与全局变量, 只在写入时暂停), 暂停在写入语句之后的一句及暂停的说明, 条件中的 $newValue 与按写入次数计的命中次数, 不能监视的位置与替代办法, 失效的情形, 以及对脚本耗时的影响; [调试 (Debugging)](debugging#事件) 的 pause 事件与 [3-Probe Debugger](threeProbeDebugger) 的页首提及数据断点
 
-- `更新` [项目配置 (project.json)](projectConfig#usefeatures): useFeatures 一节与常见问题 "打包应用中 continuation 不可用" 改为打包应用也读取 useFeatures, 需要用 6.8.1 或更高版本的 APK Builder Template 插件打包, 更早版本打包的应用不读取, 重新打包后生效; "键名与读取规则" 补充 project.json 无法解析时的还原能识别顶层, launchConfig 与 build 段的全部键与别名, 不读取 node, bun 与 agent 段, 接受单引号, 还原字符串中的转义, 用段名别名写的段保存后保留原写法, 以及与正常读取的其他差别 (AutoJs6 6.8.1)
+- `更新` [项目配置 (project.json)](projectConfig#usefeatures): useFeatures 一节与常见问题 "打包应用中 continuation 不可用" 改为打包应用也读取 useFeatures, 需要用 6.8.1 或更高版本的 APK Builder Template 插件打包, 更早版本打包的应用不读取, 重新打包后生效; "键名与读取规则" 补充 project.json 无法解析时的还原能识别顶层, launchConfig 与 build 段的全部键与别名, 不读取 node, bun 与 agent 段, 接受单引号与未加引号的键和值, 还原字符串与键名中的转义, 用段名别名写的段保存后保留原写法, 以及与正常读取的其他差别 (AutoJs6 6.8.1)
 
 - `更新` [项目配置 (project.json)](projectConfig#缺少权限时的表现): 补充 "缺少权限时的表现" 一节, 说明打包应用缺少对应的前台服务权限时, 截图 (images.requestScreenCapture), 网页的后台录音与后台录像, 以及 recorder 模块的录音不再启动前台服务, 改为报错并写明所缺的权限, 打包应用设置页的 "开机时" 开关在缺少 RECEIVE_BOOT_COMPLETED 时不可用; launchConfig.runOnBoot 一节补充该项为 true 时打包始终保留 RECEIVE_BOOT_COMPLETED, 常见问题增加 "打包应用同意截图授权后仍无法截图"; [运行时 API (Runtime APIs)](runtimeApis#打包权限与平台边界) 的 "打包权限与平台边界" 增加该节的链接 (AutoJs6 6.8.1)
 

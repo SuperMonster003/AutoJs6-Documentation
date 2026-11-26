@@ -1563,7 +1563,7 @@ importClass(
 
 模式名称忽略大小写, 并支持以下别名:
 
-- `auto`, `automatic`, `automatism`: 依次尝试 Shizuku, Root 和无障碍服务, 返回首个非空结果.
+- `auto`, `automatic`, `automatism`: 依次尝试 Shizuku, Root 和无障碍服务, 返回首个非空结果. 某个来源出错时 (如 Shizuku 用户服务已意外结束) 跳过该来源继续尝试下一个, 全部失败时返回空字符串, 不抛出异常 (**`6.8.1`**); 显式指定的模式出错时仍抛出异常.
 - `a11y`, `accessibility`: 使用无障碍服务最近监测到的信息.
 - `shizuku`: 使用 Shizuku 服务.
 - `root`: 使用 Root Shell.

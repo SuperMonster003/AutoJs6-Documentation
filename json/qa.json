@@ -125,7 +125,7 @@
         {
           "textRaw": "无响应与自动重启",
           "name": "无响应与自动重启",
-          "desc": "<p>AutoJs6 的主线程负责界面与悬浮窗. 主线程卡住或 AutoJs6 进程被系统冻结时, 界面没有反应, 悬浮窗停止刷新, 日志也不再更新. 下面两种情况的处理方式不同.</p>\n",
+          "desc": "<p>AutoJs6 的主线程负责界面与悬浮窗. 主线程卡住或 AutoJs6 进程被系统冻结时, 界面没有反应, 悬浮窗停止刷新, 日志也不再更新. 下面两种情况的处理方式不同. 进程在开启前台服务时被冻结或被禁止启动, 还会导致应用崩溃, 见 <a href=\"#前台服务启动超时\">前台服务启动超时</a>.</p>\n",
           "modules": [
             {
               "textRaw": "主线程无响应",
@@ -140,6 +140,13 @@
               "desc": "<p>部分系统会在息屏一段时间后冻结或挂起后台应用的进程. 冻结期间脚本无法运行, 悬浮窗与日志停在冻结前的状态. 这不是主线程无响应, AutoJs6 无法自行察觉或恢复, 直到系统解冻进程 (如重新打开 AutoJs6).</p>\n<p>AutoJs6 6.8.1 起, 进程解冻后会记录冻结的起始时间与时长 (不含设备深度睡眠), 显示在 &quot;无响应报告&quot; 页面的冻结记录中. 冻结只记录, 下次打开 AutoJs6 时不会提示.</p>\n<p>需要在息屏后保持运行时, 可在系统设置中解除对 AutoJs6 的后台限制, 包括 [ 允许自启动 / 忽略电池优化 / 允许后台高耗电 / 在最近任务中锁定 ] 等 (名称因系统而异), 并在 AutoJs6 主页侧拉菜单中开启 &quot;前台服务&quot;.</p>\n",
               "type": "module",
               "displayName": "进程被系统冻结"
+            },
+            {
+              "textRaw": "前台服务启动超时",
+              "name": "前台服务启动超时",
+              "desc": "<p>开启 &quot;前台服务&quot; (AutoJs6 主页侧拉菜单, 或打包应用设置页中的同名开关) 约 10 秒后应用崩溃, 崩溃日志的开头为:</p>\n<pre><code class=\"lang-text\">android.app.ForegroundServiceDidNotStartInTimeException: Context.startForegroundService() did not then call Service.startForeground(): ServiceRecord{... org.autojs.autojs.external.foreground.AppForegroundService}\n</code></pre>\n<p>Android 11 及以下的异常名为 <code>android.app.RemoteServiceException</code>, 消息相同.</p>\n<p>应用请求启动前台服务后, 须在系统规定的时限 (约 10 秒) 内调用 <code>startForeground()</code>, 否则系统抛出上述异常并结束应用. 第三方启动管理或冻结工具 (如 Shizuku Next 的 &quot;禁止启动&quot;, 绿色守护, 冰箱, 小黑屋) 以及部分厂商的省电策略, 会在这段时间内冻结或拦截应用进程, 使其来不及执行到 <code>startForeground()</code>. 该异常由系统在应用主线程的消息中抛出, 调用栈中没有 AutoJs6 的代码, 应用无法捕获, 也无法提前察觉.</p>\n<p>处理办法: 在这类工具与系统的省电设置中, 把 AutoJs6 (使用打包应用时为该应用) 加入例外, 不要冻结或禁止启动, 然后重新开启 &quot;前台服务&quot;. 系统设置中的后台限制可参阅上一节 <a href=\"#进程被系统冻结\">进程被系统冻结</a> <em><a href=\"http://issues.autojs6.com/592\"><code>issue #592</code></a></em>.</p>\n<blockquote>\n<p>注: 这与缺少前台服务权限无关. 打包应用缺少前台服务所需的权限时, 开启 &quot;前台服务&quot; 的表现见 <a href=\"projectConfig#始终保留的前台服务权限\">项目配置 &gt; 始终保留的前台服务权限</a>.</p>\n</blockquote>\n",
+              "type": "module",
+              "displayName": "前台服务启动超时"
             }
           ],
           "type": "module",

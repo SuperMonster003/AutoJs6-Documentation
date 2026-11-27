@@ -19,6 +19,8 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 从 AutoJs6 6.8.0 起, 本模块由外置 3-Maple Image 插件 (AutoJs6-Plugin-Three-Maple-Image) 3.4.0 及以上版本提供. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失, 被禁用或版本不兼容时, 方法会抛出 (或以 Promise 拒绝) `code` 为 `PLUGIN_UNAVAILABLE`, `PLUGIN_DISABLED` 或 `PLUGIN_INCOMPATIBLE` 的 [GalleryError](#c-galleryerror), 其消息以插件中心的本地化提示开头. [gallery.isAvailable](#m-isavailable) 可预先探测.
 
+打包应用: AutoJs6 6.8.1 起打包应用不再带本模块的实现, 无论设备上是否安装了 3-Maple Image 插件, 打包应用中的脚本都不能使用本模块. 打包应用中 `gallery` 仍然存在: [gallery.isAvailable](#m-isavailable) 返回 `false`, [gallery.isAvailableAsync](#m-isavailableasync) 兑现 `false`, 其余方法抛出 (或以 Promise 拒绝) `code` 为 `PACKAGED_APP_UNAVAILABLE` 的 [GalleryError](#c-galleryerror), 消息说明该功能只在 AutoJs6 中可用, 例如 `gallery.pick: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化).
+
 图片以文件路径指定, 相对路径按脚本工作目录解析 (与 [files.path](files#m-path) 相同), 不接受 `content://` 等 URI. 源文件由 AutoJs6 以只读方式打开后交给插件, 输出文件由 AutoJs6 写入: 先写入目标文件夹中的隐藏暂存文件, 回读确认是插件报告的图片后再改名为最终文件, 失败, 取消或超时时删除暂存文件. 插件不会得到任何路径, 因此脚本不能借助插件读写自身无权访问的文件; 选图结果也只保留脚本可读的图片.
 
 每个方法都有同步形态 `x(...)` 与异步形态 `xAsync(...)`, 二者参数与结果完全一致. 同步形态阻塞当前脚本线程直至得到结果或调用失败, 停止脚本会取消尚未完成的调用并关闭插件界面; 异步形态立即返回 [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise), 回调在脚本线程执行. [pick](#m-pick), [edit](#m-edit) 与 [convert](#m-convert) 的同步形态可能等待较长时间, 不能在 UI 线程调用 (抛出 `INVALID_ARGUMENT`), UI 模式中请使用对应的异步形态. 传给插件的参数会像 `JSON.stringify` 一样序列化, 函数与 `undefined` 值被忽略, 未知的选项键在此处以 `INVALID_ARGUMENT` 拒绝.
@@ -306,6 +308,7 @@ try {
 | PLUGIN_UNAVAILABLE | 插件缺失或绑定失败, 或插件进程在打开界面会话期间退出 |
 | PLUGIN_DISABLED | 插件已安装但在插件中心被禁用 |
 | PLUGIN_INCOMPATIBLE | 插件身份, 契约版本或要求的宿主版本不匹配, 或插件不提供所需功能 |
+| PACKAGED_APP_UNAVAILABLE | 脚本运行在打包应用中, 本模块只在 AutoJs6 中可用 (AutoJs6 6.8.1 起) |
 | FILE_NOT_FOUND | 路径不存在或不是文件 |
 | FILE_UNREADABLE | 文件无法读取, 或选中的图片没有文件路径 |
 | UNSUPPORTED_FORMAT | 插件无法打开该图片, 或无法写出所需格式 |

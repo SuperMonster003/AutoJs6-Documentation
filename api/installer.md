@@ -19,6 +19,8 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 从 AutoJs6 6.8.0 起, 此模块由外置 3-Setup Installer 插件提供. 使用前需在插件中心安装, 启用并授权兼容插件. [isAvailable](#m-isavailable) 和 [status](#p-status) 可用于探测插件; 插件缺失或不可用时, 实际操作抛出或以 Promise 拒绝 `code` 为 `PLUGIN_UNAVAILABLE` 的 [InstallerError](#c-installererror). 脚本 API 不会自动改走系统安装器.
 
+打包应用: AutoJs6 6.8.1 起打包应用不再带本模块的实现, 无论设备上是否安装了 3-Setup Installer 插件, 打包应用中的脚本都不能使用本模块. 打包应用中 `installer` 仍然存在: [isAvailable](#m-isavailable) 返回 `false`, [status](#p-status) 返回 `{ available: false, reason }`, [authorizer.available](#p-authorizer) 返回空数组, 其余方法 (包括 `authorizer.state` 与 `authorizer.request`) 抛出 (或以 Promise 拒绝) `code` 为 `PACKAGED_APP_UNAVAILABLE` 的 [InstallerError](#c-installererror), `retryable` 为 `false`, 消息说明该功能只在 AutoJs6 中可用, 例如 `installer.install: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化).
+
 `dhizuku`, 安装交互 `notification` 和默认安装器 `mode: 'persistent'` 需要宿主构建 5306 或更高版本, 以及声明对应能力的 3-Setup Installer 1.1.0 实现. 新宿主仍可连接 V1 插件, 不会向旧插件发送未知选项或新事务. 缺少 Dhizuku 能力时返回 `AUTHORIZER_UNAVAILABLE`; 缺少通知安装或持久默认能力时返回 `INVALID_ARGUMENT`. 插件正式发布与索引准入仍以 [插件路线图](https://github.com/SuperMonster003/AutoJs6-Plugin-Three-Setup-Installer/blob/master/ROADMAP.md) 为准, 本文不代表已完成远端发布或全部设备验收.
 
 高级安装选项需要宿主构建 5308+ 及 3-Setup Installer 1.2.0 对应能力, 在实际处理请求的同一插件连接上协商 V3 和 `advanced-install-options`. 未提供的新字段不发送; 显式 `false` 或 `'none'` 仍需要上述支持. 缺少能力时在提交操作前返回 `INVALID_ARGUMENT`.
@@ -173,7 +175,7 @@ AAB 可返回包名, 版本和模块信息, 但 `installable` 为 `false`. 安�
 
 - { [string](dataTypes#string)[] }
 
-返回插件报告为可用的授权方式, 取值来自 `'none'`, `'shizuku'`, `'root'` 和经 V2 协商的 `'dhizuku'`, 不包含 `'auto'`. "可用" 不等于服务已运行或已经授权, 需结合 `state` 查看. 此列表不表示插件设置中的自动选择优先级.
+返回插件报告为可用的授权方式, 取值来自 `'none'`, `'shizuku'`, `'root'` 和经 V2 协商的 `'dhizuku'`, 不包含 `'auto'`. "可用" 不等于服务已运行或已经授权, 需结合 `state` 查看. 此列表不表示插件设置中的自动选择优先级. AutoJs6 6.8.1 起, 打包应用中返回空数组.
 
 ### installer.authorizer.state(name?)
 
@@ -304,7 +306,7 @@ let setPersistentChosen = enabled => installer.setDefault(enabled, {
 | `contractVersion` | number | 可用时宿主与插件协商出的契约版本; 新宿主可使用 1 或 2 |
 | `reason` | string | 不可用时的原因, 可选 |
 
-这是同步查询. 插件不可用的原因以字段返回, 不使用操作方法的 `PLUGIN_UNAVAILABLE` 异常形态.
+这是同步查询. 插件不可用的原因以字段返回, 不使用操作方法的 `PLUGIN_UNAVAILABLE` 异常形态. AutoJs6 6.8.1 起, 打包应用中返回 `{ available: false, reason }`, `reason` 说明该功能只在 AutoJs6 中可用 (例如 `installer.status: only available in AutoJs6, not in packaged applications.`), 不含 `pluginVersion` 与 `contractVersion`.
 
 ## InstallSource
 
@@ -494,6 +496,7 @@ none/Dhizuku 的已安装签名查询仅限当前用户, Shizuku/Root 使用全�
 | 代码 | 含义 |
 | --- | --- |
 | `PLUGIN_UNAVAILABLE` | 插件缺失, 禁用, 未授权, 不兼容或连接不可用 |
+| `PACKAGED_APP_UNAVAILABLE` | 脚本运行在打包应用中, 本模块只在 AutoJs6 中可用 (AutoJs6 6.8.1 起) |
 | `INVALID_ARGUMENT` | 参数类型, 枚举, 形态或上限错误 |
 | `SOURCE_NOT_FOUND`, `SOURCE_UNREADABLE` | 来源不存在或无法读取 |
 | `UNSUPPORTED_FORMAT` | AAB 或其他不可安装格式 |

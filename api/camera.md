@@ -19,6 +19,8 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 从 AutoJs6 6.8.1 (构建 6641) 起, 本模块由外置 3-Prism Camera 插件 (AutoJs6-Plugin-Three-Prism-Camera) 1.0.0 及以上版本提供, 宿主不包含相机实现. 调用前需在插件中心安装并启用插件. 插件未安装时方法抛出 `code` 为 `PLUGIN_NOT_INSTALLED` 的 [CameraError](#c-cameraerror), 被禁用时为 `PLUGIN_DISABLED`, 插件要求更高版本的 AutoJs6 时为 `HOST_VERSION_TOO_LOW`. [camera.isAvailable](#m-isavailable) 可预先探测, 不会抛出.
 
+打包应用: AutoJs6 6.8.1 起打包应用不再带本模块的实现, 无论设备上是否安装了 3-Prism Camera 插件, 打包应用中的脚本都不能使用相机. 打包应用中 `camera` 仍然存在: [camera.isAvailable](#m-isavailable) 返回 `false`, 其余方法抛出 (Node.js 与 Bun 中以 Promise 拒绝) `code` 为 `PACKAGED_APP_UNAVAILABLE` 的 [CameraError](#c-cameraerror), 消息说明该功能只在 AutoJs6 中可用, 例如 `camera.open: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化).
+
 本模块在 Rhino 中注册为全局名称 `camera`, 并提供 `$camera` 别名, 二者指向同一对象. 本页的签名与同步返回值描述 Rhino. Node.js 主线程与 Worker 通过 `require('autojs6:camera')` (或 `$autojs.camera`) 使用, Bun 通过 `host.camera` (需授权 `camera.control`) 使用, 成员, 选项, 错误码与关闭原因相同, 但全部返回 Promise; 这些运行时没有可用于预览的 View, `preview` 与 `stopPreview` 以 `UNSUPPORTED` 拒绝, 照片用 `camera.recycle(image)` 回收. 参阅 [运行时 API](runtimeApis#执行方式).
 
 > **帧的生命周期**: [analyze](#m-analyze) 回调里的 `img` 只在回调执行期间有效, 回调返回后立即回收, 之后再访问会抛出 "图像已回收". 要在回调之外使用, 先调用 `img.clone()` 得到副本, 用完后自行 `recycle()`. 回调耗时超过帧间隔时新帧会被丢弃而不是排队, 丢弃数量见 `state().dropped` 与 `"dropped"` 事件.
@@ -276,6 +278,7 @@ if (shot === null) toastLog('已取消');
 | `PLUGIN_NOT_INSTALLED` | 未安装 3-Prism Camera 插件 |
 | `PLUGIN_DISABLED` | 插件已在插件中心停用 |
 | `HOST_VERSION_TOO_LOW` | 插件要求更高版本的 AutoJs6 |
+| `PACKAGED_APP_UNAVAILABLE` | 脚本运行在打包应用中, 本模块只在 AutoJs6 中可用 (AutoJs6 6.8.1 起) |
 | `PERMISSION_DENIED` | 插件没有相机权限, 可调用 [requestPermission](#m-requestpermission) |
 | `CAMERA_BUSY` | 其他会话或插件的取景页正在使用相机, `details.holder` 指出占用者 |
 | `CAMERA_UNAVAILABLE` | 没有符合 `facing` / `id` 的镜头, 或其他应用正在使用相机 |

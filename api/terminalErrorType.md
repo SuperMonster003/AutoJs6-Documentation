@@ -17,6 +17,7 @@
 | --- | --- |
 | PLUGIN_UNAVAILABLE | 插件缺失, 禁用, 未授权, 连接失败或进程消失 |
 | PLUGIN_INCOMPATIBLE | 契约版本或最低宿主版本不满足 |
+| PACKAGED_APP_UNAVAILABLE | 脚本运行在打包应用中, 终端只在 AutoJs6 中可用 (AutoJs6 6.8.1 起) |
 | INVALID_ARGUMENT | 参数类型, 选项键, 长度或调用线程不符合要求 |
 | SESSION_NOT_FOUND | 会话 ID 不存在 |
 | SESSION_LIMIT | 已达到 16 个并发会话 |

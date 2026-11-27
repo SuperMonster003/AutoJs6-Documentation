@@ -76,6 +76,8 @@ exp.test('hello');
 
 Bundled Libraries 插件不可用时, `require` 上述名称或读取 axios 等全局对象抛出代码为 `MODULE_NOT_FOUND` 的错误, 错误消息说明如何安装或开启.
 
+AutoJs6 6.8.1 起, 打包应用不再带 [Camera - 相机](camera), [Gallery - 相册](gallery), [Installer - 安装器](installer), [Terminal - 终端](terminal), [YOLO - 目标检测](yolo) 与 [插件工具](#插件工具) 的实现: 这些模块在打包应用中仍然存在, 状态查询返回 "不可用" (如 isAvailable 返回 `false`), 其余调用抛出代码为 `PACKAGED_APP_UNAVAILABLE` 的错误, 与设备上是否安装了对应插件无关, 详见各模块页.
+
 自 AutoJs6 6.8.1 起, Pinyin4j 插件 (1.4.0 及以上) 与 Java Libraries 插件 (1.0.0 及以上) 还导出 Java 包: 安装并启用后, 脚本可以照原名使用 Pinyin4j, Apache Commons Lang3, Apache Commons IO 与 Jackson 的 Java 类, 详见 [官方插件导出的 Java 包](scriptingJava#官方插件导出的-Java-包).
 
 [AutoJs4 Runtime](autojs4Runtime) 插件不提供脚本模块, 它为文件管理器增加 "使用 AutoJs4 运行" 入口.
@@ -194,6 +196,7 @@ AutoJs6 预置以下 JavaScript 内置对象扩展模块:
 - 图片参数接受 `"screen"` (当前屏幕), 文件路径或 [ImageWrapper](imageWrapperType) 对象; 文件参数接受文件路径; 目录参数接受目录路径, AutoJs6 把目录中的文件交给插件 (例如 YOLO 模型目录中的 model.json, model.ncnn.param 与 model.ncnn.bin). 路径按 [files.path](files#m-path) 解析. 使用 `"screen"` 时, Android 11 及以上且无障碍服务运行中使用无障碍截图, 否则需先调用 [images.requestScreenCapture](image#m-images-requestscreencapture-options).
 - 工具产生的文件 (如图片) 写入调用时 `outputs` 选项指定的路径.
 - 脚本可调用所有已在插件中心授权并启用的插件的工具, 包括用户授权 (非官方) 的插件.
+- 打包应用: AutoJs6 6.8.1 起打包应用不再带插件工具的实现, 无论设备上安装了哪些插件, [plugins.tools.list](#m-toolslist) 与 [plugins.tools.providers](#m-toolsproviders) 都返回空数组, [plugins.tools.call](#m-toolscall) 与 [plugins.tools.callAsync](#m-toolscallasync) 抛出 (或以 Promise 拒绝) `code` 为 `PACKAGED_APP_UNAVAILABLE` 的错误, 消息说明该功能只在 AutoJs6 中可用, 例如 `PACKAGED_APP_UNAVAILABLE: plugins.tools.call: only available in AutoJs6, not in packaged applications.` (说明部分随打包应用的语言变化). Node.js 与 Bun 中错误的 `code` 为 `ERR_AUTOJS6_PLUGIN_TOOLS_PACKAGED_APP_UNAVAILABLE`.
 
 ```js
 let tools = plugins.tools.list();

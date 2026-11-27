@@ -34,6 +34,8 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 当前主机只接受 `cpu` 设备和 `ultralytics-detect` 默认解码器. 具体模型兼容范围仍由所选 Provider 的能力及模型清单决定.
 
+打包应用: AutoJs6 6.8.1 起打包应用不再带本模块的实现, 无论设备上是否安装了 YOLO Provider 插件, 打包应用中的脚本都不能使用目标检测. 打包应用中 `yolo` 仍然存在, [yolo.load](#m-load) 抛出 (Node.js 与 Bun 中以 Promise 拒绝) `code` 为 `PACKAGED_APP_UNAVAILABLE` 的异常, `message` 以同一代码开头, 例如 `PACKAGED_APP_UNAVAILABLE: yolo.load: only available in AutoJs6, not in packaged applications.` (说明部分随打包应用的语言变化).
+
 ---
 
 <p style="font: bold 2em sans-serif; color: #FF7043">yolo</p>
@@ -192,5 +194,6 @@ YOLO Preview 错误是带 `code` 属性的异常, `message` 以同一个稳定�
 | `YOLO_SESSION_OPEN_FAILED` | 远程会话无法打开 |
 | `YOLO_DETECT_FAILED` | 检测调用或结果校验失败 |
 | `YOLO_SESSION_CLOSED` | 检测器或远程会话已关闭 |
+| `PACKAGED_APP_UNAVAILABLE` | 脚本运行在打包应用中, 本模块只在 AutoJs6 中可用 (AutoJs6 6.8.1 起) |
 
 脚本中可按 `error.code` 处理稳定分类, 但不应依赖完整错误文本.

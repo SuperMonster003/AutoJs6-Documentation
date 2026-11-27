@@ -19,6 +19,8 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 先在插件中心安装并启用 [3-Shell Terminal](https://github.com/SuperMonster003/AutoJs6-Plugin-Three-Shell-Terminal). 插件未安装, 被禁用, 未授权或连接失败时, 会话操作抛出 [TerminalError](terminalErrorType), 错误代码为 `PLUGIN_UNAVAILABLE`; 契约不兼容时为 `PLUGIN_INCOMPATIBLE`. 可用 [isAvailable](#m-isavailable) 预先探测.
 
+打包应用: AutoJs6 6.8.1 起打包应用不再带本模块的实现, 无论设备上是否安装了 3-Shell Terminal 插件, 打包应用中的脚本都不能使用终端. 打包应用中 `terminal` 仍然存在: [state](#m-state) 返回 `unavailable`, [isAvailable](#m-isavailable) 返回 `false`, [isAvailableAsync](#m-isavailableasync) 兑现 `false`, 其余方法 (包括 `env` 与 `npm.run`) 抛出 (或以 Promise 拒绝) 错误代码为 `PACKAGED_APP_UNAVAILABLE` 的 [TerminalError](terminalErrorType), 消息说明该功能只在 AutoJs6 中可用, 例如 `terminal.exec: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化).
+
 会话在插件进程中以插件自己的 UID 和权限运行. 它不继承宿主的存储授权, 不提供 root 或 Shizuku 权限. 与返回命令执行结果的 [shell()](shell) 不同, `terminal.exec()` 返回可显示, 输入和监听的 [TerminalSession](terminalSessionType). 需要一次性执行命令并读取结果时可使用 `shell()`; 需要持续交互或可见会话时使用 `terminal`.
 
 同步方法阻塞当前脚本线程, 不可在 Android UI 线程调用. 对应的 `Async` 方法返回 [Promise](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise), 结果和事件在发起调用的脚本线程交付. `session()` 和 `state()` 仅有同步形态. 同步终端等待期间仍会交付终端事件, 因此 `output` 监听器可以在 `waitFor()` 等待时调用 `write()`.
@@ -176,7 +178,7 @@ session.show();
 
 - <ins>**returns**</ins> { [string](dataTypes#string) }
 
-返回 `available`, `not_installed`, `disabled`, `incompatible` 或 `unavailable`. `disabled` 包含 Android 禁用, 插件中心禁用和未授权; `unavailable` 表示已安装但服务不能正常应答. 插件缺失不会因为缺失本身而抛出异常. 此方法没有 `stateAsync` 形态.
+返回 `available`, `not_installed`, `disabled`, `incompatible` 或 `unavailable`. `disabled` 包含 Android 禁用, 插件中心禁用和未授权; `unavailable` 表示已安装但服务不能正常应答. 插件缺失不会因为缺失本身而抛出异常. 此方法没有 `stateAsync` 形态. AutoJs6 6.8.1 起, 打包应用中返回 `unavailable`.
 
 ## [m] isAvailable
 

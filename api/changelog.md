@@ -115,6 +115,8 @@
 
 - `更新` [Python 运行时 (Python Runtime)](pythonRuntime#使用方式), [Lua 运行时 (Lua Runtime)](luaRuntime#使用方式), [Java 运行时 (Java Runtime)](javaRuntime#使用方式), [Kotlin 运行时 (Kotlin Runtime)](kotlinRuntime#使用方式) 与 [AutoJs4 运行时 (AutoJs4 Runtime)](autojs4Runtime#限制): 补充在打包应用中不可用: AutoJs6 6.8.1 起打包应用不再带这些插件的接入代码, 打包应用中的脚本运行 .py, .lua, .java 或 .kt 文件时报错, 说明该功能只在 AutoJs6 中可用 (AutoJs6 6.8.1)
 
+- `更新` [相机 (Camera)](camera), [相册 (Gallery)](gallery), [终端 (Terminal)](terminal), [目标检测 (YOLO)](yolo), [安装器 (Installer)](installer) 与 [插件 (Plugins)](plugins#插件工具) 的插件工具: 补充在打包应用中不可用: AutoJs6 6.8.1 起打包应用不再带这些模块的实现, 与设备上是否安装了对应插件无关; 这些模块在打包应用中仍然存在, 状态查询返回 "不可用" (如 isAvailable 返回 false, terminal.state 返回 unavailable), 其余调用抛出代码为 PACKAGED_APP_UNAVAILABLE 的错误, 说明该功能只在 AutoJs6 中可用; 各页的错误代码表与 [TerminalError](terminalErrorType) 加入该代码, [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 的 "打包应用中没有的 AutoJs6 页面与类" 一节也列出这些模块 (AutoJs6 6.8.1)
+
 - `更新` [脚本化 Java](scriptingJava#打包应用不包含的库): 补充 "打包应用不包含的库" 一节: AutoJs6 6.8.1 起 ZXing, ZXing Android Embedded, LicensesDialog, JDeferred, ColorPicker, AnimatedSvgView, Material Date Time Picker, Markwon, Prism4j, Retrofit, CommonMark, apksig 与 ApkSigner keystore reader 不再打进打包应用, 各库的 Java 包与在 AutoJs6 中的用途, 脚本用到时错误消息之后的说明, 以及在打包应用中让项目自带 ZXing 核心 jar 并用 runtime.loadJar 加载的做法; [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 的 "打包应用中没有的 AutoJs6 页面与类" 一节加入该节的链接 (AutoJs6 6.8.1)
 
 - `更新` [运行时 (Runtime)](runtime#m-loaddex): loadDex 补充在打包应用中照常可用, 与 "运行时 DEX 编译" 无关; loadJarWithR8 与 retraceR8Stack 补充在打包应用中不可用 (调用时抛出异常, 说明该功能只在 AutoJs6 中可用; 加载 jar 改用 loadJar); [控制台 (Console)](console#m-launch): launch 补充在打包应用中没有效果, 改用 app.startActivity('console') (AutoJs6 6.8.1)

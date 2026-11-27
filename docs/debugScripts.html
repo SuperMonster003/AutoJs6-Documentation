@@ -706,7 +706,8 @@ dap.configurations.javascript = {
 </code></pre>
 <p>在电脑上打开 <code>/path/to/scripts</code> 中的脚本, 用 <code>:lua require(&quot;dap&quot;).toggle_breakpoint()</code> 设置断点, <code>:lua require(&quot;dap&quot;).continue()</code> 选择 &quot;AutoJs6: attach&quot; 开始等待, 然后在手机上运行 <code>/sdcard/Scripts</code> 中的同名脚本. 停在断点后可以用 nvim-dap 的界面查看调用栈与变量.</p>
 <h3>JetBrains IDE (LSP4IJ)<span><a class="mark" href="#debugscripts_jetbrains_ide_lsp4ij" id="debugscripts_jetbrains_ide_lsp4ij">#</a></span></h3>
-<p>AutoJs6 JetBrains 插件将提供专用的调试配置; 在此之前可以用 <a href="https://plugins.jetbrains.com/plugin/23257-lsp4ij">LSP4IJ</a> 插件的通用 DAP 运行配置附加 (已用 LSP4IJ 0.21.0 与 IntelliJ IDEA 2025.2 实测):</p>
+<p><a href="https://github.com/SuperMonster003/AutoJs6-JetBrains-Plugin">AutoJs6 JetBrains 插件</a> 1.1.0 起提供专用的调试, 推荐使用: 安装 <a href="https://plugins.jetbrains.com/plugin/23257-lsp4ij">LSP4IJ</a> 插件 0.30.0 或更高版本后, 在编辑器右键菜单 <code>AutoJs6</code> 中选择 <code>Debug on AutoJs6</code> (IDE 为中文界面时显示为 &quot;在 AutoJs6 上调试&quot;), 或点击 <code>AutoJs6 Script</code> / <code>AutoJs6 Project</code> 运行配置的 Debug 按钮, 即可经 ADB, 局域网或 AutoJs6 的开发连接隧道调试, 不需要手写调试配置. 局域网的配对密钥保存在 IDE 的密码存储中; 带 JavaScript 调试器的 IDE (WebStorm, IntelliJ IDEA Ultimate) 使用自带的 JavaScript 断点, 并在调试 Node.js 脚本时自动附加. 用法见该插件 README 的 <a href="https://github.com/SuperMonster003/AutoJs6-JetBrains-Plugin#调试脚本">调试脚本</a> 一节.</p>
+<p>没有安装该插件时, 也可以用 LSP4IJ 插件的通用 DAP 运行配置附加 (已用 LSP4IJ 0.21.0 与 IntelliJ IDEA 2025.2 实测):</p>
 <ol>
 <li>安装 LSP4IJ 插件.</li>
 <li>菜单 Run &gt; Edit Configurations..., 添加 &quot;Debug Adapter Protocol&quot; 配置.</li>
@@ -726,7 +727,7 @@ dap.configurations.javascript = {
 <ol start="6">
 <li>在脚本中设置断点, 以 Debug 方式运行该配置, 然后在手机上运行同名脚本.</li>
 </ol>
-<p>IntelliJ IDEA Ultimate, WebStorm 等自带 JavaScript 调试的 IDE 中, 同一行只能放一种断点, 而自带的 JavaScript 断点总是优先, 在行号栏点出的都是 JavaScript 断点. LSP4IJ 只发送自己的 &quot;DAP Breakpoint&quot;, 于是附加成功后脚本不会停下, 一直运行到结束. 在这类 IDE 中, 先在 Settings &gt; Plugins 中停用 &quot;JavaScript Debugger&quot; 插件 (连同依赖它的插件) 并重启 IDE, 再重新设置断点; 停用后该 IDE 自带的 JavaScript 与 Node.js 调试也不可用. 不带 JavaScript 调试插件的 IDE (例如 Android Studio) 不受影响.</p>
+<p>使用通用 DAP 运行配置时, IntelliJ IDEA Ultimate, WebStorm 等自带 JavaScript 调试的 IDE 中, 同一行只能放一种断点, 而自带的 JavaScript 断点总是优先, 在行号栏点出的都是 JavaScript 断点. LSP4IJ 只发送自己的 &quot;DAP Breakpoint&quot;, 于是附加成功后脚本不会停下, 一直运行到结束. 在这类 IDE 中, 先在 Settings &gt; Plugins 中停用 &quot;JavaScript Debugger&quot; 插件 (连同依赖它的插件) 并重启 IDE, 再重新设置断点; 停用后该 IDE 自带的 JavaScript 与 Node.js 调试也不可用. 不带 JavaScript 调试插件的 IDE (例如 Android Studio) 不受影响; AutoJs6 JetBrains 插件的调试会转发 JavaScript 断点, 也不受影响.</p>
 <h3>配对密钥与令牌<span><a class="mark" href="#debugscripts_11" id="debugscripts_11">#</a></span></h3>
 <div class="signature"><ul>
 <li>经局域网连接时, 一台电脑第一次 <code>launch</code> / <code>attach</code> 之前手机会询问 (通知, 熄屏时的全屏确认页, 或插件首页待确认的卡片), 见 <a href="threeProbeDebugger.html#threeprobedebugger_5">安全</a>. 在手机上选择 &quot;允许并记住&quot; 后, 通用 DAP 客户端的调试控制台显示一行:</li>

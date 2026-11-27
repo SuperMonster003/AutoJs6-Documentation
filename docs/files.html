@@ -817,6 +817,7 @@ app.viewFile(&quot;/sdcard/1.txt&quot;);
 <h2>[m+] batchRename<span><a class="mark" href="#files_m_batchrename" id="files_m_batchrename">#</a></span></h2>
 <p>批量重命名文件与文件夹. 新名称按查找与替换, 正则表达式, 计数器, 日期时间, 随机值, 照片元数据及汉字转拼音等规则计算, 支持先预览方案, 逐项排除, 冲突处理, 命名预设与撤销.</p>
 <p>批量重命名由外置 Batch Rename 插件提供. 调用前, 必须安装并启用与当前 AutoJs6 版本兼容的 Batch Rename 插件. 未发现可用插件时, 调用将抛出 (异步形态以 Promise 拒绝) <code>code</code> 为 <code>PLUGIN_UNAVAILABLE</code>, <code>PLUGIN_DISABLED</code> 或 <code>PLUGIN_INCOMPATIBLE</code> 的 <a href="#files_batchrenameerror">BatchRenameError</a>. <a href="#files_files_batchrename_isavailable">files.batchRename.isAvailable</a> 可预先探测. 汉字转拼音 (<code>pinyin</code> 系列选项与 <code>${pinyin}</code> 变量), 照片元数据 (<code>metadata</code>) 及命名预设 (<code>preset</code>, <a href="#files_files_batchrename_presets">presets</a>, <a href="#files_files_batchrename_importpresets_json_importoptions">importPresets</a>) 需要 Batch Rename 1.1.0 及以上版本, 旧版本插件遇到时抛出 <code>PLUGIN_INCOMPATIBLE</code>.</p>
+<p>打包应用: AutoJs6 6.8.1 起打包应用不再带与 Batch Rename 插件对接的实现, 无论设备上是否安装了 Batch Rename 插件, 打包应用中的脚本都不能批量重命名. 打包应用中 <code>files.batchRename</code> 仍然存在, 历史成员在与 AutoJs6 相同的参数检查之后按撤销日志为空时的结果应答 (打包应用不产生重命名批次): <a href="#files_files_batchrename_isavailable">isAvailable</a> 返回 <code>false</code>, <a href="#files_files_batchrename_history_limit">history</a> 返回 <code>[]</code>, <a href="#files_files_batchrename_deletehistory_target">deleteHistory</a> 返回 <code>false</code>, <a href="#files_files_batchrename_clearhistory_options">clearHistory</a> 返回 <code>0</code>, <a href="#files_files_batchrename_undo_target">undo</a> 抛出 <code>UNDO_UNAVAILABLE</code>. 直接调用 <code>files.batchRename(paths, options)</code> 以及 plan, preview, apply, presets 与 importPresets 抛出 (异步形态以 Promise 拒绝) <code>code</code> 为 <code>PACKAGED_APP_UNAVAILABLE</code> 的 <a href="#files_batchrenameerror">BatchRenameError</a>, 消息说明该功能只在 AutoJs6 中可用, 例如 <code>files.batchRename.plan: only available in AutoJs6, not in packaged applications.</code> (文字随打包应用的语言变化). Node.js 与 Bun 中这些结果同样以 Promise 兑现或拒绝.</p>
 <p>插件只计算新名称; 枚举目标, 改名, 撤销日志及回收站均由 AutoJs6 完成. 文件管理器中的批量重命名 (多选工具栏, 文件夹菜单 &quot;批量重命名其中的项目&quot; 及重命名对话框 &quot;更多&quot; 菜单) 使用同一插件与同一撤销日志. 日志中的批次也可在 AutoJs6 的 &quot;重命名历史&quot; 页面中查看, 搜索, 撤销或删除 (入口: 文件管理器重命名对话框 &quot;更多&quot; 菜单 &gt; &quot;重命名历史&quot;).</p>
 <p>一次重命名分为两步: <a href="#files_files_batchrename_plan_paths_options">plan</a> 枚举目标并计算 <a href="#files_batchrenameplan">方案</a>, 不修改任何文件; <a href="#files_files_batchrename_apply_plan_applyoptions">apply</a> 执行方案并返回 <a href="#files_batchrenameresult">结果</a>. 直接调用 <code>files.batchRename(paths, options)</code> 等价于先 plan 再 apply. <a href="#files_files_batchrename_preview_item_options">preview</a> 只按名称试算新名称, 不访问文件.</p>
 <p><code>paths</code> 为路径字符串或其数组, 相对路径按脚本工作目录解析 (与 <a href="#files_m_path">files.path</a> 相同). 给出的每个路径都是深度为 0 的条目. 给出文件夹且 <code>includeSubfolders</code> 为 <code>true</code> (默认) 时, 其中的全部条目也会加入, 深度逐层加 1, 按深度优先的顺序排列, 同一文件夹内按名称排序 (不区分大小写). 符号链接不会被跟随或改名: 给出的路径不能是符号链接, 文件夹中的符号链接被跳过.</p>
@@ -2224,6 +2225,10 @@ plan.items.filter(it =&gt; it.metadataMissing).forEach(it =&gt; console.log(&#39
 <tr>
 <td>PLUGIN_INCOMPATIBLE</td>
 <td>插件与当前 AutoJs6 版本不兼容, 或插件版本过低, 不支持所用的选项或方法 (汉字转拼音, 照片元数据与命名预设需要 Batch Rename 1.1.0 及以上版本)</td>
+</tr>
+<tr>
+<td>PACKAGED_APP_UNAVAILABLE</td>
+<td>脚本运行在打包应用中, 批量重命名只在 AutoJs6 中可用 (AutoJs6 6.8.1 起)</td>
 </tr>
 <tr>
 <td>INVALID_OPTIONS</td>

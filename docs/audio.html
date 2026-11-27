@@ -481,6 +481,7 @@
 <li><a href="video.html#video_2">默认输出</a>: 加工结果默认写到 <code>/sdcard/Music/3-Slate Studio/</code>, 录音默认写到 <code>/sdcard/Music/AutoJs6/</code>.</li>
 <li><a href="video.html#video_3">任务, 进度与取消</a>, <a href="video.html#video_5">错误代码</a>, <a href="video.html#video_6">限制</a>.</li>
 </ul>
+<p>打包应用: 与 <a href="video.html">video</a> 模块相同, AutoJs6 6.8.1 起打包应用中的脚本只能录音, 不能加工音频, 无论设备上是否安装了 3-Slate Studio 插件. 打包应用中 <a href="#audio_m_record">audio.record</a> 与 AutoJs6 中相同, <a href="#audio_m_isavailable">audio.isAvailable</a> 返回 <code>false</code>, <a href="#audio_m_cancelall">audio.cancelAll</a> 返回 <code>0</code>, 其余方法抛出 (<code>Async</code> 形态以 Promise 拒绝, Node.js 与 Bun 中以 Promise 拒绝) <code>code</code> 为 <code>PACKAGED_APP_UNAVAILABLE</code> 的 <a href="#audio_c_mediastudioerror">MediaStudioError</a>, 消息说明该功能只在 AutoJs6 中可用, 例如 <code>audio.mix: only available in AutoJs6, not in packaged applications.</code> (文字随打包应用的语言变化).</p>
 <p>本模块在 Rhino 中注册为全局名称 <code>audio</code>, 并提供 <code>$audio</code> 别名, 二者指向同一对象. 本页的签名与同步返回值描述 Rhino; Node.js 与 Bun 见 <a href="video.html#video_node_js_bun">video 模块的 Node.js 与 Bun</a>.</p>
 <pre><code class="lang-js">let mixed = audio.mix([
     &#39;/sdcard/Music/voice.m4a&#39;,

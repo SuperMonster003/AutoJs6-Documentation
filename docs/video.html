@@ -615,6 +615,7 @@
 <!-- runtime-support:end -->
 <p><code>video</code> 模块用于在脚本中录屏, 以及借助 3-Slate Studio 插件加工视频: 按时间裁剪, 拼接, 变速, 缩放 / 旋转 / 裁切 / 翻转, 文字与图片叠加, 抽帧与缩略图, 转 GIF, 抽取或去除音轨, 转码, 多轨时间线合成 (转场, 叠加与字幕) 以及字幕烧录. 音频的录制与加工见 <a href="audio.html">音频 (Audio)</a>.</p>
 <p>本模块自 AutoJs6 6.8.1 起提供. 录屏 (<a href="#video_m_record">video.record</a>) 由 AutoJs6 自己完成, 不需要插件. 其余加工方法由外置的 3-Slate Studio 插件 (AutoJs6-Plugin-Three-Slate-Studio) 1.0.0 及以上版本执行: AutoJs6 检查参数并补全默认输出路径, 再把请求交给插件, 插件在自己的进程中编解码并写出文件. 插件缺失时加工方法抛出 (或以 Promise 拒绝) <code>code</code> 为 <code>PLUGIN_UNAVAILABLE</code> 的 <a href="#video_c_mediastudioerror">MediaStudioError</a>, 其消息为插件中心的本地化缺插件提示; 插件被禁用或未授权时为 <code>PLUGIN_DISABLED</code>; 插件版本或契约不兼容时为 <code>PLUGIN_INCOMPATIBLE</code>. <a href="#video_m_isavailable">video.isAvailable</a> 可预先探测. 插件的安装, 权限与界面见 <a href="threeSlateStudio.html">3-Slate Studio</a>.</p>
+<p>打包应用: AutoJs6 6.8.1 起打包应用不再带本模块与 3-Slate Studio 插件对接的实现, 无论设备上是否安装了 3-Slate Studio 插件, 打包应用中的脚本都不能加工视频, 录屏不受影响. 打包应用中 <code>video</code> 仍然存在: <a href="#video_m_record">video.record</a> 与 AutoJs6 中相同, <a href="#video_m_isavailable">video.isAvailable</a> 返回 <code>false</code>, <a href="#video_m_cancelall">video.cancelAll</a> 返回 <code>0</code>; <a href="#video_m_version">video.version</a>, <a href="#video_m_tasks">video.tasks</a>, 各加工方法与 <a href="#video_p_subtitles">video.subtitles</a> 的方法抛出 (<code>Async</code> 形态以 Promise 拒绝, Node.js 与 Bun 中以 Promise 拒绝) <code>code</code> 为 <code>PACKAGED_APP_UNAVAILABLE</code> 的 <a href="#video_c_mediastudioerror">MediaStudioError</a>, 消息说明该功能只在 AutoJs6 中可用, 例如 <code>video.trim: only available in AutoJs6, not in packaged applications.</code> (文字随打包应用的语言变化). Node.js 与 Bun 中 <code>isAvailable</code> 与 <code>cancelAll</code> 同样兑现 <code>false</code> 与 <code>0</code>. <a href="audio.html">audio</a> 模块相同.</p>
 <p>本模块在 Rhino 中注册为全局名称 <code>video</code>, 并提供 <code>$video</code> 别名, 二者指向同一对象. <a href="audio.html">audio</a> 模块与它共用任务表, 错误类型与参数约定. 本页的签名与同步返回值描述 Rhino; Node.js 与 Bun 见 <a href="#video_node_js_bun">Node.js 与 Bun</a>.</p>
 <pre><code class="lang-js">let clip = video.trim(&#39;/sdcard/Movies/a.mp4&#39;, { start: 2000, duration: 5000 });
 let gif = video.toGif(clip.path, { fps: 10, width: 480 });
@@ -2212,6 +2213,10 @@ video.subtitles.write(&#39;/sdcard/Movies/a.ass&#39;, cues);
 <tr>
 <td><code>PLUGIN_INCOMPATIBLE</code></td>
 <td>插件版本或契约与当前 AutoJs6 不兼容</td>
+</tr>
+<tr>
+<td><code>PACKAGED_APP_UNAVAILABLE</code></td>
+<td>脚本运行在打包应用中, 加工功能只在 AutoJs6 中可用 (AutoJs6 6.8.1 起); 录制不受影响</td>
 </tr>
 <tr>
 <td><code>INVALID_OPTIONS</code></td>

@@ -26,6 +26,8 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 本模块自 AutoJs6 6.8.1 起提供. 录屏 ([video.record](#m-record)) 由 AutoJs6 自己完成, 不需要插件. 其余加工方法由外置的 3-Slate Studio 插件 (AutoJs6-Plugin-Three-Slate-Studio) 1.0.0 及以上版本执行: AutoJs6 检查参数并补全默认输出路径, 再把请求交给插件, 插件在自己的进程中编解码并写出文件. 插件缺失时加工方法抛出 (或以 Promise 拒绝) `code` 为 `PLUGIN_UNAVAILABLE` 的 [MediaStudioError](#c-mediastudioerror), 其消息为插件中心的本地化缺插件提示; 插件被禁用或未授权时为 `PLUGIN_DISABLED`; 插件版本或契约不兼容时为 `PLUGIN_INCOMPATIBLE`. [video.isAvailable](#m-isavailable) 可预先探测. 插件的安装, 权限与界面见 [3-Slate Studio](threeSlateStudio).
 
+打包应用: AutoJs6 6.8.1 起打包应用不再带本模块与 3-Slate Studio 插件对接的实现, 无论设备上是否安装了 3-Slate Studio 插件, 打包应用中的脚本都不能加工视频, 录屏不受影响. 打包应用中 `video` 仍然存在: [video.record](#m-record) 与 AutoJs6 中相同, [video.isAvailable](#m-isavailable) 返回 `false`, [video.cancelAll](#m-cancelall) 返回 `0`; [video.version](#m-version), [video.tasks](#m-tasks), 各加工方法与 [video.subtitles](#p-subtitles) 的方法抛出 (`Async` 形态以 Promise 拒绝, Node.js 与 Bun 中以 Promise 拒绝) `code` 为 `PACKAGED_APP_UNAVAILABLE` 的 [MediaStudioError](#c-mediastudioerror), 消息说明该功能只在 AutoJs6 中可用, 例如 `video.trim: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化). Node.js 与 Bun 中 `isAvailable` 与 `cancelAll` 同样兑现 `false` 与 `0`. [audio](audio) 模块相同.
+
 本模块在 Rhino 中注册为全局名称 `video`, 并提供 `$video` 别名, 二者指向同一对象. [audio](audio) 模块与它共用任务表, 错误类型与参数约定. 本页的签名与同步返回值描述 Rhino; Node.js 与 Bun 见 [Node.js 与 Bun](#nodejs-与-bun).
 
 ```js
@@ -1066,6 +1068,7 @@ try {
 | `PLUGIN_UNAVAILABLE` | 没有安装 3-Slate Studio, 或无法连接 |
 | `PLUGIN_DISABLED` | 插件已安装, 但在插件中心被禁用或未授权 |
 | `PLUGIN_INCOMPATIBLE` | 插件版本或契约与当前 AutoJs6 不兼容 |
+| `PACKAGED_APP_UNAVAILABLE` | 脚本运行在打包应用中, 加工功能只在 AutoJs6 中可用 (AutoJs6 6.8.1 起); 录制不受影响 |
 | `INVALID_OPTIONS` | 选项未知, 类型或取值范围错误, 缺少参数, 或同步方法在 UI 线程调用; 消息写明键名 |
 | `LIMIT_EXCEEDED` | 超出上限 (输入个数, GIF 帧数, 抽帧数, 混音输入数, 时间线轨道与片段数, 字幕条目数), 共用屏幕捕获会话时的第二个录屏, 或请求过大 |
 | `TASK_LIMIT` | 本脚本已有 4 个未完成的加工任务 |

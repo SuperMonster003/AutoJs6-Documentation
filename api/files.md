@@ -283,6 +283,8 @@ app.viewFile("/sdcard/1.txt");
 
 批量重命名由外置 Batch Rename 插件提供. 调用前, 必须安装并启用与当前 AutoJs6 版本兼容的 Batch Rename 插件. 未发现可用插件时, 调用将抛出 (异步形态以 Promise 拒绝) `code` 为 `PLUGIN_UNAVAILABLE`, `PLUGIN_DISABLED` 或 `PLUGIN_INCOMPATIBLE` 的 [BatchRenameError](#批量重命名错误-batchrenameerror). [files.batchRename.isAvailable](#filesbatchrenameisavailable) 可预先探测. 汉字转拼音 (`pinyin` 系列选项与 `${pinyin}` 变量), 照片元数据 (`metadata`) 及命名预设 (`preset`, [presets](#filesbatchrenamepresets), [importPresets](#filesbatchrenameimportpresetsjson-importoptions)) 需要 Batch Rename 1.1.0 及以上版本, 旧版本插件遇到时抛出 `PLUGIN_INCOMPATIBLE`.
 
+打包应用: AutoJs6 6.8.1 起打包应用不再带与 Batch Rename 插件对接的实现, 无论设备上是否安装了 Batch Rename 插件, 打包应用中的脚本都不能批量重命名. 打包应用中 `files.batchRename` 仍然存在, 历史成员在与 AutoJs6 相同的参数检查之后按撤销日志为空时的结果应答 (打包应用不产生重命名批次): [isAvailable](#filesbatchrenameisavailable) 返回 `false`, [history](#filesbatchrenamehistorylimit) 返回 `[]`, [deleteHistory](#filesbatchrenamedeletehistorytarget) 返回 `false`, [clearHistory](#filesbatchrenameclearhistoryoptions) 返回 `0`, [undo](#filesbatchrenameundotarget) 抛出 `UNDO_UNAVAILABLE`. 直接调用 `files.batchRename(paths, options)` 以及 plan, preview, apply, presets 与 importPresets 抛出 (异步形态以 Promise 拒绝) `code` 为 `PACKAGED_APP_UNAVAILABLE` 的 [BatchRenameError](#批量重命名错误-batchrenameerror), 消息说明该功能只在 AutoJs6 中可用, 例如 `files.batchRename.plan: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化). Node.js 与 Bun 中这些结果同样以 Promise 兑现或拒绝.
+
 插件只计算新名称; 枚举目标, 改名, 撤销日志及回收站均由 AutoJs6 完成. 文件管理器中的批量重命名 (多选工具栏, 文件夹菜单 "批量重命名其中的项目" 及重命名对话框 "更多" 菜单) 使用同一插件与同一撤销日志. 日志中的批次也可在 AutoJs6 的 "重命名历史" 页面中查看, 搜索, 撤销或删除 (入口: 文件管理器重命名对话框 "更多" 菜单 > "重命名历史").
 
 一次重命名分为两步: [plan](#filesbatchrenameplanpaths-options) 枚举目标并计算 [方案](#批量重命名方案-batchrenameplan), 不修改任何文件; [apply](#filesbatchrenameapplyplan-applyoptions) 执行方案并返回 [结果](#批量重命名结果-batchrenameresult). 直接调用 `files.batchRename(paths, options)` 等价于先 plan 再 apply. [preview](#filesbatchrenamepreviewitem-options) 只按名称试算新名称, 不访问文件.
@@ -1150,6 +1152,7 @@ try {
 | PLUGIN_UNAVAILABLE | 未安装 Batch Rename 插件, 或无法连接插件 |
 | PLUGIN_DISABLED | 插件已安装, 但在插件中心被停用或未授权 |
 | PLUGIN_INCOMPATIBLE | 插件与当前 AutoJs6 版本不兼容, 或插件版本过低, 不支持所用的选项或方法 (汉字转拼音, 照片元数据与命名预设需要 Batch Rename 1.1.0 及以上版本) |
+| PACKAGED_APP_UNAVAILABLE | 脚本运行在打包应用中, 批量重命名只在 AutoJs6 中可用 (AutoJs6 6.8.1 起) |
 | INVALID_OPTIONS | 选项的类型或取值不合法, 正则表达式无法编译, apply 的参数不是 plan 返回的方案, 方案的条目被增删, 预设不存在, preview 的名称不合法或使用了 `metadata`, 预设文档无法识别, 或 deleteHistory / clearHistory 的参数不合法 |
 | INVALID_PATHS | `paths` 为空, 路径不存在, 为根目录或为符号链接 |
 | LIMIT_EXCEEDED | 超出条目, 文件夹, 名称数量, 层数, 文本长度, 随机值长度或预设文档长度上限, 或正则表达式匹配超时 |

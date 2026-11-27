@@ -20,6 +20,8 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 
 从 AutoJs6 6.8.1 起, 本模块由外置 3-Chime Alarm 插件 (AutoJs6-Plugin-Three-Chime-Alarm) 1.0.0 及以上版本提供. 闹钟的存储, 排程与响铃都在插件中完成: AutoJs6 没有运行, 被强行停止甚至被卸载时, 闹钟照常响铃. 调用前需在插件中心安装并启用与当前 AutoJs6 兼容的插件. 插件缺失时方法抛出 `code` 为 `PLUGIN_UNAVAILABLE` 的 [AlarmError](#c-alarmerror); 插件被禁用或未授权时为 `PLUGIN_DISABLED`; 插件版本或契约不兼容, 或插件未声明调用所需的功能时为 `PLUGIN_INCOMPATIBLE`. 计时器与秒表需要插件 1.1.0 及以上版本, 在插件 1.0.x 上调用抛出 `PLUGIN_INCOMPATIBLE`, 消息提示把 3-Chime Alarm 升级到 1.1.0 或更高版本. 节假日 ([alarms.holidays](#p-holidays) 与 [AlarmOptions](#alarmoptions) 的 `holidays`) 与 `beforeRing` 事件需要插件 1.2.0 及以上版本, 在更早的插件上调用抛出 `PLUGIN_INCOMPATIBLE`, 消息提示升级到 1.2.0 或更高版本. 关闭挑战 ([AlarmOptions](#alarmoptions) 的 `dismiss`) 需要插件 1.3.0 及以上版本, 在更早的插件上给出非 `null` 的 `dismiss` 抛出 `PLUGIN_INCOMPATIBLE`, 消息提示升级到 1.3.0 或更高版本. [alarms.isAvailable](#m-isavailable) 可预先探测. 插件本身可以作为独立的闹钟应用使用: 在不满足版本要求的 AutoJs6 上, 插件中心不能启用它, 本模块与它的 [插件工具](plugins#插件工具) 不可用, 但插件界面与系统时钟 Intent 的接收照常可用.
 
+打包应用: AutoJs6 6.8.1 起打包应用不再带本模块与 3-Chime Alarm 插件对接的实现, 无论设备上是否安装了 3-Chime Alarm 插件, 打包应用中的脚本都不能使用插件的闹钟, 计时器, 秒表, 节假日与铃声. 打包应用中 `alarms` 仍然存在: [alarms.system](#p-system) 与 [AlarmError](#c-alarmerror) 与 AutoJs6 中相同; [alarms.isAvailable](#m-isavailable) 返回 `false`, [alarms.currentEvent](#m-currentevent) 返回 `null`, [alarms.off](#m-off) 不移除任何监听 (打包应用中登记不了监听); 其余方法以及 [alarms.timers](#p-timers), [alarms.stopwatch](#p-stopwatch), [alarms.holidays](#p-holidays) 与 [alarms.ringtones](#p-ringtones) 的全部方法, 不论参数如何, 都抛出 (`holidays.refreshAsync` 以 Promise 拒绝) `code` 为 `PACKAGED_APP_UNAVAILABLE` 的 [AlarmError](#c-alarmerror), 消息说明该功能只在 AutoJs6 中可用, 例如 `alarms.add: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化).
+
 本模块在 Rhino 中注册为全局名称 `alarms`, 并提供 `$alarms` 别名, 二者指向同一对象. Node.js, Bun 与 Node.js Worker 不提供本模块; 这些运行时可以用 [engines.execScript](engines#m-execscript) 运行一个调用 `alarms` 的 Rhino 脚本.
 
 约定:
@@ -1594,6 +1596,7 @@ if (info !== null) {
 | `PLUGIN_UNAVAILABLE` | 未安装 3-Chime Alarm, 或插件不应答 |
 | `PLUGIN_DISABLED` | 插件已在插件中心停用或未授权 |
 | `PLUGIN_INCOMPATIBLE` | 插件版本或契约版本不兼容, 或插件未声明该调用所需的功能 (例如插件 1.0.x 上的 [alarms.timers](#p-timers) 与 [alarms.stopwatch](#p-stopwatch), 插件 1.1.0 上的 [alarms.holidays](#p-holidays), `holidays` 选项与 `beforeRing` 事件, 消息提示升级到 1.2.0; 插件 1.2.0 上非 `null` 的 `dismiss` 选项, 消息提示升级到 1.3.0) |
+| `PACKAGED_APP_UNAVAILABLE` | 脚本运行在打包应用中, 需要插件的部分只在 AutoJs6 中可用 (AutoJs6 6.8.1 起); [alarms.system](#p-system) 不受影响 |
 | `PERMISSION_REQUIRED` | 调用会留下启用的闹钟或运行中的计时器, 或要让计时器贪睡, 而插件没有精确闹钟权限 (Android 12 - 12L); `hint` 为 `alarms.openPlugin('permissions')`. 缺少通知或全屏通知权限不会让调用失败 |
 | `INVALID_OPTIONS` | 选项未知, 类型错误, 缺少必填项或超出取值范围 (包括计时器的时长); 对响铃中的计时器暂停, 继续, 加时或重置; 秒表不在运行中时记圈. 消息写明原因 |
 | `INVALID_RULE` | 重复规则格式错误或使用了不支持的部分 |

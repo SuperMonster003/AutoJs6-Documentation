@@ -24,6 +24,8 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 - [默认输出](video#默认输出): 加工结果默认写到 `/sdcard/Music/3-Slate Studio/`, 录音默认写到 `/sdcard/Music/AutoJs6/`.
 - [任务, 进度与取消](video#任务-进度与取消), [错误代码](video#错误代码), [限制](video#限制).
 
+打包应用: 与 [video](video) 模块相同, AutoJs6 6.8.1 起打包应用中的脚本只能录音, 不能加工音频, 无论设备上是否安装了 3-Slate Studio 插件. 打包应用中 [audio.record](#m-record) 与 AutoJs6 中相同, [audio.isAvailable](#m-isavailable) 返回 `false`, [audio.cancelAll](#m-cancelall) 返回 `0`, 其余方法抛出 (`Async` 形态以 Promise 拒绝, Node.js 与 Bun 中以 Promise 拒绝) `code` 为 `PACKAGED_APP_UNAVAILABLE` 的 [MediaStudioError](#c-mediastudioerror), 消息说明该功能只在 AutoJs6 中可用, 例如 `audio.mix: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化).
+
 本模块在 Rhino 中注册为全局名称 `audio`, 并提供 `$audio` 别名, 二者指向同一对象. 本页的签名与同步返回值描述 Rhino; Node.js 与 Bun 见 [video 模块的 Node.js 与 Bun](video#nodejs-与-bun).
 
 ```js

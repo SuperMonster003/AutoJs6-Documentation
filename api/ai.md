@@ -206,6 +206,8 @@ ai('Reply with OK').then((text) => {
 
 插件中心是唯一的启用和禁用入口, 宿主抽屉不再提供独立的 Agent 开关. 首次安装官方插件后自动启用且不弹出启用确认; 用户明确禁用的插件在更新后保持禁用. 脚本与插件独立界面在需要时自动建立连接, 自动连接不代替插件中心的启用授权, 不增加开机自启, 不重放已结束或被中断的任务. `status()` 只读取当前状态, 因此首次使用前的 `detached` 不表示插件未启用.
 
+打包应用: AutoJs6 6.8.1 起打包应用不再带 Rhino 的 `ai.agent` 与 3-Stove Agent 插件对接的实现, 无论设备上是否安装了 3-Stove Agent 插件, 打包应用中的 Rhino 脚本都不能提交或观察 Agent 任务. 打包应用中 `ai.agent` 仍然存在: [status](#aiagentstatus) 返回 `state` 为 `detached`, `queuedCount` 为 `0`, `errorCode` 为 `PACKAGED_APP_UNAVAILABLE` 的快照, `reason` 说明该功能只在 AutoJs6 中可用; [result](#aiagentresultvalue) 与 [context](#aiagentcontext) 与 AutoJs6 中相同; [run](#aiagentrungoal-options), [create](#aiagentcreateoptions) 与 [get](#aiagentgetid) 不论参数如何都抛出 `code` 为 `PACKAGED_APP_UNAVAILABLE` 的错误对象, [list](#aiagentlistfilter), [catalog](#aiagentcatalogquery) 与 [presets](#aiagentpresets) 返回以它拒绝的 Promise, 消息说明该功能只在 AutoJs6 中可用, 例如 `ai.agent.run: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化). Node.js 与 Bun 的 `ai.agent` 不受影响, 仍按 [打包应用的 Agent 授权](#打包应用的-agent-授权) 委托给已安装的 AutoJs6 执行.
+
 在 3-Stove Agent 任务台点 "连接 AutoJs6" 时, 若 AutoJs6 未在运行而连接请求没有送达 (例如 ColorOS 不允许其他应用在后台启动 AutoJs6), 3-Stove Agent 1.4.1 起会打开 AutoJs6 完成连接 (需要 AutoJs6 6.8.1); 打开任务台时的自动连接不会切换到 AutoJs6.
 
 3-Stove Agent 要求 Android 7.0 / API 24 或以上. 当前宿主模型代理使用 3-Stone AI 插件中的模型目录; 请先在该插件中配置在线模型或导入本地模型. 插件任务台与悬浮球共用界面中的模型选择, 脚本可通过任务选项指定目标. 其他 Provider 需要宿主另行集成, 不能仅通过 target 指定其组件.
@@ -297,6 +299,8 @@ run.result.then((result) => console.log(result.status, result.summary), console.
 | `REQUEST_DROPPED` | 插件发来的连接请求未通过身份校验, 或脚本目录设置无效 | 将 3-Stove Agent 更新到最新版本后重试 |
 
 插件恢复可用后 `reason` 随之清除; `state` 为 `failed` 时保留到下一次连接. 未列出的取值按缺失处理. 同一原因也会在插件发来的连接请求未完成时写入全局日志.
+
+在打包应用中 (AutoJs6 6.8.1 起), `errorCode` 固定为 `PACKAGED_APP_UNAVAILABLE`, `state` 固定为 `detached`, `reason` 为 `ai.agent: only available in AutoJs6, not in packaged applications.` (文字随打包应用的语言变化), 见 [ai.agent](#aiagent).
 
 ### ai.agent.result(value)
 

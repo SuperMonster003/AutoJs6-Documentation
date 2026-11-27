@@ -67,6 +67,7 @@
 - `更新` [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68#autojs6-安装包怎么选): "AutoJs6 安装包怎么选" 补充在 AutoJs6 进程内加载的插件 (如 OpenCV, ImageQuant 与 3-Block Compose) 需与 AutoJs6 进程的 ABI 一致, AutoJs6 6.8.1 起插件中心按进程的 ABI 为这类插件选择安装包, 以及插件详情菜单中的 "选择 ABI 下载安装": 手动指定要下载安装的 ABI, 不可用的项置灰并写明原因, 所选 ABI 按插件记住, 之后的更新沿用, 新版本没有所选 ABI 的安装包时本次按自动选择, 插件详情, 更新对话框与 "全部更新" 中都会说明, "全部更新" 对话框顶部还会列出这些插件; 也可改回 "自动"
 
 - `更新` [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68#一次装齐): 新增 "一次装齐" 一节, 说明插件安装向导的 "最小" 与 "标准" 配置各包含哪些插件 (Ace Editor, APK Builder Template 与 Offline Docs; 再加 OCR, 图像处理, Node.js Runtime, TypeScript Engine, 文件查看类插件, 3-Setup Installer, MCP Server 与 3-Stone AI), 以及 AutoJs6 6.8.1 起可用伴生包把插件清单与设置带到另一台设备
+- `更新` [AutoJs4 运行时 (AutoJs4 Runtime)](autojs4Runtime): 页首补充适用对象: 主要给从 Auto.js 4.x 迁移旧脚本的用户对照运行结果用, 只在 AutoJs6 中编写新脚本的一般用户不需要安装
 
 - `更新` [伴生包 (Companion Pack)](companionPack#从电脑部署): 新增 "从电脑部署" 一节, 说明电脑端命令行 autojs6-companion 经 adb 部署伴生包, 设备上不需要点按: 准备, 用法与常用选项, 部署的过程 (AutoJs6, 插件, 权限, 设置与文件), 设置分类的默认选择, 结果表与退出码, 安全说明; "安装插件的方式与点按次数" 改为说明设备上另有安装器时 AutoJs6 直接交给系统自带的安装器, 不再先弹出安装器的选择; "无障碍插件与受限设置" 补上先在无障碍设置中点按一次插件的步骤, 以及应用伴生包后结果页的提示与入口 (AutoJs6 6.8.1)
 

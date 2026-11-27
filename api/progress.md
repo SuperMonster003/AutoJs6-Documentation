@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-27 [AutoJs4 运行时 (AutoJs4 Runtime)](autojs4Runtime) 增补 (宿主 feedback-680 路线图 P30.3, Q148): 页首补充适用对象: AutoJs4 Runtime 主要给从 Auto.js 4.x 迁移旧脚本的用户对照运行结果用, 只在 AutoJs6 中编写新脚本的一般用户不需要安装 (与插件简介, 插件说明的改写一致).
+
 2026-11-27 [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68#一次装齐) 增补 (宿主 feedback-680 路线图 P30.2, AutoJs6 6.8.1): 新增 "一次装齐" 一节: 插件安装向导顶部的 "配置" 中, "最小" 包含 Ace Editor, APK Builder Template 与 Offline Docs, "标准" (默认) 在此之上再加 OCR 与图像处理 (ML Kit OCR, Paddle OCR PP-OCRv5 与 PP-OCRv6, Rapid OCR PP-OCRv6, OpenCV, 3-Maple Image), Node.js Runtime, TypeScript Engine, 文件管理器中查看文件用的插件 (APK Inspector, 3-Stack Archive, HTML Previewer, Markdown Previewer, MediaInfo), 3-Setup Installer, MCP Server 与 3-Stone AI, "全部" 为向导列出的全部官方插件; 选好后仍可增减, 常用的选择可以保存为新配置; AutoJs6 6.8.1 起可以用 [伴生包 (Companion Pack)](companionPack) 把插件清单与设置带到另一台设备. 页首的说明随之补充. 更新日志加一条.
 
 2026-11-27 [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68#autojs6-安装包怎么选) 增补 (宿主 feedback-680 路线图 P31.7, Q179, AutoJs6 6.8.1): "选择 ABI 下载安装" 一段补充: 新版本没有所选 ABI 的安装包而本次按自动选择时, 插件详情, 更新对话框与 "全部更新" 中都会说明, "全部更新" 对话框顶部还会列出这些插件. changelog 中该节的条目同样补充.

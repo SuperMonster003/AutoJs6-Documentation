@@ -2,7 +2,7 @@
 
 <!-- type=misc -->
 
-AutoJs4 运行时是一个独立安装的 AutoJs6 插件 ([AutoJs6-Plugin-AutoJs4-Runtime](https://github.com/SuperMonster003/AutoJs6-Plugin-AutoJs4-Runtime)), 它内嵌 [AutoJs4](https://github.com/SuperMonster003/AutoJs4) 的脚本引擎 (Auto.js 4.1.1 Alpha2 的克隆, Rhino 1.7.7.2, OpenCV 3.4.3), 使 AutoJs6 的文件管理器可以用 AutoJs4 引擎运行一个脚本并对照结果, 无需另外安装 AutoJs4. 本页面自 AutoJs6 6.8.0 (构建 5334) 起适用.
+AutoJs4 运行时是一个独立安装的 AutoJs6 插件 ([AutoJs6-Plugin-AutoJs4-Runtime](https://github.com/SuperMonster003/AutoJs6-Plugin-AutoJs4-Runtime)), 它内嵌 [AutoJs4](https://github.com/SuperMonster003/AutoJs4) 的脚本引擎 (Auto.js 4.1.1 Alpha2 的克隆, Rhino 1.7.7.2, OpenCV 3.4.3), 使 AutoJs6 的文件管理器可以用 AutoJs4 引擎运行一个脚本并对照结果, 无需另外安装 AutoJs4. 它主要给从 Auto.js 4.x 迁移旧脚本的用户对照运行结果用, 只在 AutoJs6 中编写新脚本的一般用户不需要安装. 本页面自 AutoJs6 6.8.0 (构建 5334) 起适用.
 
 本页面不是脚本 API. AutoJs4 运行时没有新增任何全局对象或模块, 脚本内容不需要为它做任何修改.
 

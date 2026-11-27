@@ -500,6 +500,7 @@
 <!-- runtime-support:end -->
 <p><code>camera</code> 模块用于在脚本中使用 3-Prism Camera 插件的相机能力: 拍照 (可直接存为 JPEG 文件), 连续取帧做识别 (例如配合 <a href="ocr.html">ocr</a>, <a href="barcode.html">barcode</a> 或 YOLO 物体检测), 在 ui 布局或悬浮窗的 SurfaceView 中显示预览, 以及手电, 闪光, 变焦, 曝光与对焦控制. 相机由插件打开, 帧经共享内存交给 AutoJs6, 画面与照片只在插件和 AutoJs6 之间传递.</p>
 <p>从 AutoJs6 6.8.1 (构建 6641) 起, 本模块由外置 3-Prism Camera 插件 (AutoJs6-Plugin-Three-Prism-Camera) 1.0.0 及以上版本提供, 宿主不包含相机实现. 调用前需在插件中心安装并启用插件. 插件未安装时方法抛出 <code>code</code> 为 <code>PLUGIN_NOT_INSTALLED</code> 的 <a href="#camera_c_cameraerror">CameraError</a>, 被禁用时为 <code>PLUGIN_DISABLED</code>, 插件要求更高版本的 AutoJs6 时为 <code>HOST_VERSION_TOO_LOW</code>. <a href="#camera_m_isavailable">camera.isAvailable</a> 可预先探测, 不会抛出.</p>
+<p>打包应用: AutoJs6 6.8.1 起打包应用不再带本模块的实现, 无论设备上是否安装了 3-Prism Camera 插件, 打包应用中的脚本都不能使用相机. 打包应用中 <code>camera</code> 仍然存在: <a href="#camera_m_isavailable">camera.isAvailable</a> 返回 <code>false</code>, 其余方法抛出 (Node.js 与 Bun 中以 Promise 拒绝) <code>code</code> 为 <code>PACKAGED_APP_UNAVAILABLE</code> 的 <a href="#camera_c_cameraerror">CameraError</a>, 消息说明该功能只在 AutoJs6 中可用, 例如 <code>camera.open: only available in AutoJs6, not in packaged applications.</code> (文字随打包应用的语言变化).</p>
 <p>本模块在 Rhino 中注册为全局名称 <code>camera</code>, 并提供 <code>$camera</code> 别名, 二者指向同一对象. 本页的签名与同步返回值描述 Rhino. Node.js 主线程与 Worker 通过 <code>require(&#39;autojs6:camera&#39;)</code> (或 <code>$autojs.camera</code>) 使用, Bun 通过 <code>host.camera</code> (需授权 <code>camera.control</code>) 使用, 成员, 选项, 错误码与关闭原因相同, 但全部返回 Promise; 这些运行时没有可用于预览的 View, <code>preview</code> 与 <code>stopPreview</code> 以 <code>UNSUPPORTED</code> 拒绝, 照片用 <code>camera.recycle(image)</code> 回收. 参阅 <a href="runtimeApis.html#runtimeapis">运行时 API</a>.</p>
 <blockquote>
 <p><strong>帧的生命周期</strong>: <a href="#camera_m_analyze">analyze</a> 回调里的 <code>img</code> 只在回调执行期间有效, 回调返回后立即回收, 之后再访问会抛出 &quot;图像已回收&quot;. 要在回调之外使用, 先调用 <code>img.clone()</code> 得到副本, 用完后自行 <code>recycle()</code>. 回调耗时超过帧间隔时新帧会被丢弃而不是排队, 丢弃数量见 <code>state().dropped</code> 与 <code>&quot;dropped&quot;</code> 事件.</p>
@@ -763,6 +764,10 @@ if (shot === null) toastLog(&#39;已取消&#39;);
 <tr>
 <td><code>HOST_VERSION_TOO_LOW</code></td>
 <td>插件要求更高版本的 AutoJs6</td>
+</tr>
+<tr>
+<td><code>PACKAGED_APP_UNAVAILABLE</code></td>
+<td>脚本运行在打包应用中, 本模块只在 AutoJs6 中可用 (AutoJs6 6.8.1 起)</td>
 </tr>
 <tr>
 <td><code>PERMISSION_DENIED</code></td>

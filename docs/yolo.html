@@ -435,6 +435,7 @@
 <li>模型目录包含可读的 <code>model.json</code>, <code>model.ncnn.param</code> 和 <code>model.ncnn.bin</code> 三个普通文件.</li>
 </ul>
 <p>当前主机只接受 <code>cpu</code> 设备和 <code>ultralytics-detect</code> 默认解码器. 具体模型兼容范围仍由所选 Provider 的能力及模型清单决定.</p>
+<p>打包应用: AutoJs6 6.8.1 起打包应用不再带本模块的实现, 无论设备上是否安装了 YOLO Provider 插件, 打包应用中的脚本都不能使用目标检测. 打包应用中 <code>yolo</code> 仍然存在, <a href="#yolo_m_load">yolo.load</a> 抛出 (Node.js 与 Bun 中以 Promise 拒绝) <code>code</code> 为 <code>PACKAGED_APP_UNAVAILABLE</code> 的异常, <code>message</code> 以同一代码开头, 例如 <code>PACKAGED_APP_UNAVAILABLE: yolo.load: only available in AutoJs6, not in packaged applications.</code> (说明部分随打包应用的语言变化).</p>
 <hr>
 <p style="font: bold 2em sans-serif; color: #FF7043">yolo</p>
 
@@ -590,6 +591,10 @@ model.ncnn.bin
 <tr>
 <td><code>YOLO_SESSION_CLOSED</code></td>
 <td>检测器或远程会话已关闭</td>
+</tr>
+<tr>
+<td><code>PACKAGED_APP_UNAVAILABLE</code></td>
+<td>脚本运行在打包应用中, 本模块只在 AutoJs6 中可用 (AutoJs6 6.8.1 起)</td>
 </tr>
 </tbody>
 </table>

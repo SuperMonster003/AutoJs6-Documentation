@@ -598,6 +598,7 @@ exp.test(&#39;hello&#39;);
 </tbody>
 </table>
 <p>Bundled Libraries 插件不可用时, <code>require</code> 上述名称或读取 axios 等全局对象抛出代码为 <code>MODULE_NOT_FOUND</code> 的错误, 错误消息说明如何安装或开启.</p>
+<p>AutoJs6 6.8.1 起, 打包应用不再带 <a href="camera.html">Camera - 相机</a>, <a href="gallery.html">Gallery - 相册</a>, <a href="installer.html">Installer - 安装器</a>, <a href="terminal.html">Terminal - 终端</a>, <a href="yolo.html">YOLO - 目标检测</a> 与 <a href="#plugins_7">插件工具</a> 的实现: 这些模块在打包应用中仍然存在, 状态查询返回 &quot;不可用&quot; (如 isAvailable 返回 <code>false</code>), 其余调用抛出代码为 <code>PACKAGED_APP_UNAVAILABLE</code> 的错误, 与设备上是否安装了对应插件无关, 详见各模块页.</p>
 <p>自 AutoJs6 6.8.1 起, Pinyin4j 插件 (1.4.0 及以上) 与 Java Libraries 插件 (1.0.0 及以上) 还导出 Java 包: 安装并启用后, 脚本可以照原名使用 Pinyin4j, Apache Commons Lang3, Apache Commons IO 与 Jackson 的 Java 类, 详见 <a href="scriptingJava.html#scriptingjava_java_2">官方插件导出的 Java 包</a>.</p>
 <p><a href="autojs4Runtime.html">AutoJs4 Runtime</a> 插件不提供脚本模块, 它为文件管理器增加 &quot;使用 AutoJs4 运行&quot; 入口.</p>
 <p><a href="threeProbeDebugger.html">3-Probe Debugger</a> 插件也不提供脚本模块, 它让电脑上的 VS Code, JetBrains IDE, Neovim 等调试器调试设备上的脚本, 见 <a href="debugScripts.html">调试脚本 (Debug Scripts)</a>.</p>
@@ -685,6 +686,7 @@ plugins.extendAll();
 <li>图片参数接受 <code>&quot;screen&quot;</code> (当前屏幕), 文件路径或 <a href="imageWrapperType.html">ImageWrapper</a> 对象; 文件参数接受文件路径; 目录参数接受目录路径, AutoJs6 把目录中的文件交给插件 (例如 YOLO 模型目录中的 model.json, model.ncnn.param 与 model.ncnn.bin). 路径按 <a href="files.html#files_m_path">files.path</a> 解析. 使用 <code>&quot;screen&quot;</code> 时, Android 11 及以上且无障碍服务运行中使用无障碍截图, 否则需先调用 <a href="image.html#image_m_images_requestscreencapture_options">images.requestScreenCapture</a>.</li>
 <li>工具产生的文件 (如图片) 写入调用时 <code>outputs</code> 选项指定的路径.</li>
 <li>脚本可调用所有已在插件中心授权并启用的插件的工具, 包括用户授权 (非官方) 的插件.</li>
+<li>打包应用: AutoJs6 6.8.1 起打包应用不再带插件工具的实现, 无论设备上安装了哪些插件, <a href="#plugins_m_tools_list">plugins.tools.list</a> 与 <a href="#plugins_m_tools_providers">plugins.tools.providers</a> 都返回空数组, <a href="#plugins_m_tools_call">plugins.tools.call</a> 与 <a href="#plugins_m_tools_callasync">plugins.tools.callAsync</a> 抛出 (或以 Promise 拒绝) <code>code</code> 为 <code>PACKAGED_APP_UNAVAILABLE</code> 的错误, 消息说明该功能只在 AutoJs6 中可用, 例如 <code>PACKAGED_APP_UNAVAILABLE: plugins.tools.call: only available in AutoJs6, not in packaged applications.</code> (说明部分随打包应用的语言变化). Node.js 与 Bun 中错误的 <code>code</code> 为 <code>ERR_AUTOJS6_PLUGIN_TOOLS_PACKAGED_APP_UNAVAILABLE</code>.</li>
 </ul>
 <pre><code class="lang-js">let tools = plugins.tools.list();
 tools.forEach(t =&gt; console.log(t.name, &#39;-&#39;, t.description));

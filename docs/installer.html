@@ -465,6 +465,7 @@
 <!-- runtime-support:end -->
 <p><code>installer</code> 模块用于安装, 更新, 卸载和检查 Android 应用, 并查询授权方式, 设备用户和默认安装器. 全局对象别名为 <code>$installer</code>.</p>
 <p>从 AutoJs6 6.8.0 起, 此模块由外置 3-Setup Installer 插件提供. 使用前需在插件中心安装, 启用并授权兼容插件. <a href="#installer_m_isavailable">isAvailable</a> 和 <a href="#installer_p_status">status</a> 可用于探测插件; 插件缺失或不可用时, 实际操作抛出或以 Promise 拒绝 <code>code</code> 为 <code>PLUGIN_UNAVAILABLE</code> 的 <a href="#installer_c_installererror">InstallerError</a>. 脚本 API 不会自动改走系统安装器.</p>
+<p>打包应用: AutoJs6 6.8.1 起打包应用不再带本模块的实现, 无论设备上是否安装了 3-Setup Installer 插件, 打包应用中的脚本都不能使用本模块. 打包应用中 <code>installer</code> 仍然存在: <a href="#installer_m_isavailable">isAvailable</a> 返回 <code>false</code>, <a href="#installer_p_status">status</a> 返回 <code>{ available: false, reason }</code>, <a href="#installer_p_authorizer">authorizer.available</a> 返回空数组, 其余方法 (包括 <code>authorizer.state</code> 与 <code>authorizer.request</code>) 抛出 (或以 Promise 拒绝) <code>code</code> 为 <code>PACKAGED_APP_UNAVAILABLE</code> 的 <a href="#installer_c_installererror">InstallerError</a>, <code>retryable</code> 为 <code>false</code>, 消息说明该功能只在 AutoJs6 中可用, 例如 <code>installer.install: only available in AutoJs6, not in packaged applications.</code> (文字随打包应用的语言变化).</p>
 <p><code>dhizuku</code>, 安装交互 <code>notification</code> 和默认安装器 <code>mode: &#39;persistent&#39;</code> 需要宿主构建 5306 或更高版本, 以及声明对应能力的 3-Setup Installer 1.1.0 实现. 新宿主仍可连接 V1 插件, 不会向旧插件发送未知选项或新事务. 缺少 Dhizuku 能力时返回 <code>AUTHORIZER_UNAVAILABLE</code>; 缺少通知安装或持久默认能力时返回 <code>INVALID_ARGUMENT</code>. 插件正式发布与索引准入仍以 <a href="https://github.com/SuperMonster003/AutoJs6-Plugin-Three-Setup-Installer/blob/master/ROADMAP.md">插件路线图</a> 为准, 本文不代表已完成远端发布或全部设备验收.</p>
 <p>高级安装选项需要宿主构建 5308+ 及 3-Setup Installer 1.2.0 对应能力, 在实际处理请求的同一插件连接上协商 V3 和 <code>advanced-install-options</code>. 未提供的新字段不发送; 显式 <code>false</code> 或 <code>&#39;none&#39;</code> 仍需要上述支持. 缺少能力时在提交操作前返回 <code>INVALID_ARGUMENT</code>.</p>
 <p>宿主构建 5312+ 可协商 V3 的 <code>source-profiles</code> 能力, 让宿主安装入口和脚本使用插件设置中的 <a href="#installer">来源配置文件</a>. 旧宿主或未声明该能力的插件保持原请求行为, 不应用远端来源配置. 此扩展不增加脚本方法.</p>
@@ -577,7 +578,7 @@ console.log(installer.status);
 <ul>
 <li>{ <span class="type"><a href="dataTypes.html#datatypes_string">string</a>[]</span> }</li>
 </ul>
-<p>返回插件报告为可用的授权方式, 取值来自 <code>&#39;none&#39;</code>, <code>&#39;shizuku&#39;</code>, <code>&#39;root&#39;</code> 和经 V2 协商的 <code>&#39;dhizuku&#39;</code>, 不包含 <code>&#39;auto&#39;</code>. &quot;可用&quot; 不等于服务已运行或已经授权, 需结合 <code>state</code> 查看. 此列表不表示插件设置中的自动选择优先级.</p>
+<p>返回插件报告为可用的授权方式, 取值来自 <code>&#39;none&#39;</code>, <code>&#39;shizuku&#39;</code>, <code>&#39;root&#39;</code> 和经 V2 协商的 <code>&#39;dhizuku&#39;</code>, 不包含 <code>&#39;auto&#39;</code>. &quot;可用&quot; 不等于服务已运行或已经授权, 需结合 <code>state</code> 查看. 此列表不表示插件设置中的自动选择优先级. AutoJs6 6.8.1 起, 打包应用中返回空数组.</p>
 <h3>installer.authorizer.state(name?)<span><a class="mark" href="#installer_installer_authorizer_state_name" id="installer_installer_authorizer_state_name">#</a></span></h3>
 <div class="signature"><ul>
 <li><strong>[ name = &#39;auto&#39; ]</strong> { <span class="type"><a href="dataTypes.html#datatypes_string">string</a></span> } - <code>&#39;auto&#39;</code>, <code>&#39;none&#39;</code>, <code>&#39;shizuku&#39;</code>, <code>&#39;root&#39;</code> 或 <code>&#39;dhizuku&#39;</code></li>
@@ -715,7 +716,7 @@ console.log(installer.status);
 </tr>
 </tbody>
 </table>
-<p>这是同步查询. 插件不可用的原因以字段返回, 不使用操作方法的 <code>PLUGIN_UNAVAILABLE</code> 异常形态.</p>
+<p>这是同步查询. 插件不可用的原因以字段返回, 不使用操作方法的 <code>PLUGIN_UNAVAILABLE</code> 异常形态. AutoJs6 6.8.1 起, 打包应用中返回 <code>{ available: false, reason }</code>, <code>reason</code> 说明该功能只在 AutoJs6 中可用 (例如 <code>installer.status: only available in AutoJs6, not in packaged applications.</code>), 不含 <code>pluginVersion</code> 与 <code>contractVersion</code>.</p>
 <h2>InstallSource<span><a class="mark" href="#installer_installsource" id="installer_installsource">#</a></span></h2>
 <p>普通来源为路径字符串, <code>java.io.File</code> 或 <code>android.net.Uri</code>. 字符串可使用本地路径, <code>file://</code> 或 <code>content://</code>; 不支持 HTTP 等其他 URI 协议. 相对路径按脚本工作目录解析, 不会修改文件名中的空格或 Unicode 字符. <code>content://</code> 必须具有有效提供方且调用时可读, 脚本负责已有的读取权限.</p>
 <p>一个应用的显式分包集合写作 <code>{ splits: [source1, source2] }</code>, 至少 1 个, 至多 64 个文件. 顶层数组表示 1 至 32 个独立应用, 其中每项可为普通来源或分包集合. 嵌套数组不表示分包, 会被拒绝.</p>
@@ -1145,6 +1146,10 @@ console.log(installer.status);
 <tr>
 <td><code>PLUGIN_UNAVAILABLE</code></td>
 <td>插件缺失, 禁用, 未授权, 不兼容或连接不可用</td>
+</tr>
+<tr>
+<td><code>PACKAGED_APP_UNAVAILABLE</code></td>
+<td>脚本运行在打包应用中, 本模块只在 AutoJs6 中可用 (AutoJs6 6.8.1 起)</td>
 </tr>
 <tr>
 <td><code>INVALID_ARGUMENT</code></td>

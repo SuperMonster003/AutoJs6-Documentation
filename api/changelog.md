@@ -81,6 +81,8 @@
 - `更新` [伴生包 (Companion Pack)](companionPack#在-jetbrains-ide-中使用): 新增 "在 JetBrains IDE 中使用" 一节, 说明 AutoJs6 JetBrains 插件 1.0.0 的三条伴生包命令 (检查, 部署到设备, 制作, 分别对应命令行的 inspect, deploy 与 build), 菜单与右键菜单入口, 需要另装 Node.js 22 与命令行 autojs6-companion 1.1.0, 输出写入 AutoJs6 Log 的 "伴生包" 标签, 密码输入, 制作时须手动输入插件名称且部署时不显示按设备的进度 (两者计划在插件以后的版本提供), 同一时间只运行一个任务, 以及 "取消" 只停止等待; "制作伴生包" 与 "从电脑部署" 加指向它的链接; [综述 (Overview)](overview) 的 "使用 PC 开发" 加入 AutoJs6 JetBrains 插件, [项目配置 (project.json)](projectConfig) 的运行要求同时提及 JetBrains 插件
 - `更新` [伴生包 (Companion Pack)](companionPack#取消部署): 按命令行 autojs6-companion 1.2.0 补充: 新增 "取消部署" 一节 (按 Ctrl+C 或向标准输入写入 cancel 后, 正在进行的步骤做完即停止, 未开始的部分列为已取消, 退出码 32, 再次部署可补齐其余部分, 再按一次 Ctrl+C 立即退出); "从电脑部署" 与 "在电脑上制作" 的选项表补充 --events, 用于以 JSON 行输出进度与结果 (此时密码只经环境变量 AUTOJS6_COMPANION_PASSWORD 提供); "在电脑上制作" 补充 plugins 命令, 用于列出官方插件索引中可用的插件名称, 以及制作时的取消
 
+- `更新` [伴生包 (Companion Pack)](companionPack#在-jetbrains-ide-中使用): "在 JetBrains IDE 中使用" 一节按 AutoJs6 JetBrains 插件 1.1.0 更新: 命令行 autojs6-companion 为 1.2.0 或更新版本时, 制作可从官方插件索引的列表中勾选插件 (可筛选, 显示说明, 包名, ABI 与所需的 AutoJs6 版本, 列表中没有的插件另行输入), 部署按设备显示进度 (已结束的台数与每台设备正在进行的步骤), 取消改为安全取消 (部署在当前步骤完成后停止, 未开始的部分列为已取消, 再次部署可补齐; 制作在写出伴生包之前停止, 不留下文件; 不提供强行结束); 命令行为 1.1.0 时保持插件 1.0.0 的做法
+
 - `更新` [控制台 (Console)](console#p-restoredentrycount): 补充 restoredEntryCount 属性, 即日志页从 AutoJs6 上一个进程恢复的日志条目数 (读取期间为 null), 脚本中的 console 读取始终为 0 (AutoJs6 6.8.1)
 
 - `更新` [Shizuku](shizuku#p-state): 补充 state 各字段的含义 (isRunning 即已收到 Shizuku 服务端的 Binder, 收到之前 hasPermission 总为 false), 读取 state 时在后台绑定用户服务, "等待 Shizuku 可用" 一节 (轮询 state 或直接执行一次命令, 无需 auto.restart) 以及 Shizuku 不可用时执行命令的报错顺序 (AutoJs6 6.8.1)

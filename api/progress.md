@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-11-27 [调试脚本 (Debug Scripts)](debugScripts#jetbrains-ide-lsp4ij) 增补 (3-Probe 路线图 P9.4, AutoJs6 JetBrains 插件 1.1.0): "JetBrains IDE (LSP4IJ)" 一节改为推荐 AutoJs6 JetBrains 插件 1.1.0 起提供的专用调试 (需要 LSP4IJ 0.30.0 或更高版本, 经 ADB, 局域网或开发连接隧道, 带 JavaScript 调试器的 IDE 使用自带的断点并自动附加 Node.js 脚本), 链接到该插件 README 的 "调试脚本" 一节; LSP4IJ 的通用 DAP 运行配置保留, 作为没有安装该插件时的办法.
+
 2026-11-27 [相机 (Camera)](camera), [相册 (Gallery)](gallery), [终端 (Terminal)](terminal), [目标检测 (YOLO)](yolo), [安装器 (Installer)](installer) 与 [插件 (Plugins)](plugins#插件工具) 增补 (宿主 inrt-slim 路线图 P6.25, D54 / D56 / D64 / D65, AutoJs6 6.8.1): 各页加一段 "打包应用": AutoJs6 6.8.1 起打包应用不再带这些模块与插件工具的实现, 与设备上是否安装了对应插件无关; 模块在打包应用中仍然存在, 状态查询返回 "不可用" (isAvailable 一类返回 `false`, `terminal.state` 返回 `unavailable`, `installer.status` 返回 `{ available: false, reason }`, `installer.authorizer.available` 与 `plugins.tools.list` / `providers` 返回空数组), 其余调用抛出 (Node.js 与 Bun 中以 Promise 拒绝) `code` 为 `PACKAGED_APP_UNAVAILABLE` 的错误, 消息说明该功能只在 AutoJs6 中可用. 各页错误代码表与 [TerminalError](terminalErrorType) 加入该代码; [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类) 的替代做法加入 "插件提供的部分模块" 一条.
 
 2026-11-27 [AutoJs4 运行时 (AutoJs4 Runtime)](autojs4Runtime) 增补 (宿主 feedback-680 路线图 P30.3, Q148): 页首补充适用对象: AutoJs4 Runtime 主要给从 Auto.js 4.x 迁移旧脚本的用户对照运行结果用, 只在 AutoJs6 中编写新脚本的一般用户不需要安装 (与插件简介, 插件说明的改写一致).

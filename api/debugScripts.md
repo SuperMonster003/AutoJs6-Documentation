@@ -206,7 +206,9 @@ dap.configurations.javascript = {
 
 ### JetBrains IDE (LSP4IJ)
 
-AutoJs6 JetBrains 插件将提供专用的调试配置; 在此之前可以用 [LSP4IJ](https://plugins.jetbrains.com/plugin/23257-lsp4ij) 插件的通用 DAP 运行配置附加 (已用 LSP4IJ 0.21.0 与 IntelliJ IDEA 2025.2 实测):
+[AutoJs6 JetBrains 插件](https://github.com/SuperMonster003/AutoJs6-JetBrains-Plugin) 1.1.0 起提供专用的调试, 推荐使用: 安装 [LSP4IJ](https://plugins.jetbrains.com/plugin/23257-lsp4ij) 插件 0.30.0 或更高版本后, 在编辑器右键菜单 `AutoJs6` 中选择 `Debug on AutoJs6` (IDE 为中文界面时显示为 "在 AutoJs6 上调试"), 或点击 `AutoJs6 Script` / `AutoJs6 Project` 运行配置的 Debug 按钮, 即可经 ADB, 局域网或 AutoJs6 的开发连接隧道调试, 不需要手写调试配置. 局域网的配对密钥保存在 IDE 的密码存储中; 带 JavaScript 调试器的 IDE (WebStorm, IntelliJ IDEA Ultimate) 使用自带的 JavaScript 断点, 并在调试 Node.js 脚本时自动附加. 用法见该插件 README 的 [调试脚本](https://github.com/SuperMonster003/AutoJs6-JetBrains-Plugin#调试脚本) 一节.
+
+没有安装该插件时, 也可以用 LSP4IJ 插件的通用 DAP 运行配置附加 (已用 LSP4IJ 0.21.0 与 IntelliJ IDEA 2025.2 实测):
 
 1. 安装 LSP4IJ 插件.
 2. 菜单 Run > Edit Configurations..., 添加 "Debug Adapter Protocol" 配置.
@@ -227,7 +229,7 @@ AutoJs6 JetBrains 插件将提供专用的调试配置; 在此之前可以用 [L
 
 6. 在脚本中设置断点, 以 Debug 方式运行该配置, 然后在手机上运行同名脚本.
 
-IntelliJ IDEA Ultimate, WebStorm 等自带 JavaScript 调试的 IDE 中, 同一行只能放一种断点, 而自带的 JavaScript 断点总是优先, 在行号栏点出的都是 JavaScript 断点. LSP4IJ 只发送自己的 "DAP Breakpoint", 于是附加成功后脚本不会停下, 一直运行到结束. 在这类 IDE 中, 先在 Settings > Plugins 中停用 "JavaScript Debugger" 插件 (连同依赖它的插件) 并重启 IDE, 再重新设置断点; 停用后该 IDE 自带的 JavaScript 与 Node.js 调试也不可用. 不带 JavaScript 调试插件的 IDE (例如 Android Studio) 不受影响.
+使用通用 DAP 运行配置时, IntelliJ IDEA Ultimate, WebStorm 等自带 JavaScript 调试的 IDE 中, 同一行只能放一种断点, 而自带的 JavaScript 断点总是优先, 在行号栏点出的都是 JavaScript 断点. LSP4IJ 只发送自己的 "DAP Breakpoint", 于是附加成功后脚本不会停下, 一直运行到结束. 在这类 IDE 中, 先在 Settings > Plugins 中停用 "JavaScript Debugger" 插件 (连同依赖它的插件) 并重启 IDE, 再重新设置断点; 停用后该 IDE 自带的 JavaScript 与 Node.js 调试也不可用. 不带 JavaScript 调试插件的 IDE (例如 Android Studio) 不受影响; AutoJs6 JetBrains 插件的调试会转发 JavaScript 断点, 也不受影响.
 
 ### 配对密钥与令牌
 

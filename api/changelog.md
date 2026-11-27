@@ -55,6 +55,8 @@
 
 - `更新` [调试 (Debugging)](debugging#事件): 补充 "UI 线程上的暂停" 说明: 在代码编辑器中调试时, UI 线程 (如 "ui" 脚本的主体与界面事件回调) 停下后立即自动继续 (先触发 pause 事件, 随即触发 resume 事件), 编辑器提示停下的位置, 其他线程不随之暂停, 也无法在该处查看变量; 经 3-Probe Debugger 连接的调试器可以让 UI 线程停下并查看变量, 暂停默认至多 60 秒后自动继续; resume 事件的触发时机随之补充 (AutoJs6 6.8.1)
 
+- `更新` [调试脚本 (Debug Scripts)](debugScripts#jetbrains-ide-lsp4ij): "JetBrains IDE (LSP4IJ)" 一节改为推荐 AutoJs6 JetBrains 插件 1.1.0 起提供的专用调试 (需要 LSP4IJ 0.30.0 或更高版本): 在编辑器右键菜单 "AutoJs6" 中或从运行配置的 Debug 按钮开始, 经 ADB, 局域网或 AutoJs6 的开发连接隧道调试, 不需要手写调试配置, 局域网的配对密钥保存在 IDE 的密码存储中, 带 JavaScript 调试器的 IDE 使用自带的 JavaScript 断点, 并在调试 Node.js 脚本时自动附加; LSP4IJ 的通用 DAP 运行配置保留, 作为没有安装该插件时的办法
+
 - `更新` [插件 (Plugins)](plugins#插件设置页入口): 补充 "插件设置页入口" 一节, 说明插件中心的插件设置页按 meta-data `org.autojs.plugin.SETTINGS_ACTION`, MCP Server 与 3-Shell Terminal 原有的设置页 action 的顺序打开插件自身的设置页, 以及 meta-data 的写法与对 Activity 的要求 (AutoJs6 6.8.1)
 
 - `更新` [从 6.7 升级到 6.8 (Upgrade to 6.8)](upgradeTo68#插件安装失败怎么办): "插件安装失败怎么办" 补充 AutoJs6 6.8.1 插件中心的下载与安装方式: 进度, 失败原因与 "已下载" 标记显示在插件的列表项中, 自动重试与再次下载都从中断处继续, 取消安装或安装失败后保留的安装包再次点按即可安装, 无需重新下载 (7 天未使用时删除, 可在 "安装包缓存" 中清理), 以及需要改装较低的配套版本时 "重新安装" 的过程

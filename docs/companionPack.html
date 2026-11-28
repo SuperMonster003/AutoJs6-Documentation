@@ -811,7 +811,7 @@ autojs6-companion inspect lab.aj6pack
 </ul>
 <hr>
 <h2>在 JetBrains IDE 中使用<span><a class="mark" href="#companionpack_jetbrains_ide" id="companionpack_jetbrains_ide">#</a></span></h2>
-<p><a href="https://github.com/SuperMonster003/AutoJs6-JetBrains-Plugin">AutoJs6 JetBrains 插件</a> 1.0.0 起提供三条伴生包命令, 可在 IntelliJ IDEA, WebStorm, PyCharm, Android Studio 等基于 IntelliJ 平台 2024.2 或更新版本的 IDE 中使用. 插件调用电脑端命令行 <code>autojs6-companion</code> 完成检查, 部署与制作, 规则与 <a href="#companionpack_7">从电脑部署</a> 及 <a href="#companionpack_15">在电脑上制作</a> 相同.</p>
+<p><a href="https://github.com/SuperMonster003/AutoJs6-JetBrains-Plugin">AutoJs6 JetBrains 插件</a> 1.0.0 起提供三条伴生包命令, 可在 IntelliJ IDEA, WebStorm, PyCharm, Android Studio 等基于 IntelliJ 平台 2024.2 或更新版本的 IDE 中使用. 插件调用电脑端命令行 <code>autojs6-companion</code> 完成检查, 部署与制作, 规则与 <a href="#companionpack_7">从电脑部署</a> 及 <a href="#companionpack_15">在电脑上制作</a> 相同. 插件 1.1.0 起, 命令行为 1.2.0 或更新版本时, 制作可从官方插件索引的列表中勾选插件, 部署按设备显示进度, 取消改为与 <a href="#companionpack_11">取消部署</a> 相同的安全取消.</p>
 <table>
 <thead>
 <tr>
@@ -830,18 +830,18 @@ autojs6-companion inspect lab.aj6pack
 </tr>
 <tr>
 <td>&quot;伴生包: 制作&quot; (Companion Pack: Make)</td>
-<td>输入插件的名称或包名, 可再加入设置 (设备上导出的设置归档或伴生包), 权限, 文件夹, AutoJs6 安装包与名称, 选择保存位置后写出并自动检查, 相当于 <code>build</code></td>
+<td>从官方插件索引的列表中勾选插件 (可以不选; 可按标题, 名称或包名筛选, 选中一项时显示它的说明, 包名, ABI 与所需的 AutoJs6 版本), 列表中没有的插件或要指定版本时在 &quot;其他插件&quot; (Other plugins) 中输入名称或包名; 命令行为 1.1.0 或读不到列表时改为直接输入插件的名称或包名. 可再加入设置 (设备上导出的设置归档或伴生包), 权限, 文件夹, AutoJs6 安装包与名称, 选择保存位置后写出并自动检查, 相当于 <code>build</code></td>
 </tr>
 </tbody>
 </table>
 <p>说明:</p>
 <ul>
-<li>准备: 电脑上需要 Node.js 22 或更新版本, 以及用 <code>npm install -g autojs6-companion</code> 安装的命令行 (1.1.0 或更新版本). 插件默认在 PATH 中查找命令行, 也可以在 IDE 设置的 AutoJs6 页中指定它的路径. 部署的目标设备上需要 AutoJs6 6.8.1 或更新版本, 较旧时该设备失败并提示升级.</li>
+<li>准备: 电脑上需要 Node.js 22 或更新版本, 以及用 <code>npm install -g autojs6-companion</code> 安装的命令行 (1.1.0 或更新版本; 插件列表, 按设备显示的进度与安全取消需要 1.2.0 或更新版本, 已装旧版时用 <code>npm install -g autojs6-companion@latest</code> 升级). 插件默认在 PATH 中查找命令行, 也可以在 IDE 设置的 AutoJs6 页中指定它的路径. 部署的目标设备上需要 AutoJs6 6.8.1 或更新版本, 较旧时该设备失败并提示升级.</li>
 <li>三条命令在菜单 &quot;工具&quot; (Tools) &gt; &quot;AutoJs6&quot; &gt; &quot;伴生包&quot; (Companion Pack) 中; 项目视图与编辑器标签上 <code>.aj6pack</code> 文件的右键菜单也有 &quot;检查&quot; 与 &quot;部署到设备&quot;.</li>
 <li>输出写入 &quot;AutoJs6 Log&quot; 工具窗口的 &quot;伴生包&quot; (Companion Pack) 标签.</li>
 <li>伴生包含加密部分时询问密码, 留空则跳过加密部分. 密码只用于本次部署, 经环境变量交给命令行, 不显示, 不记录, 也不保存.</li>
-<li>插件 1.0.0 中, 制作需要手动输入插件的名称或包名, 部署的进度行原样显示, 不显示百分比与按设备的进度; 从官方插件索引的列表中挑选插件与按设备显示进度计划在插件以后的版本提供.</li>
-<li>同一时间只运行一个伴生包任务. &quot;取消&quot; 只停止等待, 设备上的部署会继续到结束, 结果照常写入输出标签.</li>
+<li>进度: 命令行为 1.2.0 或更新版本时, 部署的进度条显示已结束的台数与每台设备正在进行的步骤 (下载, 安装, 交给 AutoJs6, 应用), 制作时显示正在下载与写入的内容. 插件 1.0.0, 或命令行为 1.1.0 时, 进度行原样写入输出标签, 不显示百分比与按设备的进度, 制作需要手动输入插件的名称或包名.</li>
+<li>同一时间只运行一个伴生包任务. 命令行为 1.2.0 或更新版本时, 进度上的 &quot;取消&quot; 是安全取消: 部署在当前步骤完成后停止 (进行中的安装做完, AutoJs6 已经开始的任务等它结束), 未开始的设备与步骤在输出标签中列为已取消, 再次部署即可补齐; 制作在写出伴生包之前停止, 不留下文件 (已完成的下载留在命令行的包缓存中). 停止期间进度显示 &quot;正在停止&quot;, 不能再次取消, IDE 也不提供强行结束. 插件 1.0.0, 或命令行为 1.1.0 时, &quot;取消&quot; 只停止等待, 设备上的部署会继续到结束, 结果照常写入输出标签.</li>
 </ul>
 <hr>
 <h2>密码与加密部分<span><a class="mark" href="#companionpack_16" id="companionpack_16">#</a></span></h2>

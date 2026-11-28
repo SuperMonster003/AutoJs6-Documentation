@@ -113,7 +113,7 @@
 
 - `更新` [项目配置 (project.json)](projectConfig#打包内容): 补充 "打包内容" 一节与 locales, accessibilityService, notificationListenerService 三个键, 说明打包页的 "保留语言", "系统服务" 与 "运行时 DEX 编译" (libs 中的 Runtime DEX Compilation): 可只保留部分界面语言 (列出每种语言不保留时约减少的体积), 可不声明无障碍服务或通知监听服务 (此时相关功能抛出错误), 打包应用默认不带 DEX 编译器而项目内的 jar 与 aar 在打包时已转换为 DEX, 只有运行时才得到的 class jar 需要勾选, 以及源码调用 loadJar 等时的预检提示, 均需要 APK Builder Template 插件 1.3.0 及以上; 常见问题补充两条; [运行时](runtime#m-loadjar) 的 loadJar 与 loadAar 同步说明打包应用中的加载 (AutoJs6 6.8.1)
 
-- `更新` [项目配置 (project.json)](projectConfig#打包内容): "打包内容" 一节补充 AutoJs6 6.8.1 的模板比此前约小 11 MiB 及其构成 (默认不带 DEX 编译器约 6.4 MiB, 不再带只供 AutoJs6 使用的界面代码, 资源与文字约 4.8 MiB), 已有项目重新打包时的结果 (保留全部语言并声明两项服务, 但不再带 DEX 编译器), 用早于 1.3.0 的插件打包时这几项不起作用, 以及插件所带的运行时缺少 DEX 编译器时的提示; locales 的体积表改为当前模板的数值 (各语言 0.11 - 0.26 MiB, 只保留简体中文与英文时约小 1.5 MiB), 并说明语言标签写错时打包失败 (AutoJs6 6.8.1)
+- `更新` [项目配置 (project.json)](projectConfig#打包内容): "打包内容" 一节补充 AutoJs6 6.8.1 的模板比此前约小 16.6 MiB 及其构成 (默认不带 DEX 编译器约 6.4 MiB, 不再带只供 AutoJs6 使用的界面代码, 资源与文字约 4.8 MiB, 不再带只供 AutoJs6 使用的其余代码与库约 5.6 MiB), 已有项目重新打包时的结果 (保留全部语言并声明两项服务, 但不再带 DEX 编译器), 用早于 1.3.0 的插件打包时这几项不起作用, 以及插件所带的运行时缺少 DEX 编译器时的提示; locales 的体积表改为当前模板的数值 (各语言 0.07 - 0.16 MiB, 只保留简体中文与英文时约小 0.96 MiB), 并说明语言标签写错时打包失败 (AutoJs6 6.8.1)
 
 - `更新` [疑难解答 (Q & A)](qa#打包应用中没有的-autojs6-页面与类): 补充 "打包应用中没有的 AutoJs6 页面与类" 一节: 打包应用不含 AutoJs6 自身的页面, 桌面小部件, 快捷方式, 快捷设置磁贴与 Tasker 插件, AutoJs6 6.8.1 起这些功能的代码, 资源与文字也不再打进打包应用, 按类名引用 AutoJs6 的界面类时得到的是 Java 包对象 (可用 typeof 判断), 以及打开页面, console.launch, 布局分析, 运行时编译 (TypeScript 与 R8), 打包与其他语言脚本引擎 (Python, Lua, QuickJS, Java 与 Kotlin) 的替代做法 (AutoJs6 6.8.1)
 

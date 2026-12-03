@@ -35,7 +35,7 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 ---
 
 <aside class="doc-status doc-status--incomplete" data-marked-by="SuperMonster003" data-marked-on="2022-10-22">
-<p><strong>文档状态:</strong> 此章节仍在补充或完善中.</p>
+<p><strong>文档状态:</strong> 此章节未完成, 项目已停止维护.</p>
 </aside>
 
 events 模块提供了监听手机通知, 按键, 触摸的接口. 您可以用他配合自动操作函数完成自动化工作.

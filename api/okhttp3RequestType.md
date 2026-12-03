@@ -3,7 +3,7 @@
 ---
 
 <aside class="doc-status doc-status--incomplete" data-marked-by="SuperMonster003" data-marked-on="2023-03-02">
-<p><strong>文档状态:</strong> 此章节仍在补充或完善中.</p>
+<p><strong>文档状态:</strong> 此章节未完成, 项目已停止维护.</p>
 </aside>
 
 [okhttp3.Request](https://square.github.io/okhttp/3.x/okhttp/okhttp3/Request.html) 别名.

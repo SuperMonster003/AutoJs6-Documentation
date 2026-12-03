@@ -45,7 +45,7 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 ---
 
 <aside class="doc-status doc-status--incomplete" data-marked-by="SuperMonster003" data-marked-on="2022-10-22">
-<p><strong>文档状态:</strong> 此章节仍在补充或完善中.</p>
+<p><strong>文档状态:</strong> 此章节未完成, 项目已停止维护.</p>
 </aside>
 
 files 模块提供了一些常见的文件处理, 包括文件读写, 移动, 复制, 删掉等.
@@ -750,7 +750,7 @@ log(jsFiles);
     * "w": 只写文本模式. 该模式下只能对文件执行 **文本** 覆盖写入操作.
     * "a": 附加文本模式. 该模式下将会把写入的文本附加到文件末尾.
     * "rw": 随机读写文本模式. 该模式下将会把写入的文本附加到文件末尾.<br>
-      目前暂不支持二进制模式, 随机读写模式.
+      不支持二进制模式, 随机读写模式.
 - **encoding** { [string](dataTypes#string) } 字符编码.
 - **bufferSize** { [number](dataTypes#number) } 文件读写的缓冲区大小.
 

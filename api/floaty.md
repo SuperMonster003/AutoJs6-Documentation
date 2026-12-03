@@ -30,7 +30,7 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 ---
 
 <aside class="doc-status doc-status--incomplete" data-marked-by="SuperMonster003" data-marked-on="2022-10-22">
-<p><strong>文档状态:</strong> 此章节仍在补充或完善中.</p>
+<p><strong>文档状态:</strong> 此章节未完成, 项目已停止维护.</p>
 </aside>
 
 floaty 模块提供了悬浮窗的相关函数, 可以在屏幕上显示自定义悬浮窗, 控制悬浮窗大小, 位置等.

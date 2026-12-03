@@ -17,7 +17,7 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 ---
 
 <aside class="doc-status doc-status--incomplete" data-marked-by="SuperMonster003" data-marked-on="2023-10-30">
-<p><strong>文档状态:</strong> 此章节仍在补充或完善中.</p>
+<p><strong>文档状态:</strong> 此章节未完成, 项目已停止维护.</p>
 </aside>
 
 WebSocket 类主要用于构建一个 [OkHttp3 WebSocket](https://square.github.io/okhttp/4.x/okhttp/okhttp3/-web-socket/) 接口实现类的实例, 以便完成基于 [WebSocket 协议](https://zh.wikipedia.org/wiki/WebSocket) 的网络请求.

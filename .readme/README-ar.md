@@ -43,7 +43,7 @@
 
 [AutoJs4](https://github.com/SuperMonster003/AutoJs4) نسخة مستنسخة من آخر إصدار مفتوح المصدر لـ Auto.js وهو `4.1.1 Alpha2`. يحفظ المصدر الأصلي مع التحديثات اللازمة لبنائه وتشغيله على Android الحديث. وهو أيضا المرجع السلوكي لـ [AutoJs6](http://project.autojs6.com): باستثناء حالات محددة, يجب أن تعمل سكربتات AutoJs4 في AutoJs6 بنفس التأثير والنتيجة تماما. AutoJs6 أداة أتمتة JavaScript لـ Android مشتقة من Auto.js.
 
-يحفظ [AutoJs4-Documentation](https://github.com/SuperMonster003/AutoJs4-Documentation) المصدر النهائي لتوثيق Auto.js `4.1.0`, وهو مرجع [AutoJs6-Documentation](http://docs-project.autojs6.com) (هذا المشروع). يحفظ AutoJs4 وتوثيقه التاريخ ويساعدان على مقارنة السلوك, بينما يواصل AutoJs6 وهذا التوثيق صيانة الواجهة الحالية.
+يحفظ [AutoJs4-Documentation](https://github.com/SuperMonster003/AutoJs4-Documentation) المصدر النهائي لتوثيق Auto.js `4.1.0`, وهو مرجع [AutoJs6-Documentation](http://docs-project.autojs6.com) (هذا المشروع). يحفظ AutoJs4 وتوثيقه التاريخ ويساعدان على مقارنة السلوك, بينما يوثق هذا التوثيق واجهة AutoJs6 البرمجية, وقد توقفت صيانة AutoJs6 وهذا التوثيق.
 
 ## القراءة
 
@@ -65,7 +65,7 @@ generator\auto-generate-for-autojs6.bat
 
 ## ملاحظات والتقدم
 
-قد يتغير التوثيق في أي وقت وقد تختلف بعض الأوصاف عن السلوك الفعلي. أبلغ عن المشكلات عبر [Issues](http://docs-project.autojs6.com/issues), وراجع [Q & A](https://docs.autojs6.com/#/qa) للأسئلة الشائعة. يحسن المشروع توثيق `Auto.js 4.1.0`, وقد يكون [تقدم النشر](https://docs.autojs6.com/#/progress) بطيئا.
+توقفت صيانة مشروع AutoJs6 ولن يتم تحديث التوثيق بعد الآن, وقد تختلف بعض الأوصاف عن السلوك الفعلي. النقاشات السابقة موجودة في [Issues](http://docs-project.autojs6.com/issues), وراجع [Q & A](https://docs.autojs6.com/#/qa) للأسئلة الشائعة. يستند التوثيق إلى توثيق `Auto.js 4.1.0`, والتغييرات السابقة مذكورة في [تقدم النشر](https://docs.autojs6.com/#/progress).
 
 ## سجل التغييرات
 

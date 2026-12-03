@@ -78,7 +78,7 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 ---
 
 <aside class="doc-status doc-status--incomplete" data-marked-by="SuperMonster003" data-marked-on="2022-10-22">
-<p><strong>文档状态:</strong> 此章节仍在补充或完善中.</p>
+<p><strong>文档状态:</strong> 此章节未完成, 项目已停止维护.</p>
 </aside>
 
 ## 简易自动化 (SimpleActionAutomator)
@@ -798,7 +798,7 @@ ra.tap(100, 200);
 
 # 使用 root 权限点击和滑动的简单命令
 
-注意: 本章节的函数在后续版本很可能有改动! 请勿过分依赖本章节函数的副作用. 推荐使用 `RootAutomator` 代替本章节的触摸函数.
+注意: 请勿过分依赖本章节函数的副作用. 推荐使用 `RootAutomator` 代替本章节的触摸函数.
 
 以下函数均需要 root 权限, 可以实现任意位置的点击, 滑动等.
 

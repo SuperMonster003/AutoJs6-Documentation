@@ -43,7 +43,7 @@
 
 [AutoJs4](https://github.com/SuperMonster003/AutoJs4) является клоном последнего открытого выпуска Auto.js `4.1.1 Alpha2`. Он сохраняет исходники с необходимыми изменениями для сборки и запуска на новых Android. Он также служит эталоном поведения [AutoJs6](http://project.autojs6.com): за редкими исключениями, скрипты AutoJs4 должны работать в AutoJs6 с теми же эффектами и результатами. AutoJs6 является производным от Auto.js инструментом автоматизации JavaScript для Android.
 
-[AutoJs4-Documentation](https://github.com/SuperMonster003/AutoJs4-Documentation) сохраняет последние исходники документации Auto.js `4.1.0` и служит ориентиром для [AutoJs6-Documentation](http://docs-project.autojs6.com) (этого проекта). AutoJs4 и его документы сохраняют историю и позволяют сравнивать поведение; AutoJs6 и эта документация поддерживают текущий API.
+[AutoJs4-Documentation](https://github.com/SuperMonster003/AutoJs4-Documentation) сохраняет последние исходники документации Auto.js `4.1.0` и служит ориентиром для [AutoJs6-Documentation](http://docs-project.autojs6.com) (этого проекта). AutoJs4 и его документы сохраняют историю и позволяют сравнивать поведение; эта документация описывает API AutoJs6, а AutoJs6 и эта документация больше не поддерживаются.
 
 ## Чтение
 
@@ -65,7 +65,7 @@ generator\auto-generate-for-autojs6.bat
 
 ## Примечания и ход работы
 
-Документация может изменяться в любой момент и отличаться от реального поведения. Сообщайте о проблемах в [Issues](http://docs-project.autojs6.com/issues); частые вопросы рассмотрены в [Q & A](https://docs.autojs6.com/#/qa). Документация развивает материалы `Auto.js 4.1.0`; [развертывание](https://docs.autojs6.com/#/progress) может продвигаться медленно.
+Проект AutoJs6 больше не поддерживается, и документация больше не обновляется; она может отличаться от реального поведения. Прошлые обсуждения находятся в [Issues](http://docs-project.autojs6.com/issues); частые вопросы рассмотрены в [Q & A](https://docs.autojs6.com/#/qa). Документация основана на материалах `Auto.js 4.1.0`; прошлые изменения см. в [журнале развертывания](https://docs.autojs6.com/#/progress).
 
 ## Журнал изменений
 

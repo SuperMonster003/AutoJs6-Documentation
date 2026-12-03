@@ -43,7 +43,7 @@
 
 [AutoJs4](https://github.com/SuperMonster003/AutoJs4) は Auto.js 最後のオープンソース版 `4.1.1 Alpha2` の複製です. 元のソースを保持し, 新しい Android でビルドと実行ができるよう必要な更新を行います. [AutoJs6](http://project.autojs6.com) の動作基準でもあり, 一部の例外を除き AutoJs4 で正常に動くスクリプトは AutoJs6 でも同じ効果と結果で動作する必要があります. AutoJs6 は Auto.js から派生した Android 向け JavaScript 自動化ツールです.
 
-[AutoJs4-Documentation](https://github.com/SuperMonster003/AutoJs4-Documentation) は Auto.js `4.1.0` 文書の最終ソースを保存し, [AutoJs6-Documentation](http://docs-project.autojs6.com) (本プロジェクト) の参照基準になります. AutoJs4 とその文書は歴史保存と動作比較を担い, AutoJs6 と本書は現行 API を保守します.
+[AutoJs4-Documentation](https://github.com/SuperMonster003/AutoJs4-Documentation) は Auto.js `4.1.0` 文書の最終ソースを保存し, [AutoJs6-Documentation](http://docs-project.autojs6.com) (本プロジェクト) の参照基準になります. AutoJs4 とその文書は歴史保存と動作比較を担い, 本書は AutoJs6 の API を記録しています. AutoJs6 と本書の保守はいずれも終了しました.
 
 ## 閲覧
 
@@ -65,7 +65,7 @@ generator\auto-generate-for-autojs6.bat
 
 ## 注意事項と進捗
 
-文書は随時更新され, 実際の動作と異なる説明が含まれる場合があります. 問題は本プロジェクトの [Issues](http://docs-project.autojs6.com/issues) に報告し, よくある質問は [Q & A](https://docs.autojs6.com/#/qa) を参照してください. `Auto.js 4.1.0` の文書を基に改善しており, [展開の進捗](https://docs.autojs6.com/#/progress) が遅い場合があります.
+AutoJs6 プロジェクトの保守は終了し, 文書も更新されません. 実際の動作と異なる説明が含まれる場合があります. 過去の議論は本プロジェクトの [Issues](http://docs-project.autojs6.com/issues) にあり, よくある質問は [Q & A](https://docs.autojs6.com/#/qa) を参照してください. `Auto.js 4.1.0` の文書を基に改善したもので, これまでの変更は [展開の進捗](https://docs.autojs6.com/#/progress) にあります.
 
 ## 変更履歴
 

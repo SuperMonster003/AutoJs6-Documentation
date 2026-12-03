@@ -2,10 +2,6 @@
 
 ---
 
-<aside class="doc-status doc-status--incomplete" data-marked-by="SuperMonster003" data-marked-on="2022-10-22">
-<p><strong>文档状态:</strong> 此章节仍在补充或完善中.</p>
-</aside>
-
 ## 内置模块
 
 本文档中的 "内置模块" 泛指 AutoJs6 向脚本运行环境提供的模块对象或可加载模块.

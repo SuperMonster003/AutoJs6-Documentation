@@ -43,7 +43,7 @@
 
 [AutoJs4](https://github.com/SuperMonster003/AutoJs4) 是 Auto.js 最終開源版本 `4.1.1 Alpha2` 的克隆專案, 保留原始原始碼, 並做必要更新使其可以正常構建並在新版 Android 中執行. 它也是 [AutoJs6](http://project.autojs6.com) 的行為基準: 除少數特定情況外, 能在 AutoJs4 正常執行的指令碼, 在 AutoJs6 上也應正常執行且效果與結果完全一致. AutoJs6 是 Android 平臺的 JavaScript 自動化工具, 是 Auto.js 的二次開發專案.
 
-[AutoJs4-Documentation](https://github.com/SuperMonster003/AutoJs4-Documentation) 保留 Auto.js `4.1.0` 文件的最終原始碼, 並作為 [AutoJs6-Documentation](http://docs-project.autojs6.com) (當前專案) 的參考基準. AutoJs4 及其文件用於歷史保留與行為對照; AutoJs6 及當前文件繼續維護現行 API.
+[AutoJs4-Documentation](https://github.com/SuperMonster003/AutoJs4-Documentation) 保留 Auto.js `4.1.0` 文件的最終原始碼, 並作為 [AutoJs6-Documentation](http://docs-project.autojs6.com) (當前專案) 的參考基準. AutoJs4 及其文件用於歷史保留與行為對照; 當前文件記錄 AutoJs6 的 API, AutoJs6 及當前文件均已停止維護.
 
 ## 閱讀
 
@@ -65,7 +65,7 @@ generator\auto-generate-for-autojs6.bat
 
 ## 說明與進度
 
-文件可能隨時更新, 部分內容與實際程式碼行為可能存在出入. 問題可提交至本專案的 [Issues](http://docs-project.autojs6.com/issues), 常見問題參閱 [疑難解答](https://docs.autojs6.com/#/qa). 文件基於 `Auto.js 4.1.0` 修改完善, [部署進度](https://docs.autojs6.com/#/progress) 可能相對緩慢.
+AutoJs6 專案已停止維護, 文件不再更新, 部分內容與實際程式碼行為可能存在出入. 歷史討論見本專案的 [Issues](http://docs-project.autojs6.com/issues), 常見問題參閱 [疑難解答](https://docs.autojs6.com/#/qa). 文件基於 `Auto.js 4.1.0` 修改完善, 歷次修改見 [部署進度](https://docs.autojs6.com/#/progress).
 
 ## 更新日誌
 

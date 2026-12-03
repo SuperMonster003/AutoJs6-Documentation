@@ -82,8 +82,7 @@ AutoJs6 文档是在开源版本文档的基础上进行更新和修改的, 目�
 ### 内容难以理解
 
 对于存在阅读障碍的文档内容, 可尝试暂时略过, 继续阅读后续内容.<br>
-当完整阅读一个章节或小节后, 可能对之前略过内容的进一步理解有所帮助.<br>
-也可提交反馈至 GitHub 项目页面, 开发者可能会根据提交的反馈适当调整文档内容.
+当完整阅读一个章节或小节后, 可能对之前略过内容的进一步理解有所帮助.
 
 ## 图像
 
@@ -110,7 +109,7 @@ AutoJs6 不支持区域截图.
 脚本右侧菜单 -> 定时任务, 即可定时运行脚本.<br>
 需保持 AutoJs6 后台运行, 包括 [ 自启动白名单 / 忽略电池优化 / 忽略后台活动限制 / 系统多任务保留 ] 等.<br>
 在设备关屏情况下, 可使用 `device.wakeUp()` 唤醒屏幕.<br>
-但 AutoJs6 暂未提供解锁功能, 因此可能需要根据设备自行设计解锁代码.
+但 AutoJs6 没有提供解锁功能, 因此可能需要根据设备自行设计解锁代码.
 
 ### 定时任务获取外部参数
 
@@ -230,13 +229,13 @@ AutoJs6 可以安装在 `Andoird API 24 (7.0) [N]` 及以上的操作系统.
 
 当升级 AutoJs6 后, 某个或某些 `API` 出现异常时, 可查询应用文档并定位到相关章节, 根据文档的提示排查并解决上述问题.
 
-如问题仍未解决, 可在项目的 GitHub 议题页面提交 [反馈](#反馈).
+如问题仍未解决, 可在 GitHub 的 [历史讨论](#源码与历史讨论) 中搜索相关记录.
 
 ## 打包应用
 
-AutoJs6 打包功能尚不完善, 打包应用与 AutoJs6 主应用可能有较大的功能和界面差异.
+AutoJs6 打包功能并不完善, 打包应用与 AutoJs6 主应用可能有较大的功能和界面差异.
 
-AutoJs6 开发者暂不考虑参与打包功能相关的开发工作, 目前以 [LZX284](https://github.com/LZX284) 为主要贡献者进行打包功能的开发及维护, 后续将继续由其他开发者贡献相关代码.
+打包功能主要由 [LZX284](https://github.com/LZX284) 贡献开发.
 
 ### 图片等资源共同打包及多脚本打包
 
@@ -382,12 +381,9 @@ function rotate(src, degrees, px, py) {
 
 关于脚本化 Java 的更多信息, 参阅 [Scripting Java - 脚本化 Java](scriptingJava) 章节.
 
-## 反馈
+## 源码与历史讨论
 
-如有任何问题或建议, 可在 GitHub 项目议题页面发起新的反馈.
+AutoJs6 项目已停止维护, 不再处理新的问题与建议. 源码与历史讨论见 GitHub:
 
-关于 <strong>应用文档</strong> 的反馈:<br>
-http://docs-issues.autojs6.com
-
-关于 <strong>AutoJs6</strong> 的反馈:<br>
-http://issues.autojs6.com
+- 应用文档: [源码](https://github.com/SuperMonster003/AutoJs6-Documentation), [历史议题](https://github.com/SuperMonster003/AutoJs6-Documentation/issues)
+- AutoJs6: [源码](https://github.com/SuperMonster003/AutoJs6), [历史议题](https://github.com/SuperMonster003/AutoJs6/issues)

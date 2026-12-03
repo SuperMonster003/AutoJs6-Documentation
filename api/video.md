@@ -162,7 +162,7 @@ GPU 回退: `fade`, `wipe` 与 `blur` 使用着色器, 设备的 GPU 处理失�
 - 字幕条目 (cue) 为 `{ start, end, text }`: 时间为整数毫秒, `end` 大于 `start`; `text` 为 1 - 1000 个字符, 不能只有空白, 可以含 SRT 标记 (`<b>`, `<i>`, `<u>`, `<font color>`), 换行用 `\n`. 一个数组至多 10000 条.
 - 字幕文件至多 16 MiB, 编码为 UTF-8 (可带 BOM) 或带 BOM 的 UTF-16; 非法的 UTF-8 字节被替换并给出警告. 格式先按扩展名 (`.srt` / `.ass` / `.ssa`), 再按内容判断.
 - SRT: 容忍缺少序号, 缺少空行, 以句点分隔的毫秒与 CRLF 换行; 没有文本或结尾不晚于开头的条目被跳过并给出警告, 时间重叠的条目保留.
-- ASS (基础子集): 读取 `[Script Info]` 的 `PlayResX` / `PlayResY` 与 `WrapStyle`, `[V4+ Styles]` 或 `[V4 Styles]` (SSA 的对齐方式自动换算) 中的字体, 字号, 主色, 边框色, 背景色, 粗体, 斜体, `BorderStyle` (3 为底框), `Outline`, `Shadow`, `Alignment` 与边距, 以及 `Dialogue` 的时间, 样式与文本. 内联标签只认 `\b`, `\i`, `\c` / `\1c`, `\fs`, `\an` 与 `\pos`, 以及换行 `\N`, `\n` 与硬空格 `\h`; 绘图 (`\p`) 不显示, 卡拉 OK, 动画等其他标签被忽略, 汇总为一条警告. 3-Slate Studio 1.1.0 安装 FFmpeg 大库后, ASS 计划改用 libass 完整渲染.
+- ASS (基础子集): 读取 `[Script Info]` 的 `PlayResX` / `PlayResY` 与 `WrapStyle`, `[V4+ Styles]` 或 `[V4 Styles]` (SSA 的对齐方式自动换算) 中的字体, 字号, 主色, 边框色, 背景色, 粗体, 斜体, `BorderStyle` (3 为底框), `Outline`, `Shadow`, `Alignment` 与边距, 以及 `Dialogue` 的时间, 样式与文本. 内联标签只认 `\b`, `\i`, `\c` / `\1c`, `\fs`, `\an` 与 `\pos`, 以及换行 `\N`, `\n` 与硬空格 `\h`; 绘图 (`\p`) 不显示, 卡拉 OK, 动画等其他标签被忽略, 汇总为一条警告.
 - 默认样式 (SRT 与条目数组): 字号为画面高度的 1/18, 白字黑边, 底部居中, 上下与左右边距为画面的 5%. ASS 按自身样式渲染, 字号与位置按 `PlayResY` 缩放到输出尺寸; `style` 中给出的键覆盖每个样式.
 - `style` 的键与文字叠加相同 (`font`, `fontSize`, `bold`, `italic`, `color`, `stroke`, `strokeWidth`, `shadow`, `shadowRadius`, `shadowDx`, `shadowDy`), 另有 `background` (每行文字后的底框颜色), `align` (锚点, 取值同叠加的 `anchor`, 默认 `bottom`), `marginV` 与 `marginH` (像素 0 - 4096 或百分比 `'0%'` - `'50%'`).
 - 同一时刻显示的多条字幕不互相覆盖: 位于底部的按开始时间自下而上堆叠, 位于顶部的自上而下堆叠. 字幕画在叠加物之上.
@@ -176,11 +176,9 @@ Node.js 主线程与 Worker 通过 `require('autojs6:video')` / `require('autojs
 - 录屏前同样要在同一次执行中先 `await images.requestScreenCapture()`. Node.js 的该调用受桥接调用 30 秒的等待上限约束: 用户 30 秒内没有在系统对话框中确认时, 调用以 `ERR_AUTOJS6_BRIDGE_TIMEOUT` 失败并关闭对话框, 应提示用户及时确认后重试. Bun 的 `host.images.requestScreenCapture` 可用 `timeoutMs` 指定等待时间, 参阅 [Bun 截图与录屏授权](runtimeApis#bun-截图与录屏授权).
 - 带 `onStop` 的录制在结束前保持执行; 执行结束时 AutoJs6 保存仍在进行的录制, 并取消本次执行未完成的加工任务.
 
-## FFmpeg 命令透传 (计划中)
+## 从 FFmpeg 插件迁移
 
-3-Slate Studio 1.1.0 计划提供 FFmpeg 命令透传 (`video.ffmpeg`), FFmpeg 将作为按 ABI 下载的大库 (LGPL) 由插件安装, 同时增加 MP3, WebM 与 MKV 输出, 并以 libass 完整渲染 ASS 字幕. 当前版本 (1.0.0) 没有这些功能, 调用 `video.ffmpeg` 时该属性不存在.
-
-第三方插件 `org.autojs.plugin.ffmpeg` (Garage, 由 `plugins.load` 加载后调用 `ffmpeg.inProcess.exec`) 的常见用法, 在 1.0.0 中可先按下表改用对应的方法. `video.ffmpeg` 发布后, 本节将补充命令透传的迁移写法.
+3-Slate Studio 不含 FFmpeg, 也不提供 FFmpeg 命令透传. 第三方插件 `org.autojs.plugin.ffmpeg` (Garage, 由 `plugins.load` 加载后调用 `ffmpeg.inProcess.exec`) 的常见用法, 可按下表改用对应的方法.
 
 | FFmpeg 用法 | 对应方法 |
 | --- | --- |
@@ -1080,8 +1078,6 @@ try {
 | `TASK_NOT_FOUND` | 没有该 ID 的任务 |
 | `PERMISSION_DENIED` | 录制缺少截图会话, 或麦克风权限被拒绝或无法弹出授权对话框 |
 | `INTERNAL_ERROR` | 其他错误, 包括插件进程退出, 应答异常与等待超时 |
-
-3-Slate Studio 1.1.0 计划增加 `LIBRARY_MISSING` (未安装 FFmpeg 大库).
 
 ## 限制
 

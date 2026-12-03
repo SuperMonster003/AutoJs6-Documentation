@@ -391,7 +391,7 @@ def replace_legacy_marker(match: re.Match[str]) -> str:
         "---\n\n"
         '<aside class="doc-status doc-status--incomplete" '
         f'data-marked-by="{match.group("author")}" data-marked-on="{marked_on}">\n'
-        "<p><strong>文档状态:</strong> 此章节仍在补充或完善中.</p>\n"
+        "<p><strong>文档状态:</strong> 此章节未完成, 项目已停止维护.</p>\n"
         "</aside>"
     )
 

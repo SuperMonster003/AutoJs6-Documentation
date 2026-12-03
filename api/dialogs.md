@@ -24,7 +24,7 @@ Node.js 与 Bun 的导入方式, 异步返回值与授权检查见 [运行时 AP
 ---
 
 <aside class="doc-status doc-status--incomplete" data-marked-by="SuperMonster003" data-marked-on="2022-10-22">
-<p><strong>文档状态:</strong> 此章节仍在补充或完善中.</p>
+<p><strong>文档状态:</strong> 此章节未完成, 项目已停止维护.</p>
 </aside>
 
 需要用 Compose 节点, 响应式状态或 AndroidView 组织独立对话框及底部弹层时, 参阅 [compose.dialog](compose#m-dialog). 它需要配套 3-Block Compose 插件并返回 ComposeSession, 不返回本模块的确认值或输入结果; 非 UI 脚本还需要预先具有悬浮窗权限. 本模块的既有方法和返回方式保持不变.

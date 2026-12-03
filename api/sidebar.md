@@ -5,7 +5,6 @@
 
 * - - - - - - - - - - - - - - - -
 
-* [Manual - AutoJs6 使用手册](manual)
 - [Runtime APIs - 运行时 API](runtimeApis)
 - [Project Config - 项目配置](projectConfig)
 * [Q & A - 疑难解答](qa)

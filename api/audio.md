@@ -280,7 +280,7 @@ let r = audio.volume('/sdcard/Music/a.wav', { normalize: -1, fadeIn: 1000, fadeO
 - **[ output ]** { [string](dataTypes#string) } - 输出音频路径
 - <ins>**returns**</ins> { [MediaStudioResult](video#mediastudioresult) } - 加工结果
 
-转换格式, 采样率, 声道数或码率. 输出格式由 `format` 或输出路径的扩展名给出, 两者都没有时为 `INVALID_OPTIONS`. 3-Slate Studio 1.1.0 计划增加 MP3 输出.
+转换格式, 采样率, 声道数或码率. 输出格式由 `format` 或输出路径的扩展名给出, 两者都没有时为 `INVALID_OPTIONS`.
 
 ```js
 let r = audio.convert('/sdcard/Music/a.wav', { format: 'flac' });

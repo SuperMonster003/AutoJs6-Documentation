@@ -43,7 +43,7 @@ Documentation d'[AutoJs6](http://project.autojs6.com), clonée depuis [hyb1996/A
 
 [AutoJs4](https://github.com/SuperMonster003/AutoJs4) est un clone de la dernière version libre d'Auto.js, `4.1.1 Alpha2`. Il conserve les sources originales avec les mises à jour nécessaires à leur compilation et exécution sur Android récent. Il est aussi la référence comportementale d'[AutoJs6](http://project.autojs6.com): hormis quelques cas particuliers, un script fonctionnant sur AutoJs4 doit fonctionner sur AutoJs6 avec exactement les mêmes effets et résultats. AutoJs6 est un outil d'automatisation JavaScript pour Android dérivé d'Auto.js.
 
-[AutoJs4-Documentation](https://github.com/SuperMonster003/AutoJs4-Documentation) conserve les dernières sources de la documentation Auto.js `4.1.0` et sert de référence à [AutoJs6-Documentation](http://docs-project.autojs6.com) (ce projet). AutoJs4 et ses documents préservent l'historique et permettent la comparaison; AutoJs6 et cette documentation suivent l'API actuelle.
+[AutoJs4-Documentation](https://github.com/SuperMonster003/AutoJs4-Documentation) conserve les dernières sources de la documentation Auto.js `4.1.0` et sert de référence à [AutoJs6-Documentation](http://docs-project.autojs6.com) (ce projet). AutoJs4 et ses documents préservent l'historique et permettent la comparaison; cette documentation décrit l'API d'AutoJs6, et ni AutoJs6 ni cette documentation ne sont plus maintenus.
 
 ## Lecture
 
@@ -65,7 +65,7 @@ Les commandes de génération, vérification en lecture seule, compilation incr�
 
 ## Remarques et progression
 
-Les documents peuvent changer à tout moment et diverger du comportement réel. Signalez les problèmes dans les [Issues](http://docs-project.autojs6.com/issues); consultez [Q & A](https://docs.autojs6.com/#/qa) pour les questions courantes. La documentation améliore celle d'`Auto.js 4.1.0`; la [progression du déploiement](https://docs.autojs6.com/#/progress) peut être lente.
+Le projet AutoJs6 n'est plus maintenu et cette documentation n'est plus mise à jour; elle peut diverger du comportement réel. Les discussions passées se trouvent dans les [Issues](http://docs-project.autojs6.com/issues); consultez [Q & A](https://docs.autojs6.com/#/qa) pour les questions courantes. La documentation est une version remaniée de celle d'`Auto.js 4.1.0`; les modifications passées figurent dans la [progression du déploiement](https://docs.autojs6.com/#/progress).
 
 ## Journal des modifications
 

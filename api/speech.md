@@ -477,7 +477,8 @@ media.playMusic(r.path);
 
 - 语音由 `model` 与 `speaker` 决定, 选择规则见 [使用 3-Macaw Speech 引擎](tts#使用-3-macaw-speech-引擎); `speed` 转为 `tts` 的 `rate`.
 - 不接受 `engine`, `voice`, `rate` 与 `speechRate`, 也不接受不带 `model` 的 `speaker`; 说话人不能含 `/`. 这些参数错误同步抛出 `INVALID_OPTIONS`.
-- 给出 `model` 时, `language` / `locale` / `lang` 只用于在未给 `speaker` 时选择该模型的说话人, 不交给 `tts`. 其余选项 (如 `pitch`, `volume`, `queue`, `usage`) 原样交给 `tts` 并由其校验.
+- 给出 `model` 时, `language` / `locale` / `lang` 只用于在未给 `speaker` 时选择该模型的说话人, 不交给 `tts`. 其余选项 (如 `pitch`, `volume`, `queue`, `usage`) 原样交给 `tts` 并由其校验, 取值与默认值见 [TtsOptions](tts#ttsoptions).
+- 播放所用的音频用途由 `usage` (别名 `audioUsage`) 决定, 可用 `media` (默认), `accessibility`, `assistant`, `navigation`, `alarm`, `notification` 与 `voiceCommunication`, 系统按用途选择音量与输出. 例如 `alarm` 按闹钟音量播放, 媒体音量调到 0 时也能听到; `notification` 按通知音量播放. 兑现值的 `usage` 为实际使用的用途. 自 AutoJs6 6.8.0 起可用.
 - 插件包中没有 TTS 引擎服务 (插件未安装) 时, Promise 以 `PLUGIN_UNAVAILABLE` 的 [SpeechError](#c-speecherror) 拒绝. 该检查只查询包信息, 插件中心的启用状态不影响系统引擎.
 - 其他失败与 `tts()` 相同, 以 [TtsError](tts#ttserror) 拒绝, 例如指定的模型未安装时为 `CONFIGURATION`.
 
@@ -485,6 +486,12 @@ media.playMusic(r.path);
 speech.speak('任务已完成').then(r => console.log(r.voice));
 speech.speak('Task completed', { model: 'tts.kokoro.multi-lang.v1_1' });
 speech.speak('你好', { model: 'tts.vits.icefall.zh-aishell3', speaker: 'SSB0005', speed: 1.2 });
+```
+
+按闹钟音量播报 (媒体音量为 0 时也能听到):
+
+```js
+speech.speak('起床时间到了', { usage: 'alarm' }).then(r => console.log(r.usage)); // alarm
 ```
 
 ## [m] diarize

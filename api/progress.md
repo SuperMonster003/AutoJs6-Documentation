@@ -1,5 +1,7 @@
 # 文档部署进度 (Progress)
 
+2026-12-03 [语音 (Speech)](speech#m-speak) 增补 (3-Macaw Speech 路线图 P15.2.2, D246, AutoJs6 6.8.0 起): speech.speak 一节写明 `usage` (别名 `audioUsage`) 选择播放的音频用途, 列出可用的 7 个取值与默认值 `media`, 说明其余选项原样交给 [tts](tts#ttsoptions) 并由其校验, 兑现值的 `usage` 为实际使用的用途, 并增加按闹钟音量播报的示例 (媒体音量为 0 时也能听到). 依据为宿主源码 (SpeechScriptArguments.speak 只取走 model / speaker / speed, TtsOptions 的 usage 自宿主提交 20c91be10 起, 含在 6.8.0) 与真机核对: XQ-DQ72 (Android 13, AutoJs6 6.8.1, 3-Macaw Speech 1.6.3) 上 `usage: 'alarm'` 的播放走闹钟音频流, 媒体音量为 0 时仍按闹钟音量输出, 7 个取值与别名 `audioUsage` 都对应各自的音频用途 (插件仓库 `.python/device_speak_usage.py`, 11 项全过). 只是补写文档, 宿主与插件的行为没有变化.
+
 2026-11-28 [项目配置 (project.json)](projectConfig#打包内容) 修订 (宿主 inrt-slim 路线图最终报告第 8 节 F5, AutoJs6 6.8.1): "打包内容" 一节的模板体积改为两步精简之后的数值: universal 模板由 38.6 MiB 减至 22.0 MiB, 约小 16.6 MiB, 构成增加 "不再带只供 AutoJs6 使用的其余代码与库, 约 5.6 MiB"; [locales](projectConfig#locales) 的体积表同步改为当前模板的数值 (各语言 0.07 - 0.16 MiB, 只保留简体中文与英文时约小 0.96 MiB, 各语言约为此前的三分之一). 此前写的是第一步 (inrt-slim P5) 之后的数值.
 
 2026-11-27 [伴生包 (Companion Pack)](companionPack#在-jetbrains-ide-中使用) 增补 (jetbrains 路线图 P10.4, Q101 / Q102, AutoJs6 JetBrains 插件 1.1.0): "在 JetBrains IDE 中使用" 一节按插件 1.1.0 更新: 命令行 autojs6-companion 为 1.2.0 或更新版本时, 制作从官方插件索引的列表中勾选插件 (筛选, 说明, 包名, ABI 与所需的 AutoJs6 版本, 列表外的插件另行输入), 部署按设备显示进度 (已结束的台数与每台设备正在进行的步骤), 取消改为与 "取消部署" 相同的安全取消 (部署在当前步骤完成后停止, 未开始的部分列为已取消, 再次部署可补齐; 制作在写出伴生包之前停止, 不留下文件; 不提供强行结束); 命令行为 1.1.0 时保持插件 1.0.0 的做法; "准备" 补充 1.2.0 与升级命令.

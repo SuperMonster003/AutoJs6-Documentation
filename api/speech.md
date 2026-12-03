@@ -6,10 +6,10 @@
 | 运行时支持 | Rhino | Node.js 主线程 | Node.js Worker | Bun |
 | --- | --- | --- | --- | --- |
 | 入口 | `speech`, `speech.models`, `speech.resident`, `speech.speaker` | `autojs6:speech`, `$autojs.speech` | `autojs6:speech`, `$autojs.speech` | `host.speech` |
-| 状态 | 已支持 43 项 | 已支持 43 项 | 已支持 43 项 | 需授权 43 项 |
+| 状态 | 已支持 46 项 | 已支持 43 项, 待补 3 项 | 已支持 43 项, 待补 3 项 | 需授权 43 项, 待补 3 项 |
 | 授权 | - | - | - | `speech.control` 43 项 |
 
-差异项 (23 项): 下表列出入口, 状态或授权与同列多数 API 不同的 API, 未列出的 API 与同列多数一致.
+差异项 (26 项): 下表列出入口, 状态或授权与同列多数 API 不同的 API, 未列出的 API 与同列多数一致.
 
 | API | Node.js 主线程 | Node.js Worker | Bun |
 | --- | --- | --- | --- |
@@ -27,6 +27,9 @@
 | `speech.resident.get` | <span title="bridged">已支持</span>: `resident.get` (`autojs6:speech`) | <span title="bridged">已支持</span>: `resident.get` (`autojs6:speech`) | <span title="capability-gated">需授权</span> `speech.control`: `host.speech.resident.get` |
 | `speech.resident.off` | <span title="bridged">已支持</span>: `resident.off` (`autojs6:speech`) | <span title="bridged">已支持</span>: `resident.off` (`autojs6:speech`) | <span title="capability-gated">需授权</span> `speech.control`: `host.speech.resident.off` |
 | `speech.resident.on` | <span title="bridged">已支持</span>: `resident.on` (`autojs6:speech`) | <span title="bridged">已支持</span>: `resident.on` (`autojs6:speech`) | <span title="capability-gated">需授权</span> `speech.control`: `host.speech.resident.on` |
+| `speech.resident.pause` | <span title="pending">待补</span> | <span title="pending">待补</span> | <span title="pending">待补</span> |
+| `speech.resident.paused` | <span title="pending">待补</span> | <span title="pending">待补</span> | <span title="pending">待补</span> |
+| `speech.resident.resume` | <span title="pending">待补</span> | <span title="pending">待补</span> | <span title="pending">待补</span> |
 | `speech.resident.set` | <span title="bridged">已支持</span>: `resident.set` (`autojs6:speech`) | <span title="bridged">已支持</span>: `resident.set` (`autojs6:speech`) | <span title="capability-gated">需授权</span> `speech.control`: `host.speech.resident.set` |
 | `speech.speaker.enroll` | <span title="bridged">已支持</span>: `speaker.enroll` (`autojs6:speech`) | <span title="bridged">已支持</span>: `speaker.enroll` (`autojs6:speech`) | <span title="capability-gated">需授权</span> `speech.control`: `host.speech.speaker.enroll` |
 | `speech.speaker.enrollAsync` | <span title="bridged">已支持</span>: `speaker.enrollAsync` (`autojs6:speech`) | <span title="bridged">已支持</span>: `speaker.enrollAsync` (`autojs6:speech`) | <span title="capability-gated">需授权</span> `speech.control`: `host.speech.speaker.enrollAsync` |
@@ -153,6 +156,7 @@ speech.models.list({ installed: true })
 
 - 在 AutoJs6 界面可见时 (或 AutoJs6 的无障碍服务已绑定时) 打开的会话, 之后 AutoJs6 退到后台或熄屏也能继续收音.
 - AutoJs6 已在后台且没有麦克风能力时打开的会话, Android 不允许插件录音或启动麦克风前台服务. 会话仍会打开, 但触发 `code` 为 `PERMISSION_DENIED` 的 `warning` 事件, 并且收到的是静音; 会话不会因此结束, AutoJs6 重新回到前台等插件重新获得麦克风能力后恢复收音, 其间 `timeoutMillis` 可能先结束会话. 需要在后台收音的脚本应在 AutoJs6 可见时打开会话.
+- 其他应用 (录音机, 输入法的语音输入, 通话等) 同时在录音时, 插件也可能收到静音或打不开麦克风, 见 [与其他应用同时录音](#与其他应用同时录音).
 - Android 14 及以上, 插件在开始会话时会短暂显示一个透明界面以启动麦克风前台服务.
 
 插件只有一个麦克风. 整个插件同一时刻只运行一个麦克风会话 (听写或唤醒), 不论它由哪个脚本, 哪个应用 (例如 3-Stone AI 或 3-Stove Agent 的常驻监听) 或插件自己的界面打开; 第二个麦克风会话立即失败于 `SESSION_BUSY`, 不会排队等待. 例外是后台持有者: 3-Macaw Speech 1.6.0 起, 插件的常驻唤醒与以 `background: true` 打开的唤醒会话不独占麦克风, 其他会话到来时它们暂停让出, 见 [会话仲裁](#会话仲裁). 以 `source: 'external'` 打开的 PCM 会话与文件识别不占用麦克风, 外部 PCM 会话每个调用方应用最多同时 4 个.
@@ -179,9 +183,11 @@ speech.models.list({ installed: true })
 | 前台脚本唤醒 (不带 `background`) | 前台 | 插件界面可临时接管 (见上节), 其他麦克风会话失败于 `SESSION_BUSY` | 后台持有者全部暂停, 原因为 `wake` |
 | [speech.listen](#m-listen) 与 `thenListen` 轮次 | 前台 | 不会被接管, 其他麦克风会话失败于 `SESSION_BUSY` | 后台持有者全部暂停, 原因为 `listen` |
 | 插件界面 (数字助理, 系统语音输入, 系统识别服务, 试听试说, 声纹录音) | 前台 | 不会被接管, 脚本的麦克风会话失败于 `SESSION_BUSY` | 后台持有者全部暂停, 原因为 `plugin`; 前台脚本唤醒被临时接管 |
+| 脚本暂停的唤醒 ([wakeSession.pause](speechWakeSessionType#m-pause), [speech.resident.pause](#m-residentpause)) | 不占麦克风 | 不受影响: 其他会话开始或结束都不会恢复它, 只有它自己的 `resume()` 能恢复 | 暂停期间不收音, 其他麦克风会话不会因它失败于 `SESSION_BUSY`; `resume()` 后按原来的类别重新仲裁 |
+| 为其他应用让出的唤醒 (`autoYield`, 见 [与其他应用同时录音](#与其他应用同时录音)) | 原来的类别 | 本插件的其他会话不算其他应用, 照本表仲裁 | 其他应用正在录音时以让出状态开始; 其他应用全部停止录音 2 秒后恢复, 此时仲裁仍要它暂停则继续暂停 |
 
 - 后台持有者同时收音, 共用插件的一路录音, 各自检测自己的关键词. 后台脚本唤醒会话在整个插件中同时至多 4 个 (常驻唤醒另计), 第 5 个失败于 `SESSION_BUSY`.
-- `paused` 事件的 `reason` 为让它暂停的会话类别: `'listen'` (听写会话或 `thenListen` 轮次), `'wake'` (前台脚本唤醒), `'plugin'` (插件界面); `resumed` 事件的 `reason` 为刚结束的会话类别. 暂停期间不报告 `wake`, 会话不结束, 状态仍为 `'active'`, 插件的麦克风前台服务保持; 恢复后从头检测, 暂停之前听到的半个关键词不会与之后的声音拼成命中.
+- `paused` 事件的 `reason` 为让它暂停的会话类别: `'listen'` (听写会话或 `thenListen` 轮次), `'wake'` (前台脚本唤醒), `'plugin'` (插件界面); `resumed` 事件的 `reason` 为刚结束的会话类别. 3-Macaw Speech 1.7.0 起还有 `'script'` (脚本调用了 `pause()` / `resume()`) 与 `'app'` (为其他应用让出), 这两种原因在前台唤醒会话上也会触发事件. 几种原因同时存在时, 全部解除才恢复收音, 事件只在开始或停止收音时触发一次. 暂停期间不报告 `wake`, 会话不结束, 状态仍为 `'active'`, 插件的麦克风前台服务保持; 恢复后从头检测, 暂停之前听到的半个关键词不会与之后的声音拼成命中.
 - 后台会话命中后转入的 `thenListen` 轮次是前台听写: 从命中起占用麦克风, 其他后台持有者暂停 (原因 `'listen'`), 期间打开的麦克风会话失败于 `SESSION_BUSY`; 轮次结束后其他后台持有者恢复, 该会话继续检测. 两个后台持有者在同一段音频上都命中时, 先开始轮次的一方会让另一方暂停, 另一方的这次命中可能不报告.
 - 不带 `background` 的唤醒会话行为不变: 它是前台会话, 打开期间脚本的 [speech.listen](#m-listen) 失败于 `SESSION_BUSY`.
 
@@ -190,6 +196,7 @@ speech.models.list({ installed: true })
 - 用 `thenListen` 让命中直接转入一轮听写, 不另开 [speech.listen](#m-listen).
 - 打开听写前用 [wakeSession.stop](speechWakeSessionType#m-stop) 结束唤醒会话, 听写的 `end` 事件之后再重新打开.
 - 以 `background: true` 打开唤醒会话, 听写期间它自动暂停, 结束后自动恢复.
+- 先调用 [wakeSession.pause](speechWakeSessionType#m-pause) (3-Macaw Speech 1.7.0 起), 听写结束后再 `resume()`; 唤醒会话不必重新打开.
 
 只为等待一个唤醒词去运行脚本时, 推荐使用插件的常驻唤醒, 把该词的动作设为 "运行脚本" (插件设置页, 或 [speech.resident.set](#m-residentset)), 而不是让脚本一直持有 `speech.wake`: 常驻唤醒有省电模式, 命中时由 AutoJs6 在后台运行指定脚本, 不需要脚本常驻.
 
@@ -201,6 +208,35 @@ wake.on('wake', () => {
     // 听写期间唤醒会话自动暂停, 听写结束后恢复.
     let session = speech.listen({ timeoutMillis: 8000 });
     session.on('final', r => console.log('指令:', r.text));
+});
+```
+
+### 与其他应用同时录音
+
+Android 允许几个应用同时录音. Android 10 及以上, 系统让在前台的应用 (例如正在用的录音机, 输入法的语音输入) 录到声音, 在后台录音的插件收到的是静音; Android 9 及以下, 后开始录音的一方打不开麦克风, 所以插件的唤醒开着时其他应用录不到声音. 3-Macaw Speech 1.7.0 起, 插件能分辨这些情况, 并可以暂停或自动让出麦克风:
+
+- 报错: 插件打不开麦克风或被静音, 而此时有其他应用在录音, 错误代码为 `MICROPHONE_BUSY` (AutoJs6 6.8.1 及以上): 打不开时会话失败 (`error`, 随后 `end`); 被静音时触发 `warning` 事件, 会话继续, 每被静音一次报告一次. 没有其他应用在录音时仍是 `ENGINE_FAILED` / `PERMISSION_DENIED`. AutoJs6 6.8.0 不认识这个代码, 插件对它仍报 `ENGINE_FAILED` / `PERMISSION_DENIED`, 只在消息中写明另一个应用正在录音 (`Another app is recording`). 麦克风被插件自己的另一个会话占用时仍是 `SESSION_BUSY`.
+- 暂停: 唤醒会话的 [pause](speechWakeSessionType#m-pause) / [resume](speechWakeSessionType#m-resume), 以及常驻唤醒的 [speech.resident.pause](#m-residentpause) / [resume](#m-residentresume), 暂停时停止录音, 把麦克风让给其他应用 (AutoJs6 6.8.1 及以上, 插件声明 `speechPause`). 适合脚本自己要用其他应用录音或语音输入的场合: 先暂停, 用完再恢复.
+- 自动让出: 插件设置页的 "别的应用录音时让出麦克风" (默认开启) 让常驻唤醒在其他应用开始录音时暂停, 其他应用全部停止录音 2 秒后恢复. 脚本的唤醒会话由 [SpeechWakeOptions](#speechwakeoptions) 的 `autoYield` 决定: 不传时 `background: true` 的会话跟随该开关, 其他唤醒会话不让出. 插件自己的会话不算其他应用; 听写 ([speech.listen](#m-listen) 与 `thenListen` 轮次) 和插件自己的入口从不自动让出. 常驻唤醒的自动让出只在插件内完成, AutoJs6 6.8.0 上同样有效; `autoYield` 选项需要 AutoJs6 6.8.1 及以上, 插件声明 `speechAutoYield`.
+- 关闭自动让出: 在插件设置页关掉 "别的应用录音时让出麦克风", 或调用 `speech.resident.set({ autoYield: false })` (写入同一个开关); 脚本的唤醒会话传 `autoYield: false`. 不让出时, 常驻唤醒在其他应用录音期间照常录音: Android 10 及以上它收到静音, 这段时间听不到唤醒词; Android 9 及以下其他应用打不开麦克风. 不让出的脚本唤醒会话按上面的 "报错" 一条报告.
+- 让出与暂停期间会话不结束, 状态仍为 `'active'`, 不报告 `wake`; 唤醒会话触发 `paused` / `resumed` 事件, `reason` 为 `'app'` (为其他应用让出) 或 `'script'` (脚本暂停). 恢复后从头检测, 暂停之前听到的半个关键词不会与之后的声音拼成命中.
+- Android 9 及以下的限制: 插件录音期间其他应用打不开麦克风, 插件也看不到它的尝试, 所以只在会话开始或恢复时让出 (那时其他应用已经在录音). 要在中途让出, 由脚本调用 `pause()`.
+
+```js
+// 常驻唤醒在脚本录音期间暂停, 录完恢复.
+speech.resident.pause();
+try {
+    // ... 打开录音机或其他需要麦克风的应用 ...
+} finally {
+    speech.resident.resume();
+}
+
+// 后台唤醒会话: 其他应用录音时自动让出.
+let wake = speech.wake('小六小六', { background: true, autoYield: true });
+wake.on('paused', e => console.log('暂停:', e.reason)); // 'app' 表示其他应用正在录音
+wake.on('resumed', e => console.log('恢复:', e.reason));
+wake.on('error', err => {
+    if (err.code === 'MICROPHONE_BUSY') console.log('另一个应用正在录音');
 });
 ```
 
@@ -373,6 +409,8 @@ console.log(`${segments.length} 段语音, 共 ${durationMillis} ms`);
 设置 `thenListen` 后, 每次命中自动转入一轮听写: `wake` 事件的 `listen` 字段是该轮的 [SpeechSession](speechSessionType), 在 `wake` 监听器中为它注册事件; 该轮结束后恢复关键词检测. 唤醒会话被插件自己的听写入口临时接管时保持静默, 见 [唤醒会话的临时接管](#唤醒会话的临时接管).
 
 设置 `background: true` (AutoJs6 6.8.1 及以上, 插件声明 `speechBackgroundWake` 功能, 3-Macaw Speech 1.6.0 起) 时, 会话与插件的常驻唤醒一起作为后台持有者: 其他麦克风会话到来时暂停让出, 触发 `paused` 事件, 结束后恢复并触发 `resumed` 事件, 不让其他会话失败于 `SESSION_BUSY`, 见 [会话仲裁](#会话仲裁). 较早的插件以 `FEATURE_UNAVAILABLE` 拒绝该选项.
+
+3-Macaw Speech 1.7.0 起 (AutoJs6 6.8.1 及以上), 会话可以用 [pause](speechWakeSessionType#m-pause) / [resume](speechWakeSessionType#m-resume) 暂停与恢复 (插件声明 `speechPause`), 并可用 `autoYield` 选项在其他应用录音时自动让出麦克风 (插件声明 `speechAutoYield`), 见 [与其他应用同时录音](#与其他应用同时录音). 较早的插件以 `FEATURE_UNAVAILABLE` 拒绝这两个方法与 `autoYield: true`; `autoYield: false` 与较早插件的表现相同, 不会被拒绝.
 
 ```js
 let wake = speech.wake(['小六小六', { keyword: 'hey macaw', threshold: 0.3 }], {
@@ -868,7 +906,7 @@ console.log(who.name === null ? '不是已注册的人' : who.name, JSON.stringi
 
 **`6.8.1`**
 
-`speech.resident` 读写插件的常驻唤醒: 插件在后台持续检测最多 10 个唤醒词, 每个词命中时执行各自的动作 (打开弹层, 运行脚本, 发广播或只通知). 需要插件声明 `speechResident` 功能 (3-Macaw Speech 1.6.0 及以上, 契约版本 `3`); 较早的插件以 `FEATURE_UNAVAILABLE` 拒绝每个调用 ([enabled](#p-residentenabled) 除外, 它返回 `false`). 常驻唤醒是后台持有者, 脚本的麦克风会话到来时它暂停让出, 见 [会话仲裁](#会话仲裁).
+`speech.resident` 读写插件的常驻唤醒: 插件在后台持续检测最多 10 个唤醒词, 每个词命中时执行各自的动作 (打开弹层, 运行脚本, 发广播或只通知). 需要插件声明 `speechResident` 功能 (3-Macaw Speech 1.6.0 及以上, 契约版本 `3`); 较早的插件以 `FEATURE_UNAVAILABLE` 拒绝每个调用 ([enabled](#p-residentenabled) 与 [paused](#p-residentpaused) 除外, 它们返回 `false`). 常驻唤醒是后台持有者, 脚本的麦克风会话到来时它暂停让出, 见 [会话仲裁](#会话仲裁); 3-Macaw Speech 1.7.0 起, 脚本还可以用 [pause](#m-residentpause) 暂停它, 其他应用录音时它也会自动让出, 见 [与其他应用同时录音](#与其他应用同时录音).
 
 规则 ([SpeechResidentRule](#speechresidentrule)) 的动作:
 
@@ -883,7 +921,7 @@ console.log(who.name === null ? '不是已注册的人' : who.name, JSON.stringi
 
 **`6.8.1`**
 
-- <ins>**returns**</ins> { [SpeechResidentConfig](#speechresidentconfig) } - 常驻唤醒的开关与规则 (按顺序)
+- <ins>**returns**</ins> { [SpeechResidentConfig](#speechresidentconfig) } - 常驻唤醒的开关与规则 (按顺序); 3-Macaw Speech 1.7.0 起还有 `paused` 与 `autoYield`
 
 ## [m] resident.set
 
@@ -891,10 +929,10 @@ console.log(who.name === null ? '不是已注册的人' : who.name, JSON.stringi
 
 **`6.8.1`**
 
-- **config** { [SpeechResidentConfig](#speechresidentconfig) | ([string](dataTypes#string) | [SpeechResidentRule](#speechresidentrule))[[]](dataTypes#array) } - `{ rules }` 或规则数组; 字符串表示动作为 `'open'` 的规则
+- **config** { [SpeechResidentConfig](#speechresidentconfig) | ([string](dataTypes#string) | [SpeechResidentRule](#speechresidentrule))[[]](dataTypes#array) } - `{ rules }`, `{ autoYield }`, `{ rules, autoYield }` 或规则数组; 字符串表示动作为 `'open'` 的规则
 - <ins>**returns**</ins> { [SpeechResidentConfig](#speechresidentconfig) } - 保存后的配置
 
-整体替换常驻唤醒的规则. 至多 10 条, 关键词去掉首尾空白后为 1 - 32 个字符且不重复, `'script'` 动作必须给出 `script` (相对路径按脚本工作目录解析, 保存为绝对路径), `arguments` 至多 1024 个字符; 不合规为 `INVALID_OPTIONS`, 超过 10 条为 `LIMIT_EXCEEDED`, 唤醒词模型无法拼写的词为 `INVALID_OPTIONS`. 换了词时运行中的常驻唤醒立即以新词重开; 只改动作时下一次命中生效.
+`autoYield` (3-Macaw Speech 1.7.0 起, 插件声明 `speechAutoYield`) 写入插件设置页的 "别的应用录音时让出麦克风" 开关, 只给 `autoYield` 时规则不变; 较早的插件以 `FEATURE_UNAVAILABLE` 拒绝带 `autoYield` 的调用 (不论取值). 给出 `rules` 时整体替换常驻唤醒的规则. 至多 10 条, 关键词去掉首尾空白后为 1 - 32 个字符且不重复, `'script'` 动作必须给出 `script` (相对路径按脚本工作目录解析, 保存为绝对路径), `arguments` 至多 1024 个字符; 不合规为 `INVALID_OPTIONS`, 超过 10 条为 `LIMIT_EXCEEDED`, 唤醒词模型无法拼写的词为 `INVALID_OPTIONS`. 换了词时运行中的常驻唤醒立即以新词重开; 只改动作时下一次命中生效.
 
 ```js
 speech.resident.set([
@@ -932,6 +970,44 @@ speech.resident.set([
 - { [boolean](dataTypes#boolean) }
 
 常驻唤醒是否开启. 没有插件应答, 插件不提供该功能或查询失败时为 `false`, 读取从不抛出.
+
+## [m] resident.pause
+
+### speech.resident.pause()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [SpeechResidentPause](#speechresidentpause) } - 暂停后的状态
+
+暂停常驻唤醒: 插件停止录音, 释放麦克风, 但不改动插件设置页的常驻开关, 也不保存. 需要插件声明 `speechPause` (3-Macaw Speech 1.7.0 起), 较早的插件以 `FEATURE_UNAVAILABLE` 拒绝. 常驻唤醒没有开启时也可以暂停, 之后开启时以暂停状态开始.
+
+暂停属于调用它的脚本: 几个脚本都暂停时, 全部恢复 (或退出) 后常驻唤醒才恢复. 脚本退出, AutoJs6 进程结束或插件进程重启时, 该脚本的暂停自动解除. 重复调用无副作用.
+
+```js
+speech.resident.pause();
+// ... 需要其他应用使用麦克风的操作 ...
+speech.resident.resume();
+```
+
+## [m] resident.resume
+
+### speech.resident.resume()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [SpeechResidentPause](#speechresidentpause) } - 恢复后的状态; 其他脚本仍在暂停时 `paused` 仍为 `true`
+
+解除本脚本对常驻唤醒的暂停. 没有暂停过时无副作用. 需要插件声明 `speechPause`.
+
+## [p] resident.paused
+
+### speech.resident.paused
+
+**`6.8.1`** **`READONLY`**
+
+- { [boolean](dataTypes#boolean) }
+
+常驻唤醒是否被脚本暂停 (任一脚本). 为其他应用自动让出或为其他会话暂停时不算. 没有插件应答, 插件不提供该功能或查询失败时为 `false`, 读取从不抛出.
 
 ## [m] resident.on
 
@@ -1045,6 +1121,7 @@ try {
 - **[ thenListen ]** { [boolean](dataTypes#boolean) | [SpeechListenOptions](#speechlistenoptions) } - 命中后自动转入听写; `true` 使用默认听写选项, 对象形式的 `source` 只能为 `'mic'`
 - **[ keepLoaded = `false` ]** { [boolean](dataTypes#boolean) | [number](dataTypes#number) } - 会话结束后保留唤醒词引擎, 同 [SpeechListenOptions](#speechlistenoptions) 的 `keepLoaded`
 - **[ background = `false` ]** { [boolean](dataTypes#boolean) } - 作为后台持有者打开: 其他麦克风会话到来时暂停让出, 结束后恢复, 触发 `paused` / `resumed` 事件, 见 [会话仲裁](#会话仲裁). AutoJs6 6.8.1 及以上, 需要插件声明 `speechBackgroundWake`
+- **[ autoYield ]** { [boolean](dataTypes#boolean) } - 其他应用录音时是否自动让出麦克风, 见 [与其他应用同时录音](#与其他应用同时录音). 不传时 `background: true` 的会话跟随插件设置页的 "别的应用录音时让出麦克风" 开关, 其他会话不让出. `thenListen` 的听写选项不接受它. AutoJs6 6.8.1 及以上, `true` 需要插件声明 `speechAutoYield`
 
 ### SpeechPrepareOptions
 
@@ -1157,8 +1234,10 @@ try {
 
 [speech.resident.get](#m-residentget) 与 [speech.resident.set](#m-residentset) 的返回值, 也是 `set` 接受的对象形式.
 
-- **enabled** { [boolean](dataTypes#boolean) } - 常驻唤醒是否开启 (`set` 忽略此字段)
+- **enabled** { [boolean](dataTypes#boolean) } - 常驻唤醒是否开启 (`set` 不接受此字段)
 - **rules** { [SpeechResidentRule](#speechresidentrule)[[]](dataTypes#array) } - 规则, 按顺序
+- **[ paused ]** { [boolean](dataTypes#boolean) } - 是否被脚本暂停, 见 [resident.pause](#m-residentpause) (`set` 不接受此字段). 3-Macaw Speech 1.7.0 起
+- **[ autoYield ]** { [boolean](dataTypes#boolean) } - 插件设置页的 "别的应用录音时让出麦克风" 开关. 3-Macaw Speech 1.7.0 起; `set` 可以只给此字段
 
 ### SpeechResidentRule
 
@@ -1168,6 +1247,12 @@ try {
 - **[ action = `'open'` ]** { `'open'` | `'script'` | `'broadcast'` | `'notify'` } - 命中时的动作, 见 [resident](#p-resident)
 - **[ script ]** { [string](dataTypes#string) } - `'script'` 动作运行的脚本路径
 - **[ arguments ]** { [string](dataTypes#string) } - 交给脚本的参数字符串 (`execArgv.arguments`), 至多 1024 个字符
+
+### SpeechResidentPause
+
+[speech.resident.pause](#m-residentpause) 与 [speech.resident.resume](#m-residentresume) 的返回值.
+
+- **paused** { [boolean](dataTypes#boolean) } - 常驻唤醒是否仍被暂停 (任一脚本)
 
 ### SpeechResidentSwitch
 
@@ -1249,6 +1334,7 @@ try {
 | `UNSUPPORTED_FORMAT` | 音频格式不受支持 (插件只读 WAV, 文件没有音轨, 设备缺少解码器或文件损坏), 或归档格式不受支持 |
 | `LIMIT_EXCEEDED` | 超过契约上限; 也用于脚本未及时消费会话事件 |
 | `SESSION_BUSY` | 麦克风正被另一个前台会话占用 (后台持有者不会导致它, 见 [会话仲裁](#会话仲裁)), 外部 PCM 会话或后台唤醒会话已达上限, 或模型正被使用而无法删除 |
+| `MICROPHONE_BUSY` | 其他应用正在录音, 插件打不开麦克风 (会话失败) 或被静音 (作为 `warning`, 会话继续), 见 [与其他应用同时录音](#与其他应用同时录音) (AutoJs6 6.8.1 与 3-Macaw Speech 1.7.0 起) |
 | `SESSION_CLOSED` | 会话已结束, 插件进程退出, 或脚本正在退出 |
 | `SESSION_CANCELLED` | 操作被取消 |
 | `ENGINE_FAILED` | 识别或合成引擎失败 |
@@ -1256,7 +1342,7 @@ try {
 | `TIMEOUT` | 插件未在时限内应答 |
 | `SPEAKER_NOT_FOUND` | 说话人名字未注册 (契约版本 `2`) |
 | `AUDIO_TOO_SHORT` | 说话人录音中的有效语音不足 1 秒, 或语种识别的文件中没有语音 (契约版本 `2`) |
-| `FEATURE_UNAVAILABLE` | 插件未声明契约版本 `3` 的功能 (`speechPrepare`, `speechResident`, `speechBackgroundWake`), 或插件只支持契约版本 `2` 及更早; 消息写明缺少的功能 (AutoJs6 6.8.1 起). 也作为警告代码: 要求了 `timestamps` 而插件或模型不提供字词时间, 见 [字词时间戳](#字词时间戳) |
+| `FEATURE_UNAVAILABLE` | 插件未声明契约版本 `3` 的功能 (`speechPrepare`, `speechResident`, `speechBackgroundWake`, `speechPause`, `speechAutoYield`), 或插件只支持契约版本 `2` 及更早; 消息写明缺少的功能 (AutoJs6 6.8.1 起). 也作为警告代码: 要求了 `timestamps` 而插件或模型不提供字词时间, 见 [字词时间戳](#字词时间戳) |
 | `RESIDENT_UNAVAILABLE` | 常驻唤醒无法打开: 没有唤醒词模型, 规则无法拼写, 或其他应用的常驻监听已开启 (AutoJs6 6.8.1 起) |
 | `LEASE_NOT_FOUND` | 插件不持有该租约; [speech.release](#m-release) 把它转为返回 `false`, 脚本一般不会看到 (AutoJs6 6.8.1 起) |
 | `INTERNAL` | 其他内部错误 |

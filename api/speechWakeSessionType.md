@@ -102,6 +102,33 @@ wake.on('wake', e => {
 
 唤醒会话没有听写会话的 `cancel`, `feed` 与 `result`.
 
+## [m#] pause
+
+### wakeSession.pause()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [SpeechWakeSession](#speechwakesession) } - 自身
+
+暂停会话: 插件停止录音并释放麦克风, 会话不结束, 状态仍为 `'active'`, 不报告 `wake`, 触发 `paused` 事件 (`reason` 为 `'script'`). 正在进行的 `thenListen` 轮次先像 `stop()` 一样结束 (照常给出定稿), 再暂停. 暂停期间其他会话开始或结束都不会恢复它, 其他麦克风会话也不会因它失败于 `SESSION_BUSY`, 所以暂停之后可以 [speech.listen](speech#m-listen), 也可以让其他应用录音. 需要插件声明 `speechPause` (3-Macaw Speech 1.7.0 起), 较早的插件以 `FEATURE_UNAVAILABLE` 拒绝. 重复调用或结束后调用无副作用. 见 [与其他应用同时录音](speech#与其他应用同时录音).
+
+## [m#] resume
+
+### wakeSession.resume()
+
+**`6.8.1`**
+
+- <ins>**returns**</ins> { [SpeechWakeSession](#speechwakesession) } - 自身
+
+解除 [pause](#m-pause), 重新开始检测, 触发 `resumed` 事件 (`reason` 为 `'script'`); 恢复后从头检测. 此时麦克风被其他会话占用或会话正为其他应用让出时, 等那一方结束后才开始检测, `resumed` 也在那时触发. 没有暂停过或结束后调用无副作用. 需要插件声明 `speechPause`.
+
+```js
+let wake = speech.wake('小六小六');
+wake.pause();
+let session = speech.listen({ timeoutMillis: 8000 });
+session.on('end', () => wake.resume());
+```
+
 ## [m#] on
 
 ### wakeSession.on(event, listener)
@@ -129,8 +156,8 @@ wake.on('wake', e => {
 | `ready` | `({ sessionId, modelId, leaseId? })` | 模型已加载, 开始检测; 以 `keepLoaded` 打开时带租约的 `leaseId` (AutoJs6 6.8.1 起) |
 | `wake` | `({ keyword, score, timestampMillis, listen? })` | 检测到关键词 |
 | `warning` | `({ code, message })` | 非致命问题, 会话继续 |
-| `paused` | `({ reason })` | 以 `background: true` 打开的会话为其他麦克风会话让出麦克风, 会话继续 (AutoJs6 6.8.1 起) |
-| `resumed` | `({ reason })` | 让出结束, 重新开始检测 (AutoJs6 6.8.1 起) |
+| `paused` | `({ reason })` | 会话停止收音 (为其他麦克风会话或其他应用让出, 或脚本调用了 `pause()`), 会话继续 (AutoJs6 6.8.1 起) |
+| `resumed` | `({ reason })` | 让出或暂停结束, 重新开始检测 (AutoJs6 6.8.1 起) |
 | `error` | `(err: SpeechError)` | 会话失败, 随后以原因 `'error'` 触发 `end` |
 | `end` | `({ reason })` | 会话已结束, 不再有事件 |
 
@@ -143,9 +170,9 @@ wake.on('wake', e => {
 
 使用 `thenListen` 时, 应在 `wake` 监听器中为 `listen` 注册事件: 该轮的事件在 `wake` 监听器返回后才开始投递, 因此不会错过 `ready` 等早期事件. 听写轮次进行期间不检测关键词, 也不会被插件自己的听写入口临时接管.
 
-- `warning` 的常见代码为 `PERMISSION_DENIED`, 含义同 [SpeechSession](speechSessionType#事件-events).
+- `warning` 的常见代码为 `PERMISSION_DENIED` 与 `MICROPHONE_BUSY` (其他应用正在录音, 插件被静音; 开着自动让出时改为让出, 不报告), 含义同 [SpeechSession](speechSessionType#事件-events).
 - `end` 的原因: `'stopped'`, `'error'` (插件侧失败或插件进程退出), `'overflow'` (脚本积压的事件超过 512 条或 8 MiB, 先触发 `code` 为 `LIMIT_EXCEEDED` 的 `error`).
 - 被临时接管期间不触发任何事件; 接管结束后自动恢复检测, 不会补发接管期间的命中.
-- `paused` 与 `resumed` 只在以 `background: true` 打开的会话上触发 (3-Macaw Speech 1.6.0 起), 成对出现. `paused` 的 `reason` 为让它暂停的会话类别: `'listen'` (听写会话或后台会话的 `thenListen` 轮次), `'wake'` (不带 `background` 的唤醒会话), `'plugin'` (插件界面); `resumed` 的 `reason` 为刚结束的会话类别. 暂停期间不报告 `wake`, 状态仍为 `'active'`; 打开时麦克风已被占用的会话在 `ready` 之后立即触发 `paused`. 见 [会话仲裁](speech#会话仲裁).
+- `paused` 与 `resumed` 成对出现. 为其他麦克风会话让出 (原因 `'listen'`, `'wake'`, `'plugin'`) 只发生在以 `background: true` 打开的会话上 (3-Macaw Speech 1.6.0 起): `'listen'` (听写会话或后台会话的 `thenListen` 轮次), `'wake'` (不带 `background` 的唤醒会话), `'plugin'` (插件界面). 3-Macaw Speech 1.7.0 起所有唤醒会话还有 `'script'` (调用了 [pause](#m-pause) / [resume](#m-resume)) 与 `'app'` (开着 `autoYield`, 为其他应用让出). `resumed` 的 `reason` 为刚解除的原因; 几种原因同时存在时, 全部解除才恢复, 事件只在停止或开始收音时各触发一次. 暂停期间不报告 `wake`, 状态仍为 `'active'`; 打开时麦克风已被占用 (或其他应用正在录音) 的会话在 `ready` 之后立即触发 `paused`. 见 [会话仲裁](speech#会话仲裁) 与 [与其他应用同时录音](speech#与其他应用同时录音).
 
 事件对象都是普通 JavaScript 对象, `error` 事件的参数为 [SpeechError](speech#c-speecherror).

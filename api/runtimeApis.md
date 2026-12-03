@@ -2035,8 +2035,8 @@ Bun 通过 AUTOJS6_HOST_CLIENT_MODULE 加载 SDK 并 createHostClient, 再使用
 | speak(text, options?, callOptions?) | 使用插件系统 TTS 引擎完成朗读的结果 |
 | prepare(options?, callOptions?) / prepareAsync | 预加载模型引擎后的 leaseId, modelId 和 loadMillis (引擎已加载时为 0) |
 | release(leaseId?, callOptions?) | 带 leaseId 时为插件是否仍持有该租约; 省略时归还本客户端的全部租约, 结果为插件仍持有的个数 |
-| resident.get(callOptions?) | 常驻唤醒词配置 (enabled 和 rules) |
-| resident.set(config, callOptions?) | 保存后的常驻唤醒词配置 |
+| resident.get(callOptions?) | 常驻唤醒词配置 (enabled 和 rules; 3-Macaw Speech 1.7.0 起还有 paused 和 autoYield) |
+| resident.set(config, callOptions?) | 保存后的常驻唤醒词配置; config 也可以是 { autoYield } 或 { rules, autoYield } |
 | resident.enable(callOptions?) / resident.disable(callOptions?) | started 和 restartNeeded |
 | resident.enabled | 属性 (getter), Promise 的结果为常驻唤醒词是否开启; 插件无法判断时为 false, 不会拒绝 |
 | resident.on('hit', listener) / resident.off('hit', listener?) | undefined; on 在命中观察登记后完成 |
@@ -2097,6 +2097,8 @@ listen 与 wake 的 keepLoaded 在会话结束后继续保留引擎: true 保留
 release(leaseId) 归还一个租约, 结果为插件是否仍持有它; 本客户端未持有的租约结果为 false. release() 归还本客户端的全部租约, 结果为插件仍持有的个数; 没有租约时直接得到 0, 不访问插件.
 
 wake 的 background 为 true 时, 唤醒会话把麦克风让给其他麦克风会话, 对方结束后自动恢复, 期间依次收到 paused 和 resumed 事件. 默认值为 false.
+
+AutoJs6 6.8.1 与 3-Macaw Speech 1.7.0 起 (插件声明 speechAutoYield), wake 的 autoYield 选项决定其他应用录音时是否自动让出麦克风 (paused 和 resumed 事件的 reason 为 'app'), resident.set({ autoYield }) 写入插件设置页的同名开关, 其他应用正在录音时错误代码为 MICROPHONE_BUSY; 见 [与其他应用同时录音](speech#与其他应用同时录音). 唤醒会话的 pause / resume 与 speech.resident 的 pause, resume, paused 只在 Rhino 中提供.
 
 resident 管理插件在没有脚本运行时也保持监听的常驻唤醒词. set 接受规则数组或 { rules }, 最多 10 条, 替换全部规则. 规则可以是关键词字符串 (动作为 'open'), 也可以是 { keyword, action, script, arguments } 对象:
 

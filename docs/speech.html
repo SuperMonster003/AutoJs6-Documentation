@@ -1378,13 +1378,17 @@ media.playMusic(r.path);
 <ul>
 <li>语音由 <code>model</code> 与 <code>speaker</code> 决定, 选择规则见 <a href="tts.html#tts_3_macaw_speech">使用 3-Macaw Speech 引擎</a>; <code>speed</code> 转为 <code>tts</code> 的 <code>rate</code>.</li>
 <li>不接受 <code>engine</code>, <code>voice</code>, <code>rate</code> 与 <code>speechRate</code>, 也不接受不带 <code>model</code> 的 <code>speaker</code>; 说话人不能含 <code>/</code>. 这些参数错误同步抛出 <code>INVALID_OPTIONS</code>.</li>
-<li>给出 <code>model</code> 时, <code>language</code> / <code>locale</code> / <code>lang</code> 只用于在未给 <code>speaker</code> 时选择该模型的说话人, 不交给 <code>tts</code>. 其余选项 (如 <code>pitch</code>, <code>volume</code>, <code>queue</code>, <code>usage</code>) 原样交给 <code>tts</code> 并由其校验.</li>
+<li>给出 <code>model</code> 时, <code>language</code> / <code>locale</code> / <code>lang</code> 只用于在未给 <code>speaker</code> 时选择该模型的说话人, 不交给 <code>tts</code>. 其余选项 (如 <code>pitch</code>, <code>volume</code>, <code>queue</code>, <code>usage</code>) 原样交给 <code>tts</code> 并由其校验, 取值与默认值见 <a href="tts.html#tts_ttsoptions">TtsOptions</a>.</li>
+<li>播放所用的音频用途由 <code>usage</code> (别名 <code>audioUsage</code>) 决定, 可用 <code>media</code> (默认), <code>accessibility</code>, <code>assistant</code>, <code>navigation</code>, <code>alarm</code>, <code>notification</code> 与 <code>voiceCommunication</code>, 系统按用途选择音量与输出. 例如 <code>alarm</code> 按闹钟音量播放, 媒体音量调到 0 时也能听到; <code>notification</code> 按通知音量播放. 兑现值的 <code>usage</code> 为实际使用的用途. 自 AutoJs6 6.8.0 起可用.</li>
 <li>插件包中没有 TTS 引擎服务 (插件未安装) 时, Promise 以 <code>PLUGIN_UNAVAILABLE</code> 的 <a href="#speech_c_speecherror">SpeechError</a> 拒绝. 该检查只查询包信息, 插件中心的启用状态不影响系统引擎.</li>
 <li>其他失败与 <code>tts()</code> 相同, 以 <a href="tts.html#tts_ttserror">TtsError</a> 拒绝, 例如指定的模型未安装时为 <code>CONFIGURATION</code>.</li>
 </ul>
 <pre><code class="lang-js">speech.speak(&#39;任务已完成&#39;).then(r =&gt; console.log(r.voice));
 speech.speak(&#39;Task completed&#39;, { model: &#39;tts.kokoro.multi-lang.v1_1&#39; });
 speech.speak(&#39;你好&#39;, { model: &#39;tts.vits.icefall.zh-aishell3&#39;, speaker: &#39;SSB0005&#39;, speed: 1.2 });
+</code></pre>
+<p>按闹钟音量播报 (媒体音量为 0 时也能听到):</p>
+<pre><code class="lang-js">speech.speak(&#39;起床时间到了&#39;, { usage: &#39;alarm&#39; }).then(r =&gt; console.log(r.usage)); // alarm
 </code></pre>
 <h2>[m] diarize<span><a class="mark" href="#speech_m_diarize" id="speech_m_diarize">#</a></span></h2>
 <h3>speech.diarize(file, options?)<span><a class="mark" href="#speech_speech_diarize_file_options" id="speech_speech_diarize_file_options">#</a></span></h3>

@@ -29,7 +29,6 @@
 <div class="line"></div>
 
 <ul>
-<li><a class="nav-manual" href="manual.html">Manual - AutoJs6 使用手册</a></li>
 <li><a class="nav-runtimeApis" href="runtimeApis.html">Runtime APIs - 运行时 API</a></li>
 <li><a class="nav-projectConfig" href="projectConfig.html">Project Config - 项目配置</a></li>
 <li><a class="nav-qa" href="qa.html">Q &amp; A - 疑难解答</a></li>
@@ -338,7 +337,7 @@
 <li><span class="stability_undefined"><a href="#video_timeline">时间线 (Timeline)</a></span></li>
 <li><span class="stability_undefined"><a href="#video_subtitles">字幕 (Subtitles)</a></span></li>
 <li><span class="stability_undefined"><a href="#video_node_js_bun">Node.js 与 Bun</a></span></li>
-<li><span class="stability_undefined"><a href="#video_ffmpeg">FFmpeg 命令透传 (计划中)</a></span></li>
+<li><span class="stability_undefined"><a href="#video_ffmpeg">从 FFmpeg 插件迁移</a></span></li>
 <li><span class="stability_undefined"><a href="#video_m_isavailable">[m] isAvailable</a></span><ul>
 <li><span class="stability_undefined"><a href="#video_video_isavailable">video.isAvailable()</a></span></li>
 </ul>
@@ -853,7 +852,7 @@ console.log(result.path, result.durationMillis);
 <li>字幕条目 (cue) 为 <code>{ start, end, text }</code>: 时间为整数毫秒, <code>end</code> 大于 <code>start</code>; <code>text</code> 为 1 - 1000 个字符, 不能只有空白, 可以含 SRT 标记 (<code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;u&gt;</code>, <code>&lt;font color&gt;</code>), 换行用 <code>\n</code>. 一个数组至多 10000 条.</li>
 <li>字幕文件至多 16 MiB, 编码为 UTF-8 (可带 BOM) 或带 BOM 的 UTF-16; 非法的 UTF-8 字节被替换并给出警告. 格式先按扩展名 (<code>.srt</code> / <code>.ass</code> / <code>.ssa</code>), 再按内容判断.</li>
 <li>SRT: 容忍缺少序号, 缺少空行, 以句点分隔的毫秒与 CRLF 换行; 没有文本或结尾不晚于开头的条目被跳过并给出警告, 时间重叠的条目保留.</li>
-<li>ASS (基础子集): 读取 <code>[Script Info]</code> 的 <code>PlayResX</code> / <code>PlayResY</code> 与 <code>WrapStyle</code>, <code>[V4+ Styles]</code> 或 <code>[V4 Styles]</code> (SSA 的对齐方式自动换算) 中的字体, 字号, 主色, 边框色, 背景色, 粗体, 斜体, <code>BorderStyle</code> (3 为底框), <code>Outline</code>, <code>Shadow</code>, <code>Alignment</code> 与边距, 以及 <code>Dialogue</code> 的时间, 样式与文本. 内联标签只认 <code>\b</code>, <code>\i</code>, <code>\c</code> / <code>\1c</code>, <code>\fs</code>, <code>\an</code> 与 <code>\pos</code>, 以及换行 <code>\N</code>, <code>\n</code> 与硬空格 <code>\h</code>; 绘图 (<code>\p</code>) 不显示, 卡拉 OK, 动画等其他标签被忽略, 汇总为一条警告. 3-Slate Studio 1.1.0 安装 FFmpeg 大库后, ASS 计划改用 libass 完整渲染.</li>
+<li>ASS (基础子集): 读取 <code>[Script Info]</code> 的 <code>PlayResX</code> / <code>PlayResY</code> 与 <code>WrapStyle</code>, <code>[V4+ Styles]</code> 或 <code>[V4 Styles]</code> (SSA 的对齐方式自动换算) 中的字体, 字号, 主色, 边框色, 背景色, 粗体, 斜体, <code>BorderStyle</code> (3 为底框), <code>Outline</code>, <code>Shadow</code>, <code>Alignment</code> 与边距, 以及 <code>Dialogue</code> 的时间, 样式与文本. 内联标签只认 <code>\b</code>, <code>\i</code>, <code>\c</code> / <code>\1c</code>, <code>\fs</code>, <code>\an</code> 与 <code>\pos</code>, 以及换行 <code>\N</code>, <code>\n</code> 与硬空格 <code>\h</code>; 绘图 (<code>\p</code>) 不显示, 卡拉 OK, 动画等其他标签被忽略, 汇总为一条警告.</li>
 <li>默认样式 (SRT 与条目数组): 字号为画面高度的 1/18, 白字黑边, 底部居中, 上下与左右边距为画面的 5%. ASS 按自身样式渲染, 字号与位置按 <code>PlayResY</code> 缩放到输出尺寸; <code>style</code> 中给出的键覆盖每个样式.</li>
 <li><code>style</code> 的键与文字叠加相同 (<code>font</code>, <code>fontSize</code>, <code>bold</code>, <code>italic</code>, <code>color</code>, <code>stroke</code>, <code>strokeWidth</code>, <code>shadow</code>, <code>shadowRadius</code>, <code>shadowDx</code>, <code>shadowDy</code>), 另有 <code>background</code> (每行文字后的底框颜色), <code>align</code> (锚点, 取值同叠加的 <code>anchor</code>, 默认 <code>bottom</code>), <code>marginV</code> 与 <code>marginH</code> (像素 0 - 4096 或百分比 <code>&#39;0%&#39;</code> - <code>&#39;50%&#39;</code>).</li>
 <li>同一时刻显示的多条字幕不互相覆盖: 位于底部的按开始时间自下而上堆叠, 位于顶部的自上而下堆叠. 字幕画在叠加物之上.</li>
@@ -866,9 +865,8 @@ console.log(result.path, result.durationMillis);
 <li>录屏前同样要在同一次执行中先 <code>await images.requestScreenCapture()</code>. Node.js 的该调用受桥接调用 30 秒的等待上限约束: 用户 30 秒内没有在系统对话框中确认时, 调用以 <code>ERR_AUTOJS6_BRIDGE_TIMEOUT</code> 失败并关闭对话框, 应提示用户及时确认后重试. Bun 的 <code>host.images.requestScreenCapture</code> 可用 <code>timeoutMs</code> 指定等待时间, 参阅 <a href="runtimeApis.html#runtimeapis_bun">Bun 截图与录屏授权</a>.</li>
 <li>带 <code>onStop</code> 的录制在结束前保持执行; 执行结束时 AutoJs6 保存仍在进行的录制, 并取消本次执行未完成的加工任务.</li>
 </ul>
-<h2>FFmpeg 命令透传 (计划中)<span><a class="mark" href="#video_ffmpeg" id="video_ffmpeg">#</a></span></h2>
-<p>3-Slate Studio 1.1.0 计划提供 FFmpeg 命令透传 (<code>video.ffmpeg</code>), FFmpeg 将作为按 ABI 下载的大库 (LGPL) 由插件安装, 同时增加 MP3, WebM 与 MKV 输出, 并以 libass 完整渲染 ASS 字幕. 当前版本 (1.0.0) 没有这些功能, 调用 <code>video.ffmpeg</code> 时该属性不存在.</p>
-<p>第三方插件 <code>org.autojs.plugin.ffmpeg</code> (Garage, 由 <code>plugins.load</code> 加载后调用 <code>ffmpeg.inProcess.exec</code>) 的常见用法, 在 1.0.0 中可先按下表改用对应的方法. <code>video.ffmpeg</code> 发布后, 本节将补充命令透传的迁移写法.</p>
+<h2>从 FFmpeg 插件迁移<span><a class="mark" href="#video_ffmpeg" id="video_ffmpeg">#</a></span></h2>
+<p>3-Slate Studio 不含 FFmpeg, 也不提供 FFmpeg 命令透传. 第三方插件 <code>org.autojs.plugin.ffmpeg</code> (Garage, 由 <code>plugins.load</code> 加载后调用 <code>ffmpeg.inProcess.exec</code>) 的常见用法, 可按下表改用对应的方法.</p>
 <table>
 <thead>
 <tr>
@@ -2264,7 +2262,6 @@ video.subtitles.write(&#39;/sdcard/Movies/a.ass&#39;, cues);
 </tr>
 </tbody>
 </table>
-<p>3-Slate Studio 1.1.0 计划增加 <code>LIBRARY_MISSING</code> (未安装 FFmpeg 大库).</p>
 <h2>限制<span><a class="mark" href="#video_6" id="video_6">#</a></span></h2>
 <table>
 <thead>

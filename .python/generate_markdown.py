@@ -155,7 +155,7 @@ def site_links(text):
     def replace(match):
         label, url = match.groups()
         if not re.match(r"[a-z]+://", url):
-            url = "https://docs.autojs6.com/#/" + url.replace("#", "?id=", 1)
+            url = "https://supermonster003.github.io/AutoJs6-Documentation/#/" + url.replace("#", "?id=", 1)
         return f"[{label}]({url})"
     return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", replace, text)
 

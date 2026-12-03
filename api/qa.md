@@ -62,7 +62,7 @@ AutoJs6 对以下功能进行了十足的打磨:
 
 其中尤其具备 AutoJs6 特色的, 当属 [pickup 选择器](uiSelectorType#m-pickup) 及 [compass 控件罗盘](uiObjectType#m-compass).
 
-关于 AutoJs6 的更多内容, 可参阅 [项目更新日志](http://changelog.autojs6.com).
+关于 AutoJs6 的更多内容, 可参阅 [项目更新日志](https://github.com/SuperMonster003/AutoJs6/blob/master/app/src/main/assets-app/doc/CHANGELOG.md).
 
 ## 文档
 
@@ -91,8 +91,8 @@ AutoJs6 文档是在开源版本文档的基础上进行更新和修改的, 目�
 AutoJs6 的 OCR 特性是基于 [Google ML Kit](https://developers.google.com/ml-kit?hl=zh-cn) 的 [文字识别 API](https://developers.google.com/ml-kit/vision/text-recognition/android?hl=zh-cn) 及 [Baidu PaddlePaddle](https://www.paddlepaddle.org.cn/) 的 [Paddle Lite](https://github.com/PaddlePaddle/Paddle-Lite) 实现的.
 
 > 注:<br>
-> AutoJs6 基于 MLKit 引擎的 [OCR 实现源码](http://project.autojs6.com/blob/master/app/src/main/java/org/autojs/autojs/runtime/api/OcrMLKit.kt) 参考自 [TonyJiangWJ](https://github.com/TonyJiangWJ) 的 [Auto.js](https://github.com/TonyJiangWJ/Auto.js) 项目.<br>
-> AutoJs6 基于 Paddle Lite 引擎的 [OCR 实现源码](http://project.autojs6.com/blob/master/app/src/main/java/org/autojs/autojs/runtime/api/OcrPaddle.kt) 源自 [TonyJiangWJ](https://github.com/TonyJiangWJ) 的 [GitHub PR](http://pr.autojs6.com/120).
+> AutoJs6 基于 MLKit 引擎的 [OCR 实现源码](https://github.com/SuperMonster003/AutoJs6/blob/master/app/src/main/java/org/autojs/autojs/runtime/api/OcrMLKit.kt) 参考自 [TonyJiangWJ](https://github.com/TonyJiangWJ) 的 [Auto.js](https://github.com/TonyJiangWJ/Auto.js) 项目.<br>
+> AutoJs6 基于 Paddle Lite 引擎的 [OCR 实现源码](https://github.com/SuperMonster003/AutoJs6/blob/master/app/src/main/java/org/autojs/autojs/runtime/api/OcrPaddle.kt) 源自 [TonyJiangWJ](https://github.com/TonyJiangWJ) 的 [GitHub PR](https://github.com/SuperMonster003/AutoJs6/pull/120).
 
 > 参阅: [光学字符识别 (OCR)](ocr) 模块
 
@@ -153,7 +153,7 @@ Android 11 及以下的异常名为 `android.app.RemoteServiceException`, 消息
 
 应用请求启动前台服务后, 须在系统规定的时限 (约 10 秒) 内调用 `startForeground()`, 否则系统抛出上述异常并结束应用. 第三方启动管理或冻结工具 (如 Shizuku Next 的 "禁止启动", 绿色守护, 冰箱, 小黑屋) 以及部分厂商的省电策略, 会在这段时间内冻结或拦截应用进程, 使其来不及执行到 `startForeground()`. 该异常由系统在应用主线程的消息中抛出, 调用栈中没有 AutoJs6 的代码, 应用无法捕获, 也无法提前察觉.
 
-处理办法: 在这类工具与系统的省电设置中, 把 AutoJs6 (使用打包应用时为该应用) 加入例外, 不要冻结或禁止启动, 然后重新开启 "前台服务". 系统设置中的后台限制可参阅上一节 [进程被系统冻结](#进程被系统冻结) _[`issue #592`](http://issues.autojs6.com/592)_.
+处理办法: 在这类工具与系统的省电设置中, 把 AutoJs6 (使用打包应用时为该应用) 加入例外, 不要冻结或禁止启动, 然后重新开启 "前台服务". 系统设置中的后台限制可参阅上一节 [进程被系统冻结](#进程被系统冻结) _[`issue #592`](https://github.com/SuperMonster003/AutoJs6/issues/592)_.
 
 > 注: 这与缺少前台服务权限无关. 打包应用缺少前台服务所需的权限时, 开启 "前台服务" 的表现见 [项目配置 > 始终保留的前台服务权限](projectConfig#始终保留的前台服务权限).
 

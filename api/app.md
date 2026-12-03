@@ -451,7 +451,7 @@ app.startActivity('console');
 
 app.startActivity({
     action: 'VIEW',
-    data: 'https://docs.autojs6.com',
+    data: 'https://supermonster003.github.io/AutoJs6-Documentation',
     shizuku: true,
 });
 ```

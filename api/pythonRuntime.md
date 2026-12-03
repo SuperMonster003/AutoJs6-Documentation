@@ -137,7 +137,7 @@ print(app.launch_app("Settings"))
 ```python
 from autojs6 import app
 
-app.open_url("https://docs.autojs6.com")
+app.open_url("https://supermonster003.github.io/AutoJs6-Documentation")
 ```
 
 ---

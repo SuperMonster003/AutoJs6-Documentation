@@ -213,8 +213,8 @@
 
 <div class="line"></div>
 
-* [GitHub - 应用项目地址](http://project.autojs6.com)
-* [GitHub - 文档项目地址](http://docs-project.autojs6.com)
+* [GitHub - 应用项目地址](https://github.com/SuperMonster003/AutoJs6)
+* [GitHub - 文档项目地址](https://github.com/SuperMonster003/AutoJs6-Documentation)
 
 - [TerminalSession - 终端会话](terminalSessionType)
 - [TerminalOpenOptions - 终端选项](terminalOpenOptionsType)

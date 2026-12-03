@@ -1008,7 +1008,7 @@ console.log(state.hasService, state.isOperational);
 
 **`6.8.1`** **`A11Y`**
 
-[currentPackage](global#m-currentpackage) / [currentActivity](global#m-currentactivity) 的 `a11y` 模式以窗口状态事件与系统窗口列表的焦点变化维护前台组件, 已失去焦点或已关闭的窗口补发的事件不会覆盖结果, 焦点切回此前见过的窗口时随即恢复其记录 (维护规则见 [currentPackage(mode?)](global#m-currentpackage)). 需要在脚本中借助 [registerEvent](#m-registerevent) 判定 "是否回到桌面" 时, 系统的无障碍事件有三点需要留意 _[`issue #585`](http://issues.autojs6.com/585)_:
+[currentPackage](global#m-currentpackage) / [currentActivity](global#m-currentactivity) 的 `a11y` 模式以窗口状态事件与系统窗口列表的焦点变化维护前台组件, 已失去焦点或已关闭的窗口补发的事件不会覆盖结果, 焦点切回此前见过的窗口时随即恢复其记录 (维护规则见 [currentPackage(mode?)](global#m-currentpackage)). 需要在脚本中借助 [registerEvent](#m-registerevent) 判定 "是否回到桌面" 时, 系统的无障碍事件有三点需要留意 _[`issue #585`](https://github.com/SuperMonster003/AutoJs6/issues/585)_:
 
 1. 桌面本体与最近任务共用包名. 最近任务 (Recents) 通常由桌面应用提供, 两者的事件只在类名上有差别, 且类名因 ROM 而异 (如同为 `com.android.launcher` 包的 `com.android.launcher.Launcher` 与 `android.widget.ListView`), 只按包名判断会把打开最近任务误判为回到桌面.
 2. 桌面的事件可能晚于应用的事件到达. 从最近任务点击卡片回到应用后, 桌面的窗口事件仍可能持续补发数秒, 此时事件的 `packageName` 并不是真实前台. 事件到达的先后本身就是信号: 应用的事件在后, 说明应用已接管. 监听器中读取 `currentPackage()` 即可避开, 它只在事件窗口确实持有焦点时更新 (**`6.8.1`** 起在监听器中读取到的结果已包含触发它的事件).

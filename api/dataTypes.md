@@ -805,8 +805,8 @@ AutoJs6 内置 Activity 简称字符串类型.
 字符串包含 `://` 时直接作为 URI 使用. 字符串符合网站地址格式但不包含协议时, AutoJs6 自动添加 `http://` 前缀.
 
 ```js
-app.startActivity("https://docs.autojs6.com");
-app.startActivity("docs.autojs6.com");
+app.startActivity("https://github.com/SuperMonster003/AutoJs6");
+app.startActivity("github.com/SuperMonster003/AutoJs6");
 ```
 
 ## ComparisonOperatorString
@@ -887,7 +887,7 @@ activity.setContentView(web.newInjectableWebView('www.github.com'));
 activity.getWindow().getDecorView().getRootView().getHeight();
 ```
 
-因 ScriptExecuteActivity 继承了 android.app.Activity 等非常多的 Java 类, 因此 activity 获得了非常丰富的属性和方法, 详情参阅 [Android Docs](https://developer.android.com/reference/android/app/Activity) 及 [AutoJs6 源码](http://project.autojs6.com/blob/10960ddbee71f75ef80907ad5b6ab42f3e1bf31e/app/src/main/java/org/autojs/autojs/execution/ScriptExecuteActivity.java#L30).
+因 ScriptExecuteActivity 继承了 android.app.Activity 等非常多的 Java 类, 因此 activity 获得了非常丰富的属性和方法, 详情参阅 [Android Docs](https://developer.android.com/reference/android/app/Activity) 及 [AutoJs6 源码](https://github.com/SuperMonster003/AutoJs6/blob/10960ddbee71f75ef80907ad5b6ab42f3e1bf31e/app/src/main/java/org/autojs/autojs/execution/ScriptExecuteActivity.java#L30).
 
 ## DetectCompass
 

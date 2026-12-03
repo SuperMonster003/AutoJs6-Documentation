@@ -219,7 +219,7 @@
 - 默认值: `[]`
 - 别名: `ignoredDirs` (AutoJs4, AutoX), `ignore`, `excludedDirs`
 
-打包时排除的目录, 相对于项目目录, 末尾的 `/` 可以省略. 打包页保存时总会加入打包输出目录 `build`, 项目配置页的 "排除目录" 不自动加入. 使用别名 `excludedDirs` 时项目配置无法解析的问题已于 AutoJs6 6.7.0 修复 _[`issue #428`](http://issues.autojs6.com/428)_.
+打包时排除的目录, 相对于项目目录, 末尾的 `/` 可以省略. 打包页保存时总会加入打包输出目录 `build`, 项目配置页的 "排除目录" 不自动加入. 使用别名 `excludedDirs` 时项目配置无法解析的问题已于 AutoJs6 6.7.0 修复 _[`issue #428`](https://github.com/SuperMonster003/AutoJs6/issues/428)_.
 
 ### launchConfig
 
@@ -330,7 +330,7 @@ Bun 项目的运行配置, 见 [bun](#bun-1) 一节 (AutoJs6 6.8.0 起).
 - 默认值: 13 项, 见 [权限清单](#权限清单)
 - 别名: `permission`, `permissionList`
 
-打包应用声明的 Android 权限 (AutoJs6 6.6.3 起) _[`pr #391`](http://pr.autojs6.com/391)_ _[`issue #362`](http://issues.autojs6.com/362)_. 写了此项即替换默认清单, 详见 [权限清单](#权限清单).
+打包应用声明的 Android 权限 (AutoJs6 6.6.3 起) _[`pr #391`](https://github.com/SuperMonster003/AutoJs6/pull/391)_ _[`issue #362`](https://github.com/SuperMonster003/AutoJs6/issues/362)_. 写了此项即替换默认清单, 详见 [权限清单](#权限清单).
 
 ### accessibilityService
 
@@ -413,7 +413,7 @@ logsVisible 与 runOnBoot 在打包应用首次启动, 覆盖安装或 [build.id
 - 默认值: `false`
 - 别名: `showLogShortcut`, `hideLogShortcut` (反向), `displayLogShortcut`
 
-长按启动器图标时是否显示 "日志" 快捷方式, 需要 Android 7.1 及以上 (AutoJs6 6.8.0 起) _[`issue #550`](http://issues.autojs6.com/550)_.
+长按启动器图标时是否显示 "日志" 快捷方式, 需要 Android 7.1 及以上 (AutoJs6 6.8.0 起) _[`issue #550`](https://github.com/SuperMonster003/AutoJs6/issues/550)_.
 
 ### launchConfig.settingsShortcutVisible
 
@@ -421,7 +421,7 @@ logsVisible 与 runOnBoot 在打包应用首次启动, 覆盖安装或 [build.id
 - 默认值: `false`
 - 别名: `showSettingsShortcut`, `hideSettingsShortcut` (反向), `displaySettingsShortcut`
 
-长按启动器图标时是否显示 "设置" 快捷方式, 需要 Android 7.1 及以上 (AutoJs6 6.8.0 起) _[`issue #550`](http://issues.autojs6.com/550)_.
+长按启动器图标时是否显示 "设置" 快捷方式, 需要 Android 7.1 及以上 (AutoJs6 6.8.0 起) _[`issue #550`](https://github.com/SuperMonster003/AutoJs6/issues/550)_.
 
 ### launchConfig.runOnBoot
 
@@ -712,7 +712,7 @@ android.permission.FOREGROUND_SERVICE
 android.permission.FOREGROUND_SERVICE_SPECIAL_USE
 ```
 
-原因: 打包应用的设置页有 "前台服务" 开关, 开启后运行前台服务需要这 2 项权限 (Android 9 及以上需要前一项; Android 14 及以上的前台服务类型为 specialUse, 还需要后一项). 此前, 自定义清单中没有这 2 项时, 在打包应用中开启 "前台服务" 会导致打包应用崩溃 _[`issue #594`](http://issues.autojs6.com/594)_.
+原因: 打包应用的设置页有 "前台服务" 开关, 开启后运行前台服务需要这 2 项权限 (Android 9 及以上需要前一项; Android 14 及以上的前台服务类型为 specialUse, 还需要后一项). 此前, 自定义清单中没有这 2 项时, 在打包应用中开启 "前台服务" 会导致打包应用崩溃 _[`issue #594`](https://github.com/SuperMonster003/AutoJs6/issues/594)_.
 
 - 打包页中这 2 项的复选框总是选中且不能取消, 说明文字的最后一行是 "始终保留: 打包后的应用需要此权限运行前台服务". 载入的 `project.json` 中没有这 2 项时, 复选框同样显示为选中, 在打包页保存后清单中包含它们.
 - 默认清单中的其余 11 项仍可去掉.
@@ -746,7 +746,7 @@ Screen capture foreground service not started: the manifest of this app does not
 
 把错误信息中的权限加入 [permissions](#permissions) 后重新打包即可.
 
-- `FOREGROUND_SERVICE_MEDIA_PROJECTION` 在默认清单中, 但不属于 [始终保留的前台服务权限](#始终保留的前台服务权限): 自定义清单中没有它时, 打包应用在 Android 14 及以上版本不能截图. 此前这种情况下仍会弹出截图授权, 同意后系统拒绝启动截图所需的前台服务, images.requestScreenCapture 抛出系统的 SecurityException _[`issue #594`](http://issues.autojs6.com/594)_.
+- `FOREGROUND_SERVICE_MEDIA_PROJECTION` 在默认清单中, 但不属于 [始终保留的前台服务权限](#始终保留的前台服务权限): 自定义清单中没有它时, 打包应用在 Android 14 及以上版本不能截图. 此前这种情况下仍会弹出截图授权, 同意后系统拒绝启动截图所需的前台服务, images.requestScreenCapture 抛出系统的 SecurityException _[`issue #594`](https://github.com/SuperMonster003/AutoJs6/issues/594)_.
 - 相机与麦克风的前台服务权限不在默认清单中. 清单含 `CAMERA` / `RECORD_AUDIO` 时, APK Builder Template 插件同时保留对应的 `FOREGROUND_SERVICE_CAMERA` / `FOREGROUND_SERVICE_MICROPHONE` (见 [打包权限与平台边界](runtimeApis#打包权限与平台边界)), 一般不会遇到表中后两行的情况.
 - 打包应用未声明 `RECEIVE_BOOT_COMPLETED` 时, 设置页中的 "开机时" 开关不可用并说明原因, 见 [launchConfig.runOnBoot](#launchconfigrunonboot).
 - 脚本要从后台启动其他应用时 ([app.launch](app#启动失败或界面未打开-launch-failures) 等) 需要 `SYSTEM_ALERT_WINDOW` (在默认清单中), 并由用户在系统设置中授予 "显示在其他应用的上层"; 自定义清单中没有它时打包应用无法获得这项授权, 控制台警告写明缺少的权限并提示在打包页勾选后重新打包.
@@ -819,7 +819,7 @@ AutoJs6 6.8.1 的模板比此前约小 16.6 MiB (universal 模板由 38.6 MiB �
 
 保存 `project.json` 时保留原来的键名 (见 [保存时的行为](#保存时的行为)). AutoJs6 6.8.1 起, 写回反向别名时同样把值取反, 保存与打包前后含义不变. 这项修复在 AutoJs6 (宿主) 中, 与 APK Builder Template 插件的版本无关.
 
-AutoJs6 6.8.1 之前的版本写回反向别名时没有取反 _[`issue #596`](http://issues.autojs6.com/596)_:
+AutoJs6 6.8.1 之前的版本写回反向别名时没有取反 _[`issue #596`](https://github.com/SuperMonster003/AutoJs6/issues/596)_:
 
 - 打包出的应用与写法相反, 第一次打包就是如此. 例如写了 `"hideLogs": true` 的项目, 打包应用仍显示日志页面; 写了 `"hideLogs": false` 的项目, 打包应用反而不显示日志页面.
 - 每保存一次 (项目配置页保存, 打包页保存或打包, 打包完成后写回打包信息), `project.json` 中的值就翻转一次. 例如 `"hideLogs": true` 保存后变成 `"hideLogs": false`.

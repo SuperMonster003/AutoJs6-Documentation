@@ -3458,11 +3458,11 @@ try {
 </tr>
 <tr>
 <td>resident.get(callOptions?)</td>
-<td>常驻唤醒词配置 (enabled 和 rules)</td>
+<td>常驻唤醒词配置 (enabled 和 rules; 3-Macaw Speech 1.7.0 起还有 paused 和 autoYield)</td>
 </tr>
 <tr>
 <td>resident.set(config, callOptions?)</td>
-<td>保存后的常驻唤醒词配置</td>
+<td>保存后的常驻唤醒词配置; config 也可以是 { <span class="type">autoYield</span> } 或 { <span class="type">rules, autoYield</span> }</td>
 </tr>
 <tr>
 <td>resident.enable(callOptions?) / resident.disable(callOptions?)</td>
@@ -3544,6 +3544,7 @@ try {
 <p>listen 与 wake 的 keepLoaded 在会话结束后继续保留引擎: true 保留到 release 或脚本结束, 1..1440 表示保留的分钟数, false, 0 或省略时不保留, 更大的值为 LIMIT_EXCEEDED. 保留时会话的 ready 事件带 leaseId. thenListen 的轮次选项不接受 keepLoaded.</p>
 <p>release(leaseId) 归还一个租约, 结果为插件是否仍持有它; 本客户端未持有的租约结果为 false. release() 归还本客户端的全部租约, 结果为插件仍持有的个数; 没有租约时直接得到 0, 不访问插件.</p>
 <p>wake 的 background 为 true 时, 唤醒会话把麦克风让给其他麦克风会话, 对方结束后自动恢复, 期间依次收到 paused 和 resumed 事件. 默认值为 false.</p>
+<p>AutoJs6 6.8.1 与 3-Macaw Speech 1.7.0 起 (插件声明 speechAutoYield), wake 的 autoYield 选项决定其他应用录音时是否自动让出麦克风 (paused 和 resumed 事件的 reason 为 &#39;app&#39;), resident.set({ <span class="type">autoYield</span> }) 写入插件设置页的同名开关, 其他应用正在录音时错误代码为 MICROPHONE_BUSY; 见 <a href="speech.html#speech_6">与其他应用同时录音</a>. 唤醒会话的 pause / resume 与 speech.resident 的 pause, resume, paused 只在 Rhino 中提供.</p>
 <p>resident 管理插件在没有脚本运行时也保持监听的常驻唤醒词. set 接受规则数组或 { <span class="type">rules</span> }, 最多 10 条, 替换全部规则. 规则可以是关键词字符串 (动作为 &#39;open&#39;), 也可以是 { <span class="type">keyword, action, script, arguments</span> } 对象:</p>
 <ul>
 <li>keyword 为 1..32 个字符, 去除首尾空白后不能重复.</li>

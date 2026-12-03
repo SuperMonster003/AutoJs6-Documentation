@@ -101,6 +101,44 @@
           "displayName": "[m#] stop"
         },
         {
+          "textRaw": "[m#] pause",
+          "name": "[m#]_pause",
+          "methods": [
+            {
+              "textRaw": "wakeSession.pause()",
+              "type": "method",
+              "name": "pause",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"#speechwakesession\">SpeechWakeSession</a> } - 自身</li>\n</ul>\n<p>暂停会话: 插件停止录音并释放麦克风, 会话不结束, 状态仍为 <code>&#39;active&#39;</code>, 不报告 <code>wake</code>, 触发 <code>paused</code> 事件 (<code>reason</code> 为 <code>&#39;script&#39;</code>). 正在进行的 <code>thenListen</code> 轮次先像 <code>stop()</code> 一样结束 (照常给出定稿), 再暂停. 暂停期间其他会话开始或结束都不会恢复它, 其他麦克风会话也不会因它失败于 <code>SESSION_BUSY</code>, 所以暂停之后可以 <a href=\"speech#m-listen\">speech.listen</a>, 也可以让其他应用录音. 需要插件声明 <code>speechPause</code> (3-Macaw Speech 1.7.0 起), 较早的插件以 <code>FEATURE_UNAVAILABLE</code> 拒绝. 重复调用或结束后调用无副作用. 见 <a href=\"speech#与其他应用同时录音\">与其他应用同时录音</a>.</p>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] pause"
+        },
+        {
+          "textRaw": "[m#] resume",
+          "name": "[m#]_resume",
+          "methods": [
+            {
+              "textRaw": "wakeSession.resume()",
+              "type": "method",
+              "name": "resume",
+              "desc": "<p><strong><code>6.8.1</code></strong></p>\n<ul>\n<li><ins><strong>returns</strong></ins> { <a href=\"#speechwakesession\">SpeechWakeSession</a> } - 自身</li>\n</ul>\n<p>解除 <a href=\"#m-pause\">pause</a>, 重新开始检测, 触发 <code>resumed</code> 事件 (<code>reason</code> 为 <code>&#39;script&#39;</code>); 恢复后从头检测. 此时麦克风被其他会话占用或会话正为其他应用让出时, 等那一方结束后才开始检测, <code>resumed</code> 也在那时触发. 没有暂停过或结束后调用无副作用. 需要插件声明 <code>speechPause</code>.</p>\n<pre><code class=\"lang-js\">let wake = speech.wake(&#39;小六小六&#39;);\nwake.pause();\nlet session = speech.listen({ timeoutMillis: 8000 });\nsession.on(&#39;end&#39;, () =&gt; wake.resume());\n</code></pre>\n",
+              "signatures": [
+                {
+                  "params": []
+                }
+              ]
+            }
+          ],
+          "type": "module",
+          "displayName": "[m#] resume"
+        },
+        {
           "textRaw": "[m#] on",
           "name": "[m#]_on",
           "methods": [
@@ -148,7 +186,7 @@
         {
           "textRaw": "事件 (Events)",
           "name": "事件_(events)",
-          "desc": "<table>\n<thead>\n<tr>\n<th>事件</th>\n<th>回调参数</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>ready</code></td>\n<td><code>({ sessionId, modelId, leaseId? })</code></td>\n<td>模型已加载, 开始检测; 以 <code>keepLoaded</code> 打开时带租约的 <code>leaseId</code> (AutoJs6 6.8.1 起)</td>\n</tr>\n<tr>\n<td><code>wake</code></td>\n<td><code>({ keyword, score, timestampMillis, listen? })</code></td>\n<td>检测到关键词</td>\n</tr>\n<tr>\n<td><code>warning</code></td>\n<td><code>({ code, message })</code></td>\n<td>非致命问题, 会话继续</td>\n</tr>\n<tr>\n<td><code>paused</code></td>\n<td><code>({ reason })</code></td>\n<td>以 <code>background: true</code> 打开的会话为其他麦克风会话让出麦克风, 会话继续 (AutoJs6 6.8.1 起)</td>\n</tr>\n<tr>\n<td><code>resumed</code></td>\n<td><code>({ reason })</code></td>\n<td>让出结束, 重新开始检测 (AutoJs6 6.8.1 起)</td>\n</tr>\n<tr>\n<td><code>error</code></td>\n<td><code>(err: SpeechError)</code></td>\n<td>会话失败, 随后以原因 <code>&#39;error&#39;</code> 触发 <code>end</code></td>\n</tr>\n<tr>\n<td><code>end</code></td>\n<td><code>({ reason })</code></td>\n<td>会话已结束, 不再有事件</td>\n</tr>\n</tbody>\n</table>\n<p><code>wake</code> 事件的字段:</p>\n<ul>\n<li><strong>keyword</strong> { <a href=\"dataTypes#string\">string</a> } - 命中的关键词, 与脚本所写的原文一致</li>\n<li><strong>score</strong> { <a href=\"dataTypes#number\">number</a> } - 3-Macaw Speech 使用的 sherpa-onnx 1.13.8 不报告命中置信度, 此值为该关键词的触发阈值 (其 <code>threshold</code>, 未指定时为模型默认值)</li>\n<li><strong>timestampMillis</strong> { <a href=\"dataTypes#number\">number</a> } - 插件报告命中时的时间戳 (自 1970-01-01 UTC 起的毫秒数)</li>\n<li><strong>[ listen ]</strong> { <a href=\"speechSessionType\">SpeechSession</a> } - 设置 <code>thenListen</code> 时为本次命中后的听写轮次, 其 <code>round</code> 从 <code>0</code> 递增</li>\n</ul>\n<p>使用 <code>thenListen</code> 时, 应在 <code>wake</code> 监听器中为 <code>listen</code> 注册事件: 该轮的事件在 <code>wake</code> 监听器返回后才开始投递, 因此不会错过 <code>ready</code> 等早期事件. 听写轮次进行期间不检测关键词, 也不会被插件自己的听写入口临时接管.</p>\n<ul>\n<li><code>warning</code> 的常见代码为 <code>PERMISSION_DENIED</code>, 含义同 <a href=\"speechSessionType#事件-events\">SpeechSession</a>.</li>\n<li><code>end</code> 的原因: <code>&#39;stopped&#39;</code>, <code>&#39;error&#39;</code> (插件侧失败或插件进程退出), <code>&#39;overflow&#39;</code> (脚本积压的事件超过 512 条或 8 MiB, 先触发 <code>code</code> 为 <code>LIMIT_EXCEEDED</code> 的 <code>error</code>).</li>\n<li>被临时接管期间不触发任何事件; 接管结束后自动恢复检测, 不会补发接管期间的命中.</li>\n<li><code>paused</code> 与 <code>resumed</code> 只在以 <code>background: true</code> 打开的会话上触发 (3-Macaw Speech 1.6.0 起), 成对出现. <code>paused</code> 的 <code>reason</code> 为让它暂停的会话类别: <code>&#39;listen&#39;</code> (听写会话或后台会话的 <code>thenListen</code> 轮次), <code>&#39;wake&#39;</code> (不带 <code>background</code> 的唤醒会话), <code>&#39;plugin&#39;</code> (插件界面); <code>resumed</code> 的 <code>reason</code> 为刚结束的会话类别. 暂停期间不报告 <code>wake</code>, 状态仍为 <code>&#39;active&#39;</code>; 打开时麦克风已被占用的会话在 <code>ready</code> 之后立即触发 <code>paused</code>. 见 <a href=\"speech#会话仲裁\">会话仲裁</a>.</li>\n</ul>\n<p>事件对象都是普通 JavaScript 对象, <code>error</code> 事件的参数为 <a href=\"speech#c-speecherror\">SpeechError</a>.</p>\n",
+          "desc": "<table>\n<thead>\n<tr>\n<th>事件</th>\n<th>回调参数</th>\n<th>说明</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>ready</code></td>\n<td><code>({ sessionId, modelId, leaseId? })</code></td>\n<td>模型已加载, 开始检测; 以 <code>keepLoaded</code> 打开时带租约的 <code>leaseId</code> (AutoJs6 6.8.1 起)</td>\n</tr>\n<tr>\n<td><code>wake</code></td>\n<td><code>({ keyword, score, timestampMillis, listen? })</code></td>\n<td>检测到关键词</td>\n</tr>\n<tr>\n<td><code>warning</code></td>\n<td><code>({ code, message })</code></td>\n<td>非致命问题, 会话继续</td>\n</tr>\n<tr>\n<td><code>paused</code></td>\n<td><code>({ reason })</code></td>\n<td>会话停止收音 (为其他麦克风会话或其他应用让出, 或脚本调用了 <code>pause()</code>), 会话继续 (AutoJs6 6.8.1 起)</td>\n</tr>\n<tr>\n<td><code>resumed</code></td>\n<td><code>({ reason })</code></td>\n<td>让出或暂停结束, 重新开始检测 (AutoJs6 6.8.1 起)</td>\n</tr>\n<tr>\n<td><code>error</code></td>\n<td><code>(err: SpeechError)</code></td>\n<td>会话失败, 随后以原因 <code>&#39;error&#39;</code> 触发 <code>end</code></td>\n</tr>\n<tr>\n<td><code>end</code></td>\n<td><code>({ reason })</code></td>\n<td>会话已结束, 不再有事件</td>\n</tr>\n</tbody>\n</table>\n<p><code>wake</code> 事件的字段:</p>\n<ul>\n<li><strong>keyword</strong> { <a href=\"dataTypes#string\">string</a> } - 命中的关键词, 与脚本所写的原文一致</li>\n<li><strong>score</strong> { <a href=\"dataTypes#number\">number</a> } - 3-Macaw Speech 使用的 sherpa-onnx 1.13.8 不报告命中置信度, 此值为该关键词的触发阈值 (其 <code>threshold</code>, 未指定时为模型默认值)</li>\n<li><strong>timestampMillis</strong> { <a href=\"dataTypes#number\">number</a> } - 插件报告命中时的时间戳 (自 1970-01-01 UTC 起的毫秒数)</li>\n<li><strong>[ listen ]</strong> { <a href=\"speechSessionType\">SpeechSession</a> } - 设置 <code>thenListen</code> 时为本次命中后的听写轮次, 其 <code>round</code> 从 <code>0</code> 递增</li>\n</ul>\n<p>使用 <code>thenListen</code> 时, 应在 <code>wake</code> 监听器中为 <code>listen</code> 注册事件: 该轮的事件在 <code>wake</code> 监听器返回后才开始投递, 因此不会错过 <code>ready</code> 等早期事件. 听写轮次进行期间不检测关键词, 也不会被插件自己的听写入口临时接管.</p>\n<ul>\n<li><code>warning</code> 的常见代码为 <code>PERMISSION_DENIED</code> 与 <code>MICROPHONE_BUSY</code> (其他应用正在录音, 插件被静音; 开着自动让出时改为让出, 不报告), 含义同 <a href=\"speechSessionType#事件-events\">SpeechSession</a>.</li>\n<li><code>end</code> 的原因: <code>&#39;stopped&#39;</code>, <code>&#39;error&#39;</code> (插件侧失败或插件进程退出), <code>&#39;overflow&#39;</code> (脚本积压的事件超过 512 条或 8 MiB, 先触发 <code>code</code> 为 <code>LIMIT_EXCEEDED</code> 的 <code>error</code>).</li>\n<li>被临时接管期间不触发任何事件; 接管结束后自动恢复检测, 不会补发接管期间的命中.</li>\n<li><code>paused</code> 与 <code>resumed</code> 成对出现. 为其他麦克风会话让出 (原因 <code>&#39;listen&#39;</code>, <code>&#39;wake&#39;</code>, <code>&#39;plugin&#39;</code>) 只发生在以 <code>background: true</code> 打开的会话上 (3-Macaw Speech 1.6.0 起): <code>&#39;listen&#39;</code> (听写会话或后台会话的 <code>thenListen</code> 轮次), <code>&#39;wake&#39;</code> (不带 <code>background</code> 的唤醒会话), <code>&#39;plugin&#39;</code> (插件界面). 3-Macaw Speech 1.7.0 起所有唤醒会话还有 <code>&#39;script&#39;</code> (调用了 <a href=\"#m-pause\">pause</a> / <a href=\"#m-resume\">resume</a>) 与 <code>&#39;app&#39;</code> (开着 <code>autoYield</code>, 为其他应用让出). <code>resumed</code> 的 <code>reason</code> 为刚解除的原因; 几种原因同时存在时, 全部解除才恢复, 事件只在停止或开始收音时各触发一次. 暂停期间不报告 <code>wake</code>, 状态仍为 <code>&#39;active&#39;</code>; 打开时麦克风已被占用 (或其他应用正在录音) 的会话在 <code>ready</code> 之后立即触发 <code>paused</code>. 见 <a href=\"speech#会话仲裁\">会话仲裁</a> 与 <a href=\"speech#与其他应用同时录音\">与其他应用同时录音</a>.</li>\n</ul>\n<p>事件对象都是普通 JavaScript 对象, <code>error</code> 事件的参数为 <a href=\"speech#c-speecherror\">SpeechError</a>.</p>\n",
           "type": "module",
           "displayName": "事件 (Events)"
         }

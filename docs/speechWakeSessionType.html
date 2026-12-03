@@ -346,6 +346,14 @@
 <li><span class="stability_undefined"><a href="#speechwakesessiontype_wakesession_stop">wakeSession.stop()</a></span></li>
 </ul>
 </li>
+<li><span class="stability_undefined"><a href="#speechwakesessiontype_m_pause">[m#] pause</a></span><ul>
+<li><span class="stability_undefined"><a href="#speechwakesessiontype_wakesession_pause">wakeSession.pause()</a></span></li>
+</ul>
+</li>
+<li><span class="stability_undefined"><a href="#speechwakesessiontype_m_resume">[m#] resume</a></span><ul>
+<li><span class="stability_undefined"><a href="#speechwakesessiontype_wakesession_resume">wakeSession.resume()</a></span></li>
+</ul>
+</li>
 <li><span class="stability_undefined"><a href="#speechwakesessiontype_m_on">[m#] on</a></span><ul>
 <li><span class="stability_undefined"><a href="#speechwakesessiontype_wakesession_on_event_listener">wakeSession.on(event, listener)</a></span></li>
 </ul>
@@ -435,6 +443,25 @@ wake.on(&#39;wake&#39;, e =&gt; {
 </ul>
 <p>结束唤醒会话及正在进行的听写轮次, <code>end</code> 的原因为 <code>&#39;stopped&#39;</code>. 重复调用或结束后调用无副作用. 只想结束当前听写轮次而继续检测关键词时, 对该轮的 <a href="speechSessionType.html">SpeechSession</a> 调用 <code>stop</code> 或 <code>cancel</code>.</p>
 <p>唤醒会话没有听写会话的 <code>cancel</code>, <code>feed</code> 与 <code>result</code>.</p>
+<h2>[m#] pause<span><a class="mark" href="#speechwakesessiontype_m_pause" id="speechwakesessiontype_m_pause">#</a></span></h2>
+<h3>wakeSession.pause()<span><a class="mark" href="#speechwakesessiontype_wakesession_pause" id="speechwakesessiontype_wakesession_pause">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong></p>
+<ul>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#speechwakesessiontype_speechwakesession">SpeechWakeSession</a></span> } - 自身</li>
+</ul>
+<p>暂停会话: 插件停止录音并释放麦克风, 会话不结束, 状态仍为 <code>&#39;active&#39;</code>, 不报告 <code>wake</code>, 触发 <code>paused</code> 事件 (<code>reason</code> 为 <code>&#39;script&#39;</code>). 正在进行的 <code>thenListen</code> 轮次先像 <code>stop()</code> 一样结束 (照常给出定稿), 再暂停. 暂停期间其他会话开始或结束都不会恢复它, 其他麦克风会话也不会因它失败于 <code>SESSION_BUSY</code>, 所以暂停之后可以 <a href="speech.html#speech_m_listen">speech.listen</a>, 也可以让其他应用录音. 需要插件声明 <code>speechPause</code> (3-Macaw Speech 1.7.0 起), 较早的插件以 <code>FEATURE_UNAVAILABLE</code> 拒绝. 重复调用或结束后调用无副作用. 见 <a href="speech.html#speech_6">与其他应用同时录音</a>.</p>
+<h2>[m#] resume<span><a class="mark" href="#speechwakesessiontype_m_resume" id="speechwakesessiontype_m_resume">#</a></span></h2>
+<h3>wakeSession.resume()<span><a class="mark" href="#speechwakesessiontype_wakesession_resume" id="speechwakesessiontype_wakesession_resume">#</a></span></h3>
+<p><strong><code>6.8.1</code></strong></p>
+<ul>
+<li><ins><strong>returns</strong></ins> { <span class="type"><a href="#speechwakesessiontype_speechwakesession">SpeechWakeSession</a></span> } - 自身</li>
+</ul>
+<p>解除 <a href="#speechwakesessiontype_m_pause">pause</a>, 重新开始检测, 触发 <code>resumed</code> 事件 (<code>reason</code> 为 <code>&#39;script&#39;</code>); 恢复后从头检测. 此时麦克风被其他会话占用或会话正为其他应用让出时, 等那一方结束后才开始检测, <code>resumed</code> 也在那时触发. 没有暂停过或结束后调用无副作用. 需要插件声明 <code>speechPause</code>.</p>
+<pre><code class="lang-js">let wake = speech.wake(&#39;小六小六&#39;);
+wake.pause();
+let session = speech.listen({ timeoutMillis: 8000 });
+session.on(&#39;end&#39;, () =&gt; wake.resume());
+</code></pre>
 <h2>[m#] on<span><a class="mark" href="#speechwakesessiontype_m_on" id="speechwakesessiontype_m_on">#</a></span></h2>
 <h3>wakeSession.on(event, listener)<span><a class="mark" href="#speechwakesessiontype_wakesession_on_event_listener" id="speechwakesessiontype_wakesession_on_event_listener">#</a></span></h3>
 <p><strong><code>6.8.0</code></strong></p>
@@ -478,12 +505,12 @@ wake.on(&#39;wake&#39;, e =&gt; {
 <tr>
 <td><code>paused</code></td>
 <td><code>({ reason })</code></td>
-<td>以 <code>background: true</code> 打开的会话为其他麦克风会话让出麦克风, 会话继续 (AutoJs6 6.8.1 起)</td>
+<td>会话停止收音 (为其他麦克风会话或其他应用让出, 或脚本调用了 <code>pause()</code>), 会话继续 (AutoJs6 6.8.1 起)</td>
 </tr>
 <tr>
 <td><code>resumed</code></td>
 <td><code>({ reason })</code></td>
-<td>让出结束, 重新开始检测 (AutoJs6 6.8.1 起)</td>
+<td>让出或暂停结束, 重新开始检测 (AutoJs6 6.8.1 起)</td>
 </tr>
 <tr>
 <td><code>error</code></td>
@@ -506,10 +533,10 @@ wake.on(&#39;wake&#39;, e =&gt; {
 </ul>
 <p>使用 <code>thenListen</code> 时, 应在 <code>wake</code> 监听器中为 <code>listen</code> 注册事件: 该轮的事件在 <code>wake</code> 监听器返回后才开始投递, 因此不会错过 <code>ready</code> 等早期事件. 听写轮次进行期间不检测关键词, 也不会被插件自己的听写入口临时接管.</p>
 <ul>
-<li><code>warning</code> 的常见代码为 <code>PERMISSION_DENIED</code>, 含义同 <a href="speechSessionType.html#speechsessiontype_events">SpeechSession</a>.</li>
+<li><code>warning</code> 的常见代码为 <code>PERMISSION_DENIED</code> 与 <code>MICROPHONE_BUSY</code> (其他应用正在录音, 插件被静音; 开着自动让出时改为让出, 不报告), 含义同 <a href="speechSessionType.html#speechsessiontype_events">SpeechSession</a>.</li>
 <li><code>end</code> 的原因: <code>&#39;stopped&#39;</code>, <code>&#39;error&#39;</code> (插件侧失败或插件进程退出), <code>&#39;overflow&#39;</code> (脚本积压的事件超过 512 条或 8 MiB, 先触发 <code>code</code> 为 <code>LIMIT_EXCEEDED</code> 的 <code>error</code>).</li>
 <li>被临时接管期间不触发任何事件; 接管结束后自动恢复检测, 不会补发接管期间的命中.</li>
-<li><code>paused</code> 与 <code>resumed</code> 只在以 <code>background: true</code> 打开的会话上触发 (3-Macaw Speech 1.6.0 起), 成对出现. <code>paused</code> 的 <code>reason</code> 为让它暂停的会话类别: <code>&#39;listen&#39;</code> (听写会话或后台会话的 <code>thenListen</code> 轮次), <code>&#39;wake&#39;</code> (不带 <code>background</code> 的唤醒会话), <code>&#39;plugin&#39;</code> (插件界面); <code>resumed</code> 的 <code>reason</code> 为刚结束的会话类别. 暂停期间不报告 <code>wake</code>, 状态仍为 <code>&#39;active&#39;</code>; 打开时麦克风已被占用的会话在 <code>ready</code> 之后立即触发 <code>paused</code>. 见 <a href="speech.html#speech_5">会话仲裁</a>.</li>
+<li><code>paused</code> 与 <code>resumed</code> 成对出现. 为其他麦克风会话让出 (原因 <code>&#39;listen&#39;</code>, <code>&#39;wake&#39;</code>, <code>&#39;plugin&#39;</code>) 只发生在以 <code>background: true</code> 打开的会话上 (3-Macaw Speech 1.6.0 起): <code>&#39;listen&#39;</code> (听写会话或后台会话的 <code>thenListen</code> 轮次), <code>&#39;wake&#39;</code> (不带 <code>background</code> 的唤醒会话), <code>&#39;plugin&#39;</code> (插件界面). 3-Macaw Speech 1.7.0 起所有唤醒会话还有 <code>&#39;script&#39;</code> (调用了 <a href="#speechwakesessiontype_m_pause">pause</a> / <a href="#speechwakesessiontype_m_resume">resume</a>) 与 <code>&#39;app&#39;</code> (开着 <code>autoYield</code>, 为其他应用让出). <code>resumed</code> 的 <code>reason</code> 为刚解除的原因; 几种原因同时存在时, 全部解除才恢复, 事件只在停止或开始收音时各触发一次. 暂停期间不报告 <code>wake</code>, 状态仍为 <code>&#39;active&#39;</code>; 打开时麦克风已被占用 (或其他应用正在录音) 的会话在 <code>ready</code> 之后立即触发 <code>paused</code>. 见 <a href="speech.html#speech_5">会话仲裁</a> 与 <a href="speech.html#speech_6">与其他应用同时录音</a>.</li>
 </ul>
 <p>事件对象都是普通 JavaScript 对象, <code>error</code> 事件的参数为 <a href="speech.html#speech_c_speecherror">SpeechError</a>.</p>
 

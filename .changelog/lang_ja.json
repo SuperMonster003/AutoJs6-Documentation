@@ -285,6 +285,10 @@
           "text": "[Speech](https://supermonster003.github.io/AutoJs6-Documentation/#/speech?id=与其他应用同时录音): 新しい節 \"他のアプリと同時に録音する\" で, プラグインと他のアプリ (ボイスレコーダー, キーボードの音声入力など) が同時に録音するとどうなるか, どうすればよいかを説明: 他のアプリが録音中のエラーコードは MICROPHONE_BUSY (マイクを開けないときはセッションが失敗し, 無音にされたときは警告を表示), スクリプトはウェイクセッション ([SpeechWakeSession](https://supermonster003.github.io/AutoJs6-Documentation/#/speechWakeSessionType?id=m-pause) の pause / resume) と常駐ウェイクワード ([speech.resident.pause](https://supermonster003.github.io/AutoJs6-Documentation/#/speech?id=m-residentpause) / resume) を一時停止 / 再開でき, プラグイン設定の \"ほかのアプリの録音中はマイクを譲る\" (既定でオン) により常駐ウェイクワードは他のアプリの録音中に自動で譲り, 相手が止めて 2 秒後に再開し, ウェイクセッションは autoYield オプションで決まる; [セッションの調停](https://supermonster003.github.io/AutoJs6-Documentation/#/speech?id=会话仲裁) の表にスクリプトによる一時停止と他のアプリに譲る場合の 2 行を追加し, paused / resumed イベントの reason に 'script' と 'app' を追加; [ランタイム API](https://supermonster003.github.io/AutoJs6-Documentation/#/runtimeApis?id=预加载与常驻唤醒词) の Node.js / Bun の speech.resident に paused と autoYield を追記 (AutoJs6 6.8.1, 3-Macaw Speech 1.7.0)"
         },
         {
+          "category": "update",
+          "text": "[Speech](https://supermonster003.github.io/AutoJs6-Documentation/#/speech) のランタイム対応表: speech.resident.pause, resume, paused を Node.js メインスレッド, Node.js Worker, Bun で非該当 (Rhino のみ) とした. 常駐ウェイクワードの一時停止は一時停止した Rhino スクリプトが終了するまで続くため, engines.execScript で起動してそれらを呼び出し実行を続ける Rhino スクリプトと, events.broadcast による通信を代替として案内 (AutoJs6 6.8.1, 3-Macaw Speech 1.7.0)"
+        },
+        {
           "category": "fix",
           "text": "AutoJs6 の設定ページを開く例 ([App](https://supermonster003.github.io/AutoJs6-Documentation/#/app?id=app-intent-options) の app.intent と [app.intentToShell](https://supermonster003.github.io/AutoJs6-Documentation/#/app?id=app-intenttoshell-options), [Shell](https://supermonster003.github.io/AutoJs6-Documentation/#/shell?id=m-fromintent) の shell.fromIntent) の存在しない SettingsActivity_ を実際の org.autojs.autojs.ui.settings.PreferencesActivity に変更 (元の例は起動に失敗する); shell.fromIntent の例は Root で実行するように変更し, Root なしでスクリプトから実行した am start は Android 11 以降でシステムに拒否されること, Root なしでは app.startActivity を使うこと, パッケージ化したアプリにはこのページがないことを追記"
         },

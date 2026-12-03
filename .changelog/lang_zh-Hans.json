@@ -285,6 +285,10 @@
           "text": "[语音 (Speech)](https://supermonster003.github.io/AutoJs6-Documentation/#/speech?id=与其他应用同时录音): 新增 \"与其他应用同时录音\" 一节, 说明插件与其他应用 (录音机, 输入法的语音输入等) 同时录音时会怎样以及怎么办: 其他应用正在录音时错误代码为 MICROPHONE_BUSY (打不开麦克风时会话失败, 被静音时给出警告), 脚本可以暂停与恢复唤醒会话 ([SpeechWakeSession](https://supermonster003.github.io/AutoJs6-Documentation/#/speechWakeSessionType?id=m-pause) 的 pause / resume) 与常驻唤醒 ([speech.resident.pause](https://supermonster003.github.io/AutoJs6-Documentation/#/speech?id=m-residentpause) / resume), 插件设置页的 \"别的应用录音时让出麦克风\" (默认开启) 让常驻唤醒在其他应用录音时自动让出, 对方停止 2 秒后恢复, 唤醒会话由 autoYield 选项决定; [会话仲裁](https://supermonster003.github.io/AutoJs6-Documentation/#/speech?id=会话仲裁) 表增加脚本暂停与为其他应用让出两行, paused / resumed 事件的 reason 增加 'script' 与 'app'; [运行时 API](https://supermonster003.github.io/AutoJs6-Documentation/#/runtimeApis?id=预加载与常驻唤醒词) 的 Node.js / Bun speech.resident 补充 paused 与 autoYield (AutoJs6 6.8.1, 3-Macaw Speech 1.7.0)"
         },
         {
+          "category": "update",
+          "text": "[语音 (Speech)](https://supermonster003.github.io/AutoJs6-Documentation/#/speech) 页的运行时支持表: speech.resident.pause, resume 与 paused 在 Node.js 主线程, Node.js Worker 与 Bun 中改标为不适用 (仅限 Rhino 引擎), 常驻唤醒的暂停持续到发起暂停的 Rhino 脚本结束, 等价写法为用 engines.execScript 启动一个调用它们并保持运行的 Rhino 脚本, 用 events.broadcast 通信 (AutoJs6 6.8.1, 3-Macaw Speech 1.7.0)"
+        },
+        {
           "category": "fix",
           "text": "[通用应用 (App)](https://supermonster003.github.io/AutoJs6-Documentation/#/app?id=app-intent-options) 的 app.intent 与 [app.intentToShell](https://supermonster003.github.io/AutoJs6-Documentation/#/app?id=app-intenttoshell-options), [Shell](https://supermonster003.github.io/AutoJs6-Documentation/#/shell?id=m-fromintent) 的 shell.fromIntent: 打开 AutoJs6 设置页的示例改用实际存在的 org.autojs.autojs.ui.settings.PreferencesActivity (原写作已不存在的 SettingsActivity_, 照抄会启动失败); shell.fromIntent 的示例改为以 Root 执行, 并说明不带 Root 时脚本执行的 am start 在 Android 11 及以上会被系统拒绝, 不需要 Root 时改用 app.startActivity, 打包应用中没有此页面"
         },

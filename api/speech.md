@@ -227,6 +227,27 @@ wake.on('wake', () => {
 
 参阅示例代码 "3-Macaw Speech > 说话人分离", "3-Macaw Speech > 语种识别" 与 "3-Macaw Speech > 音频标签".
 
+## 字词时间戳
+
+[speech.recognize](#m-recognize), [speech.recognizeAsync](#m-recognizeasync) 与 [speech.listen](#m-listen) 的选项 `timestamps: true` (AutoJs6 6.8.1 及以上, 插件声明 `speechTimestamps` 功能, 3-Macaw Speech 1.7.0 起) 让识别结果的每个语音段 ([segments](speechRecognitionResultType#p-segments)) 与会话的每个 `final` 事件带上 `words` 数组, 给出每个字词的开始与结束时间, 可用于制作字幕或高亮正在说的字词. [speech.wake](#m-wake) 在 `thenListen` 对象中设置该选项, 每轮听写的 `final` 同样带 `words`.
+
+- `words` 的元素为 `{ text, startMillis, endMillis }`, 单位为毫秒, 与所在语音段或 `final` 的 `startMillis` / `endMillis` 使用同一时间轴 (文件识别相对音频开头, 会话相对会话的音频开头). 元素按顺序排列, 时间不会倒退, 且都在所在语音段之内.
+- 切分方式: 汉字与日文假名每字一个元素; 以空格分词的语言 (英文, 法文, 俄文, 韩文等) 每词一个元素; 泰文等不以空格分词的文字按模型的切分边界. 标点附在前一个元素末尾, 左括号与左引号等附在后一个元素开头.
+- 元素的 `text` 保留前导空格, 因此依次连接全部元素的 `text` 恰好等于所在语音段的 `text`; 显示单个字词时可按需 `trim()`.
+- 开始时间取自识别模型. 结束时间为下一个元素的开始时间 (最后一个元素为所在语音段的结束时间), 是推算值, 与实际发音的结束可能相差约 0.3 秒, 适合字幕与高亮, 不适合精确剪切音频.
+- 插件模型目录中的识别模型 (流式 Zipformer, SenseVoice 与 NeMo Transducer) 都提供时间. 使用不提供时间的模型, 或某个语音段的时间与文字对不上时, 相应的语音段不带 `words`, 并给出一次 `code` 为 `FEATURE_UNAVAILABLE` 的警告 (识别结果的 `warnings`, 或会话的 `warning` 事件), 因此使用前应检查 `words` 是否存在.
+- 插件较旧 (未声明 `speechTimestamps`) 时照常识别, 结果不带 `words`, 并给出 `FEATURE_UNAVAILABLE` 警告 (识别结果的 `warnings`, 或会话开始时的 `warning` 事件), 消息提示更新插件. AutoJs6 6.8.0 不认识该选项, 以 `INVALID_OPTIONS` 拒绝调用.
+- `partial` 事件不带 `words`. 识别结果过大 (超过 256 KiB) 时先省略各段的 `words`, 仍然过大再省略各段的文字, 并在 `warnings` 中加入 `LIMIT_EXCEEDED`.
+
+```js
+let result = speech.recognize('./talk.wav', { timestamps: true });
+result.segments.forEach((seg) => {
+    (seg.words || []).forEach(w => console.log(w.startMillis, w.endMillis, w.text.trim()));
+});
+```
+
+参阅示例 [生成字幕文件](#生成字幕文件).
+
 ---
 
 <p style="font: bold 2em sans-serif; color: #FF7043">speech</p>
@@ -298,6 +319,7 @@ session.on('end', e => console.log('结束:', e.reason));
 - AutoJs6 先检查文件存在, 可读与大小. 文件不以 `RIFF` / `WAVE` 头开始而插件未声明 `audioDecode` 时失败于 `UNSUPPORTED_FORMAT`, 消息提示更新插件; 文件没有音轨, 设备缺少该编码的解码器 (例如多数设备没有 AC-3 解码器) 或文件损坏时, 插件同样以 `UNSUPPORTED_FORMAT` 失败, 消息写明原因. 被截断的文件识别其中完整的部分.
 - PCM 数据为单声道 PCM16 LE, 采样率由 `options.sampleRate` 指定. 可传入 `ArrayBuffer`, `Int16Array` 等类型化数组视图, 或 Java `byte[]` (例如 `files.readBytes` 的结果); 大端字节序的 `Int16Array` 会被转换为小端. 不接受普通 JavaScript 数字数组. AutoJs6 把 PCM 包装为临时 WAV 文件交给插件, 调用结束后删除.
 - 默认使用默认识别模型, 一次调用最多等待 10 分钟.
+- `options.timestamps` 为 `true` 时各语音段带字词时间 `words` (AutoJs6 6.8.1 及以上, 3-Macaw Speech 1.7.0 起), 见 [字词时间戳](#字词时间戳).
 
 ```js
 let result = speech.recognize('./record.wav', { language: 'zh' });
@@ -979,6 +1001,7 @@ try {
 - **[ timeoutMillis = `15000` ]** { [number](dataTypes#number) } - 没有语音或新文字时自动结束的时长, 范围 `0..1800000`, `0` 表示不限
 - **[ hotwords = `[]` ]** { [string](dataTypes#string)[[]](dataTypes#array) } - 热词, 去重后最多 200 个, 每个不超过 128 个字符
 - **[ punctuation = `true` ]** { [boolean](dataTypes#boolean) } - 是否加标点: 模型自带标点 (SenseVoice) 时保留; 流式模型的结果由插件中已安装的标点模型补上标点 (3-Macaw Speech 1.2.0 起, 中文与英文, 英文同时恢复大小写), 没有覆盖该语言的标点模型时保持原样; `false` 去掉所有标点
+- **[ timestamps = `false` ]** { [boolean](dataTypes#boolean) } - 是否在每个 `final` 事件中给出字词时间 `words`, 也可以写在 [SpeechWakeOptions](#speechwakeoptions) 的 `thenListen` 中. AutoJs6 6.8.1 及以上, 需要插件声明 `speechTimestamps` (3-Macaw Speech 1.7.0 起), 插件较旧时照常识别并给出警告, 见 [字词时间戳](#字词时间戳)
 - **[ keepLoaded = `false` ]** { [boolean](dataTypes#boolean) | [number](dataTypes#number) } - 会话结束后保留引擎: `true` 保留到 [speech.release](#m-release) 或脚本退出, 数字为会话结束后再保留的分钟数, 范围 `1..1440` (超出为 `LIMIT_EXCEEDED`); 会话的 `ready` 事件带租约的 `leaseId`. 只能写在选项顶层, 写在 `thenListen` 中为 `INVALID_OPTIONS`. AutoJs6 6.8.1 及以上, 需要插件声明 `speechPrepare`, 见 [引擎预热与保留](#引擎预热与保留)
 
 `timeoutMillis` 与 `maxDurationMillis` 按插件已处理的音频时长计算, 而不是墙钟时间: 麦克风会话按实时计算, 外部 PCM 会话按已输入的音频计算 (暂停输入时不会超时). `timeoutMillis` 从最近一次语音或新文字起算. 到达时会话以 `end` 结束, 原因分别为 `'timeout'` 与 `'maxDuration'`. 插件在静音达到 `silenceEndMillis` 或连续说话满 20 秒时结束一句话.
@@ -993,6 +1016,7 @@ try {
 - **[ punctuation = `true` ]** { [boolean](dataTypes#boolean) } - 是否加标点, 同 [SpeechListenOptions](#speechlistenoptions)
 - **[ vad = `true` ]** { [boolean](dataTypes#boolean) } - 是否先按语音活动检测切段
 - **[ sampleRate = `16000` ]** { [number](dataTypes#number) } - PCM 数据的采样率, 范围 `8000..192000`; 文件识别以文件自身的采样率为准, 忽略此项
+- **[ timestamps = `false` ]** { [boolean](dataTypes#boolean) } - 是否在每个语音段中给出字词时间 `words`. AutoJs6 6.8.1 及以上, 需要插件声明 `speechTimestamps` (3-Macaw Speech 1.7.0 起), 插件较旧时照常识别并给出警告, 见 [字词时间戳](#字词时间戳)
 
 ### SpeechVadOptions
 
@@ -1109,7 +1133,7 @@ try {
 [speech.capabilities](#m-capabilities) 的返回值.
 
 - **contractVersion** { [number](dataTypes#number) } - 语音插件契约版本, 3-Macaw Speech 1.2.0 及更早为 `1`, 1.3.0 起为 `2`, 1.6.0 起与 AutoJs6 6.8.1 及以上为 `3`
-- **features** { [string](dataTypes#string)[[]](dataTypes#array) } - 插件实现的功能, 取自 `asr` (文件识别与外部 PCM 会话), `asrStreaming` (麦克风听写与 `thenListen`), `vad` (语音活动检测), `kws` (唤醒词), `tts` (合成到文件), `ttsSystemEngine` (系统 TTS 引擎), `models` (模型管理), `audioDecode` (WAV 以外的音频文件, 3-Macaw Speech 1.2.0 起), `speaker` ([说话人识别](#p-speaker), 3-Macaw Speech 1.3.0 起), `diarization` ([说话人分离](#m-diarize), 1.3.0 起), `languageId` ([语种识别](#m-detectlanguage), 1.3.0 起), `audioTagging` ([音频标签](#m-tag), 1.3.0 起), `speechPrepare` ([引擎预热与保留](#引擎预热与保留), 1.6.0 起), `speechResident` ([常驻唤醒](#p-resident), 1.6.0 起), `speechBackgroundWake` ([后台唤醒](#会话仲裁), 1.6.0 起); 契约版本 `3` 的三项需要 AutoJs6 6.8.1 及以上
+- **features** { [string](dataTypes#string)[[]](dataTypes#array) } - 插件实现的功能, 取自 `asr` (文件识别与外部 PCM 会话), `asrStreaming` (麦克风听写与 `thenListen`), `vad` (语音活动检测), `kws` (唤醒词), `tts` (合成到文件), `ttsSystemEngine` (系统 TTS 引擎), `models` (模型管理), `audioDecode` (WAV 以外的音频文件, 3-Macaw Speech 1.2.0 起), `speaker` ([说话人识别](#p-speaker), 3-Macaw Speech 1.3.0 起), `diarization` ([说话人分离](#m-diarize), 1.3.0 起), `languageId` ([语种识别](#m-detectlanguage), 1.3.0 起), `audioTagging` ([音频标签](#m-tag), 1.3.0 起), `speechPrepare` ([引擎预热与保留](#引擎预热与保留), 1.6.0 起), `speechResident` ([常驻唤醒](#p-resident), 1.6.0 起), `speechBackgroundWake` ([后台唤醒](#会话仲裁), 1.6.0 起), `speechTimestamps` ([字词时间戳](#字词时间戳), 1.7.0 起); 契约版本 `3` 的四项需要 AutoJs6 6.8.1 及以上
 - **catalogVersion** { [number](dataTypes#number) } - 插件当前的模型目录版本
 - **engineName** { [string](dataTypes#string) | [null](dataTypes#null) } - 语音运行时名称, 如 `'sherpa-onnx'`
 - **engineVersion** { [string](dataTypes#string) | [null](dataTypes#null) } - 语音运行时版本
@@ -1232,7 +1256,7 @@ try {
 | `TIMEOUT` | 插件未在时限内应答 |
 | `SPEAKER_NOT_FOUND` | 说话人名字未注册 (契约版本 `2`) |
 | `AUDIO_TOO_SHORT` | 说话人录音中的有效语音不足 1 秒, 或语种识别的文件中没有语音 (契约版本 `2`) |
-| `FEATURE_UNAVAILABLE` | 插件未声明契约版本 `3` 的功能 (`speechPrepare`, `speechResident`, `speechBackgroundWake`), 或插件只支持契约版本 `2` 及更早; 消息写明缺少的功能 (AutoJs6 6.8.1 起) |
+| `FEATURE_UNAVAILABLE` | 插件未声明契约版本 `3` 的功能 (`speechPrepare`, `speechResident`, `speechBackgroundWake`), 或插件只支持契约版本 `2` 及更早; 消息写明缺少的功能 (AutoJs6 6.8.1 起). 也作为警告代码: 要求了 `timestamps` 而插件或模型不提供字词时间, 见 [字词时间戳](#字词时间戳) |
 | `RESIDENT_UNAVAILABLE` | 常驻唤醒无法打开: 没有唤醒词模型, 规则无法拼写, 或其他应用的常驻监听已开启 (AutoJs6 6.8.1 起) |
 | `LEASE_NOT_FOUND` | 插件不持有该租约; [speech.release](#m-release) 把它转为返回 `false`, 脚本一般不会看到 (AutoJs6 6.8.1 起) |
 | `INTERNAL` | 其他内部错误 |
@@ -1361,6 +1385,33 @@ session.on('ready', () => {
 });
 session.on('final', e => console.log(e.text));
 session.on('end', e => console.log(e.reason, session.result()));
+```
+
+### 生成字幕文件
+
+```js
+// 识别音频文件, 把结果写成 SRT 字幕: 一条字幕约 20 个字符, 不跨语音段.
+let result = speech.recognize('./talk.wav', { timestamps: true });
+let pad = (n, width) => ('000' + n).slice(-width);
+let time = ms => `${pad(Math.floor(ms / 3600000), 2)}:${pad(Math.floor(ms / 60000) % 60, 2)}:${pad(Math.floor(ms / 1000) % 60, 2)},${pad(ms % 1000, 3)}`;
+let cues = [];
+result.segments.forEach((seg) => {
+    // 没有 words 的语音段 (模型或插件不提供时间) 整段作为一条字幕.
+    let words = seg.words || [{ text: seg.text, startMillis: seg.startMillis, endMillis: seg.endMillis }];
+    let cue = null;
+    words.forEach((w) => {
+        cue = cue || { start: w.startMillis, text: '' };
+        cue.text += w.text;
+        cue.end = w.endMillis;
+        if (cue.text.trim().length >= 20) {
+            cues.push(cue);
+            cue = null;
+        }
+    });
+    if (cue) cues.push(cue);
+});
+let srt = cues.map((c, i) => `${i + 1}\n${time(c.start)} --> ${time(c.end)}\n${c.text.trim()}\n`).join('\n');
+files.write('./talk.srt', srt);
 ```
 
 ### 处理缺少模型或权限

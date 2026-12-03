@@ -180,7 +180,7 @@ session.on('end', () => console.log(session.result()));
 | --- | --- | --- |
 | `ready` | `({ sessionId, modelId, leaseId? })` | 模型已加载, 开始收音或接受输入; 以 `keepLoaded` 打开时带租约的 `leaseId` (AutoJs6 6.8.1 起, 见 [引擎预热与保留](speech#引擎预热与保留)) |
 | `partial` | `({ text, segmentIndex })` | 当前一句话到目前为止的文字; 流式模型逐字更新, 离线模型按语音段更新 |
-| `final` | `({ text, segmentIndex, startMillis, endMillis, language?, tags? })` | 一句话的最终文字; 时间相对会话的音频开头, 单位为毫秒 |
+| `final` | `({ text, segmentIndex, startMillis, endMillis, language?, tags?, words? })` | 一句话的最终文字; 时间相对会话的音频开头, 单位为毫秒 |
 | `endpoint` | `()` | 一句话结束, 紧随其 `final` 之后; 流式与离线模型都会触发 |
 | `vad` | `({ active })` | 语音活动状态变化, `active` 为 `true` 表示正在说话 |
 | `warning` | `({ code, message })` | 非致命问题, 会话继续 |
@@ -188,7 +188,8 @@ session.on('end', () => console.log(session.result()));
 | `end` | `({ reason, text })` | 会话已结束, 不再有事件; `text` 为整段文字 |
 
 - `final` 的 `language` 为识别出的语种 (SenseVoice), `tags` 可能含 `emotion` 与 `event` (SenseVoice 的情感与声音事件标签).
-- `warning` 的常见代码: `PERMISSION_DENIED` (收到的是静音, 或麦克风前台服务被拒绝, 见 [麦克风会话与后台收音](speech#麦克风会话与后台收音)), `INVALID_OPTIONS` (模型不支持热词, 或不认识语言提示).
+- `final` 的 `words` 为每个字词的 `{ text, startMillis, endMillis }`, 只在会话选项 `timestamps` 为 `true` 且插件与模型提供时间时存在 (AutoJs6 6.8.1 及以上, 3-Macaw Speech 1.7.0 起), 见 [字词时间戳](speech#字词时间戳); `partial` 不带 `words`.
+- `warning` 的常见代码: `PERMISSION_DENIED` (收到的是静音, 或麦克风前台服务被拒绝, 见 [麦克风会话与后台收音](speech#麦克风会话与后台收音)), `INVALID_OPTIONS` (模型不支持热词, 或不认识语言提示), `FEATURE_UNAVAILABLE` (要求了 `timestamps` 而插件或模型不提供字词时间, 见 [字词时间戳](speech#字词时间戳)).
 - `end` 的原因: `'stopped'` (调用 `stop`), `'timeout'` (达到 `timeoutMillis`), `'maxDuration'` (达到 `maxDurationMillis`), `'cancelled'` (调用 `cancel`), `'error'` (插件侧失败或插件进程退出, 此时先触发 `code` 为 `SESSION_CLOSED` 等的 `error`), `'overflow'` (脚本积压的事件超过 512 条或 8 MiB, 先触发 `code` 为 `LIMIT_EXCEEDED` 的 `error`, 积压的事件被丢弃, 插件会话随之取消).
 - 唤醒会话结束时, 仍在进行的听写轮次先以相同原因触发自己的 `end`.
 

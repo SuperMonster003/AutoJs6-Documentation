@@ -100,10 +100,11 @@ class DocumentationTest(unittest.TestCase):
 
     def test_changed_historical_date_is_rejected(self):
         def change(data):
-            for item in next(iter(data["$data"].values()))["entries"]:
-                if "date" in item:
-                    item["date"] = "2099/12/31"
-                    return
+            for release in data["$data"].values():
+                for item in release["entries"]:
+                    if "date" in item:
+                        item["date"] = "2099/12/31"
+                        return
         self.change_json(".changelog/lang_en.json", change)
         with self.assertRaisesRegex(markdown.MarkdownGenerationError, "date differs"):
             self.check()
@@ -177,10 +178,11 @@ class DocumentationTest(unittest.TestCase):
 
     def test_translated_inline_code_cannot_change(self):
         def change(data):
-            for item in next(iter(data["$data"].values()))["entries"]:
-                if "text" in item and "`oklab`" in item["text"]:
-                    item["text"] = item["text"].replace("`oklab`", "`other`")
-                    return
+            for release in data["$data"].values():
+                for item in release["entries"]:
+                    if "text" in item and "`oklab`" in item["text"]:
+                        item["text"] = item["text"].replace("`oklab`", "`other`")
+                        return
         self.change_json(".changelog/lang_en.json", change)
         with self.assertRaisesRegex(markdown.MarkdownGenerationError, "inline code differs"):
             self.check()

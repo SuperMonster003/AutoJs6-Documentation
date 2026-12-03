@@ -69,9 +69,13 @@ Le projet AutoJs6 n'est plus maintenu et cette documentation n'est plus mise à 
 
 ## Journal des modifications
 
-### v6.8.0
+### v6.8.1
 
 - `Mise à jour` [Overview](https://supermonster003.github.io/AutoJs6-Documentation/#/overview): un avis en haut de la page sur la fin de la maintenance: AutoJs6 a annoncé l'arrêt définitif de sa maintenance le 2 décembre 2026 ([#603](https://github.com/SuperMonster003/AutoJs6/issues/603)), 6.8.1 est la dernière version et cette documentation se rapporte à 6.8.1, le code source, la documentation et les discussions passées restent sur GitHub, les liens vers la documentation en ligne dans les anciennes versions de l'application cesseront de fonctionner à l'expiration de l'ancien domaine, et cette documentation se trouve à l'adresse supermonster003.github.io/AutoJs6-Documentation; la barre latérale commence par l'élément "End of Maintenance", qui renvoie à #603, et la couverture affiche sous la présentation une ligne indiquant qu'AutoJs6 n'est plus maintenu et que 6.8.1 est la dernière version
+- `Mise à jour` Révision de ce qui ne vaut plus depuis la fin de la maintenance: la note "état du document" des chapitres inachevés indique désormais "Ce chapitre est inachevé, et le projet n'est plus maintenu"; suppression des projets annulés de 3-Slate Studio 1.1.0 (grande bibliothèque FFmpeg, passage direct des commandes FFmpeg, sortie MP3, rendu des sous-titres ASS, etc.); la section sur les retours de [Q & A](https://supermonster003.github.io/AutoJs6-Documentation/#/qa?id=源码与历史讨论) devient "Code source et discussions passées", avec les dépôts et les listes d'issues sur GitHub, et les autres pages n'invitent plus aux retours et n'annoncent plus de nouvelles fonctionnalités; le manuel non rédigé est retiré de la barre latérale; les liens vers autojs6.com dans la documentation pointent désormais vers GitHub et vers la nouvelle adresse de cette documentation, supermonster003.github.io/AutoJs6-Documentation (l'ancien domaine expire en mars 2027), et les anciennes adresses de page (par exemple app.html) redirigent vers la page correspondante
+
+### v6.8.0
+
 - `Fonctionnalité` [Automator](https://supermonster003.github.io/AutoJs6-Documentation/#/automator?id=前台应用的判定-foreground-app): nouvelle section "Application au premier plan" sur les trois points à connaître pour détecter un retour à l'écran d'accueil avec registerEvent (le lanceur et les tâches récentes partagent un même nom de paquet et ne se distinguent que par des noms de classe qui varient selon la ROM; les événements du lanceur peuvent arriver après ceux de l'application; aucune conclusion quand rien ne correspond), avec un exemple, et les noms de paquet du lanceur sont désormais obtenus via PackageManager; [Global](https://supermonster003.github.io/AutoJs6-Documentation/#/global?id=m-currentpackage): currentPackage décrit les règles de mise à jour du mode a11y (les événements tardifs de fenêtres qui ont perdu le focus ou ont été fermées ne modifient pas le résultat, depuis AutoJs6 6.8.1 il suit les changements de focus de la liste des fenêtres du système, et le résultat lu dans un écouteur tient déjà compte de l'événement qui l'a déclenché) (AutoJs6 issue #585)
 - `Fonctionnalité` [Upgrade to 6.8](https://supermonster003.github.io/AutoJs6-Documentation/#/upgradeTo68): nouvelle page qui liste les fonctions fournies par des plugins à partir de 6.8 et le plugin de chacune, la signification des messages d'erreur courants, que faire quand l'installation d'un plugin échoue (l'index ne se charge pas, le téléchargement échoue, le paquet ne passe pas les vérifications) et quel APK d'AutoJs6 choisir; [Plugins](https://supermonster003.github.io/AutoJs6-Documentation/#/plugins?id=提供脚本模块的插件) et [Bundled Libraries](https://supermonster003.github.io/AutoJs6-Documentation/#/bundledLibraries?id=相关链接) y renvoient
 - `Fonctionnalité` [Companion Pack](https://supermonster003.github.io/AutoJs6-Documentation/#/companionPack): nouvelle page sur les packs compagnons (.aj6pack) d'AutoJs6 6.8.1: leur contenu, comment en créer et en appliquer un (trois façons de l'ouvrir, aperçu et confirmation, "Utiliser les dernières versions", fichiers de même nom, arrêt en cours de route et nouvelle application), nombre de touches mesuré pour une installation sans privilège et pour une installation silencieuse via 3-Setup Installer, mot de passe et parties chiffrées, notes de sécurité, paramètres restreints des plugins d'accessibilité et problèmes courants; la barre latérale la range sous le manuel d'AutoJs6
@@ -293,18 +297,6 @@ Le projet AutoJs6 n'est plus maintenu et cette documentation n'est plus mise à 
 - `Amélioration` Conseils d'utilisation du mode Paddle dans [OCR](https://supermonster003.github.io/AutoJs6-Documentation/#/ocr)
 - `Amélioration` Amélioration de la section [Shizuku](https://supermonster003.github.io/AutoJs6-Documentation/#/shizuku)
 - `Amélioration` Amélioration de la section [UiSelector](https://supermonster003.github.io/AutoJs6-Documentation/#/uiSelectorType)
-
-### v1.1.7
-
-
-###### 2023/10/30
-
-- `Fonctionnalité` Documentation de [Shizuku](https://supermonster003.github.io/AutoJs6-Documentation/#/shizuku)
-- `Fonctionnalité` Documentation de [WebSocket](https://supermonster003.github.io/AutoJs6-Documentation/#/websocketType)
-- `Fonctionnalité` Documentation de [Barcode](https://supermonster003.github.io/AutoJs6-Documentation/#/barcode)
-- `Fonctionnalité` Documentation de [QR Code](https://supermonster003.github.io/AutoJs6-Documentation/#/qrcode)
-- `Amélioration` Amélioration de la section [Color](https://supermonster003.github.io/AutoJs6-Documentation/#/color)
-- `Amélioration` Amélioration de la section [OCR](https://supermonster003.github.io/AutoJs6-Documentation/#/ocr)
 
 [Journal complet](https://github.com/SuperMonster003/AutoJs6-Documentation/blob/master/.changelog/CHANGELOG-fr.md)
 

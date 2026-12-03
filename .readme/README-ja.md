@@ -69,9 +69,13 @@ AutoJs6 プロジェクトの保守は終了し, 文書も更新されません.
 
 ## 変更履歴
 
-### v6.8.0
+### v6.8.1
 
 - `更新` [Overview](https://supermonster003.github.io/AutoJs6-Documentation/#/overview): ページ冒頭にメンテナンス終了の案内を追加. AutoJs6 は 2026 年 12 月 2 日にメンテナンスの永久終了を発表したこと ([#603](https://github.com/SuperMonster003/AutoJs6/issues/603)), 6.8.1 が最後のバージョンで本ドキュメントは 6.8.1 を基準とすること, ソースコード, ドキュメント, 過去の議論は GitHub に残ること, 旧バージョンのアプリ内のオンラインドキュメントへのリンクは旧ドメインの期限切れ後に無効になること, 本ドキュメントのアドレスが supermonster003.github.io/AutoJs6-Documentation であることを記載; サイドバーの先頭に #603 へリンクする "End of Maintenance" の項目を追加し, 表紙の紹介文の下に AutoJs6 のメンテナンス終了と 6.8.1 が最後のバージョンであることを伝える 1 行を追加
+- `更新` メンテナンス終了に合わせて, 当てはまらなくなった記述を修正. 未完成の章の "ドキュメントの状態" を "この章は未完成で, プロジェクトはメンテナンスを終了しました" に変更; 中止された 3-Slate Studio 1.1.0 の予定 (FFmpeg 大型ライブラリ, FFmpeg コマンドのパススルー, MP3 出力, ASS 字幕のレンダリングなど) を削除; [Q & A](https://supermonster003.github.io/AutoJs6-Documentation/#/qa?id=源码与历史讨论) のフィードバックの節を "ソースコードと過去の議論" に変更して GitHub 上のリポジトリと issue 一覧を記載し, ほかのページでもフィードバックの呼びかけと新機能の予告を削除; 未執筆のマニュアルをサイドバーから削除; ドキュメント内の autojs6.com へのリンクを GitHub と本ドキュメントの新しいアドレス supermonster003.github.io/AutoJs6-Documentation に変更 (旧ドメインは 2027 年 3 月で期限切れ), 旧形式のページアドレス (例えば app.html) は対応するページへ自動的に移動
+
+### v6.8.0
+
 - `新機能` [Automator](https://supermonster003.github.io/AutoJs6-Documentation/#/automator?id=前台应用的判定-foreground-app): "フォアグラウンドアプリの判定" の節を追加. registerEvent でホーム画面への復帰を判定するときの 3 つの要点 (ランチャー本体と最近のタスクはパッケージ名が同じで, ROM ごとに異なるクラス名でしか区別できない; ランチャーのイベントはアプリのイベントより遅れて届くことがある; 一致しないときは判定しない) と例を説明し, ランチャーのパッケージ名は PackageManager で照会するよう変更; [Global](https://supermonster003.github.io/AutoJs6-Documentation/#/global?id=m-currentpackage): currentPackage に a11y モードの更新規則を追記 (フォーカスを失ったウィンドウや閉じたウィンドウの遅れて届くイベントは結果を変えない, AutoJs6 6.8.1 からシステムのウィンドウ一覧のフォーカス変化に従う, リスナー内で読む結果にはそれを発生させたイベントが反映済み) (AutoJs6 issue #585)
 - `新機能` [Upgrade to 6.8](https://supermonster003.github.io/AutoJs6-Documentation/#/upgradeTo68): 6.8 からプラグインで提供される機能と対応するプラグイン, よくあるエラーメッセージの意味, プラグインのインストールに失敗したときの対処 (インデックスを読み込めない, ダウンロードに失敗する, パッケージの検査に通らない), AutoJs6 の APK の選び方を説明する新しいページ; [Plugins](https://supermonster003.github.io/AutoJs6-Documentation/#/plugins?id=提供脚本模块的插件) と [Bundled Libraries](https://supermonster003.github.io/AutoJs6-Documentation/#/bundledLibraries?id=相关链接) からこのページにリンク
 - `新機能` [Companion Pack](https://supermonster003.github.io/AutoJs6-Documentation/#/companionPack): AutoJs6 6.8.1 のコンパニオンパック (.aj6pack) を説明する新しいページ; パックの中身, 作成と適用の手順 (3 つの開き方, 概要と確認, "最新版を使う", 同名ファイル, 途中停止と再適用), 特権なしのインストールと 3-Setup Installer によるサイレントインストールでのタップ回数の実測, パスワードと暗号化された部分, セキュリティ上の注意, ユーザー補助プラグインの制限付き設定とよくある問題; サイドバーの AutoJs6 マニュアルの下に追加
@@ -293,18 +297,6 @@ AutoJs6 プロジェクトの保守は終了し, 文書も更新されません.
 - `改善` [OCR](https://supermonster003.github.io/AutoJs6-Documentation/#/ocr) に Paddle モードの使用上の注意を追加
 - `改善` [Shizuku](https://supermonster003.github.io/AutoJs6-Documentation/#/shizuku) セクションの充実
 - `改善` [UiSelector](https://supermonster003.github.io/AutoJs6-Documentation/#/uiSelectorType) セクションの充実
-
-### v1.1.7
-
-
-###### 2023/10/30
-
-- `新機能` [Shizuku](https://supermonster003.github.io/AutoJs6-Documentation/#/shizuku) のドキュメント
-- `新機能` [WebSocket](https://supermonster003.github.io/AutoJs6-Documentation/#/websocketType) のドキュメント
-- `新機能` [Barcode](https://supermonster003.github.io/AutoJs6-Documentation/#/barcode) のドキュメント
-- `新機能` [QR Code](https://supermonster003.github.io/AutoJs6-Documentation/#/qrcode) のドキュメント
-- `改善` [Color](https://supermonster003.github.io/AutoJs6-Documentation/#/color) セクションの充実
-- `改善` [OCR](https://supermonster003.github.io/AutoJs6-Documentation/#/ocr) セクションの充実
 
 [すべての変更履歴](https://github.com/SuperMonster003/AutoJs6-Documentation/blob/master/.changelog/CHANGELOG-ja.md)
 

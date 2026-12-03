@@ -13,9 +13,13 @@
 - [Русский [ru]](https://github.com/SuperMonster003/AutoJs6-Documentation/blob/master/.changelog/CHANGELOG-ru.md)
 - [العربية [ar]](https://github.com/SuperMonster003/AutoJs6-Documentation/blob/master/.changelog/CHANGELOG-ar.md)
 
-# v6.8.0
+# v6.8.1
 
 - `更新` [綜述 (Overview)](https://supermonster003.github.io/AutoJs6-Documentation/#/overview): 頁首增加停止維護說明, 寫明 AutoJs6 已於 2026 年 12 月 2 日宣佈永久停止維護 ([#603](https://github.com/SuperMonster003/AutoJs6/issues/603)), 6.8.1 是最後一個版本, 本文檔以 6.8.1 為準, 源代碼, 文檔與歷史討論保留在 GitHub, 舊版本應用程式中的在線文檔鏈接將在原域名到期後失效, 以及本文檔的地址 supermonster003.github.io/AutoJs6-Documentation; 側邊欄頂部增加 "已停止維護" 一項, 鏈接到 #603; 文檔封面的簡介下增加 "AutoJs6 已停止維護, 6.8.1 是最後一個版本" 一行
+- `更新` 隨停止維護修訂不再適用的內容: 未完成章節的 "文檔狀態" 改為 "此章節未完成, 項目已停止維護"; 刪除已取消的 3-Slate Studio 1.1.0 計劃 (FFmpeg 大庫, FFmpeg 命令透傳, MP3 輸出與 ASS 字幕渲染等); [疑難解答 (Q & A)](https://supermonster003.github.io/AutoJs6-Documentation/#/qa?id=源码与历史讨论) 的反饋一節改為 "源代碼與歷史討論", 列出 GitHub 上的倉庫與 issue 列表, 其他頁面也不再邀請反饋或預告新功能; 尚未編寫的使用手冊移出側邊欄; 文檔中指向 autojs6.com 的鏈接改為 GitHub 與本文檔的新地址 supermonster003.github.io/AutoJs6-Documentation (原域名將於 2027 年 3 月到期), 舊式頁面地址 (例如 app.html) 會自動轉到對應頁面
+
+# v6.8.0
+
 - `新增` [自動化 (Automator)](https://supermonster003.github.io/AutoJs6-Documentation/#/automator?id=前台应用的判定-foreground-app): 補充 "前台應用程式的判定" 一節, 說明用 registerEvent 判定回到桌面時的三個要點 (桌面本體與最近任務共用包名, 只能按類別名稱區分且類別名稱因 ROM 而異; 桌面的事件可能晚於應用程式的事件到達; 無法匹配時不判定) 及範例, 桌面包名改為經 PackageManager 查詢; [全局對象 (Global)](https://supermonster003.github.io/AutoJs6-Documentation/#/global?id=m-currentpackage): currentPackage 補充 a11y 模式的維護規則 (已失去焦點或已關閉視窗的補發事件不更新結果, AutoJs6 6.8.1 起跟隨系統視窗列表的焦點變化, 監聽器中讀取到的結果已包含觸發它的事件) (AutoJs6 issue #585)
 - `新增` [從 6.7 升級到 6.8 (Upgrade to 6.8)](https://supermonster003.github.io/AutoJs6-Documentation/#/upgradeTo68), 列出 6.8 起改由插件提供的功能與對應插件, 常見報錯的含義, 插件安裝失敗的處理辦法 (索引載入失敗, 下載失敗, 安裝包檢查未通過) 以及 AutoJs6 安裝包的選擇; [插件 (Plugins)](https://supermonster003.github.io/AutoJs6-Documentation/#/plugins?id=提供脚本模块的插件) 與 [腳本庫 (Bundled Libraries)](https://supermonster003.github.io/AutoJs6-Documentation/#/bundledLibraries?id=相关链接) 增加該頁連結
 - `新增` [伴生包 (Companion Pack)](https://supermonster003.github.io/AutoJs6-Documentation/#/companionPack), 說明 AutoJs6 6.8.1 起的伴生包 (.aj6pack): 包裡有甚麼, 如何製作與應用 (三種開啟方式, 概覽與確認, "改用最新版", 同名檔案, 中途停止與再次應用), 無特權安裝與經 3-Setup Installer 靜默安裝的點按次數實測, 密碼與加密部分, 安全說明, 無障礙插件的受限設定以及常見問題; 側邊欄 "AutoJs6 使用手冊" 下增加該頁

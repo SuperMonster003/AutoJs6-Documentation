@@ -69,9 +69,13 @@ AutoJs6 프로젝트는 유지 관리가 종료되었고 문서도 더 이상 �
 
 ## 변경 기록
 
-### v6.8.0
+### v6.8.1
 
 - `업데이트` [Overview](https://supermonster003.github.io/AutoJs6-Documentation/#/overview): 페이지 상단에 유지 관리 종료 안내 추가. AutoJs6가 2026년 12월 2일 유지 관리의 영구 종료를 발표했다는 점 ([#603](https://github.com/SuperMonster003/AutoJs6/issues/603)), 6.8.1이 마지막 버전이며 이 문서는 6.8.1을 기준으로 한다는 점, 소스 코드, 문서 및 지난 논의는 GitHub에 남는다는 점, 이전 버전 앱의 온라인 문서 링크는 기존 도메인이 만료되면 작동하지 않는다는 점, 이 문서의 주소가 supermonster003.github.io/AutoJs6-Documentation 이라는 점을 명시; 사이드바 맨 위에 #603으로 연결되는 "End of Maintenance" 항목을 추가하고, 표지의 소개 문구 아래에 AutoJs6의 유지 관리가 종료되었으며 6.8.1이 마지막 버전이라는 한 줄을 추가
+- `업데이트` 유지 관리 종료에 따라 더 이상 맞지 않는 내용을 수정. 미완성 장의 "문서 상태"를 "이 장은 미완성이며, 프로젝트는 유지 관리가 종료되었습니다"로 변경; 취소된 3-Slate Studio 1.1.0 계획 (FFmpeg 대형 라이브러리, FFmpeg 명령 전달, MP3 출력, ASS 자막 렌더링 등)을 삭제; [Q & A](https://supermonster003.github.io/AutoJs6-Documentation/#/qa?id=源码与历史讨论)의 피드백 절을 "소스 코드와 지난 논의"로 바꾸고 GitHub의 저장소와 issue 목록을 명시, 다른 페이지에서도 피드백 요청과 새 기능 예고를 삭제; 아직 작성되지 않은 매뉴얼을 사이드바에서 제외; 문서의 autojs6.com 링크를 GitHub와 이 문서의 새 주소 supermonster003.github.io/AutoJs6-Documentation 으로 변경 (기존 도메인은 2027년 3월에 만료됨), 이전 형식의 페이지 주소 (예: app.html)는 해당 페이지로 자동 이동
+
+### v6.8.0
+
 - `추가` [Automator](https://supermonster003.github.io/AutoJs6-Documentation/#/automator?id=前台应用的判定-foreground-app): "포그라운드 앱 판정" 절을 추가. registerEvent로 홈 화면 복귀를 판정할 때의 세 가지 요점 (런처 본체와 최근 작업은 패키지 이름이 같아 ROM마다 다른 클래스 이름으로만 구분 가능; 런처의 이벤트가 앱의 이벤트보다 늦게 도착할 수 있음; 일치하지 않으면 판정하지 않음)과 예제를 설명하고, 런처 패키지 이름은 PackageManager로 조회하도록 변경; [Global](https://supermonster003.github.io/AutoJs6-Documentation/#/global?id=m-currentpackage): currentPackage에 a11y 모드의 갱신 규칙을 추가 (포커스를 잃었거나 닫힌 창에 대해 늦게 도착한 이벤트는 결과를 바꾸지 않음, AutoJs6 6.8.1부터 시스템 창 목록의 포커스 변화를 따름, 리스너에서 읽은 결과에는 그것을 일으킨 이벤트가 이미 반영됨) (AutoJs6 issue #585)
 - `추가` [Upgrade to 6.8](https://supermonster003.github.io/AutoJs6-Documentation/#/upgradeTo68): 6.8 부터 플러그인이 제공하는 기능과 해당 플러그인, 자주 보는 오류 메시지의 의미, 플러그인 설치에 실패했을 때의 대처 방법 (인덱스를 불러오지 못함, 다운로드 실패, 패키지 검사를 통과하지 못함), AutoJs6 APK 선택 방법을 설명하는 새 페이지; [Plugins](https://supermonster003.github.io/AutoJs6-Documentation/#/plugins?id=提供脚本模块的插件) 및 [Bundled Libraries](https://supermonster003.github.io/AutoJs6-Documentation/#/bundledLibraries?id=相关链接) 페이지에서 이 페이지로 연결
 - `추가` [Companion Pack](https://supermonster003.github.io/AutoJs6-Documentation/#/companionPack): AutoJs6 6.8.1 의 컴패니언 팩 (.aj6pack) 을 설명하는 새 페이지; 팩의 구성, 만들기와 적용 방법 (세 가지 여는 방법, 개요와 확인, "최신 버전 사용", 같은 이름의 파일, 중간 중지와 다시 적용), 권한 없이 설치할 때와 3-Setup Installer 로 자동 설치할 때의 실제 탭 횟수, 비밀번호와 암호화된 부분, 보안 안내, 접근성 플러그인의 제한된 설정과 자주 묻는 문제; 사이드바의 AutoJs6 매뉴얼 아래에 추가
@@ -293,18 +297,6 @@ AutoJs6 프로젝트는 유지 관리가 종료되었고 문서도 더 이상 �
 - `개선` [OCR](https://supermonster003.github.io/AutoJs6-Documentation/#/ocr)에 Paddle 모드 사용 안내 추가
 - `개선` [Shizuku](https://supermonster003.github.io/AutoJs6-Documentation/#/shizuku) 절 보완
 - `개선` [UiSelector](https://supermonster003.github.io/AutoJs6-Documentation/#/uiSelectorType) 절 보완
-
-### v1.1.7
-
-
-###### 2023/10/30
-
-- `추가` [Shizuku](https://supermonster003.github.io/AutoJs6-Documentation/#/shizuku) 문서
-- `추가` [WebSocket](https://supermonster003.github.io/AutoJs6-Documentation/#/websocketType) 문서
-- `추가` [Barcode](https://supermonster003.github.io/AutoJs6-Documentation/#/barcode) 문서
-- `추가` [QR Code](https://supermonster003.github.io/AutoJs6-Documentation/#/qrcode) 문서
-- `개선` [Color](https://supermonster003.github.io/AutoJs6-Documentation/#/color) 절 보완
-- `개선` [OCR](https://supermonster003.github.io/AutoJs6-Documentation/#/ocr) 절 보완
 
 [전체 변경 기록](https://github.com/SuperMonster003/AutoJs6-Documentation/blob/master/.changelog/CHANGELOG-ko.md)
 
